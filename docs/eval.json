@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T09:20:45.043Z",
+  "date": "2026-12-01T10:58:26.840Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -22,7 +22,7 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 2132,
+      "loadMs": 2220,
       "extra": {
         "quality": "low",
         "buildings": 2054,
@@ -129,7 +129,7 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 34,
+          "fps": 13.7,
           "drawCalls": 41,
           "triangles": 73277,
           "geometries": 40,
@@ -142,7 +142,7 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 23.7,
+          "fps": 10,
           "drawCalls": 43,
           "triangles": 60439,
           "geometries": 67,
@@ -155,7 +155,7 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 45,
+          "fps": 15,
           "drawCalls": 33,
           "triangles": 46662,
           "geometries": 93,
@@ -168,7 +168,7 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 29,
+          "fps": 11.3,
           "drawCalls": 40,
           "triangles": 95187,
           "geometries": 126,
@@ -178,7 +178,7 @@
       "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 2285,
+      "loadMs": 2327,
       "extra": {
         "quality": "med",
         "buildings": 2054,
@@ -287,7 +287,7 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 17.3,
+          "fps": 6.7,
           "drawCalls": 69,
           "triangles": 86673,
           "geometries": 64,
@@ -300,7 +300,7 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 12,
+          "fps": 4,
           "drawCalls": 70,
           "triangles": 98138,
           "geometries": 99,
@@ -313,7 +313,7 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 17.3,
+          "fps": 6.7,
           "drawCalls": 63,
           "triangles": 63401,
           "geometries": 122,
@@ -326,7 +326,7 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 12,
+          "fps": 3.7,
           "drawCalls": 74,
           "triangles": 132915,
           "geometries": 176,
@@ -336,7 +336,7 @@
       "campusFacadeInspect": true
     },
     "high": {
-      "loadMs": 1938,
+      "loadMs": 3747,
       "extra": {
         "quality": "high",
         "buildings": 2054,
@@ -445,7 +445,7 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 9,
+          "fps": 4.7,
           "drawCalls": 136,
           "triangles": 178647,
           "geometries": 107,
@@ -458,7 +458,7 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 8.7,
+          "fps": 3.7,
           "drawCalls": 128,
           "triangles": 153161,
           "geometries": 138,
@@ -471,7 +471,7 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 8.3,
+          "fps": 4.3,
           "drawCalls": 109,
           "triangles": 132420,
           "geometries": 168,
@@ -484,7 +484,7 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 6.7,
+          "fps": 2,
           "drawCalls": 126,
           "triangles": 212265,
           "geometries": 238,
