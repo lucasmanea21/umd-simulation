@@ -51,6 +51,30 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
 7. **Next: polish:** sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
 ## Status log
+- 2026-12-01 02:19 ET (Codex, slice 3b landmark detail, branch `codex/slice3b-landmark-detail`). Rebased on local main.
+  - Added Stamp’s Georgian Revival facade, Hornbake’s raised entrance, the Clarice’s glazed Grand Pavilion, Iribe’s curved curtain wall
+    on the mapped building parts, and Xfinity’s barrel roof. SECU has stepped horseshoe stands, a marked field, press box and scoreboard.
+    Refined Memorial Chapel’s clock steeple, rebuilt the McKeldin Testudo on a plinth, and modelled the ODK fountain’s five tiers along
+    the mapped water outline. The inspect panel labels model dimensions as estimates alongside source links and Commons credits.
+  - Bespoke near and far detail use one vertex-colour batch per model per LOD. Camera culling uses tighter tree chunk bounds and drops
+    bespoke models near the opaque end of the fog range. Medium spawn met the **70 draw-call** budget.
+  - `npm run build`, `npm run eval` and `npm run smoke` passed. Eval measured **0 console or page errors** and smoke passed **16/16**.
+    Dataset validation and the Georgian kit preset checks also passed. Measurements below are **FPS / draw calls / triangles**,
+    headless Chrome with SwiftShader at 1280 × 720, DPR 1. High counts include shadow passes. FPS describes software rendering.
+
+  | Viewpoint | Low | Medium | High |
+  |---|---:|---:|---:|
+  | McKeldin Mall spawn | 51.0 / 43 / 58,298 | 22.7 / 70 / 63,878 | 11.0 / 137 / 141,629 |
+  | Near Stamp | 27.0 / 44 / 47,189 | 13.3 / 71 / 79,322 | 8.7 / 124 / 112,734 |
+  | Near SECU Stadium | 51.7 / 31 / 35,995 | 22.7 / 61 / 51,567 | 10.7 / 99 / 106,998 |
+  | Near Iribe Center | 32.3 / 44 / 86,433 | 14.0 / 78 / 108,493 | 8.3 / 124 / 163,724 |
+
+  - Files touched include `data/landmarks/landmarks.json`, `src/kit/{README.md,batches.ts,bespoke.ts,components.ts}`,
+    `src/landmarks/{facades,index,props,venues}.ts`, `src/{main,trees}.ts`, `scripts/eval.mjs`, `SOURCES.md` and `PROGRESS.md`.
+  - Known gaps include schematic entrance and roof layouts, an approximate stadium seating and press-box layout, opaque glazing,
+    and no interiors or surveyed architectural dimensions. The fountain tiers and spillways are static. Details were checked
+    numerically in headless Chrome.
+
 - 2026-12-01 00:25 ET (Claude, slice 4 landmark integration, branch `claude/slice4-landmark-integration`): **done, rebased on local main.**
   - **Built.** `src/landmarks/` matches `landmarks.json` to the world by typed OSM id, then wikidata (supported; no record carries a Q-id yet, so 0 hits), then normalized name/alias, and attaches venue records to the same-named stand buildings.
     Result: **32 of 32 landmarks matched** (32 by OSM id; the SECU Stadium stand buildings were then attached by name), 37 buildings + 4 areas + 2 points carry landmark metadata. 7 sourced heights override the world (`heightSource = landmark:<url>`, previous value shown in the panel); every other height keeps its `osm:*`/`inferred:default` label.
