@@ -119,7 +119,8 @@ async function main() {
   function inspect(x = 0, y = 0): number | null {
     camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(x, y), camera);
     const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
-    const dh = detail.raycast(ray);
+    const dh = detail.raycast(ray), th = trees.raycast(ray);
+    if (th && (!h || th.distance < h.distance) && (!dh || th.distance < dh.distance)) { outline.visible = false; ui.showDetail(th.item, th.distance); return null; }
     if (dh && (!h || (dh.distance < h.distance && dh.item.kind !== 'entrance'))) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
     if (!h) { outline.visible = false; if (mobileLayout()) ui.hideInspect(); else ui.showInspect(null); return null; }
     const r = lm.resolve(h);
@@ -182,7 +183,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { adapt, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { trees, adapt, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });
