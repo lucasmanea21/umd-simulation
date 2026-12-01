@@ -64,7 +64,7 @@ export function installTouch(
     if (!move && !look) sharedGesture = false;
     else sharedGesture = true;
     const { pointerId: id, clientX: x, clientY: y } = event;
-    const contact = { id, x, y, dragged: false, began: performance.now() };
+    const contact = { id, x, y, dragged: false, began: event.timeStamp };
 
     if (x < innerWidth / 2) {
       if (move) return;
@@ -114,8 +114,9 @@ export function installTouch(
     } else {
       look = undefined;
     }
+    // Use input timestamps so render scheduling cannot turn a quick tap into a long press.
     if (event.type === 'pointerup' && !nav.open && !sharedGesture && !contact.dragged &&
-        performance.now() - contact.began <= TAP_MS &&
+        event.timeStamp - contact.began <= TAP_MS &&
         Math.hypot(event.clientX - contact.x, event.clientY - contact.y) < DEAD_ZONE) {
       inspect(event.clientX, event.clientY);
     }

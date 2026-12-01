@@ -42,14 +42,25 @@ export async function checkTerrain(page) {
     // Their edge midpoints are checked too. Area overlays (lawns, woods, pitches, parking) are measured at their vertices and reported separately.
     const cats = { ribbonVerts: [0, 0, 0], ribbonMids: [0, 0, 0], areaVerts: [0, 0, 0], areaMids: [0, 0, 0] };   // [points, floating, buried]
     const exm = [];
-    let worstUp = 0, worstDown = 0, skipped = 0;
+    let worstUp = 0, worstDown = 0, skipped = 0, curbVerts = 0, curbOffGrade = 0;
     // dv = deviation from the intended surface (terrain + the deliberate ribbon lift)
     const test = (cat, x, y, z, lift = 0) => { const dv = y - lift - hf.heightAt(x, z), c = cats[cat]; if (Math.abs(dv) > 0.3 && nearBridge(x, z)) { skipped++; return; } c[0]++; if (cat === 'ribbonVerts' && Math.abs(dv) > 0.3 && exm.length < 12) exm.push([+dv.toFixed(2), Math.round(x), Math.round(z)]); if (dv > 0.3) { c[1]++; if (cat.startsWith('ribbon')) worstUp = Math.max(worstUp, dv); } else if (dv < -0.3) { c[2]++; if (cat.startsWith('ribbon')) worstDown = Math.min(worstDown, dv); } };
     scene.traverse((o) => {
       if (o.name !== 'ground overlay' || !o.geometry) return;
       const p = o.geometry.attributes.position, f = o.geometry.attributes.aFacA;
       for (let t = 0; t + 2 < p.count; t += 3) {
-        const kind = f.getX(t), rib = (kind === 3 || kind === 4 || kind === 5) && f.getW(t) > 0, cv = rib ? 'ribbonVerts' : 'areaVerts', cm = rib ? 'ribbonMids' : 'areaMids';
+        const kind = f.getX(t);
+        if (kind === 11) {
+          // A curb rises 0.15 m from the road deck, so check the deck and top
+          // tolerances separately from the grade-aligned area overlays.
+          for (let k = t; k < t + 3; k++) {
+            const lift = p.getY(k) - hf.heightAt(p.getX(k), p.getZ(k));
+            curbVerts++;
+            if (lift < 0.135 || lift > 0.313) curbOffGrade++;
+          }
+          continue;
+        }
+        const rib = (kind === 3 || kind === 4 || kind === 5) && f.getW(t) > 0, cv = rib ? 'ribbonVerts' : 'areaVerts', cm = rib ? 'ribbonMids' : 'areaMids';
         const X = [0, 1, 2].map((k) => p.getX(t + k)), Y = [0, 1, 2].map((k) => p.getY(t + k)), Z = [0, 1, 2].map((k) => p.getZ(t + k));
         for (let k = 0; k < 3; k++) { const lift = rib ? (kind === 5 ? 0.14 : 0.18) : 0; test(cv, X[k], Y[k], Z[k], lift); const k2 = (k + 1) % 3; test(cm, (X[k] + X[k2]) / 2, (Y[k] + Y[k2]) / 2, (Z[k] + Z[k2]) / 2, lift); }
       }
@@ -84,7 +95,7 @@ export async function checkTerrain(page) {
         for (const [t, y] of a.edge[ka]) { const yb = lerp(b.edge[kb], t); if (yb == null) continue; const gap = Math.abs(yb - y); seamWorst = Math.max(seamWorst, gap); if (gap > 0.3) { if (a.stride === b.stride || !a.skirts || !b.skirts) seamGaps++; else lodGapsUnderSkirt++; } }
       }
     }
-    return { maxSlope: +maxSlope.toFixed(3), maxSlopeAt: where, slopeEdgesOver45deg: steep45, slopeEdges35to45deg: steep35, spikes, nonFinite: bad,
+    return { curbVerts, curbOffGrade, maxSlope: +maxSlope.toFixed(3), maxSlopeAt: where, slopeEdgesOver45deg: steep45, slopeEdges35to45deg: steep35, spikes, nonFinite: bad,
       examples: exm, roadPathVerticesChecked: pts, ribbonMidsFloating: cats.ribbonMids[1], ribbonMidsBuried: cats.ribbonMids[2], floating, buried, ribbonVertsFloating: cats.ribbonVerts[1], ribbonVertsBuried: cats.ribbonVerts[2], areaVertsFloating: cats.areaVerts[1], areaVertsBuried: cats.areaVerts[2], areaMidsFloating: cats.areaMids[1], areaMidsBuried: cats.areaMids[2], worstFloatM: +worstUp.toFixed(2), worstBuriedM: +worstDown.toFixed(2), skippedNearBridges: skipped,
       terrainTilesChecked: tiles.length, tileVerts, tileVertsOffHeightfield: tileOff, seamPairs, seamGaps: seamGaps + noSkirt, lodGapsClosedBySkirts: lodGapsUnderSkirt, seamWorstM: +seamWorst.toFixed(2) };
   });
@@ -97,6 +108,7 @@ export function terrainFailures(r) {
   if (r.nonFinite) f.push(`${r.nonFinite} non-finite heights`);
   if (r.floating > LIMITS.floating) f.push(`${r.floating} road/path vertices float > 0.3 m`);
   if (r.buried > LIMITS.buried) f.push(`${r.buried} road/path vertices buried > 0.3 m`);
+  if (r.curbOffGrade) f.push(`${r.curbOffGrade} curb vertices outside the road-to-curb height band`);
   if (r.seamGaps > LIMITS.seamGaps) f.push(`${r.seamGaps} seam gaps`);
   return f;
 }

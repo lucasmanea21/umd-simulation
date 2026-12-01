@@ -63,14 +63,21 @@ export function trackLines(ring: number[], b: OBB): number[][] {
 
 export const NO_STALLS = new Set(['multi-storey', 'underground', 'street_side', 'rooftop', 'lane', 'carports', 'garage_boxes', 'layby']);
 /** Stall stripes [x0,z0,x1,z1] for a surface lot: 2.6 m bay pitch, 5.2 m stalls, 6.2 m aisles, clipped to the outline. */
-export function stallStripes(outer: number[], holes: number[][], b: OBB, blocked: (x: number, z: number) => boolean): number[][] {
+export function stallStripes(outer: number[], holes: number[][], b: OBB, blocked: (x: number, z: number) => boolean, stall?: (x: number, z: number, yaw: number) => void): number[][] {
   const inside = (x: number, z: number) => pip(x, z, outer) && !holes.some((h) => pip(x, z, h)) && !blocked(x, z);
   const out: number[][] = [];
   let v = -b.hw + 0.4, row = 0;
   while (v + 5.2 <= b.hw - 0.2 && out.length < 500) {
+    let previous = -Infinity;
     for (let u = -b.hl + 1; u <= b.hl - 1; u += 2.6) {
       const a = W(b, u, v), c = W(b, u, v + 5.2), m = W(b, u, v + 2.6);
-      if (inside(a[0], a[1]) && inside(c[0], c[1]) && inside(m[0], m[1])) out.push([a[0], a[1], c[0], c[1]]);
+      if (!inside(a[0], a[1]) || !inside(c[0], c[1]) || !inside(m[0], m[1])) continue;
+      out.push([a[0], a[1], c[0], c[1]]);
+      if (u - previous < 2.7 && stall) {
+        const [x, z] = W(b, (u + previous) / 2, v + 2.6);
+        if (inside(x, z)) stall(x, z, Math.atan2(b.vx, b.vz) + (row % 2 === 0 ? 0 : Math.PI));
+      }
+      previous = u;
     }
     v += 5.2 + (row++ % 2 === 0 ? 0 : 6.2); // double-loaded: a pair of stall rows shares a back line, then an aisle
   }

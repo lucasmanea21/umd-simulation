@@ -289,6 +289,25 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
 
 - 2026-12-01 10:13 ET (Codex, `codex/movement-speed`). Walk/run increased from 1.4/4.0 to 5.5/14 m/s, and fly/fast fly from 25/80 to 30/90 m/s. Movement uses up to 250 ms of elapsed time per frame in steps of at most 1/60 s, with exponential terrain following. At 5 and 60 fps, keyboard and full joystick deflection covered 11 m walking and 28 m running in 2 s. The low-FPS run stopped outside McKeldin Library. `npm run build`, `npm run eval` (PASS), `npm run smoke`, `npm run mp:test` (9/9), and `npm run mobile:test` (20/20) passed.
 
+## 2026-12-01 12:39 ET · Workstream B rendering quality
+
+- The coarse-pointer `mobile` profile caps DPR at 2× and steps through 2, 1.5, 1.25, and 1× CSS with hysteresis. Desktop medium floors at 0.85×. Mobile and medium request MSAA. The display-space FXAA pass covers ratios below 1.5× and contexts without MSAA. Touch tap duration uses pointer event timestamps.
+- Lawns follow the indexed terrain and use fragment-distance detail. The SwiftShader eye-plane fix removes the last flat triangles at the exact Mall spawn. Dark asphalt, 0.15 m curb faces, smaller pavers, lane paint and crossing stop bars restore street scale. The Campus Drive quad was a ballast ribbon over the roadway. Street-running track now renders the two rail heads there.
+- A 1.25 m/texel baked sun mask handles buildings and crowns on low, mobile, and medium. The high tier uses live sun shadows. Ground contact shadows include trees and furniture. The 3,866,220-byte mask baked in 100 ms low, 87 ms medium, and 9 ms high in the final eval.
+- ACES exposure is 1.05 with a warmer key, warm-grey ground bounce, cooler grass and blue height-dependent fog. Medium fog spans 250–800 m. The distant treeline and roof silhouettes are procedural. Crowns use smooth normals and dithered LOD, the Mall has mature oak rows, and spawn and landmark standing points have 6 m trunk clearance.
+- The prop kit includes acorn lamps, slatted benches, waste and recycling bins, racks with bicycles, bollards, 32 wayfinding signs, textured masonry and rounded hedges. Six car variants are instanced at 4,765 seeded positions in surface lots and mapped street-side parking. The recessed water pass uses a 0.4 m cut, muddy or stony banks, depth tint and animated ripples. The two 512² CC0 ground WebPs total 279,812 bytes. URLs and licences are in [SOURCES.md](SOURCES.md).
+- Compared all 38 matching before and after poses. The after set is at `/home/box/agent-work/umd-shots/after-B`, with zero render errors. All four emulated phone views reached the 390 × 844 CSS-resolution floor with FXAA under SwiftShader. Fixed-resolution captures at 780 × 1688 with MSAA are in `/home/box/agent-work/umd-shots/after-B-fixed`. A separate SwiftShader mobile spawn sample measured 25.3 fps at the dynamic floor and 14.3 fps at fixed 2×. Physical handsets remain untested.
+
+| Spawn tier, headless Chrome SwiftShader | Baseline FPS | Final FPS | Draw calls | Triangles | Baseline → final load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Low | 37.3 | 41.3 | 48 | 102,466 | 3,817 → 3,919 ms |
+| Medium | 15.0 | 10.7 | 79 | 129,766 | 3,707 → 3,271 ms |
+| High | 6.7 | 6.3 | 132 | 249,093 | 4,498 → 3,447 ms |
+
+- The eval at 1280 × 720, DPR 1 used final scales of 0.50, 0.85, and 0.80. Medium added 0 calls and 10,420 triangles. The largest load regression was 2.7%. The baseline is the committed `docs/eval.json`.
+- **Verification.** Build, eval, smoke, mobile, multiplayer, trees and terrain all passed. Eval and the browser suites reported zero console or page errors. Smoke passed 56 checks, mobile passed 22, and multiplayer passed 9. The optional public Nostr pairing probe timed out. The tree audit checked 17,657 records with zero placement failures. The terrain audit checked 600,206 road/path vertices and 61,446 curb vertices with zero vertex violations or open LOD seams.
+- **Remaining visual limits.** Distant trees and skyline silhouettes are simplified in fly views. The parking layouts and water grades are approximations, and some creek banks retain straight segments. B-only views still show the original Stamp massing and flat facade treatments.
+
 ## 2026-12-01 16:56 ET · Workstream A generic buildings
 
 - Finished the `f9b366f` generic-building WIP on `codex/quality-buildings`. The generic shells now use textured brick, precast, siding or glazed modules. Masonry stays textured at distance, and facade detail begins fading beyond 220 m on low and medium or 270 m on high. The brick maps supply the surface colour, normal and roughness. Nearby academic and residence facades use cut openings with inset sashes and projecting sills on medium and high. Upper floors and low quality use shader recesses.

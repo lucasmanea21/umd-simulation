@@ -50,9 +50,9 @@ function noise(x: number, z: number) {
     THREE.MathUtils.lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), sx), sz);
 }
 
-const grass = new THREE.Color(0x7aa456), dry = new THREE.Color(0x9ab063);
+const grass = new THREE.Color(0x688d4e), dry = new THREE.Color(0x80995b);
 
-export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material) {
+export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material, coverAt: (x: number, z: number) => THREE.Color | undefined) {
   const i1 = Math.min(hf.nx - 1, i0 + cells), j1 = Math.min(hf.nz - 1, j0 + cells);
   const { x0, z0, res } = hf;
   let lo = Infinity, hi = -Infinity;
@@ -82,7 +82,9 @@ export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: numb
       const nx = hf.at(gi - 1, gj) - hf.at(gi + 1, gj), nz = hf.at(gi, gj - 1) - hf.at(gi, gj + 1);
       const l = Math.hypot(nx, 2 * res, nz);
       nor.push(nx / l, 2 * res / l, nz / l);
-      rgb.copy(grass).lerp(dry, noise(x, z) * 0.9).multiplyScalar(0.93 + noise(x * 3.1 + 50, z * 3.1) * 0.14);
+      const cover = coverAt(x, z);
+      rgb.copy(cover ?? grass).lerp(dry, noise(x, z) * (cover ? 0.22 : 0.58))
+        .multiplyScalar(0.94 + noise(x * 3.1 + 50, z * 3.1) * 0.13);
       col.push(rgb.r, rgb.g, rgb.b);
     }
     for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {

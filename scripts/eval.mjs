@@ -126,7 +126,9 @@ try {
   result.checks.qualityTiers = tiers.every(([tier, { extra }]) => extra.quality === tier);
   result.checks.rendersSomething = tiers.every(([, { viewpoints }]) =>
     Object.values(viewpoints).every(({ drawCalls, triangles, fps }) => drawCalls > 0 && triangles > 0 && fps > 0));
-  result.checks.spawnDrawCalls = tiers.every(([, { viewpoints }]) => viewpoints.spawn.drawCalls <= 300);
+  const spawnBudget = { low: 70, med: 120, high: 180 };
+  result.checks.spawnDrawCalls = tiers.every(([tier, { viewpoints }]) => viewpoints.spawn.drawCalls <= spawnBudget[tier]);
+  result.checks.mediumSpawnTriangles = result.metrics.med.viewpoints.spawn.triangles <= 250000;
   result.checks.campusFacadeCoverage = tiers.every(([, { extra }]) => {
     const { classified, kitStyled, presets, skipped } = extra.campusStyles;
     return presets.academic > 0 && presets.residence > 0 &&
