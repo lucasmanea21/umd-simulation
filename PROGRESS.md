@@ -24,7 +24,20 @@ Times are America/New_York (ET).
 ## Running now
 | Agent | Slice | Worktree | Branch | Log | PID | Started (ET) |
 |---|---|---|---|---|---|---|
-| _filled in at launch, see below_ | | | | | | |
+| Claude Code (lead) | 1+2 data pipeline + walkable base | /home/box/agent-work/umd-wt/claude-base | claude/slice1-2-pipeline-base | /home/box/agent-work/logs/claude-slice1-2.log (stream-json) | 303697 (wrapper 303686) | 2026-11-30 22:03 |
+| Codex | 3 landmark data + Georgian facade kit | /home/box/agent-work/umd-wt/codex-landmarks | codex/landmarks-facade-kit | /home/box/agent-work/logs/codex-landmarks-kit.log | 303694 (wrapper 303687) | 2026-11-30 22:03 |
+
+The prompts are in `/home/box/agent-work/umd-prompts/claude-slice1-2.md` and `codex-landmarks-kit.md`. Agents commit only
+in their own branch, rebase on local `main` before finishing, and do not push. File ownership: Codex owns only
+`data/landmarks/**`, `src/kit/**` and `docs/kit/**`, plus appends to SOURCES.md and PROGRESS.md. Claude owns everything else.
+Expect PROGRESS.md/SOURCES.md merge conflicts. Resolve them by keeping both entries.
+
+### Blocker: push to GitHub
+`GITHUB_UMD_TOKEN` is not set in the box environment, so `git push` fails ("Invalid username or token"). Main has the
+scaffold commit (local only, not on origin yet). Everything is committed locally. The supervisor should retry
+`git push -u origin main` (and merged work) each run and keep working locally until the token is present. Lucas needs to
+provide the token. Also note: the repo answers anonymous `info/refs` with HTTP 200, so it looks **public** even though it was meant to be private.
+Overpass from this box is flaky (TLS resets / 406 without a User-Agent). The pipeline prompt asks for retries, mirrors and a raw cache.
 
 ## Slice queue
 1. **Data pipeline** (Claude, running): OSM Overpass + USGS 3DEP → compact committed world file `data/world/`.
@@ -47,3 +60,5 @@ Times are America/New_York (ET).
 - 2026-11-30 ~22:05 ET: Scaffold committed on main (Vite + TS + Three.js placeholder scene, README, ARCHITECTURE,
   SOURCES, PROGRESS, `npm run eval`). The scaffold eval ran in headless Chrome with SwiftShader and passed: load 472 ms,
   0 console errors, 2 draw calls, 14 triangles, 60.3 fps.
+- 2026-11-30 22:03 ET: Worktrees created and both agents launched (see Running now). Both CLIs are authenticated
+  (Claude Code via the OAuth token file, Codex logged in with ChatGPT), and both were making tool calls within the first minute.
