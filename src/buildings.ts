@@ -276,7 +276,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const grade = wallGrade(hf, [poly.outer, ...poly.holes]);
       ground = Math.min(ground, grade.low);
       const bottom = ground + (b.minHeight ?? 0);
-      const top = ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5);
+      // A building cut into a hillside keeps at least 60% of its height above the uphill grade (otherwise the uphill side
+      // is a blank 1-2 m strip of wall). Landmark heights are documented and stay as they are.
+      const hillside = !b.minHeight && !b.part && !b.heightSource.startsWith('landmark:') ? grade.high + b.height * 0.6 : -Infinity;
+      const top = Math.max(ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5), hillside);
       const s = soup(poly.outer[0], poly.outer[1]);
       const bid = b.idx;
       if (skip.has(b.idx)) {
@@ -328,13 +331,15 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       // ---- plinth: the floor grid starts above the highest ground along the walls, so no window sits below grade ----
       const masonry = brickStyle || style === S.precast || style === S.garage;
       const clearance = masonry && wallH0 > 3.8 ? 0.63 : 0.19;
-      const plinth = Math.min(Math.floor(wallH0 * 10) / 10, Math.max(0, Math.ceil((grade.high - bottom + clearance) * 10) / 10));
+      // On a hillside the grade can rise several metres along the walls; capping the plinth keeps the floor grid on the
+      // downhill elevations, and the shader (aGround) and the sash pass below drop only the windows that would be buried.
+      const plinth = Math.min(Math.floor(wallH0 * 10) / 10, Math.max(0, Math.ceil((Math.min(grade.high - bottom, 0.9) + clearance) * 10) / 10));
       const parapet = !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
       if (parapet) stats.parapets++;
       const usable = Math.max(0, wallH0 - plinth);
       const floorTarget = ov?.floors ? Math.max(2.4, usable / ov.floors) : house ? 2.95 : style === S.trad ? 3.7 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : 4.0;
       const levelsOk = b.levels && usable / b.levels >= 2.6 && usable / b.levels <= 5.5;
-      const floors = ov?.floors ?? Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
+      const floors = ov?.floors ? Math.max(1, Math.min(ov.floors, Math.floor(usable / 2.9))) : Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
       const floorH = usable / floors;
       const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.3 : style === S.dorm ? 2.9 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
@@ -429,6 +434,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
               // A door on a tall downhill foundation can reach the second row.
               const u0 = (bay + 0.5) * bayW - sash.w / 2, u1 = u0 + sash.w;
               if (dr && dr.bay === bay && (row === 0 || vDoor + dr.h + 0.12 > y0)) continue;
+              if (Math.max(Gu(u0), Gu(u1)) > y0 - 0.2) continue;      // buried by the slope: plain wall
               aroundDoor(left, u0, y0, y1, cut, false);
               addSash(s, P, u0, u1, y0, y1, dorm, facing, tangent, rgb, stoneSill, bid, fac);
               stats.recessedWindows++;

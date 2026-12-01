@@ -169,9 +169,9 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   box(fieldGroup, 0x777a76, 64, .55, 10, 5, pressY + 2.65, pressZ);
   // West end wall (photo: black ribbed metal, huge red M with a yellow outline). Dimensions and placement are estimates.
   const wallX = west - 62, wallW = 2 * (width / 2 + 40) * .92;
-  box(fieldGroup, 0x2c2e33, 1.6, 34, wallW, wallX, baseline + 17, 0);
-  box(fieldGroup, 0x2c2e33, 1.6, 6, wallW * .72, wallX, baseline + 37, 0);
-  for (let k = 1; k < 8; k++) box(fieldGroup, 0x44474d, 2, .5, wallW, wallX + .1, baseline + k * 4.3, 0); // ribbed metal cladding
+  box(fieldGroup, 0x4c5057, 1.6, 34, wallW, wallX, baseline + 17, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 37, 0);
+  for (let k = 1; k < 8; k++) box(fieldGroup, 0x767b83, 2, .5, wallW, wallX + .1, baseline + k * 4.3, 0); // ribbed metal cladding
   const logo = (color: number, grow: number, dz: number) => {
     const t = 1.8 + grow, hgt = 15 + grow * 2, ym = baseline + 19;
     for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 7 + dz);

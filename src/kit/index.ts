@@ -169,11 +169,14 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
     if (detailed) {
       const spacing = positive(p.windowSpacing, front.length / positive(p.bays, Math.max(1, Math.round(front.length / 3.4))));
       if (edge.length >= 2.2) {
-        wall.add(windowWall({
+        const ww = windowWall({
           width: edge.length, height, floors, bays: Math.max(1, Math.round(edge.length / spacing)),
           windowSpacing: spacing, windowWidth: p.windowWidth, windowHeight: p.windowHeight,
           lintel: p.lintel, arched: p.arched, shutters: !!p.shutters, entry: edge === front, masonry: false, flatTrim: !high,
-        }, m));
+        }, m);
+        wall.add(ww);
+        // Windows that fall inside a raised stone base sit on its outset face instead of being hidden behind it.
+        if (p.base && p.base > .5 && convex) for (const c of ww.children) if (c.position.y < p.base + .05) c.position.z += .08;
       }
       wall.add(dentilCornice(edge.length, height, m, high));
       if (floors > 1) wall.add(beltCourse(edge.length, height / floors, m));
