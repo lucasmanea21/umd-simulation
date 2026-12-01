@@ -174,7 +174,7 @@
     "pediment": true,
     "oculus": true,
     "width": 10.5,
-    "height": 6.7,
+    "height": 9.2,
     "depth": 3,
     "stepRise": 1.6
    },
@@ -208,7 +208,7 @@
    "column order",
    "steeple proportions and all dimensions"
   ],
-  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained. Quality pass (2026-12-01): round-headed nave windows, steeple on a brick tower base with a slate spire (per the steeple photo); portico and steeple placed on the east end of the nave (front bearing). Window sizes and tower height are estimates.",
+  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained. Quality pass (2026-12-01): round-headed nave windows, steeple on a brick tower base with a slate spire (per the steeple photo); portico and steeple placed on the east end of the nave (front bearing). Window sizes and tower height are estimates. Portico raised to 9.2 m so it reaches toward the eave as in the front-view photo (estimate).",
   "confidence": "high"
  },
  {
@@ -734,7 +734,8 @@
     "width": 13,
     "height": 8.6,
     "depth": 3,
-    "stepRise": 1.1
+    "stepRise": 1.1,
+    "balustrade": true
    },
    "dormers": 2,
    "brickColor": "#b5533c",
@@ -744,13 +745,14 @@
    "3-storey red-orange brick with white trim and slate roof",
    "4 round columns two storeys high under a flat entablature (no pediment)",
    "2 gabled dormers on the visible face",
-   "6-8 step stair"
+   "6-8 step stair",
+   "UMD Stamp.JPG: four tall white columns carrying a flat entablature with the name and a balustrade (no pediment), broad stone steps, dormers on the slate roof, white cornice"
   ],
   "estimated": [
    "wing lengths follow the OSM footprint",
    "all dimensions"
   ],
-  "changed": "Flat entablature + Tuscan columns (was pediment), 2 dormers.",
+  "changed": "Flat entablature + Tuscan columns (was pediment), 2 dormers. Quality pass (2026-12-01): drawn by the generic building path on the whole outline (no flat filler walls) with a portico attachment and balustrade; no cupola (none visible in the photos).",
   "confidence": "medium"
  },
  {

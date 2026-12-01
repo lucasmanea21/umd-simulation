@@ -46,6 +46,7 @@ function facadePiece(piece: Piece, o: FacadeShaderOptions, bid = -1) {
   const source = piece.geometry;
   const geometry = (source.index ? source.toNonIndexed() : source.clone()).applyMatrix4(piece.matrixWorld);
   geometry.clearGroups();
+  const own = geometry.getAttribute('color'); // keep per-vertex colours (stadium seat stripes) and tint them by the material
   for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'uv'].includes(name)) geometry.deleteAttribute(name);
   if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
   const count = geometry.getAttribute('position').count;
@@ -56,7 +57,10 @@ function facadePiece(piece: Piece, o: FacadeShaderOptions, bid = -1) {
   else if (material.name.startsWith('sash:')) color.copy(sash);
   else if (isSlate(material)) color.copy(slate);
   const colors = new Float32Array(count * 3);
-  for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+  for (let i = 0; i < colors.length; i += 3) {
+    color.toArray(colors, i);
+    if (own && own.count === count) { const k = i / 3; colors[i] *= own.getX(k); colors[i + 1] *= own.getY(k); colors[i + 2] *= own.getZ(k); }
+  }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const style = isBrick(material) ? 8 : isSlate(material) ? 6 : 9;
   if (style === 9) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.10), 2));

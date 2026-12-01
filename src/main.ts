@@ -84,7 +84,7 @@ async function main() {
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
-  const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
+  const lm = createLandmarks(world, hf, quality, wallMat); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, wallMat, bld.crowns); scene.add(lm.root);

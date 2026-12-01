@@ -52,10 +52,10 @@ function harmonised(world: World, kit: number[], skip: Set<number>, landmarkOf: 
   return out;
 }
 
-export function createLandmarks(world: World, hf: Heightfield, quality: Quality) {
+export function createLandmarks(world: World, hf: Heightfield, quality: Quality, wallMaterial?: THREE.Material) {
   const match: MatchResult = matchLandmarks(world);
   const heightOverrides = applyLandmarkHeights(match);
-  const venues = buildVenues(world, hf, match.matches);
+  const venues = buildVenues(world, hf, match.matches, wallMaterial && { material: wallMaterial, ground: (x, z) => hf.heightAt(x, z) });
   const photo = photoIndex(world, match.matches);
   const kitIdx = new Set<number>();
   for (const m of match.matches) if (facadeKind(m, photo)) kitIdx.add(m.building!.idx);
@@ -78,10 +78,10 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
     if (p.portico) {
       const pe = frontEdge(b, 0, 0);
       const width = p.portico.width ?? 12;
-      extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, stepRise: p.portico.stepRise ?? 0.8 });
+      extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, stepRise: p.portico.stepRise ?? 0.8, balustrade: !!(p.portico as { balustrade?: boolean }).balustrade });
       if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 2]);
     }
-    extras.push({ type: 'cupola', options: p.cupola || { type: 'octagonal', roof: 'bell', finish: 'white', width: 3.6, weathervane: true } });
+    if (p.cupola) extras.push({ type: 'cupola', options: p.cupola });
     facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
     genericExtras.push({ idx: b.idx, id: m.landmark.id, extras });
   }

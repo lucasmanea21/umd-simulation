@@ -243,7 +243,7 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
     return new Vector2(offset.dot(axis), offset.dot(cross));
   });
   const span = Math.max(...roofRing.map(point => point.y)) - Math.min(...roofRing.map(point => point.y));
-  const rise = positive(p.roofRise, Math.min(5, span * .23));
+  const rise = positive(p.roofRise, Math.min(6.5, span * .34));
   const type = convex ? (p.roofType ?? 'hip') : 'flat';
   const cover = roof(roofRing, { type, rise, dormers: high ? p.dormers : 0 }, m);
   cover.position.set(center.x, height, center.y);

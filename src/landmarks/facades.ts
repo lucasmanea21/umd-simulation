@@ -160,7 +160,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
     let eave = 0, fallback = false;
     wings.forEach(w => {
       const span = Math.min(...[0, 1].map((k) => { let a = Infinity, z = -Infinity; for (let i = 0; i < w.ring.length; i += 2) { a = Math.min(a, w.ring[i + k]); z = Math.max(z, w.ring[i + k]); } return z - a; }));
-      const rise = Math.min(5, span * 0.23);
+      const rise = Math.min(6.5, span * 0.34); // about 34 degrees: a slate roof that reads from the ground
       // OSM `height` includes the roof; `levels`/inferred heights describe the walls. Named presets carry their own documented eave height.
       const totalTagged = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
       const photoFloors = pe?.params?.floors && !pe.params.height && !totalTagged ? pe.params.floors * (hints.floorHeight ?? 3.6) : undefined;
@@ -168,7 +168,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       const h = Math.max(4, wall);
       const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= (hints.arched ? 12 : 4.6) ? hints.floors : Math.max(1, Math.round(h / 3.5)); // arched: one tall storey (a chapel nave)
       const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
-      if ((kind === 'generic-academic' && !pe) || (kind === 'photo-only' && params.frontBearing === undefined)) params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
+      if ((kind === 'generic-academic' && !pe) || (kind === 'photo-only' && params.frontBearing === undefined)) params.frontBearing = bearingTo(w.cx, w.cz, Math.max(-244, Math.min(216, w.cx)), 0); // face the Mall axis (z = 0 between McKeldin and Main Admin)
       if (w !== entranceWing) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
       const ring: THREE.Vector2[] = [];
       for (let i = 0; i < w.ring.length; i += 2) ring.push(new THREE.Vector2(w.ring[i], w.ring[i + 1]));

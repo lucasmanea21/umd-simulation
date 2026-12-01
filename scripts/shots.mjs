@@ -84,6 +84,12 @@ const VIEWS = [
   // high fly views
   { name: 'fly-mall-overview', fly: 110, pos: [380, 60], look: [-200, 0], pitch: -0.32 },
   { name: 'fly-north-campus', fly: 160, pos: [-100, -150], look: [-500, -750], pitch: -0.35 },
+  // landmark checks (Workstream A, added 2026-12-01)
+  { name: 'fly-low-mall-south-ring', fly: 35, pos: [60, 20], look: [100, 110], pitch: -0.28 },
+  { name: 'close-chapel-front', pos: [190, 194], look: [150, 194] },
+  { name: 'close-stamp-portico', pos: [-205, -165], look: [-205, -215] },
+  { name: 'close-xfinity-entrance', pos: [-48, -1072], look: [0, -1072] },
+  { name: 'fly-secu-stadium', fly: 70, pos: [-480, -420], look: [-700, -560], pitch: -0.3 },
   // phone (390x844 @3x, mobile defaults)
   { name: 'phone-mall-west', phone: true, pos: [0, 0], look: [-244, 0] },
   { name: 'phone-stamp', phone: true, at: 'stamp-student-union' },
