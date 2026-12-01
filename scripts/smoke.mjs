@@ -97,6 +97,36 @@ try {
   });
   console.log('  inspect panel for an inferred building:', JSON.stringify(panel.text.slice(0, 200)));
   check('panel labels inferred height + OSM link', /inferred/i.test(panel.text) && /openstreetmap\.org\/(way|relation)\/\d+/.test(panel.link ?? ''), panel.link);
+  // slice 6: street furniture / detail
+  const dx = await page.evaluate(() => {
+    const d = window.__umdDebug, x = window.__umd.extra(), s = x.detail;
+    const P = d.player; P.pos.set(0, 40, 0);
+    // pick a mapped lamp and a scatter lamp from the item lists via raycast straight at them
+    const out = { counts: s.counts, brick: x.brickPaths, meshes: s.meshes, chunks: s.chunks, mergedTris: s.mergedTris, picks: {} };
+    const items = [];
+    d.detail.root.traverse((o) => { if (o.userData.items) items.push(...o.userData.items); });
+    const find = (f) => items.find(f);
+    const osmLamp = find((i) => i.kind === 'lamp' && i.prov === 'osm'), scat = find((i) => i.kind === 'lamp' && i.prov === 'inferred:scatter');
+    const show = (it) => { d.ui.showDetail(it, 5); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Provenance')); return { text: el?.innerText ?? '', link: el?.querySelector('a')?.href }; };
+    if (osmLamp) out.picks.osm = show(osmLamp);
+    if (scat) out.picks.scatter = show(scat);
+    return out;
+  });
+  const need = { lamp: 200, bench: 250, bin: 30, bikeRack: 150, flagpole: 10, entrance: 600, crossing: 200, fence: 80, wall: 100, hedge: 5, pitchMarkings: 20, parkingLots: 15, lampScatter: 20 };
+  const lowCounts = Object.entries(need).filter(([k, n]) => (dx.counts[k] ?? 0) < n).map(([k, n]) => `${k} ${dx.counts[k] ?? 0}<${n}`);
+  console.log('  detail counts:', JSON.stringify(dx.counts), 'brickPaths', dx.brick);
+  check('detail counts present for every type', lowCounts.length === 0, lowCounts.join(', '));
+  check('brick-coloured Mall paths', dx.brick >= 5, String(dx.brick));
+  check('detail inspect: OSM lamp shows OSM id link', /node\/\d+/.test(dx.picks.osm?.text ?? '') && /openstreetmap\.org\/node\/\d+/.test(dx.picks.osm?.link ?? ''), dx.picks.osm?.text?.slice(0, 80));
+  check('detail inspect: scatter lamp labelled inferred, no OSM id', /inferred:scatter/.test(dx.picks.scatter?.text ?? '') && /none/.test(dx.picks.scatter?.text ?? ''), dx.picks.scatter?.text?.slice(0, 80));
+  const rayHit = await page.evaluate(() => {
+    const d = window.__umdDebug, items = [];
+    d.detail.root.traverse((o) => { if (o.userData.items) items.push(...o.userData.items.filter((i) => i.kind === 'bench')); });
+    const b = items[0], cam = d.camera, y = d.hf.heightAt(b.x, b.z) + 0.4;
+    cam.position.set(b.x + 3, y + 1.2, b.z + 3); cam.lookAt(b.x, y, b.z); cam.updateMatrixWorld(); d.detail.update(cam);
+    const hit = d.pickDetail(); return hit ? { kind: hit.kind, id: hit.id } : null;
+  });
+  check('detail raycast hits a bench', rayHit?.kind === 'bench', JSON.stringify(rayHit));
   check('zero console errors', errors.length === 0, errors.join(' | '));
 } finally { await browser.close(); await new Promise((r) => server.httpServer.close(r)); }
 process.exit(ok ? 0 : 1);

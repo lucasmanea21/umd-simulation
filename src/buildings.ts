@@ -146,7 +146,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const m = new THREE.Mesh(g, material); m.matrixAutoUpdate = false; m.userData.isBuilding = true;
     meshes.push(m);
   }
-  return { meshes, colliders, geom, rendered, inferred, tris };
+  // Chunks entirely beyond the fog end are fully fogged, so skipping them is visually lossless and saves draw calls.
+  const boxes = meshes.map((m) => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox!; });
+  function update(camera: THREE.Camera, fogFar: number) {
+    const p = camera.position, r2 = (fogFar + 2) ** 2;
+    meshes.forEach((m, i) => { const b = boxes[i], dx = Math.max(b.min.x - p.x, p.x - b.max.x, 0), dz = Math.max(b.min.z - p.z, p.z - b.max.z, 0); m.visible = dx * dx + dz * dz <= r2; });
+  }
+  return { meshes, colliders, geom, rendered, inferred, tris, update };
 }
 
 /** 2D collision grid over building footprints. */

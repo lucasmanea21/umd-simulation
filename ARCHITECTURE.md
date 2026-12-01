@@ -71,3 +71,8 @@ the selection outline and the `bid` picking id keep working. `finish(geom)` then
 props and venue meshes. Concave footprints are split into up to six rectangular wings (greedy maximal rectangles in the footprint's oriented frame); convex rings of ≤ 14 vertices are used as is.
 Only the largest wing gets the portico/cupola/dormers/chimneys. Eave height: the landmark's own hint, the McKeldin preset, `height − roof rise` when the height is a total (`osm:height`, `landmark:`), or the height itself for levels/inferred values.
 Generic-academic buildings (an explicit id list) use the kit's academic preset facing the Mall; the panel marks the style as an estimate.
+
+## Street furniture and detail (`src/detail/`)
+`pipeline/fetch.mjs` queries `detailNodes`/`detailWays`; `build.mjs` writes `world.detail` (points `[id,x,z,isWay,tags?]` in decimetres, `entrances [id,x,z,angleDeg,kind,buildingId]` snapped to building outlines, `crossings`, `lines` for fence/wall/hedge/retaining wall) and adds `sport/surface/parking/cap/lei` to areas.
+`src/detail/index.ts` builds, per perf tile, two static merged meshes (far group: lamps, flagpoles, artworks, fountains, fences, pitch lines; mid group: benches, bins, racks, picnic tables, bollards, door markers, zebra crossings, stall stripes). Every triangle carries a `fid` that indexes a `DetailItem` (kind, OSM id/tags, provenance `osm | inferred:layout | inferred:scatter`, notes) used for picking (`detail.raycast`) and the inspect panel (`UI.showDetail`).
+`layout.ts` holds the oriented-box fit, sport markings, track lanes, stall stripes and the nearest-path lookup used for orientation. Distance culling uses `quality.overlays` (far 1.0×, mid 0.6×). `buildings.ts` also hides building chunks beyond the fog end.

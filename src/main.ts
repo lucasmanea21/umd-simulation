@@ -109,7 +109,7 @@ async function main() {
     camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera);
     const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
     const dh = detail.raycast(ray);
-    if (dh && (!h || dh.distance < h.distance)) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
+    if (dh && (!h || (dh.distance < h.distance && dh.item.kind !== 'entrance'))) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
     if (!h) { outline.visible = false; ui.showInspect(null); return null; }
     const r = lm.resolve(h);
     if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
@@ -126,6 +126,7 @@ async function main() {
     lm.update(camera);
     trees.update(camera.position);
     detail.update(camera);
+    bld.update(camera, quality.fog[1]);
     updateShadows?.(camera.position);
     renderer.info.reset();
     renderer.render(scene, camera);
@@ -162,7 +163,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail };
+  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

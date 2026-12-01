@@ -203,3 +203,12 @@ Facade placements and architectural estimates reuse the landmark records and OSM
 credited above. The southwest sun angle and sky palette are art direction for a plausible
 College Park afternoon. They represent no observation, timestamp, or surveyed conditions.
 No external assets or datasets were added.
+
+## Street furniture and campus detail (slice 6)
+
+OpenStreetMap via Overpass (ODbL 1.0, © OpenStreetMap contributors), same mirrors/caching as the rest of the pipeline, queries `detailNodes` and `detailWays` in `pipeline/fetch.mjs`:
+`highway=street_lamp|crossing` nodes, `amenity=bench|waste_basket|bicycle_parking|fountain` nodes/ways, `tourism=artwork`, `man_made=flagpole`, `leisure=picnic_table`, `barrier=bollard|gate` nodes,
+`barrier=fence|wall|hedge|retaining_wall` lines, `entrance=*` nodes (kept only when within 1.2 m of a building outline), `footway=crossing` ways. Pitch/track sport tags and parking `parking`/`surface`/`capacity` tags are read from the already-fetched `leisure` and `parking` queries.
+Fetched 2026-12-01 (see `data/world/meta.json` `osmFetched`). Furniture models, door panels, zebra stripes, sport-line layouts, stall striping and the Mall lamp scatter are procedural project code; no external assets.
+Provenance tags: `osm` (mapped feature), `inferred:layout` (sport lines / stall stripes generated from an OSM outline and tags, not surveyed), `inferred:scatter` (synthetic lamps along McKeldin Mall paths, not surveyed).
+Default barrier heights (fence 1.5 m, wall 0.9 m, retaining wall 1.0 m, hedge 1.1 m) are inferred unless the OSM `height` tag exists. Brick path colour is an art-direction choice keyed on `surface=paving_stones|bricks|sett|pavers` or proximity (14 m) to the McKeldin Mall lawn polygon (OSM way 27643847).

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T05:28:19.779Z",
+  "date": "2026-12-01T07:16:43.188Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -15,11 +15,12 @@
     "qualityTiers": true,
     "rendersSomething": true,
     "spawnDrawCalls": true,
+    "mediumSpawnDrawCalls": true,
     "zeroConsoleErrors": true
   },
   "metrics": {
     "low": {
-      "loadMs": 1890,
+      "loadMs": 3694,
       "extra": {
         "quality": "low",
         "buildings": 2054,
@@ -31,11 +32,58 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 367593,
-        "worldBytesUncompressed": 1757175,
+        "worldBytes": 406747,
+        "worldBytesUncompressed": 1905808,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 54830,
+        "buildingTris": 53897,
+        "detail": {
+          "counts": {
+            "lamp": 262,
+            "bench": 306,
+            "bin": 38,
+            "bikeRack": 236,
+            "flagpole": 14,
+            "artwork": 16,
+            "fountain": 7,
+            "lampScatter": 57,
+            "fence": 122,
+            "retaining_wall": 55,
+            "wall": 179,
+            "hedge": 11,
+            "fenceMetres": 18364,
+            "entrance": 798,
+            "crossing": 393,
+            "parkingLots": 110,
+            "pitchMarkings": 44,
+            "parkingStallLines": 12232,
+            "scatterLamps": 57,
+            "instances": 936
+          },
+          "meshes": 155,
+          "visibleMeshes": 0,
+          "chunks": 88,
+          "mergedTris": 151054,
+          "parkingLots": 110,
+          "pitchesMarked": 44,
+          "templateTris": 403
+        },
+        "brickPaths": 135,
+        "landmarks": {
+          "total": 32,
+          "matchedLandmarks": 32,
+          "osmId": 32,
+          "wikidata": 0,
+          "name": 1,
+          "buildings": 37,
+          "areas": 4,
+          "points": 2
+        },
+        "landmarkHeightOverrides": 7,
+        "kitFacades": 10,
+        "kitWings": 25,
+        "venues": 2,
+        "props": 2,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -50,10 +98,10 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 43.7,
-          "drawCalls": 38,
-          "triangles": 45190,
-          "geometries": 37,
+          "fps": 22,
+          "drawCalls": 41,
+          "triangles": 59673,
+          "geometries": 40,
           "textures": 1
         },
         "stamp": {
@@ -63,10 +111,10 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 37.7,
+          "fps": 26.7,
           "drawCalls": 33,
-          "triangles": 25456,
-          "geometries": 50,
+          "triangles": 27865,
+          "geometries": 57,
           "textures": 1
         },
         "stadium": {
@@ -76,16 +124,16 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 40.7,
-          "drawCalls": 29,
-          "triangles": 29149,
-          "geometries": 70,
+          "fps": 26.3,
+          "drawCalls": 32,
+          "triangles": 34619,
+          "geometries": 81,
           "textures": 1
         }
       }
     },
     "med": {
-      "loadMs": 1360,
+      "loadMs": 2313,
       "extra": {
         "quality": "med",
         "buildings": 2054,
@@ -97,11 +145,60 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 367593,
-        "worldBytesUncompressed": 1757175,
+        "worldBytes": 406747,
+        "worldBytesUncompressed": 1905808,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 54830,
+        "buildingTris": 53897,
+        "detail": {
+          "counts": {
+            "lamp": 262,
+            "bench": 306,
+            "bin": 38,
+            "bikeRack": 236,
+            "flagpole": 14,
+            "artwork": 16,
+            "fountain": 7,
+            "picnic": 68,
+            "bollard": 180,
+            "lampScatter": 75,
+            "fence": 122,
+            "retaining_wall": 55,
+            "wall": 179,
+            "hedge": 11,
+            "fenceMetres": 18364,
+            "entrance": 798,
+            "crossing": 393,
+            "parkingLots": 110,
+            "pitchMarkings": 44,
+            "parkingStallLines": 12232,
+            "scatterLamps": 75,
+            "instances": 1202
+          },
+          "meshes": 156,
+          "visibleMeshes": 0,
+          "chunks": 88,
+          "mergedTris": 158378,
+          "parkingLots": 110,
+          "pitchesMarked": 44,
+          "templateTris": 403
+        },
+        "brickPaths": 135,
+        "landmarks": {
+          "total": 32,
+          "matchedLandmarks": 32,
+          "osmId": 32,
+          "wikidata": 0,
+          "name": 1,
+          "buildings": 37,
+          "areas": 4,
+          "points": 2
+        },
+        "landmarkHeightOverrides": 7,
+        "kitFacades": 10,
+        "kitWings": 25,
+        "venues": 2,
+        "props": 2,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -116,10 +213,10 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 17.7,
-          "drawCalls": 65,
-          "triangles": 50770,
-          "geometries": 60,
+          "fps": 10.7,
+          "drawCalls": 69,
+          "triangles": 69081,
+          "geometries": 64,
           "textures": 1
         },
         "stamp": {
@@ -129,10 +226,10 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 17.7,
+          "fps": 11.3,
           "drawCalls": 59,
-          "triangles": 57093,
-          "geometries": 79,
+          "triangles": 59507,
+          "geometries": 88,
           "textures": 1
         },
         "stadium": {
@@ -142,16 +239,16 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 20,
-          "drawCalls": 60,
-          "triangles": 45099,
-          "geometries": 100,
+          "fps": 15.3,
+          "drawCalls": 62,
+          "triangles": 51358,
+          "geometries": 110,
           "textures": 1
         }
       }
     },
     "high": {
-      "loadMs": 1449,
+      "loadMs": 2734,
       "extra": {
         "quality": "high",
         "buildings": 2054,
@@ -163,11 +260,60 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 367593,
-        "worldBytesUncompressed": 1757175,
+        "worldBytes": 406747,
+        "worldBytesUncompressed": 1905808,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 54830,
+        "buildingTris": 53897,
+        "detail": {
+          "counts": {
+            "lamp": 262,
+            "bench": 306,
+            "bin": 38,
+            "bikeRack": 236,
+            "flagpole": 14,
+            "artwork": 16,
+            "fountain": 7,
+            "picnic": 68,
+            "bollard": 180,
+            "lampScatter": 75,
+            "fence": 122,
+            "retaining_wall": 55,
+            "wall": 179,
+            "hedge": 11,
+            "fenceMetres": 18364,
+            "entrance": 798,
+            "crossing": 393,
+            "parkingLots": 110,
+            "pitchMarkings": 44,
+            "parkingStallLines": 12232,
+            "scatterLamps": 75,
+            "instances": 1202
+          },
+          "meshes": 156,
+          "visibleMeshes": 0,
+          "chunks": 88,
+          "mergedTris": 158378,
+          "parkingLots": 110,
+          "pitchesMarked": 44,
+          "templateTris": 403
+        },
+        "brickPaths": 135,
+        "landmarks": {
+          "total": 32,
+          "matchedLandmarks": 32,
+          "osmId": 32,
+          "wikidata": 0,
+          "name": 1,
+          "buildings": 37,
+          "areas": 4,
+          "points": 2
+        },
+        "landmarkHeightOverrides": 7,
+        "kitFacades": 10,
+        "kitWings": 25,
+        "venues": 2,
+        "props": 2,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -182,11 +328,11 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 11,
-          "drawCalls": 119,
-          "triangles": 104100,
-          "geometries": 91,
-          "textures": 2
+          "fps": 6,
+          "drawCalls": 140,
+          "triangles": 146917,
+          "geometries": 111,
+          "textures": 5
         },
         "stamp": {
           "position": {
@@ -195,11 +341,11 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 11.3,
-          "drawCalls": 110,
-          "triangles": 90084,
-          "geometries": 102,
-          "textures": 2
+          "fps": 6.7,
+          "drawCalls": 117,
+          "triangles": 100769,
+          "geometries": 134,
+          "textures": 5
         },
         "stadium": {
           "position": {
@@ -208,11 +354,11 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 10,
-          "drawCalls": 95,
-          "triangles": 100152,
-          "geometries": 123,
-          "textures": 2
+          "fps": 6,
+          "drawCalls": 108,
+          "triangles": 112304,
+          "geometries": 163,
+          "textures": 5
         }
       }
     }

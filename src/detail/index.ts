@@ -40,7 +40,6 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     return c;
   };
   const low = quality.name === 'low';
-  const standard = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const flatMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
@@ -51,6 +50,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
 
   // ---- instanced furniture: collect per (chunk, model) ----
   type Inst = { x: number; z: number; yaw: number; item: DetailItem };
+  const up = new THREE.Vector3(0, 1, 0);
   const inst = new Map<string, Inst[]>(); // `${chunkKey}|${model}`
   const FAR = new Set(['lamp', 'flagpole', 'artwork', 'fountain']);
   const addInst = (model: string, x: number, z: number, yaw: number, item: DetailItem) => {
@@ -115,23 +115,11 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     }
   }
 
-  // ---- build instanced meshes ----
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), pv = new THREE.Vector3();
-  let instanced = 0;
-  for (const [key, list] of inst) {
-    const [ck, model] = key.split('|');
-    const c = chunks.get(Number(ck))!;
-    const mesh = new THREE.InstancedMesh(MODELS[model], standard, list.length);
-    list.forEach((it, i) => { q.setFromAxisAngle(up, it.yaw); pv.set(it.x, hf.heightAt(it.x, it.z), it.z); mesh.setMatrixAt(i, m4.compose(pv, q, one)); });
-    mesh.instanceMatrix.needsUpdate = true; mesh.frustumCulled = false; mesh.name = 'detail:' + model;
-    mesh.userData.items = list.map((l) => l.item);
-    (FAR.has(model) ? c.far : c.mid).push(mesh); instanced += list.length;
-  }
-
   // ---- merged meshes (one per chunk and group) ----
   type Merge = { soup: Soup; items: DetailItem[] };
   const merges = new Map<string, Merge>();
-  const soupFor = (x: number, z: number, group: 'fence' | 'marks' | 'mid') => {
+  const soupFor = (x: number, z: number, g: 'fence' | 'marks' | 'mid' | 'far') => { const group = g === 'mid' ? 'mid' : 'far'; return soupForGroup(x, z, group); };
+  const soupForGroup = (x: number, z: number, group: 'far' | 'mid') => {
     chunkAt(x, z); const k = `${tiles.key(tiles.colAt(x), tiles.rowAt(z))}|${group}`;
     return merges.get(k) ?? merges.set(k, { soup: new Soup(), items: [] }).get(k)!;
   };
@@ -150,6 +138,23 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     }
   };
   const WHITE = rgb(0xeeeeea);
+
+  // furniture: template geometry transformed into the chunk's merged mesh (one draw call per chunk and range group, not per type)
+  const mq = new THREE.Quaternion(), mv = new THREE.Vector3(), mm = new THREE.Matrix4(), ones = new THREE.Vector3(1, 1, 1);
+  let placed = 0;
+  for (const [key, list] of inst) {
+    const model = key.split('|')[1], g = MODELS[model], P = g.attributes.position, C = g.attributes.color;
+    for (const it of list) {
+      const m = soupFor(it.x, it.z, FAR.has(model) ? 'far' : 'mid'), fid = m.items.push(it.item) - 1;
+      mm.compose(mv.set(it.x, hf.heightAt(it.x, it.z), it.z), mq.setFromAxisAngle(up, it.yaw), ones);
+      for (let i = 0; i < P.count; i += 3) {
+        const v = [0, 1, 2].map((k) => { mv.fromBufferAttribute(P, i + k).applyMatrix4(mm); return [mv.x, mv.y, mv.z]; });
+        m.soup.tri(v[0], v[1], v[2], [C.getX(i), C.getY(i), C.getZ(i)], fid);
+      }
+      placed++;
+    }
+  }
+  const instanced = placed;
 
   // fences / hedges / walls
   let fenceM = 0;
@@ -234,14 +239,14 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   let mergedTris = 0;
   for (const [key, mg] of merges) {
     const [ck, group] = key.split('|'); if (!mg.soup.tris) continue;
-    const mesh = new THREE.Mesh(mg.soup.build(), group === 'fence' ? standard : flatMat);
-    mesh.userData.items = mg.items; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.name = 'detail:merged-' + group;
+    const mesh = new THREE.Mesh(mg.soup.build(), flatMat);
+    mesh.userData.items = mg.items; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.name = 'detail:' + group;
     mergedTris += mg.soup.tris;
-    chunks.get(Number(ck))![group === 'mid' ? 'mid' : 'far'].push(mesh);
+    chunks.get(Number(ck))![group as 'far' | 'mid'].push(mesh);
   }
   chunks.forEach((c) => c.far.length && c.far.forEach((o) => root.add(o)));
   chunks.forEach((c) => { c.mid.forEach((o) => root.add(o)); c.near.forEach((o) => root.add(o)); });
-  root.traverse((o) => { o.visible = false; });
+  root.traverse((o) => { if (o !== root) o.visible = false; });
 
   // ---- culling ----
   const R = quality.overlays, ranges = { far: R * 1.0, mid: R * 0.6, near: R * 0.4 };
