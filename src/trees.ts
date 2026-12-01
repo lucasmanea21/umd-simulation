@@ -113,12 +113,17 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     chunks.push({ mesh: im, bounds, kind });
     instances += list.length;
   }
-  function update(position: THREE.Vector3) {
+  const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
+  function update(camera: THREE.PerspectiveCamera) {
+    const position = camera.position;
+    frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const chunk of chunks) {
       const { mesh, bounds, kind } = chunk;
       const d2 = distanceToChunkSquared(bounds, position);
       const near = chunk.near = withinDistance(d2, quality.nearTrees, chunk.near);
-      mesh.visible = chunk.within = withinDistance(d2, quality.trees, chunk.within);
+      chunk.within = withinDistance(d2, quality.trees, chunk.within);
+      // Off-camera near trees can still cast into the view on high.
+      mesh.visible = chunk.within && ((quality.shadows && near) || frustum.intersectsBox(bounds));
       mesh.geometry = near ? geoms[kind] : farGeoms[kind];
       mesh.castShadow = quality.shadows && near;
     }

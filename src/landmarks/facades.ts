@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { georgianPieces, type FacadeParams } from '../kit';
 import { batchFacade, facadeInstances } from '../kit/batches';
+import { prism } from '../kit/bespoke';
 import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
 import { facadePresets } from '../kit/presets';
 import type { Poly } from '../world';
@@ -161,6 +162,12 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       fallback ||= Boolean(highWing.userData.kitFallback);
       eave = Math.max(eave, h);
     });
+    if (l.id === 'stamp-student-union') {
+      // The rectangular roof fit leaves portions of the mapped ground-level wings exposed.
+      for (const pieces of [highWings, midWings]) {
+        prism(pieces, poly, g.baseY, g.baseY + eave * .58, 0x984d3b);
+      }
+    }
     const bounds = new THREE.Box3().setFromObject(highWings);
     const highTris = triangles(highWings), midTris = triangles(midWings);
     const high = new THREE.Group();

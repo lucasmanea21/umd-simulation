@@ -117,10 +117,11 @@ async function main() {
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
   const renderFrame = () => {
+    camera.updateMatrixWorld();
     sky.position.copy(camera.position);
     updateGround(camera);
     lm.update(camera);
-    trees.update(camera.position);
+    trees.update(camera);
     updateShadows?.(camera.position);
     renderer.info.reset();
     renderer.render(scene, camera);

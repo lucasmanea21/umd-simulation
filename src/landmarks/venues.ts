@@ -183,6 +183,9 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   }
   const pressZ = width / 2 + 66, pressY = baseline + 30;
   box(fieldGroup, 0xc4b9a6, 62, 5, 9, 5, pressY, pressZ);
+  for (const x of [-21, -4, 14, 31]) {
+    box(fieldGroup, 0xa39e92, 1.65, 5, 5, x, pressY - 5, pressZ);
+  }
   const face = new THREE.Group();
   face.position.set(5, pressY - 1.8, pressZ - 4.5);
   face.rotation.y = Math.PI;
@@ -215,6 +218,7 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
         case 'secu-stadium': stadium(group, field!, hf, detail); break;
       }
       const batch = batchFacade(group, false);
+      batch.name = `landmark:${id}:${b.id}:${detail}`;
       batch.userData.bid = b.idx;
       return batch;
     };

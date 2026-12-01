@@ -38,3 +38,7 @@ The builder batches solid pieces by material and instances the sash planes. Disp
 4. Use building metadata and per-field sources in the inspect panel. Treat preset massing, target colors and many architectural dimensions as estimates. McKeldin's modeled cupola is a design approximation. The site's footprint and attached wings can require separate convex sections for detailed facades.
 
 The headless check runs with `node docs/kit/check-presets.mjs`. It builds both LODs for each preset and checks geometry, estimated draw calls and bounds without a WebGL context. Run `node data/landmarks/validate.mjs` for the dataset.
+
+## Bespoke pieces
+
+`bespoke.ts` provides curtain walls for straight or faceted edges, a segmented barrel roof, and stepped stadium strips. Each accepts near or far detail. The landmark integration combines each model's pieces into a single vertex-colour batch per LOD using `batchFacade`. Distances follow the selected quality tier.

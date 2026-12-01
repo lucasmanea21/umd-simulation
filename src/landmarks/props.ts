@@ -94,7 +94,7 @@ export function buildProps(hf: Heightfield, matches: LandmarkMatch[], quality: Q
       ({ x, z } = m.point);
       group = testudo(quality.name !== 'low');
       group.position.set(x, hf.heightAt(x, z), z);
-      label = 'Testudo statue: stylised terrapin. All model dimensions are estimates.';
+      label = 'Testudo statue: stylised placeholder for the bronze terrapin. All model dimensions are estimates.';
     } else if (m.landmark.id === 'odk-fountain' && m.area?.poly.outer.length === 8) {
       ({ group, x, z } = fountain(m.area.poly.outer, hf, quality.name !== 'low'));
       label = 'Five-tier fountain along the OSM water outline. Rim, tier spacing and spillway dimensions are estimates.';

@@ -223,10 +223,18 @@ export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
   const height = o.height ?? width * (o.type === 'steeple' ? 2.6 : 1.35);
   const sides = o.type === 'octagonal' ? 8 : 4;
   const radius = width / (2 * Math.cos(Math.PI / sides));
-  const drum = height * (o.type === 'steeple' ? .45 : .57);
+  const steeple = o.type === 'steeple';
+  const drum = height * (steeple ? .53 : .57);
+  const belfryScale = steeple ? .80 : 1;
   const trimCap = round(group, m.trim, radius * 1.08, radius * 1.08, drum * .15, 0, drum * .075, 0, sides);
-  const body = round(group, m.trim, radius, radius, drum, 0, drum / 2, 0, sides);
-  const upper = round(group, m.trim, radius * 1.07, radius * 1.07, drum * .13, 0, drum * .96, 0, sides);
+  const lower = steeple ? drum * .26 : 0;
+  const body = round(group, m.trim, radius * belfryScale, radius * belfryScale, drum - lower, 0, (drum + lower) / 2, 0, sides);
+  if (steeple) {
+    box(group, m.trim, width, lower, width, 0, lower / 2, 0);
+    box(group, m.stone, width * 1.06, drum * .048, width * 1.06, 0, lower, 0);
+    box(group, m.trim, width * .85, drum * .045, width * .85, 0, drum * .66, 0);
+  }
+  const upper = round(group, m.trim, radius * belfryScale * 1.07, radius * belfryScale * 1.07, drum * .13, 0, drum * .96, 0, sides);
   if (sides === 4) {
     for (const mesh of [trimCap, body, upper]) mesh.rotation.y = Math.PI / 4;
   }
@@ -234,20 +242,26 @@ export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
   const profile = roof === 'spire' ? [[1.05, 0], [.82, .07], [.04, 1]]
     : roof === 'dome' ? [[1.06, 0], [1.0, .28], [.84, .56], [.59, .79], [.27, .96], [.04, 1]]
     : [[1.08, 0], [.87, .22], [.68, .42], [.53, .72], [.27, .91], [.04, 1]];
-  const cap = piece(group, new LatheGeometry(profile.map(([r, y]) => new Vector2(r * radius, y * (height - drum))), roof === 'spire' ? sides : 16), o.finish === 'white' ? m.trim : m.copper, 0, drum, 0);
+  const cap = piece(group, new LatheGeometry(profile.map(([r, y]) => new Vector2(r * radius * belfryScale, y * (height - drum))), roof === 'spire' ? sides : 16), o.finish === 'white' ? m.trim : m.copper, 0, drum, 0);
   if (roof === 'spire' && sides === 4) cap.rotation.y = Math.PI / 4;
   for (let i = 0; i < sides; i++) {
     const face = new Group();
     face.rotation.y = (i + (sides === 4 ? 0 : .5)) * 2 * Math.PI / sides;
     const x = width * (sides === 4 ? .32 : .18);
-    const y = drum * .28;
-    const z = width / 2 + .012;
-    box(face, m.glass, x, drum * .36, .035, 0, y + drum * .13, z);
-    piece(face, new CircleGeometry(x / 2, 12, 0, Math.PI), m.glass, 0, y + drum * .31, z + .020);
-    for (let slat = 0; slat < 5; slat++) box(face, m.trim, x, drum * .018, .045, 0, y + drum * .04 + slat * drum * .055, z + .014);
+    const y = drum * .41;
+    const opening = drum * (steeple ? .24 : .36);
+    const z = width * belfryScale / 2 + .012;
+    box(face, m.glass, x, opening, .035, 0, y, z);
+    piece(face, new CircleGeometry(x / 2, 12, 0, Math.PI), m.glass, 0, y + opening / 2, z + .020);
+    for (let slat = 0; slat < 5; slat++) box(face, m.trim, x, drum * .018, .045, 0, y + (slat - 2) * opening / 6, z + .014);
+    if (steeple) {
+      for (const sign of [-1, 1]) {
+        box(face, m.trim, width * .09, drum * .33, .09, sign * width * .32, drum * .44, z);
+      }
+    }
     if (o.clock && sides === 4) {
       const r = width * .14;
-      const dialY = drum * .78;
+      const dialY = drum * (steeple ? .80 : .78);
       piece(face, new CircleGeometry(r * 1.11, 20), m.stone, 0, dialY, z + .013);
       piece(face, new CircleGeometry(r, 20), m.trim, 0, dialY, z + .019);
       for (const angle of [Math.PI / 4, -Math.PI * .62]) {

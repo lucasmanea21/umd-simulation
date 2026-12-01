@@ -13,7 +13,7 @@ export interface ModelInfo { kind: 'kit-landmark-hints' | 'kit-generic-academic'
 export interface LandmarkInfo { match: LandmarkMatch; model: ModelInfo }
 
 const MODEL_NOTE: Record<ModelInfo['kind'], string> = {
-  'kit-landmark-hints': 'Procedural Georgian facade (src/kit) fitted to the OSM footprint using this landmark’s facade hints. Bay count, trim and colours are estimates from photos, not a survey.',
+  'kit-landmark-hints': 'Procedural Georgian facade (src/kit) fitted to the OSM footprint using this landmark’s facade hints. All facade and roof dimensions, bay layout, trim and colours are modelling estimates.',
   'kit-generic-academic': 'Generic Georgian academic preset fitted to the OSM footprint. The style is assumed for Mall-side academic buildings, not verified for this building; all detail is an estimate.',
   'bespoke-bowl': '', 'bespoke-arena-roof': '', 'bespoke-facade': '',
   'generic-extrusion': 'Generic extruded footprint (no facade model).',
@@ -48,6 +48,13 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
     update(camera: THREE.PerspectiveCamera) {
       frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       updateFacades?.(camera.position, frustum);
+      for (const chunk of chunks) {
+        chunk.within = withinDistance(distanceToChunkSquared(chunk.bounds, camera.position), chunk.distance, chunk.within);
+        chunk.object.visible = chunk.within && frustum.intersectsBox(chunk.bounds);
+      }
+      // The projection's far plane is index 4. At this depth fog has blended
+      // more than 99.7% of the landmark colour in every quality tier.
+      frustum.planes[4].constant += quality.fog[1] - 8 - camera.far;
       for (const venue of venueVisibility) {
         const d2 = distanceToChunkSquared(venue.bounds, camera.position);
         venue.within = withinDistance(d2, quality.far, venue.within);
@@ -55,10 +62,6 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
         const visible = venue.within && frustum.intersectsBox(venue.bounds);
         venue.near.visible = visible && venue.detailed;
         venue.far.visible = visible && !venue.detailed;
-      }
-      for (const chunk of chunks) {
-        chunk.within = withinDistance(distanceToChunkSquared(chunk.bounds, camera.position), chunk.distance, chunk.within);
-        chunk.object.visible = chunk.within && frustum.intersectsBox(chunk.bounds);
       }
     },
     match, heightOverrides, skip, root, pickables,

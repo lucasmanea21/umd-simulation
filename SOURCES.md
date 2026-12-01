@@ -203,3 +203,10 @@ Facade placements and architectural estimates reuse the landmark records and OSM
 credited above. The southwest sun angle and sky palette are art direction for a plausible
 College Park afternoon. They represent no observation, timestamp, or surveyed conditions.
 No external assets or datasets were added.
+
+## Slice 3b landmark detail
+
+- The landmark inventory supplies the building facts and Commons photo credits. The Commons file descriptions identify subjects and views. The slice uses file-page text and metadata only, with no photo downloads or runtime image assets.
+- Stamp’s brick and four-column portico are documented in the [UMD conference program](https://ceee.umd.edu/sites/default/files/GL2024_Program_Updated2024Aug8.pdf#page=45). The Georgian Revival label describes the model’s interpretation. The Clarice describes its [Grand Pavilion entrance](https://theclarice.umd.edu/visit-us/venues). The inventory links these references beside the existing campus sources.
+- Iribe cladding follows the mapped building parts. The stadium field and Mall fountain trace the [Capital One Field outline](https://www.openstreetmap.org/way/143300298) and the [ODK Fountain water outline](https://www.openstreetmap.org/way/66574557). The [UMD Arboretum fountain record](https://arboretum.umd.edu/omicron-delta-kappa-odk-fountain) documents the five tiers.
+- Facade layouts, roofs, stadium structures and field markings, steeple stage proportions, statue and plinth, and fountain rim and spillways are procedurally modelled estimates. Model notes appear in the inspect panel alongside the input footprint and height provenance.
