@@ -10,7 +10,7 @@ import { pitchedRoof } from './buildings/roofs';
 import { wallGrade } from './buildings/grade';
 import { entrySteps } from './buildings/entry';
 import { addPavilion } from './buildings/pavilion';
-import { addSash, RECESSED_WALL, sashSize } from './buildings/windows';
+import { addGarageBay, addSash, RECESSED_WALL, sashSize } from './buildings/windows';
 import { ASPHALT_SHINGLE, BUFF_BRICK, FLAT_ROOF, SLATE, TRIM_WHITE, UMD_BRICK, clampColour, pickWeighted } from './buildings/palette';
 
 const BRICKS = [0x8e3b2f, 0x9b4637, 0x80352a, 0xa1503b, 0x8a4033];
@@ -183,7 +183,7 @@ function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; ki
 type V3 = [number, number, number];
 const DOOR_COLOURS = [0x2f4a3b, 0x33395a, 0x6a2c2c, 0x3d3a36, 0x6f5233, 0x24404f];
 /** Reveals (jambs, head, sill) and a framed leaf (painted wood with panels, or dark-framed glass with a transom) behind the facade plane. */
-function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number, wallRgb: number[]) {
+function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number) {
   const fac = [1, 3, 3, S.plain, -1, 0, 0];
   const at = (u: number, v: number, depth: number): V3 => [wl.px + wl.ux * u - wl.nx * depth, bottom + v, wl.pz + wl.uz * u - wl.nz * depth];
   // quad with a guaranteed facing direction (dx,dy,dz)
@@ -203,7 +203,7 @@ function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: n
   const L = (u0: number, u1: number, w0: number, w1: number, depth: number, rgb: number[]) => quad(at(u0, v0 + w0, depth), at(u1, v0 + w0, depth), at(u1, v0 + w1, depth), at(u0, v0 + w1, depth), rgb, nx, 0, nz);
   const glassy = style !== S.trad;
   const hex = glassy ? 0x2b2f33 : DOOR_COLOURS[Math.floor((((seed * 2654435761) >>> 0) % 997) / 997 * DOOR_COLOURS.length)];
-  const frame = [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+  const frame = new THREE.Color(hex).toArray();
   const light = frame.map((c) => Math.min(1, c * 1.45 + 0.05)), glass = [0.16, 0.22, 0.27], sky = [0.34, 0.45, 0.53];
   const dep = D - 0.02, th = d.h * 0.2;                       // transom height
   L(uL, uR, 0, d.h, D, frame);                                // whole leaf in the frame colour
@@ -215,7 +215,6 @@ function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: n
     else { const mid = 0.9 + (top - 0.9) * 0.5; L(a + 0.05, b2 - 0.05, 0.14, 0.78, dep, light); L(a + 0.05, b2 - 0.05, 0.92, mid - 0.03, dep, light); L(a + 0.05, b2 - 0.05, mid + 0.03, top - 0.06, dep, light); }
   }
   if (leaves === 2) L(d.u - 0.02, d.u + 0.02, 0.0, d.h - th, dep - 0.005, frame);
-  void wallRgb;
 }
 
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
@@ -227,7 +226,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
   const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
-  const stats = { styles: Array<number>(16).fill(0), recessedWindows: 0, doorLandings: 0, dormers: 0, pavilions: 0, hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
+  const stats = { styles: Array<number>(16).fill(0), recessedWindows: 0, doorLandings: 0, garageBays: 0, dormers: 0, pavilions: 0, hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
   const doorsOut: DoorRecord[] = [], doorsHandled = new Set<number>(), markers: DoorMarker[] = [];
   const crowns = new Map<number, { x: number; y: number; z: number; ax: number; az: number }>();
   const roads = new NearestLine(); for (const r of world.roads) if (r.hw !== 'steps') for (let i = 0; i + 3 < r.pts.length; i += 2) roads.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]);
@@ -354,7 +353,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         }
         return out;
       });
-      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, campus: !!ov?.recessedWindows, polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house, roads, isPart: !!b.part || !!b.minHeight, avoid: ov?.avoidDoors }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
+      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, campus: !!ov?.recessedWindows || (style === S.trad && !!b.name && b.type === 'university'), polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house, roads, isPart: !!b.part || !!b.minHeight, avoid: ov?.avoidDoors }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
       for (const id of planned.handled) doorsHandled.add(id);
       stats.doorsRejected += planned.rejected; stats.doorsRejectedSameWall = doorRejects.sameWall; stats.doorsRejectedFit = doorRejects.fit; (stats as any).rej = { ...doorRejects };
       const packed = seed + 1000 * Math.round(plinth * 10);
@@ -373,10 +372,14 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         ? wallsOf[0].filter(w => w.len >= 39 && w.nBays >= 9)
           .sort((a, b) => (b.len + (planned.doors.has(b) ? 15 : 0)) - (a.len + (planned.doors.has(a) ? 15 : 0)))[0]
         : undefined;
-      for (const r of wallsOf) for (const wl of r) {
-        const { px, pz, qx, qz, len, bayW } = wl;
+      for (const r of wallsOf) for (const [index, wl] of r.entries()) {
+        const { px, pz, len, bayW } = wl;
+        const isCorner = (neighbour: Wall) => wl.ux * neighbour.ux + wl.uz * neighbour.uz < 0.96;
+        const cornerFlags = Number(isCorner(r[(index + r.length - 1) % r.length]))
+          + 2 * Number(isCorner(r[(index + 1) % r.length]));
+        const signedLength = len * Math.sign(wl.nz * wl.ux - wl.nx * wl.uz);
         const dr = planned.doors.get(wl);
-        const fac = [bayW, floorH, wallH0, style, dr ? dr.bay : -1, packed, len];
+        const fac = [bayW, floorH, wallH0, style, (dr?.bay ?? -1) + 1000 * cornerFlags, packed, signedLength];
         const P = (u: number, v: number, depth = 0): V3 => [px + wl.ux * u - wl.nx * depth, bottom + v, pz + wl.uz * u - wl.nz * depth];
         const facing = [wl.nx, 0, wl.nz], tangent = [wl.ux, 0, wl.uz];
         const rgb = [wr, wg, wb];
@@ -384,6 +387,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         // wall quads split every <= 9 m so the local ground (aGround) follows the terrain along the wall
         const piece = (u0: number, u1: number, v0: number, v1: number, face = fac, followGrade = true) => {
           if (u1 - u0 < 1e-3 || v1 - v0 < 1e-3) return;
+          if (v0 === 0 && !b.minHeight) v0 = -0.08;
           const n = followGrade ? Math.max(1, Math.ceil((u1 - u0) / 9)) : 1;
           for (let k = 0; k < n; k++) {
             const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n;
@@ -436,6 +440,24 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           const shaderFrom = plinth + rows * floorH;
           aroundDoor(0, len, yBottom, shaderFrom, cut, false);
           aroundDoor(0, len, shaderFrom, wallH0, fac, false);
+        } else if (style === S.garage && material.userData.recessedWindows && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) {
+          const concrete = [1, 3, 3, S.trimStone, -1, seed, 0];
+          let yBottom = 0;
+          for (let row = 0; row < floors; row++) {
+            const y0 = plinth + row * floorH + 0.84, y1 = plinth + (row + 1) * floorH - 0.39;
+            piece(0, len, yBottom, y0, concrete, row === 0);
+            let left = 0;
+            for (let bay = 0; bay < wl.nBays; bay++) {
+              const u0 = bay * bayW + 0.27, u1 = (bay + 1) * bayW - 0.27;
+              piece(left, u0, y0, y1, concrete, false);
+              addGarageBay(s, P, u0, u1, y0, y1, facing, tangent, rgb, bid, seed);
+              left = u1;
+              stats.garageBays++;
+            }
+            piece(left, len, y0, y1, concrete, false);
+            yBottom = y1;
+          }
+          piece(0, len, yBottom, wallH0, concrete, false);
         } else aroundDoor(0, len, 0, wallH0);
         if (wl === pavilionWall) {
           const center = Math.floor(wl.nBays / 2);
@@ -444,7 +466,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           stats.pavilions++;
         }
         if (dr) {
-          addDoor(s, wl, dr, vDoor, bottom, bid, style, seed, [wr, wg, wb]);
+          addDoor(s, wl, dr, vDoor, bottom, bid, style, seed);
           if (georgian && wl.ri === 0 && polyArea > 140 && dr.y0 + dr.h + 0.22 < wallTop - 0.25) {
             const trim = [1, 3, 3, S.trimStone, -1, seed, 0];
             const L = dr.u - dr.w / 2, R = dr.u + dr.w / 2, y = vDoor + dr.h;
@@ -457,6 +479,19 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             surround(L - 0.16, L, vDoor, y, 0.065);
             surround(R, R + 0.16, vDoor, y, 0.065);
             surround(L - 0.22, R + 0.22, y, y + 0.19, 0.10);
+          }
+          if (dorm && !georgian && dr.w > 1.4 && dr.y0 + dr.h + 0.28 < wallTop) {
+            const L = dr.u - dr.w / 2 - 0.36, R = dr.u + dr.w / 2 + 0.36;
+            const y = vDoor + dr.h + 0.24, front = -1.10;
+            const trim = [1, 3, 3, S.trimStone, -1, seed, 0];
+            s.quadF(P(L, y, front), P(R, y, front), P(R, y + 0.18, front), P(L, y + 0.18, front), stoneSill, bid, trim, facing);
+            s.quadF(P(L, y, front), P(R, y, front), P(R, y), P(L, y), stoneSill, bid, trim, [0, -1, 0]);
+            s.quadF(P(L, y + 0.18, front), P(R, y + 0.18, front), P(R, y + 0.18), P(L, y + 0.18),
+              stoneSill, bid, trim, [0, 1, 0]);
+            for (const [u, side] of [[L, -1], [R, 1]]) {
+              s.quadF(P(u, y, front), P(u, y), P(u, y + 0.18), P(u, y + 0.18),
+                stoneSill, bid, trim, tangent.map(v => v * side));
+            }
           }
           if (!b.minHeight && !b.part) {
             entrySteps(s, hf, (u, y, outward) => P(dr.u + u, y - bottom, -outward), dr.w, dr.y0, facing, tangent, bid);

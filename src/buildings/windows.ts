@@ -54,3 +54,19 @@ export function addSash(
   soup.quadF(ll, l, at(u0 - edge, sillTop), at(u0 - edge, sillBottom), sill, bid, trim, right);
   soup.quadF(rr, r, at(u1 + edge, sillTop), at(u1 + edge, sillBottom), sill, bid, trim, left);
 }
+
+/** Recessed, shaded parking bay with concrete jambs, a guard wall below and a deck overhead. */
+export function addGarageBay(
+  soup: BSoup, at: (u: number, y: number, depth?: number) => V3, u0: number, u1: number,
+  y0: number, y1: number, facing: V3, tangent: V3, rgb: V3, bid: number, seed: number,
+) {
+  const depth = 0.62, stone = [1, 3, 3, 14, -1, seed, 0];
+  const a = at(u0, y0), b = at(u1, y0), c = at(u1, y1), d = at(u0, y1);
+  const e = at(u0, y0, depth), f = at(u1, y0, depth), g = at(u1, y1, depth), h = at(u0, y1, depth);
+  const shade = (ratio: number) => rgb.map(v => v * ratio);
+  soup.quadF(e, f, g, h, shade(0.19), bid, stone, facing, undefined, undefined, shade(0.07));
+  soup.quadF(a, e, h, d, shade(0.62), bid, stone, tangent);
+  soup.quadF(b, f, g, c, shade(0.62), bid, stone, tangent.map(v => -v));
+  soup.quadF(a, b, f, e, shade(0.80), bid, stone, [0, 1, 0]);
+  soup.quadF(d, c, g, h, shade(0.37), bid, stone, [0, -1, 0]);
+}

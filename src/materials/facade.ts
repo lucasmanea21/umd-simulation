@@ -2,7 +2,8 @@
 // (bay width, floor height, wall height, style, door bay) in metre coordinates. Geometry (src/buildings.ts, src/buildings/*)
 // supplies walls, plinth and cornice bands, pitched roofs, dormers and doors; the shader adds masonry, windows and trim.
 //   aFacA = (bayWidth, floorHeight, wallHeight, style)
-//   aFacB = (doorBay [ground-floor window suppressed; the door itself is geometry], seed + 1000 * plinth decimetres, edgeLength)
+//   aFacB = (doorBay + 1000 * cornerFlags, seed + 1000 * plinth decimetres, signed edge length)
+//   cornerFlags: 1 at the start, 2 at the end. The edge sign orients the UV tangent for recesses.
 //   aGround = local ground above the wall base (m) at the vertex, interpolated along the wall (-1000: no ground contact)
 //   uv = (metres along the edge, metres above the wall base); roofs: (metres along the eave, metres up the slope)
 // Styles: 0 Georgian brick + stone trim · 1 modern brick + concrete bands · 2 precast panels · 3 glass curtain wall ·
@@ -46,12 +47,23 @@ vec2 panelUv(vec3 world, vec3 normal) {
   return vec2(abs(normal.x) > abs(normal.z) ? world.z : world.x, world.y);
 }
 // Recessed window seen through the wall plane. wc: point relative to the opening centre (m), hs: half size,
-// vt: view direction in wall space (x along the wall, y up, z out of the wall), depth: recess (m).
+// The signed edge orients the wall tangent. Depth is the recess in metres.
 // Returns rgb and the opening coverage in .a.
-vec4 fWindow(vec2 wc, vec2 hs, vec3 vt, float depth, vec2 panes, float rail, vec3 frameCol, vec3 revealCol, vec3 glassCol, float blind, float fw) {
+vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
+  vec3 interior = mix(vec3(0.027, 0.041, 0.056), vec3(0.11, 0.105, 0.096), step(0.82, varied));
+  float graze = 1.0 - clamp(cosine, 0.0, 1.0);
+  return mix(interior, fSky(reflect(-view, outward)) * 0.86, 0.16 + 0.65 * graze * graze * graze);
+}
+
+vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes, float rail,
+             vec3 frameCol, vec3 revealCol, float varied, float blind, float fw) {
   float open = fCov(fSdBox(wc, hs), fw);
   if (open <= 0.0) return vec4(0.0);
-  vec2 g = wc - vt.xy / max(vt.z, 0.22) * depth;            // where the eye ray meets the sash plane
+  vec3 view = normalize(cameraPosition - vWPos);
+  vec3 tangent = vec3(outward.z, 0.0, -outward.x) * sign(edge);
+  float cosine = dot(view, outward);
+  vec2 viewInPlane = vec2(dot(view, tangent), view.y);
+  vec2 g = wc - viewInPlane / max(cosine, 0.22) * depth;            // where the eye ray meets the sash plane
   float onSash = fCov(fSdBox(g, hs), fw * 1.5);
   // reveal: head (shaded), sill (sky-lit), jambs
   float rv = g.y < -hs.y ? 0.46 : (g.y > hs.y ? 1.04 : 0.67);
@@ -64,7 +76,7 @@ vec4 fWindow(vec2 wc, vec2 hs, vec3 vt, float depth, vec2 panes, float rail, vec
   mun *= 1.0 - smoothstep(0.05, 0.23, fw);
   float railM = rail > 0.5 ? fCov(abs(g.y) - 0.03, fw) : 0.0;
   // glass: darker under the head (shadow), optional blind in the upper part
-  vec3 gl = glassCol * (0.72 + 0.28 * (1.0 - smoothstep(hs.y - 0.45, hs.y, g.y)));
+  vec3 gl = windowGlass(view, outward, cosine, varied) * (0.72 + 0.28 * (1.0 - smoothstep(hs.y - 0.45, hs.y, g.y)));
   float bl = step(hs.y - blind * 2.0 * hs.y, g.y) * step(0.01, blind);
   gl = mix(gl, vec3(0.25, 0.24, 0.22) * (0.94 + 0.06 * sin(g.y * 119.0) * (1.0 - smoothstep(0.016, 0.055, fw))), bl);
   vec3 sash = mix(gl, frameCol, clamp(frame + mun + railM, 0.0, 1.0));
@@ -119,8 +131,9 @@ const FRAG_COLOR = /* glsl */ `
       // Small service buildings and sheds: shallow lap siding over a concrete base.
       float course = fract(q.y / 0.21);
       float joint = fCov(min(course, 1.0 - course) * 0.21 - 0.012, max(fwidth(q.y), 0.001));
-      vec3 siding = tint * stoneAt(panelUv(vWPos, Nw)) * (0.91 + 0.15 * course - 0.22 * joint);
-      col = mix(tint * stoneAt(q) * 0.76, siding, smoothstep(0.28, 0.31, q.y)) * ao;
+      vec3 grain = tint * stoneAt(panelUv(vWPos, Nw));
+      vec3 siding = grain * (0.91 + 0.15 * course - 0.22 * joint);
+      col = mix(grain * 0.76, siding, smoothstep(0.28, 0.31, q.y)) * ao;
     } else if (style > 13.5) {
       col = tint * stoneAt(panelUv(vWPos, Nw)) * ao;
     } else if (style > 9.5) {
@@ -130,13 +143,16 @@ const FRAG_COLOR = /* glsl */ `
     } else if (style > 8.5) {
       col = tint * mix(vec3(1.0), stoneAt(panelUv(vWPos, Nw)), 0.24) * ao;
     } else {
-      float bayW = max(vFacA.x, 0.5), floorH = max(vFacA.y, 1.5), wallH = vFacA.z, len = vFacB.z;
+      float bayW = max(vFacA.x, 0.5), floorH = max(vFacA.y, 1.5), wallH = vFacA.z, len = abs(vFacB.z);
+      float corners = floor((vFacB.x + 1.0) / 1000.0);
+      float cornerU = min(mod(corners, 2.0) > 0.5 ? q.x : 1e4, corners > 1.5 ? len - q.x : 1e4);
       float fw = max(fwidth(q.x) + fwidth(q.y), 1e-4);
       float qy = q.y - plinth;                              // the floor grid starts on the plinth
       float bay = floor(q.x / bayW), bu = q.x - (bay + 0.5) * bayW;
       float nF = max(1.0, floor((wallH - plinth) / floorH + 0.25));
       float fl = clamp(floor(qy / floorH), 0.0, nF - 1.0), fv = qy - fl * floorH;
-      bool isDoorBay = abs(bay - vFacB.x) < 0.5 && fl < 0.5;
+      float doorBay = mod(vFacB.x + 1.0, 1000.0) - 1.0;
+      bool isDoorBay = abs(bay - doorBay) < 0.5 && fl < 0.5;
       float rnd = fH21(vec2(bay * 1.7 + fl * 5.3, seed));
       vec3 stoneK = vec3(1.0);
       vec3 wallCol = tint;
@@ -152,16 +168,6 @@ const FRAG_COLOR = /* glsl */ `
       vec3 panelCol = tint * stoneK;
       vec3 limestone = vec3(0.53, 0.48, 0.40) * stoneK;
       wallCol *= 0.95 + 0.11 * fNoise(q * vec2(0.22, 0.14) + seed);
-      // wall-space view vector (x along the wall, y up, z out) for the recessed windows
-      vec3 Tw = normalize(vec3(Nw.z, 0.0, -Nw.x) + 1e-5);
-      if (dot(dFdx(vWPos), Tw) * dFdx(q.x) + dot(dFdy(vWPos), Tw) * dFdy(q.x) < 0.0) Tw = -Tw;
-      vec3 Vw = normalize(cameraPosition - vWPos);
-      vec3 vt = vec3(dot(Vw, Tw), Vw.y, max(dot(Vw, Nw), 0.05));
-      // glass: dark interior with a fresnel sky reflection
-      vec3 Rw = reflect(-Vw, Nw);
-      float fres = 0.16 + 0.65 * pow(1.0 - clamp(vt.z, 0.0, 1.0), 3.0);
-      vec3 interior = mix(vec3(0.03, 0.04, 0.05), vec3(0.12, 0.11, 0.1), step(0.8, rnd));
-      vec3 glassCol = mix(interior, fSky(Rw) * 0.85, fres);
       float blind = step(0.69, rnd) * (0.15 + 0.48 * fH21(vec2(bay, fl + seed)));
       float trimMask = 0.0, concMask = 0.0; vec4 win = vec4(0.0);
       if (variant > 2.5) {
@@ -180,8 +186,8 @@ const FRAG_COLOR = /* glsl */ `
         float sill = (floorH - wh) * (fl < 0.5 ? 0.48 : 0.53);
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (hasWin && !isDoorBay && floorH >= wh + 0.46 && q.y - fv + sill > vGround + 0.18) {
-          if (!cutWall) win = fWindow(wc, hs, vt, (dorm ? 0.12 : 0.17) * depth, dorm ? vec2(1.0, 1.0) : vec2(3.0, 4.0), 1.0,
-                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, glassCol, blind, fw);
+          if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, dorm ? vec2(1.0, 1.0) : vec2(3.0, 4.0), 1.0,
+                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw);
           // stone sill with a cast shadow under it; head: keystone lintel (Georgian) or soldier course (residence)
           if (!cutWall) trimMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.055), vec2(hs.x + 0.1, 0.055)), fw);
           concMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.2), vec2(hs.x + 0.06, 0.1)), fw) * 0.35;
@@ -192,10 +198,9 @@ const FRAG_COLOR = /* glsl */ `
           }
         }
         // Alternate stone blocks at the ends of the Georgian facade.
-        float eu = min(q.x, len - q.x);
         float course = fract(qy / 0.34);
         if (!dorm && len > 6.0 && qy > 0.0 && q.y < wallH - 0.5) {
-          float quoin = fCov(eu - (mod(floor(qy / 0.34), 2.0) < 1.0 ? 0.42 : 0.27), fw);
+          float quoin = fCov(cornerU - (mod(floor(qy / 0.34), 2.0) < 1.0 ? 0.42 : 0.27), fw);
           quoin *= fCov(0.017 - min(course, 1.0 - course) * 0.34, fw);
           trimMask = max(trimMask, quoin * 0.85);
         }
@@ -204,22 +209,25 @@ const FRAG_COLOR = /* glsl */ `
         float wl = bayW * 0.82, wh = floorH * 0.48, sill = floorH * 0.27;
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (nF > 1.0 && fl > 0.5) concMask = max(concMask, fCov(abs(fv - 0.12) - 0.2, fw));
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, vt, 0.1 * depth, vec2(max(1.0, floor(wl / 1.1)), 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, glassCol, blind, fw);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(max(1.0, floor(wl / 1.1)), 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw);
         if (variant > 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
       } else if (style < 2.5) {
         // precast panels with punched windows
         float wl = bayW * 0.5, wh = floorH * 0.55, sill = floorH * 0.25;
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         concMask = max(concMask, fCov(bayW * 0.5 - abs(bu) - 0.025, fw) * 0.4 + fCov(abs(fv) - 0.02, fw) * 0.4);
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, vt, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, glassCol, blind, fw);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw);
       } else if (style < 3.5) {
         // curtain wall: mullion grid, opaque spandrels at the floor lines
         float spand = 0.95;
         float mv = fCov(bayW * 0.5 - abs(bu) - 0.045, fw), mh = fCov(abs(fv - spand) - 0.04, fw);
-        float pier = fCov(min(q.x, len - q.x) - min(0.42, bayW * 0.27), fw);
+        float pier = fCov(cornerU - min(0.42, bayW * 0.27), fw);
         float spandrel = step(fv, spand);
         vec3 sp = variant > 0.5 && variant < 1.5 ? vec3(0.42, 0.17, 0.09) : tint * 0.45;
-        vec3 gl2 = mix(tint * (0.34 + 0.15 * rnd) + vec3(0.02), fSky(Rw), fres + 0.15);
+        vec3 view = normalize(cameraPosition - vWPos);
+        float graze = 1.0 - clamp(dot(view, Nw), 0.0, 1.0);
+        vec3 gl2 = mix(tint * (0.34 + 0.15 * rnd) + vec3(0.02),
+          fSky(reflect(-view, Nw)), 0.31 + 0.65 * graze * graze * graze);
         col = mix(gl2, sp, spandrel);
         col = mix(col, vec3(0.14, 0.15, 0.16), max(mv, mh) * (1.0 - spandrel * 0.5));
         col *= 1.0 - 0.30 * (1.0 - smoothstep(spand, spand + 0.27, fv)) * (1.0 - spandrel);
@@ -231,7 +239,7 @@ const FRAG_COLOR = /* glsl */ `
         concMask = max(max(slab, colm), rail * 0.8);
         float shadow = 0.67 + 0.33 * smoothstep(0.0, 0.52, floorH - fv);
         vec3 deck = tint * (0.13 + 0.07 * rnd) * shadow;
-        wallCol = mix(deck, panelCol, concMask);
+        wallCol = mix(deck, panelCol, max(concMask, step(qy, 0.0)));
         concMask = 0.0;
       }
       // base below the plinth top: darker brick with a stone water table
@@ -242,7 +250,7 @@ const FRAG_COLOR = /* glsl */ `
       col = mix(col, concCol, concMask * facadeDetail);
       col = mix(col, win.rgb, sash ? win.a : win.a * facadeDetail);
       // Slightly darken the end piers and the first metre above the terrain.
-      float corner = smoothstep(0.0, 0.9, min(q.x, len - q.x));
+      float corner = smoothstep(0.0, 0.9, cornerU);
       col *= ao * mix(0.88, 1.0, corner);
       fRough = mix(fRough, 0.32, win.a);
       fBrick *= 1.0 - max(trimMask, max(concMask, win.a));
@@ -286,20 +294,22 @@ export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.
     shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : '') + shader.fragmentShader
       .replace('void main() {', FRAG_PARS + '\nvoid main() {')
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // A modest warm masonry bounce keeps shaded elevations readable under the shared daylight.
+        totalEmissiveRadiance += diffuseColor.rgb * fBrick * vec3(0.18, 0.15, 0.13);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         // Match the two wall UV axes to the view-space tangent frame. Brick top surfaces use the base normal.
-        if (fBrick > 0.01 && abs(vNormal.y) < 0.98) {
-          vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
-          vec2 st0 = dFdx(vFUv), st1 = dFdy(vFUv);
-          vec3 tangent = cross(q1, normal) * st0.x + cross(normal, q0) * st1.x;
-          vec3 bitangent = cross(q1, normal) * st0.y + cross(normal, q0) * st1.y;
-          float scale = max(dot(tangent, tangent), dot(bitangent, bitangent));
-          mat3 frame = mat3(tangent, bitangent, normal);
-          if (scale > 1e-12) frame = mat3(tangent * inversesqrt(scale), bitangent * inversesqrt(scale), normal);
+        vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
+        vec2 st0 = dFdx(vFUv), st1 = dFdy(vFUv);
+        vec3 tangent = cross(q1, normal) * st0.x + cross(normal, q0) * st1.x;
+        vec3 bitangent = cross(q1, normal) * st0.y + cross(normal, q0) * st1.y;
+        float scale = max(dot(tangent, tangent), dot(bitangent, bitangent));
+        if (fBrick > 0.01 && scale > 1e-12) {
+          mat3 frame = mat3(tangent * inversesqrt(scale), bitangent * inversesqrt(scale), normal);
           vec2 xy = (brickMap.rg * 2.0 - 1.0) * 0.55 * fBrick;
-          if (scale > 1e-12) normal = normalize(frame * vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))));
+          normal = normalize(frame * vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))));
         }`);
   };
   mat.customProgramCacheKey = () => 'facade-v5-' + tier;

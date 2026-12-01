@@ -78,6 +78,10 @@ function polygonHip(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult | null {
   const eaves = offsetVertices(edges, spec.overhang);
   const planes = edges.map(e => (p: Point) => spec.overhang - (p[0] - e.px) * e.nx - (p[1] - e.pz) * e.nz);
   const faces = planes.map((from, i) => {
+    const edge = edges[i];
+    // Some OSM ways split a straight wall at an entrance. Emit its roof plane once.
+    if (edges.slice(0, i).some(e => e.nx * edge.nx + e.nz * edge.nz > 0.9999999
+      && Math.abs((e.px - edge.px) * edge.nx + (e.pz - edge.pz) * edge.nz) < 0.0001)) return [];
     let points = eaves;
     planes.forEach((to, j) => {
       if (i === j) return;

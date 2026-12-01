@@ -265,3 +265,23 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
     Use the per-field citations and confidence notes in the inspect panel.
 
 - 2026-12-01 10:13 ET (Codex, `codex/movement-speed`). Walk/run increased from 1.4/4.0 to 5.5/14 m/s, and fly/fast fly from 25/80 to 30/90 m/s. Movement uses up to 250 ms of elapsed time per frame in steps of at most 1/60 s, with exponential terrain following. At 5 and 60 fps, keyboard and full joystick deflection covered 11 m walking and 28 m running in 2 s. The low-FPS run stopped outside McKeldin Library. `npm run build`, `npm run eval` (PASS), `npm run smoke`, `npm run mp:test` (9/9), and `npm run mobile:test` (20/20) passed.
+
+## 2026-12-01 16:56 ET · Workstream A generic buildings
+
+- Finished the `f9b366f` generic-building WIP on `codex/quality-buildings`. The generic shells now use textured brick, precast, siding or glazed modules. Masonry stays textured at distance, and facade detail begins fading beyond 220 m on low and medium or 270 m on high. The brick maps supply the surface colour, normal and roughness. Nearby academic and residence facades use cut openings with inset sashes and projecting sills on medium and high. Upper floors and low quality use shader recesses.
+- Added grade-fitted brick plinths, water tables, belt courses, stepped cornices, quoins, 17 centre pavilions, and 792 door landings with steps. The Woods Hall approach now meets a recessed entrance. Garage bays have physical jambs and recessed deck faces on medium and high. Traditional roofs use projected wings or a convex hip, with slate, ridge caps and 461 dormers. High-rise dorms use the punched-window residence module and a flat coping line. Roofs, entrances and architectural details are generated estimates.
+- Reviewed 29 close, Mall, street, fly and phone PNGs in `/home/box/agent-work/umd-shots/after-A2` against the available `before` and `after-A` shots. A browser geometry check found 0 plain-colour generic shells and 0 below-grade sills among 4,373 cut-in windows. The 3,037 Georgian openings measured 1.19–1.30 m wide by 2.04–2.36 m tall. Woods and Symons both have pitched roofs in the current model.
+- `npm run build` passed. `npm run eval` passed with 0 console or page errors. `npm run smoke` passed 56 checks, including all 799 door placements. `npm run mobile:test` passed 20 checks. A separate 390 × 844 CSS pixel iPhone emulation run at DPR 3 sampled 46.3 FPS at spawn and 36.0 FPS facing Woods Hall on low, both at a 287 × 622 drawing buffer with 0 errors.
+
+Desktop SwiftShader measurements at 1280 × 720 with adaptive resolution. Cells report **FPS / draw calls / triangles**.
+
+| View | Low | Medium | High |
+| --- | ---: | ---: | ---: |
+| Mall spawn | 12.7 / 60 / 128,356 | 6.7 / 85 / 194,015 | 3.3 / 140 / 387,439 |
+| Stamp | 11.0 / 47 / 65,688 | 5.7 / 76 / 148,858 | 2.7 / 116 / 275,383 |
+| Stadium | 35.7 / 38 / 63,527 | 9.7 / 55 / 98,521 | 6.0 / 92 / 219,683 |
+| Iribe | 27.0 / 45 / 103,168 | 3.0 / 71 / 215,314 | 3.0 / 112 / 430,051 |
+
+Medium spawn is **+6 calls / +74,669 triangles** against the recorded `6a8c4fb` baseline of 79 calls / 119,346 triangles. Low and high meet the 70- and 180-call limits. Desktop spawn FPS was lower than the archived baseline in this loaded SwiftShader run.
+
+Upper dorm floors still look repetitive, and tall downhill plinths can read as broad brick bands. The most irregular roof joins remain schematic. Garage bays end in shaded back planes, and straight cornice edges still alias at the phone render scale.
