@@ -19,3 +19,165 @@ Bounding box (S,W,N,E) = 38.9795,-76.9575,38.9985,-76.9245. User-Agent: `umd-cam
 
 Derived: `data/world/world.json.gz` and `meta.json` are derivative databases of OSM data and must be shared under ODbL with the attribution above
 (the app shows it bottom-right). The 3DEP-derived heightfield is public domain.
+## Landmarks
+
+The [landmark inventory](data/landmarks/landmarks.json) records access dates and identifies the fields supported by each source. OpenStreetMap provides the approximate positions, object IDs and selected building tags. Architectural references inform the procedural facades. Dimensions and colors marked as modeling notes are estimates.
+
+### Campus, facilities and map references
+
+#### OpenStreetMap
+
+- [OpenStreetMap • A. James Clark Hall (way 363185813)](<https://www.openstreetmap.org/way/363185813>)
+- [OpenStreetMap • Adele H. Stamp Student Union (way 23543832)](<https://www.openstreetmap.org/way/23543832>)
+- [OpenStreetMap • Brendan Iribe Center for Computer Science and Engineering (way 684949095)](<https://www.openstreetmap.org/way/684949095>)
+- [OpenStreetMap • Chapel Field (way 26339235)](<https://www.openstreetmap.org/way/26339235>)
+- [OpenStreetMap • Clarice Smith Performing Arts Center (relation 9660599)](<https://www.openstreetmap.org/relation/9660599>)
+- [OpenStreetMap • Edward St. John Learning and Teaching Center (way 476961971)](<https://www.openstreetmap.org/way/476961971>)
+- [OpenStreetMap • Eppley Recreation Center (way 23545077)](<https://www.openstreetmap.org/way/23545077>)
+- [OpenStreetMap • Francis Scott Key Hall (way 23544871)](<https://www.openstreetmap.org/way/23544871>)
+- [OpenStreetMap • Hornbake Library (way 23580263)](<https://www.openstreetmap.org/way/23580263>)
+- [OpenStreetMap • Jeong H Kim Engineering Building (way 23937556)](<https://www.openstreetmap.org/way/23937556>)
+- [OpenStreetMap • Jimenez Hall (way 23578622)](<https://www.openstreetmap.org/way/23578622>)
+- [OpenStreetMap • Jones-Hill House (way 23502754)](<https://www.openstreetmap.org/way/23502754>)
+- [OpenStreetMap • LeFrak Hall (way 314901003)](<https://www.openstreetmap.org/way/314901003>)
+- [OpenStreetMap • Marie Mount Hall (way 23544831)](<https://www.openstreetmap.org/way/23544831>)
+- [OpenStreetMap • McKeldin Mall (way 27643847)](<https://www.openstreetmap.org/way/27643847>)
+- [OpenStreetMap • McKeldin Mall fountain (way 66574557)](<https://www.openstreetmap.org/way/66574557>)
+- [OpenStreetMap • Memorial Chapel (way 23579314)](<https://www.openstreetmap.org/way/23579314>)
+- [OpenStreetMap • Mitchell Building (way 23970685)](<https://www.openstreetmap.org/way/23970685>)
+- [OpenStreetMap • Morrill Hall (way 24306090)](<https://www.openstreetmap.org/way/24306090>)
+- [OpenStreetMap • Rossborough Inn (way 1499355407)](<https://www.openstreetmap.org/way/1499355407>)
+- [OpenStreetMap • Rossborough Inn (way 23988920)](<https://www.openstreetmap.org/way/23988920>)
+- [OpenStreetMap • SECU Stadium (way 23547175)](<https://www.openstreetmap.org/way/23547175>)
+- [OpenStreetMap • Shoemaker Building (way 23579330)](<https://www.openstreetmap.org/way/23579330>)
+- [OpenStreetMap • Symons Hall (way 23937007)](<https://www.openstreetmap.org/way/23937007>)
+- [OpenStreetMap • Taliaferro Hall (way 24942053)](<https://www.openstreetmap.org/way/24942053>)
+- [OpenStreetMap • Testudo (Alumni Center) (node 259042570)](<https://www.openstreetmap.org/node/259042570>)
+- [OpenStreetMap • Testudo (McKeldin) (node 259042342)](<https://www.openstreetmap.org/node/259042342>)
+- [OpenStreetMap • Theodore R. McKeldin Library (way 23408799)](<https://www.openstreetmap.org/way/23408799>)
+- [OpenStreetMap • Thomas V. Miller, Jr. Administration Building (way 23544752)](<https://www.openstreetmap.org/way/23544752>)
+- [OpenStreetMap • Thurgood Marshall Hall (way 958049551)](<https://www.openstreetmap.org/way/958049551>)
+- [OpenStreetMap • Tydings Hall (way 23546167)](<https://www.openstreetmap.org/way/23546167>)
+- [OpenStreetMap • Van Munching Hall (way 24006939)](<https://www.openstreetmap.org/way/24006939>)
+- [OpenStreetMap • XFINITY Center (way 23544340)](<https://www.openstreetmap.org/way/23544340>)
+
+#### UMD Building Inventory
+
+- [UMD Building Inventory • 009 Memorial Chapel](<https://facilities.umd.edu/info-resources/building-inventory/bldg-009>)
+- [UMD Building Inventory • 034 Jiménez Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-034>)
+- [UMD Building Inventory • 035 McKeldin Library](<https://facilities.umd.edu/info-resources/building-inventory/bldg-035>)
+- [UMD Building Inventory • 037 Shoemaker Building](<https://facilities.umd.edu/info-resources/building-inventory/bldg-037>)
+- [UMD Building Inventory • 038 LeFrak Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-038>)
+- [UMD Building Inventory • 039 Van Munching Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-039>)
+- [UMD Building Inventory • 040 Morrill Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-040>)
+- [UMD Building Inventory • 042 Millard and Joseph Tydings Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-042>)
+- [UMD Building Inventory • 043 Taliaferro Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-043>)
+- [UMD Building Inventory • 046 Marie Mount Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-046>)
+- [UMD Building Inventory • 048 Francis Scott Key Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-048>)
+- [UMD Building Inventory • 052 Clarence M. Mitchell, Jr. Building](<https://facilities.umd.edu/info-resources/building-inventory/bldg-052>)
+- [UMD Building Inventory • 068 Geary F. Eppley Recreation Center](<https://facilities.umd.edu/info-resources/building-inventory/bldg-068>)
+- [UMD Building Inventory • 076 Symons Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-076>)
+- [UMD Building Inventory • 077 Thomas V. Miller, Jr. Administration Building](<https://facilities.umd.edu/info-resources/building-inventory/bldg-077>)
+- [UMD Building Inventory • 080 Rossborough Inn](<https://facilities.umd.edu/info-resources/building-inventory/bldg-080>)
+- [UMD Building Inventory • 147 Hornbake Library](<https://facilities.umd.edu/info-resources/building-inventory/bldg-147>)
+- [UMD Building Inventory • 162 Cole Field House / Jones-Hill House](<https://facilities.umd.edu/info-resources/building-inventory/bldg-162>)
+- [UMD Building Inventory • 163 Adele H. Stamp Student Union](<https://facilities.umd.edu/info-resources/building-inventory/bldg-163>)
+- [UMD Building Inventory • 225 Jeong H. Kim Engineering Building](<https://facilities.umd.edu/info-resources/building-inventory/bldg-225>)
+- [UMD Building Inventory • 226 Edward St. John Learning and Teaching Center](<https://facilities.umd.edu/info-resources/building-inventory/bldg-226>)
+- [UMD Building Inventory • 360 Xfinity Center](<https://facilities.umd.edu/info-resources/building-inventory/bldg-360>)
+- [UMD Building Inventory • 386 Clarice Smith Performing Arts Center](<https://facilities.umd.edu/info-resources/building-inventory/bldg-386>)
+- [UMD Building Inventory • 429 A. James Clark Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-429>)
+- [UMD Building Inventory • 432 Brendan Iribe Center for Computer Science and Engineering](<https://facilities.umd.edu/info-resources/building-inventory/bldg-432>)
+- [UMD Building Inventory • 433 Thurgood Marshall Hall](<https://facilities.umd.edu/info-resources/building-inventory/bldg-433>)
+
+#### Other institutional and architectural references
+
+- [Maryland Athletics • Cole Field House](<https://umterps.com/sports/2020/5/6/cole-field-house>)
+- [Maryland Athletics • Jones-Hill House](<https://umterps.com/facilities/jones-hill-house/1072>)
+- [Maryland Athletics • SECU Stadium](<https://umterps.com/facilities/secu-stadium/1>)
+- [Maryland Board of Public Works • 1988 Portico repair award](<https://bpw.maryland.gov/MeetingDocsArchives/10-1988%20October%205%20Minutes.pdf?csf=1&e=PnJWEJ#page=88>)
+- [Maryland Today • A Historical Inn-vestigation](<https://today.umd.edu/historical-inn-vestigation-49de9bf8-cb5c-40c2-b9b2-f33080a7cb38>)
+- [Maryland Today • A Silver Anniversary for the Gold Standard in Performing Arts](<https://today.umd.edu/a-silver-anniversary-for-the-gold-standard-in-performing-arts>)
+- [MPower Maryland campus profile](<https://mpower.maryland.edu/umcp/>)
+- [Omicron Delta Kappa • ODK Fountain](<https://odk.umd.edu/odk-fountain>)
+- [Staging Sacred Space • Chapel architectural description](<https://www.academia.edu/66231859/STAGING_SACRED_SPACE_A_Ritual_Performance_History_of_the_UMD_Memorial_Chapel>)
+- [Stamp building maps](<https://stamp.umd.edu/visit/building_map>)
+- [Stamp • About Memorial Chapel](<https://stamp.umd.edu/visit/memorial_chapel/about_memorial_chapel>)
+- [SustainableUMD Buildings](<https://sustainability.umd.edu/buildings>)
+- [SustainableUMD • ESJ green roofs](<https://sustainability.umd.edu/news/built-be-green-edward-st-john-teaching-and-learning-center>)
+- [Terp Magazine • A Built Legacy](<https://terp.umd.edu/a-built-legacy>)
+- [The Clarice • About](<https://theclarice.umd.edu/about>)
+- [UMD Arboretum • ODK Fountain](<https://arboretum.umd.edu/omicron-delta-kappa-odk-fountain>)
+- [UMD Campus Attractions](<https://cvs.umd.edu/campus-attractions>)
+- [UMD Campus Facilities Plan](<https://facilities.umd.edu/sites/default/files/2025-05/Campus-Facilities-Plan-text_ACCESSIBLE.pdf>)
+- [UMD campus walking map](<https://hesp.umd.edu/sites/hesp.umd.edu/files/Directions_for_the_HESP_Open_House_in_Marie_Mount_Hall.pdf#page=3>)
+- [UMD College of Arts and Humanities facilities](<https://arhu.umd.edu/about/facilities>)
+- [UMD Computer Science anniversary program](<https://www.cs.umd.edu/cs50/schedule>)
+- [UMD Division of Administration • Thurgood Marshall Hall](<https://admin.umd.edu/current-projects/thurgood-marshall-hall>)
+- [UMD DRUM • McKeldin design and expansion case study](<https://api.drum.lib.umd.edu/server/api/core/bitstreams/448d91a1-c9a5-45d9-9b4f-f29ef7cccf0e/content#page=104>)
+- [UMD DRUM • McKeldin Library reprogramming front elevation](<https://api.drum.lib.umd.edu/server/api/core/bitstreams/e2305202-9859-414b-af27-d84a81b93ca5/content#page=10>)
+- [UMD DRUM • Rossborough Inn architectural assessment](<https://api.drum.lib.umd.edu/server/api/core/bitstreams/8fdaa60e-f0ff-45fb-903b-b56063f2b7e0/content#page=64>)
+- [UMD Engineering • Kim Building](<https://eng.umd.edu/facilities/kim-building>)
+- [UMD Facilities Management Facilities Report](<https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report>)
+- [UMD History advising](<https://history.umd.edu/academics/undergraduate/advising>)
+- [UMD Individualized Studies 2023 Yearbook • Administration Building elevation](<https://iap-new.umd.edu/documents/23_IAP_Yearbook_Fv3_digital.pdf#page=29>)
+- [UMD Iribe Center project site](<https://iribe.umd.edu/>)
+- [UMD Landmarks](<https://umd.edu/about/landmarks>)
+- [UMD Libraries McKeldin floor plans](<https://www.lib.umd.edu/sites/default/files/2022-08/2022.08.25McKFloorPlanHandout.pdf>)
+- [UMD Office of the University Registrar](<https://registrar.umd.edu/contact-us>)
+- [UMD Provost • ESJ building maps](<https://provost.umd.edu/resources/esjmaps>)
+- [UMD Provost • ESJ photos and statistics](<https://provost.umd.edu/resources/esjphotos>)
+- [UMD RecWell • Eppley Recreation Center](<https://recwell.umd.edu/eppley-recreation-center-0>)
+- [UMD Right Now • Iribe Center opening](<https://umdrightnow.umd.edu/news-releases/umd-celebrate-opening-brendan-iribe-center-computer-science-and-engineering>)
+- [UMD Traditions & History](<https://umd.edu/about/history>)
+
+### Wikimedia Commons photo credits
+
+Credits reproduce the Commons image metadata. File and author names are retained as listed. For public-domain records where Commons supplies no separate license URL, the link points to the file licensing section. The inventory stores metadata and URLs only.
+
+| File | Author | License | Attribution required |
+|---|---|---|---|
+| [File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg](<https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg>) | thisisbossi from Washington, DC, USA | [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>) | Yes |
+| [File:A. James Clark Hall at street level.jpg](<https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg>) | WrenFalcon | [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>) | Yes |
+| [File:Blackhawk UMD.jpg](<https://commons.wikimedia.org/wiki/File:Blackhawk_UMD.jpg>) | Ravens freak0624 | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Clarice Smith Performing Arts Center.jpg](<https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg>) | Bpaulh (talk) | [Public domain](<https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing>) | No |
+| [File:Cole Fieldhouse INSIDE.jpg](<https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_INSIDE.jpg>) | Greenstrat | [Public domain](<https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_INSIDE.jpg#Licensing>) | No |
+| [File:Cole Fieldhouse OUTSIDE.jpg](<https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_OUTSIDE.jpg>) | Greenstrat | [Public domain](<https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_OUTSIDE.jpg#Licensing>) | No |
+| [File:Comcast Center at UMCP, main entrance panorama, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance_panorama,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:Concert hall of the Clarice Smith Performing Arts Center before a concert by the NOI.jpg](<https://commons.wikimedia.org/wiki/File:Concert_hall_of_the_Clarice_Smith_Performing_Arts_Center_before_a_concert_by_the_NOI.jpg>) | Ser Amantio di Nicolao | [CC0](<https://creativecommons.org/publicdomain/zero/1.0/deed.en>) | No |
+| [File:Eppley.jpg](<https://commons.wikimedia.org/wiki/File:Eppley.jpg>) | Bknyterp | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Hornbake Library, main entrance, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:Iribe Center UMD College Park MD.jpg](<https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg>) | Blacktupelo | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Maryland Agricultural College Cadet Band (circa 1910).png](<https://commons.wikimedia.org/wiki/File:Maryland_Agricultural_College_Cadet_Band_(circa_1910).png>) | University of Maryland,, Mighty Sound of Maryland formerly Maryland Agricultural College Cadet Band and The Big Red and White Marching Band | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:McKeldin Library Jan 2019.jpg](<https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg>) | Meihe Chen | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:Mckeldin Mall.jpg](<https://commons.wikimedia.org/wiki/File:Mckeldin_Mall.jpg>) | Radhika Kshirsagar | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:Pano of Maryland Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg>) | Bluesnote | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg](<https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg>) | Ser Amantio di Nicolao | [CC0](<https://creativecommons.org/publicdomain/zero/1.0/deed.en>) | No |
+| [File:Rossborough Inn in College Park, MD.jpg](<https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg>) | Blacktupelo | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Rossborough Inn, Maryland Agricultural College, circa 1901.jpg](<https://commons.wikimedia.org/wiki/File:Rossborough_Inn,_Maryland_Agricultural_College,_circa_1901.jpg>) | Unknown authorUnknown author | [Public domain](<https://commons.wikimedia.org/wiki/File:Rossborough_Inn,_Maryland_Agricultural_College,_circa_1901.jpg#Licensing>) | No |
+| [File:Shoemaker building snow University Maryland College Park.jpg](<https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg>) | Blacktupelo | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Testudo Offerings.jpg](<https://commons.wikimedia.org/wiki/File:Testudo_Offerings.jpg>) | AviationFreak | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:The McKeldin Mall at the University of Maryland at night.jpg](<https://commons.wikimedia.org/wiki/File:The_McKeldin_Mall_at_the_University_of_Maryland_at_night.jpg>) | Moxfyre | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg](<https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg>) | UMDCommsSpecialistSPP | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:TMH West Entrance.jpg](<https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg>) | UMDCommsSpecialistSPP | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | Yes |
+| [File:UMD Chapel Steeple.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Hornbake Library.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Mckeldin Fountain.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Mckeldin_Fountain.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD McKeldin Jiminez.JPG](<https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD McKeldin Library.JPG](<https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Morrill Hall.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Morrill.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Rossborough Inn.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Shoemaker.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Stamp co-op, food court beams.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Stamp_co-op,_food_court_beams.jpg>) | Moxfyre | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+| [File:UMD Stamp.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Testudo McKeldin.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Testudo Statue.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG>) | Bgervais | [Public domain](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG#Licensing>) | No |
+| [File:UMD Tydings North.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:UMD Tydings South.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
+| [File:University of Maryland, McKeldin Library (5063343578).jpg](<https://commons.wikimedia.org/wiki/File:University_of_Maryland,_McKeldin_Library_(5063343578).jpg>) | carmichaellibrary | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Yes |
+| [File:Westgate entrance, SECU Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg>) | Ser Amantio di Nicolao | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
