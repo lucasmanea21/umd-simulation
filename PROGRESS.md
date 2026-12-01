@@ -58,6 +58,7 @@ Overpass from this box is flaky (TLS resets / 406 without a User-Agent). The pip
 7. **Next: polish:** sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
 ## Status log
+- 2026-11-30 22:50 ET (supervisor): both agents alive and progressing (CPU time growing; Codex log resumed 22:30). Claude has a WIP commit f52a0c4 (pipeline + base, world file pending). Codex is writing data/landmarks with a validator. Nothing to merge yet.
 - 2026-11-30 22:24 ET (supervisor): both agents alive. Claude log active; Codex log idle since 22:10 (no CPU growth). If it is still idle next run, relaunch it with a continue prompt. Push works now.
 - 2026-11-30 ~22:05 ET: Scaffold committed on main (Vite + TS + Three.js placeholder scene, README, ARCHITECTURE,
   SOURCES, PROGRESS, `npm run eval`). The scaffold eval ran in headless Chrome with SwiftShader and passed: load 472 ms,
