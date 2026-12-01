@@ -173,7 +173,14 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
           }, m));
         } else {
           const doorHeight = Math.min(2.9, height * .9);
-          wall.add(fanlightDoor(Math.min(1.6, edge.length * .57, doorHeight), doorHeight, m));
+          const doorWidth = Math.min(1.6, edge.length * .57, doorHeight);
+          if (high) {
+            wall.add(fanlightDoor(doorWidth, doorHeight, m));
+          } else {
+            const door = new Mesh(new PlaneGeometry(doorWidth, doorHeight), m.wood);
+            door.position.set(0, doorHeight / 2, .035);
+            wall.add(door);
+          }
         }
       }
       if (high && p.quoins && edge.length > 2) {

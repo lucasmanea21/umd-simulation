@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const tiers = {
   low:  { pixelRatio: 0.8, antialias: false, far: 520, fog: [95, 350], terrain: 550, fine: 125, overlays: 145, trees: 230, nearTrees: 65, facadeDetail: 32, props: 95, shadows: false },
   med:  { pixelRatio: 1.25, antialias: true, far: 850, fog: [140, 630], terrain: 950, fine: 220, overlays: 225, trees: 465, nearTrees: 130, facadeDetail: 65, props: 145, shadows: false },
-  high: { pixelRatio: 2, antialias: true, far: 1300, fog: [170, 960], terrain: 1500, fine: 360, overlays: 370, trees: 745, nearTrees: 215, facadeDetail: 120, props: 215, shadows: true },
+  high: { pixelRatio: 2, antialias: true, far: 1300, fog: [170, 960], terrain: 1500, fine: 360, overlays: 370, trees: 745, nearTrees: 215, facadeDetail: 90, props: 215, shadows: true },
 } as const;
 
 export function readQuality(value: string | null) {
