@@ -41,6 +41,7 @@ for (const b of world.buildings) {
     if (pts.length < 3) { err(`building ${b.id} ring <3`); continue; }
     if (!finite(ring)) err(`building ${b.id} NaN`);
     if (k === 0 && area(pts) < 0.5) bad++;
+    { let a2 = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a2 += p[0] * q[1] - q[0] * p[1]; } if (k === 0 ? a2 <= 0 : a2 >= 0) err(`building ${b.id} ring ${k} wrong winding`); }
     for (const [x, z] of pts) if (!inside(x, z, 80)) { err(`building ${b.id} vertex outside bbox`); break; }
   }
   if (b.name) { const c = centroid(dec(b.fp[0][0])); const e = byName.get(b.name) ?? []; e.push({ b, c, a: area(dec(b.fp[0][0])) }); byName.set(b.name, e); }

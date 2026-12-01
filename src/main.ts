@@ -62,8 +62,8 @@ async function main() {
   const fogColour = new THREE.Color(0xc4dcee);
   const scene = new THREE.Scene();
   scene.background = fogColour;
-  scene.fog = new THREE.Fog(fogColour, 160, 1150);
-  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 1500);
+  scene.fog = new THREE.Fog(fogColour, 140, 1000);
+  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 1200);
   const sunDir = new THREE.Vector3(0.45, 0.75, 0.35);
   scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.9));
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
@@ -143,7 +143,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { sampleGrid, player, world, inspect, scene, camera, grid, hf };
+  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

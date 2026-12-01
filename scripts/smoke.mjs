@@ -43,6 +43,13 @@ try {
   check('collision: stopped outside the library footprint', !p2.inside && p2.x > -260 && p2.x < -100, `x=${p2.x.toFixed(1)}`);
   check('eye height follows terrain', p2.y > 1.5 && p2.y < 60);
   check('picks McKeldin Library when facing it', /McKeldin/i.test(p2.picked ?? ''), String(p2.picked));
+  const panel = await page.evaluate(() => {
+    const d = window.__umdDebug; const inf = d.world.buildings.find((b) => b.heightSource === 'inferred:default' && b.name && !b.hidden);
+    d.ui.showInspect(inf, { distance: 10 }); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
+    return { name: inf.name, text: el.innerText, link: el.querySelector('a')?.href };
+  });
+  console.log('  inspect panel for an inferred building:', JSON.stringify(panel.text.slice(0, 200)));
+  check('panel labels inferred height + OSM link', /inferred/i.test(panel.text) && /openstreetmap\.org\/(way|relation)\/\d+/.test(panel.link ?? ''), panel.link);
   check('zero console errors', errors.length === 0, errors.join(' | '));
 } finally { await browser.close(); await new Promise((r) => server.httpServer.close(r)); }
 process.exit(ok ? 0 : 1);
