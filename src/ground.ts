@@ -56,6 +56,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       if (row > r0) vertices = clipEdge(vertices, 2, hf.z0 + row * tiles.size, 1);
       if (row < r1) vertices = clipEdge(vertices, 2, hf.z0 + (row + 1) * tiles.size, -1);
       if (vertices.length < 3) continue;
+      // vertices created by tile clipping were interpolated linearly in Y; re-sample them from the heightfield so they sit on the terrain mesh like every other vertex
+      for (const v of vertices) if (v.length > 6 && v[6] >= 0) v[1] = hf.heightAt(v[0], v[2]) + v[6];
       const key = tiles.key(col, row);
       const sk = key * 2 + (isRibbonKind(kind) ? 1 : 0);
       const soup = soups.get(sk) ?? soups.set(sk, new TriSoup(true)).get(sk)!;
@@ -72,7 +74,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
       subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], quality.name === "low" ? 12 : 6, (p, q, s) => {
-        const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1], u[0], u[1], 0];
+        const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1], u[0], u[1], 0, st.lift];
         emit(v(p), v(q), v(s), r, g, b, AREA_KIND[a.kind] ?? 0);
       });
     }
@@ -97,7 +99,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       let dx = p1[0] - p0[0], dz = p1[1] - p0[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       const h = width / 2, lx = P[i][0] + dz * h, lz = P[i][1] - dx * h, rx = P[i][0] - dz * h, rz = P[i][1] + dx * h;
       const yl = bridge ? Y[i] + lift + 0.3 : hf.heightAt(lx, lz) + lift, yr = bridge ? Y[i] + lift + 0.3 : hf.heightAt(rx, rz) + lift;
-      L.push([lx, yl, lz, h, along[i], h]); R.push([rx, yr, rz, -h, along[i], h]);
+      L.push([lx, yl, lz, h, along[i], h, bridge ? -1 : lift]); R.push([rx, yr, rz, -h, along[i], h, bridge ? -1 : lift]);
     }
     const [r, g, b] = C(col);
     let len = 0;

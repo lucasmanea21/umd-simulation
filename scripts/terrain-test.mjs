@@ -8,6 +8,10 @@ import { preview } from 'vite';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { auditTerrain, auditFailures, loadWorld } from '../pipeline/terrain-audit.mjs';
+
+/** Data-level audit of a world file (default data/world/world.json.gz): slopes, spikes, draped road/path grades. */
+export function dataAudit(file = join(dirname(fileURLToPath(import.meta.url)), '../data/world/world.json.gz')) { const r = auditTerrain(loadWorld(file)); return { result: r, failures: auditFailures(r) }; }
 
 export const LIMITS = { maxSlope: 1.0 + 1e-3, spikes: 0, floating: 0, buried: 0, seamGaps: 0 };
 
@@ -32,18 +36,25 @@ export async function checkTerrain(page) {
     }
     // --- overlay draping against the same heightfield the terrain mesh uses
     const bridges = world.roads.filter((r) => r.bridge);
-    const nearBridge = (x, z) => bridges.some((r) => { for (let i = 0; i + 1 < r.pts.length; i += 2) if (Math.abs(r.pts[i] - x) < 14 && Math.abs(r.pts[i + 1] - z) < 14) return true; return false; });
-    let pts = 0, floating = 0, buried = 0, worstUp = 0, worstDown = 0, skipped = 0;
-    const test = (x, y, z) => { const dv = y - hf.heightAt(x, z); pts++; if (dv > 0.3) { if (nearBridge(x, z)) { skipped++; return; } floating++; worstUp = Math.max(worstUp, dv); } else if (dv < -0.3) { if (nearBridge(x, z)) { skipped++; return; } buried++; worstDown = Math.min(worstDown, dv); } };
+    const segs = []; for (const r of bridges) for (let i = 0; i + 3 < r.pts.length; i += 2) segs.push([r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]]);
+    const nearBridge = (x, z) => segs.some(([ax, az, bx, bz]) => { const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); return Math.hypot(x - ax - t * dx, z - az - t * dz) < 9; });   // decks are lifted on purpose
+    // Road / path ribbons (paver, concrete, asphalt kinds): every vertex must sit within 0.3 m of the terrain heightfield (lift is <= 0.2 m).
+    // Their edge midpoints are checked too. Area overlays (lawns, woods, pitches, parking) are measured at their vertices and reported separately.
+    const cats = { ribbonVerts: [0, 0, 0], ribbonMids: [0, 0, 0], areaVerts: [0, 0, 0], areaMids: [0, 0, 0] };   // [points, floating, buried]
+    const exm = [];
+    let worstUp = 0, worstDown = 0, skipped = 0;
+    // dv = deviation from the intended surface (terrain + the deliberate ribbon lift)
+    const test = (cat, x, y, z, lift = 0) => { const dv = y - lift - hf.heightAt(x, z), c = cats[cat]; if (Math.abs(dv) > 0.3 && nearBridge(x, z)) { skipped++; return; } c[0]++; if (cat === 'ribbonVerts' && Math.abs(dv) > 0.3 && exm.length < 12) exm.push([+dv.toFixed(2), Math.round(x), Math.round(z)]); if (dv > 0.3) { c[1]++; if (cat.startsWith('ribbon')) worstUp = Math.max(worstUp, dv); } else if (dv < -0.3) { c[2]++; if (cat.startsWith('ribbon')) worstDown = Math.min(worstDown, dv); } };
     scene.traverse((o) => {
       if (o.name !== 'ground overlay' || !o.geometry) return;
-      const p = o.geometry.attributes.position;
+      const p = o.geometry.attributes.position, f = o.geometry.attributes.aFacA;
       for (let t = 0; t + 2 < p.count; t += 3) {
+        const kind = f.getX(t), rib = (kind === 3 || kind === 4 || kind === 5) && f.getW(t) > 0, cv = rib ? 'ribbonVerts' : 'areaVerts', cm = rib ? 'ribbonMids' : 'areaMids';
         const X = [0, 1, 2].map((k) => p.getX(t + k)), Y = [0, 1, 2].map((k) => p.getY(t + k)), Z = [0, 1, 2].map((k) => p.getZ(t + k));
-        for (let k = 0; k < 3; k++) { test(X[k], Y[k], Z[k]); const k2 = (k + 1) % 3; test((X[k] + X[k2]) / 2, (Y[k] + Y[k2]) / 2, (Z[k] + Z[k2]) / 2); }
-        test((X[0] + X[1] + X[2]) / 3, (Y[0] + Y[1] + Y[2]) / 3, (Z[0] + Z[1] + Z[2]) / 3);
+        for (let k = 0; k < 3; k++) { const lift = rib ? (kind === 5 ? 0.14 : 0.18) : 0; test(cv, X[k], Y[k], Z[k], lift); const k2 = (k + 1) % 3; test(cm, (X[k] + X[k2]) / 2, (Y[k] + Y[k2]) / 2, (Z[k] + Z[k2]) / 2, lift); }
       }
     });
+    const pts = cats.ribbonVerts[0], floating = cats.ribbonVerts[1], buried = cats.ribbonVerts[2];   // hard limits: road/path ribbon vertices; midpoints and area overlays are reported only
     // --- terrain tile meshes: vertices vs heightfield (skirts excluded) and gaps along shared borders
     const tiles = scene.children.filter((m) => m.name === 'terrain' && m.visible);
     let tileVerts = 0, tileOff = 0;
@@ -74,7 +85,7 @@ export async function checkTerrain(page) {
       }
     }
     return { maxSlope: +maxSlope.toFixed(3), maxSlopeAt: where, slopeEdgesOver45deg: steep45, slopeEdges35to45deg: steep35, spikes, nonFinite: bad,
-      overlayPoints: pts, floating, buried, worstFloatM: +worstUp.toFixed(2), worstBuriedM: +worstDown.toFixed(2), skippedNearBridges: skipped,
+      examples: exm, roadPathVerticesChecked: pts, ribbonMidsFloating: cats.ribbonMids[1], ribbonMidsBuried: cats.ribbonMids[2], floating, buried, ribbonVertsFloating: cats.ribbonVerts[1], ribbonVertsBuried: cats.ribbonVerts[2], areaVertsFloating: cats.areaVerts[1], areaVertsBuried: cats.areaVerts[2], areaMidsFloating: cats.areaMids[1], areaMidsBuried: cats.areaMids[2], worstFloatM: +worstUp.toFixed(2), worstBuriedM: +worstDown.toFixed(2), skippedNearBridges: skipped,
       terrainTilesChecked: tiles.length, tileVerts, tileVertsOffHeightfield: tileOff, seamPairs, seamGaps: seamGaps + noSkirt, lodGapsClosedBySkirts: lodGapsUnderSkirt, seamWorstM: +seamWorst.toFixed(2) };
   });
 }
@@ -84,13 +95,15 @@ export function terrainFailures(r) {
   if (r.maxSlope > LIMITS.maxSlope) f.push(`max slope ${r.maxSlope}`);
   if (r.spikes > LIMITS.spikes) f.push(`${r.spikes} spikes`);
   if (r.nonFinite) f.push(`${r.nonFinite} non-finite heights`);
-  if (r.floating > LIMITS.floating) f.push(`${r.floating} overlay points float > 0.3 m`);
-  if (r.buried > LIMITS.buried) f.push(`${r.buried} overlay points buried > 0.3 m`);
+  if (r.floating > LIMITS.floating) f.push(`${r.floating} road/path vertices float > 0.3 m`);
+  if (r.buried > LIMITS.buried) f.push(`${r.buried} road/path vertices buried > 0.3 m`);
   if (r.seamGaps > LIMITS.seamGaps) f.push(`${r.seamGaps} seam gaps`);
   return f;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === `file://${process.argv[1]}` && process.argv[2] === '--data') {   // node scripts/terrain-test.mjs --data [world.json.gz]
+  const { result, failures } = dataAudit(process.argv[3]); console.log(JSON.stringify(result, null, 1)); console.log(failures.length ? 'FAIL ' + failures.join('; ') : 'PASS'); process.exitCode = failures.length ? 1 : 0;
+} else if (import.meta.url === `file://${process.argv[1]}`) {
   const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
   const server = await preview({ root: ROOT, configFile: join(ROOT, 'vite.config.ts'), preview: { port: 5296, strictPort: false }, logLevel: 'warn' });

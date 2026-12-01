@@ -4,6 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { OUT, project, ORIGIN, BBOX } from './lib.mjs';
 import { area, centroid } from './geom.mjs';
+import { auditTerrain, auditFailures } from './terrain-audit.mjs';
 
 const world = JSON.parse(gunzipSync(readFileSync(join(OUT, 'world.json.gz'))).toString());
 const meta = JSON.parse(readFileSync(join(OUT, 'meta.json'), 'utf8'));
@@ -83,5 +84,9 @@ for (const [label, re, hmin, hmax] of CHECK) {
 }
 if (bad) warns.push(`${bad} footprints <0.5 m2`);
 warns.forEach((w) => console.log('WARN', w));
+{ // global terrain + draping audit (slopes, spikes, road/path grades); see pipeline/terrain-audit.mjs
+  const t = auditTerrain(world); console.log('terrain audit:', JSON.stringify({ ...t, worstSegments: undefined }));
+  for (const m of auditFailures(t)) err('terrain audit: ' + m);
+}
 if (errors.length) { console.log(`FAIL: ${errors.length} errors`); errors.slice(0, 20).forEach((e) => console.log('  ', e)); process.exit(1); }
 console.log('validate: PASS');
