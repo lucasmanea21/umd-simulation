@@ -440,3 +440,4 @@ All surface textures (running-bond brick with mortar, ashlar/precast, slate/shin
 ## Rendering quality pass (2026-12-01)
 
 - Road aggregate: [Asphalt 001, ambientCG](https://ambientcg.com/view?id=Asphalt001), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [1K JPG archive](https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip) supplied the colour map, converted to a 512 × 512 monochrome tone mask at `public/textures/ground/asphalt-aggregate.webp`.
+- Lawn grain: [Grass 001, ambientCG](https://ambientcg.com/view?id=Grass001), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [1K JPG archive](https://ambientcg.com/get?file=Grass001_1K-JPG.zip) supplied the colour map, converted to a 512 × 512 monochrome tone mask at `public/textures/ground/lawn-grain.webp`.

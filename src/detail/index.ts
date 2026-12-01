@@ -137,7 +137,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
       const x = spot.x + nx * 3.5, z = spot.z + nz * 3.5;
       if (grid.hit(x, z, 0.7)) continue;
       // The right-hand arrow points toward the landmark from the face of the sign.
-      const yaw = spot.yaw - Math.PI / 2;
+      const yaw = spot.yaw + Math.PI / 2;
       signs.push({ x, z, yaw, name: spot.name });
       addInst('sign', x, z, yaw, { kind: 'wayfinding', label: spot.name, prov: 'inferred:layout', notes: ['Wayfinding sign placed near the computed landmark approach.'], x, z });
       bump('wayfinding');

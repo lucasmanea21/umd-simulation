@@ -26,7 +26,7 @@ export const CAR_COLORS = [0x9b3632, 0x38587a, 0xbfc4c6, 0x4c5051, 0xdcd6c7, 0x6
 function carGeometry(profile: typeof profiles[number]) {
   const [length, width, height, front, rear, hood, truck] = profile;
   const s = new Soup();
-  const paint = rgb(0xbcbcbc), trim = rgb(0x2e3337), glass = rgb(0x3e596b), tail = rgb(0xb52c1a), head = rgb(0xf3e7d2);
+  const paint = rgb(0xe4e4e4), trim = rgb(0x2e3337), glass = rgb(0x3e596b), tail = rgb(0xb52c1a), head = rgb(0xf3e7d2);
   const W = width / 2, L = length / 2, belt = height * 0.58;
   const ring = (y: number, w: number, l: number) => [[-w, y, -l], [w, y, -l], [w * 0.90, y, l], [-w * 0.90, y, l]];
   const lower = ring(0.31, W * 0.96, L), upper = ring(belt, W, L - 0.12);

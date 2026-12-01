@@ -11,11 +11,45 @@ export function bakeGroundShadows(
 ) {
   const started = performance.now();
   const [x0, z0, x1, z1] = world.rect;
-  const canvas = document.createElement('canvas'), texel = 1.25;
-  const width = canvas.width = Math.ceil((x1 - x0) / texel);
-  const height = canvas.height = Math.ceil((z1 - z0) / texel);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.setTransform(1 / texel, 0, 0, 1 / texel, -x0 / texel, -z0 / texel);
+  const texel = 1.25;
+  const width = Math.ceil((x1 - x0) / texel), height = Math.ceil((z1 - z0) / texel);
+  const mask = new Uint8Array(width * height);
+  type Point = [number, number];
+  const pixel = (x: number, z: number): Point => [(x - x0) / texel - 0.5, (z - z0) / texel - 0.5];
+  const edges: number[] = [];
+  function raster(rings: Point[][]) {
+    let lo = Infinity, hi = -Infinity;
+    for (const ring of rings) for (const [, y] of ring) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    for (let y = Math.max(0, Math.ceil(lo)); y <= Math.min(height - 1, Math.floor(hi)); y++) {
+      edges.length = 0;
+      for (const ring of rings) {
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i++) {
+          const [ax, ay] = ring[j], [bx, by] = ring[i];
+          if ((ay > y) !== (by > y)) edges.push(ax + (bx - ax) * (y - ay) / (by - ay));
+        }
+      }
+      edges.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < edges.length; i += 2) {
+        const first = Math.max(0, Math.ceil(edges[i])), last = Math.min(width - 1, Math.floor(edges[i + 1]));
+        if (last >= first) mask.fill(255, y * width + first, y * width + last + 1);
+      }
+    }
+  }
+  function blob(x: number, z: number, radiusX: number, radiusZ: number, opacity: number) {
+    const [cx, cy] = pixel(x, z), rx = radiusX / texel, ry = radiusZ / texel;
+    const minX = Math.max(0, Math.ceil(cx - rx)), maxX = Math.min(width - 1, Math.floor(cx + rx));
+    for (let y = Math.max(0, Math.ceil(cy - ry)); y <= Math.min(height - 1, Math.floor(cy + ry)); y++) {
+      const dz = ((y - cy) / ry) ** 2, row = y * width;
+      for (let px = minX; px <= maxX; px++) {
+        const r2 = dz + ((px - cx) / rx) ** 2;
+        if (r2 >= 1) continue;
+        const t = 1 - r2;
+        const alpha = opacity * t * t * (3 - 2 * t);
+        const j = row + px;
+        if (alpha > mask[j]) mask[j] = alpha;
+      }
+    }
+  }
   const slopeX = -sun.x / sun.y, slopeZ = -sun.z / sun.y;
   // Intersect the light ray with the DEM instead of projecting onto one horizontal plane.
   const project = (x: number, y: number, z: number): [number, number] => {
@@ -24,70 +58,47 @@ export function bakeGroundShadows(
     return [x + rise * slopeX, z + rise * slopeZ];
   };
   if (!realtime) {
-    ctx.fillStyle = '#fff';
     for (const building of world.buildings) {
       if (building.hidden) continue;
-      const top = heights.get(building.idx)?.topY;
-      if (top === undefined) continue;
+      const heightsAtBuilding = heights.get(building.idx);
+      if (!heightsAtBuilding) continue;
+      const { topY, baseY } = heightsAtBuilding;
       for (const poly of building.polys) {
-        ctx.beginPath();
         const rings = [poly.outer, ...poly.holes];
-        const projected = rings.map(ring => {
-          const points: [number, number][] = [];
-          for (let i = 0; i < ring.length; i += 2) {
-            const p = project(ring[i], top, ring[i + 1]);
-            if (i === 0) ctx.moveTo(...p); else ctx.lineTo(...p);
-            points.push(p);
-          }
-          ctx.closePath();
-          return points;
+        const ground = rings.map(ring => {
+          const pts: Point[] = [];
+          for (let i = 0; i < ring.length; i += 2) pts.push(pixel(...project(ring[i], baseY + (building.minHeight ?? 0), ring[i + 1])));
+          return pts;
         });
-        ctx.fill('evenodd');
+        const roof = rings.map(ring => {
+          const pts: Point[] = [];
+          for (let i = 0; i < ring.length; i += 2) pts.push(pixel(...project(ring[i], topY, ring[i + 1])));
+          return pts;
+        });
+        raster(roof);
         for (let r = 0; r < rings.length; r++) {
-          const ring = rings[r], points = projected[r];
-          for (let i = 0; i < points.length; i++) {
-            const j = (i + 1) % points.length;
-            ctx.beginPath();
-            ctx.moveTo(ring[2 * i], ring[2 * i + 1]);
-            ctx.lineTo(ring[2 * j], ring[2 * j + 1]);
-            ctx.lineTo(...points[j]); ctx.lineTo(...points[i]);
-            ctx.closePath();
-            ctx.fill();
+          for (let i = 0; i < ground[r].length; i++) {
+            const j = (i + 1) % ground[r].length;
+            raster([[ground[r][i], ground[r][j], roof[r][j], roof[r][i]]]);
           }
         }
       }
     }
   }
-
-  const stamp = document.createElement('canvas');
-  stamp.width = stamp.height = 32;
-  const brush = stamp.getContext('2d')!;
-  const gradient = brush.createRadialGradient(16, 16, 3, 16, 16, 16);
-  gradient.addColorStop(0, '#fff');
-  gradient.addColorStop(0.55, 'rgba(255,255,255,0.65)');
-  gradient.addColorStop(1, 'rgba(255,255,255,0)');
-  brush.fillStyle = gradient;
-  brush.fillRect(0, 0, 32, 32);
   for (const t of trees) {
     if (!realtime) {
-      const [x, z] = project(t.x, hf.heightAt(t.x, t.z) + t.h * 0.63, t.z);
+      const [x, z] = project(t.x, hf.heightAt(t.x, t.z) + t.h * 0.68, t.z);
       const radius = t.h * (t.sp === 4 ? 0.25 : 0.35);
-      ctx.globalAlpha = 0.72;
-      ctx.drawImage(stamp, x - radius, z - radius * 0.84, radius * 2, radius * 1.68);
+      blob(x, z, radius, radius * 0.88, 192);
     }
     const contact = 1.25 + t.h * 0.055;
-    ctx.globalAlpha = 0.62;
-    ctx.drawImage(stamp, t.x - contact, t.z - contact, contact * 2, contact * 2);
+    blob(t.x, t.z, contact, contact, 162);
   }
-  ctx.globalAlpha = 0.68;
   for (const { x, z, radius } of contacts) {
     const r = Math.max(1.05, radius);
-    ctx.drawImage(stamp, x - r, z - r, r * 2, r * 2);
+    blob(x, z, r, r, 174);
   }
 
-  const rgba = ctx.getImageData(0, 0, width, height).data;
-  const mask = new Uint8Array(width * height);
-  for (let i = 0, j = 3; i < mask.length; i++, j += 4) mask[i] = rgba[j];
   const texture = new THREE.DataTexture(mask, width, height, THREE.RedFormat);
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
   texture.needsUpdate = true;

@@ -291,14 +291,13 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     if (t.sp === 1 && q2 < 0.14) col.setRGB(tt * 1.36, tt * 0.80, tt * 0.57); else if (t.sp === 2 && q2 > 0.9) col.setRGB(tt * 1.1, tt * 1.1, tt * 0.7); else col.setRGB(tt, tt * (0.95 + q2 * 0.1), tt * 0.9);
     mesh.setColorAt(n, col); mesh.geometry.attributes.treeFade.setX(n, fade); (mesh.userData.ids as Int32Array)[n] = id;
   };
-  const last = new THREE.Vector3(1e9, 0, 1e9); let lastYaw = 1e9, instances = 0, rebuilds = 0, visibleTiles = 0;
-  const dir = new THREE.Vector3(), frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+  const last = new THREE.Vector3(1e9, 0, 1e9); let lastAspect = 0, instances = 0, rebuilds = 0, visibleTiles = 0;
+  const dir = new THREE.Vector3(), lastDir = new THREE.Vector3(), frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3());
   function update(camera: THREE.PerspectiveCamera) {
     camera.getWorldDirection(dir);
-    const yaw = Math.atan2(dir.x, dir.z), moved = camera.position.distanceTo(last);
-    if (moved < 3 && Math.abs(Math.atan2(Math.sin(yaw - lastYaw), Math.cos(yaw - lastYaw))) < 0.12) return;
-    last.copy(camera.position); lastYaw = yaw; rebuilds++;
+    if (camera.position.distanceToSquared(last) < 9 && dir.dot(lastDir) > 0.993 && camera.aspect === lastAspect) return;
+    last.copy(camera.position); lastDir.copy(dir); lastAspect = camera.aspect; rebuilds++;
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const nearD = quality.nearTrees, farD = quality.trees, counts2 = new Array(pool.length).fill(0);
     const budget = quality.name === 'high' ? 360 : quality.name === 'med' ? 180 : 85;

@@ -41,7 +41,8 @@ function installHeightFog() {
     `
       float range = clamp((vFogDepth - fogNear) / (fogFar - fogNear), 0.0, 1.0);
       float density = mix(5.2, 1.8, clamp((vFogHeight + 20.0) / 170.0, 0.0, 1.0));
-      float fogFactor = (1.0 - exp2(-density * range * range)) / (1.0 - exp2(-density));
+      float fogFactor = range <= 0.0 ? 0.0 : range >= 1.0 ? 1.0
+        : (1.0 - exp2(-density * range * range)) / (1.0 - exp2(-density));
     `,
   );
 }
@@ -129,7 +130,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
           color = mix(color, horizon * vec3(0.64, 0.74, 0.79), (1.0 - smoothstep(profile.r - aa, profile.r + aa, y)) * 0.38);
           color = mix(color, horizon * vec3(0.49, 0.62, 0.69), (1.0 - smoothstep(profile.g - aa, profile.g + aa, y)) * 0.40);
           float rooftops = step(0.0, profile.b) * (1.0 - smoothstep(profile.b - aa, profile.b + aa, y));
-          color = mix(color, horizon * vec3(0.55, 0.64, 0.73), rooftops * 0.52);
+          color = mix(color, horizon * vec3(0.55, 0.64, 0.73), rooftops * smoothstep(profile.g - 5.0, profile.g + 1.0, y) * 0.37);
           color = mix(horizon * 0.89, color, smoothstep(-160.0, -30.0, y));
         }
         gl_FragColor = vec4(color, 1.0);
@@ -148,5 +149,5 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     scene.environmentIntensity = 0.38;
     pmrem.dispose();
   } catch (e) { console.warn('environment map unavailable', e); }
-  return { sky, sun, sunDir };
+  return { sky, sun, sunDir, hemisphere };
 }

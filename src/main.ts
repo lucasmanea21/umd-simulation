@@ -56,13 +56,14 @@ async function main() {
   const container = document.getElementById('app')!;
   const aa = params.get('aa');
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' });
+  const context = canvas.getContext('webgl2', { alpha: false, stencil: true, antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' });
   try { if (!context) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ canvas, context }); } catch (e) { // no WebGL: say so clearly instead of a blank page
     ui.noWebGL(); window.__umd!.error = 'WebGL is not available'; (window.__umd as any).webgl = false; console.warn('WebGL unavailable:', e); return;
   }
   (window.__umd as any).webgl = true;
   renderer.info.autoReset = false; // Include shadow-pass submissions in the frame counters.
-  const baseRatio = Math.min(window.devicePixelRatio || 1, quality.pixelRatio);
+  const dpr = window.devicePixelRatio || 1;
+  const baseRatio = Math.min(quality.name === 'mobile' ? Math.max(1, dpr) : dpr, quality.pixelRatio);
   const resize = (ratio: number) => {
     renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio);
     Object.assign(renderer.domElement.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
@@ -70,7 +71,7 @@ async function main() {
   const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
   const msaa = context.getContextAttributes()?.antialias === true;
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
-  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa);
+  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa, quality.name === 'low' || quality.name === 'mobile');
   resize(baseRatio);
   container.appendChild(renderer.domElement);
 
@@ -80,15 +81,19 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
-  const { sky, sun, sunDir } = makeDaylight(renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0);
+  const { sky, sun, sunDir, hemisphere } = makeDaylight(renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0);
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat, setShadows } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30]);
+  const vertexLight = quality.name === 'low' || quality.name === 'mobile'
+    ? { direction: sunDir, sun, hemisphere }
+    : undefined;
+  const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
+  const groundMaterials = createGroundMaterials(SKY_COLORS, quality.name !== 'high', near, vertexLight);
   const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'high' ? 140 : quality.name === 'med' ? 70 : 45, quality.name !== 'high');
   const treeMat = treeMaterial();
 
-  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);
+  const ground = buildGround(world, hf, groundMaterials, quality);
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
@@ -104,7 +109,7 @@ async function main() {
   trees.meshes.forEach((m) => scene.add(m));
   const detail = buildDetail(world, hf, grid, quality, bld.markers, nav.spots); scene.add(detail.root);
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows);
-  setShadows(groundShadows);
+  groundMaterials.setShadows(groundShadows);
   const spawnedBy = nav.applyParams(params);
   renderer.domElement.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || coarsePointer() || nav.open) return;
@@ -147,6 +152,7 @@ async function main() {
   const renderFrame = () => {
     camera.updateMatrixWorld();
     sky.position.copy(camera.position);
+    groundMaterials.setWaterTime(performance.now() * 0.001);
     updateGround(camera);
     lm.update(camera);
     trees.update(camera);

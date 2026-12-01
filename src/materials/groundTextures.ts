@@ -1,22 +1,14 @@
 import * as THREE from 'three';
-const aggregateUrl = import.meta.env.BASE_URL + 'textures/ground/asphalt-aggregate.webp';
 
-/** Monochrome aggregate mask from ambientCG Asphalt 001. The shader supplies the pavement colour. */
-export function asphaltAggregate() {
-  const texture = new THREE.Texture();
-  const neutral = document.createElement('canvas');
-  neutral.width = neutral.height = 1;
-  const ctx = neutral.getContext('2d')!;
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, 1, 1);
-  texture.image = neutral;
-  new THREE.ImageLoader().load(aggregateUrl, (image) => {
-    texture.image = image;
-    texture.needsUpdate = true;
-  });
+/** Grayscale detail masks. The ground shader provides the linear palette separately. */
+function groundMask(file: string) {
+  const texture = new THREE.TextureLoader().load(import.meta.env.BASE_URL + 'textures/ground/' + file);
   texture.colorSpace = THREE.NoColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter;
   texture.minFilter = THREE.LinearMipmapNearestFilter;
   return texture;
 }
+
+export const asphaltAggregate = () => groundMask('asphalt-aggregate.webp');
+export const lawnGrain = () => groundMask('lawn-grain.webp');

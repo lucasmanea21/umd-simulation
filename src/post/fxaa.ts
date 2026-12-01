@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 
 /** Filter the resolved, display-space image so fog, MSAA and scene tone mapping keep their normal paths. */
-export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean) {
+export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: boolean) {
   const size = new THREE.Vector2();
   const target = Object.assign(new THREE.WebGLRenderTarget(1, 1, {
     samples: msaa ? Math.min(renderer.capabilities.maxSamples, 4) : 0,
+    stencilBuffer: true,
     colorSpace: THREE.SRGBColorSpace,
     internalFormat: 'RGBA8',
     minFilter: THREE.LinearFilter,
@@ -23,7 +24,27 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean) {
         vUv = position.xy * 0.5 + 0.5;
         gl_Position = vec4(position.xy, 0.0, 1.0);
       }`,
-    fragmentShader: `
+    fragmentShader: fast ? `
+      uniform sampler2D image;
+      uniform vec2 texel;
+      varying vec2 vUv;
+      float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+      void main() {
+        vec3 center = texture2D(image, vUv).rgb;
+        float c = luma(center);
+        float x = luma(texture2D(image, vUv + vec2(texel.x, 0.0)).rgb);
+        float y = luma(texture2D(image, vUv + vec2(0.0, texel.y)).rgb);
+        float hi = max(c, max(x, y));
+        float dx = abs(x - c), dy = abs(y - c);
+        float contrast = max(dx, dy);
+        if (contrast > max(0.045, hi * 0.16)) {
+          vec2 offset = texel * vec2(dy, dx) / max(dx + dy, 0.001) * 0.56;
+          vec3 a = texture2D(image, vUv - offset).rgb;
+          vec3 b = texture2D(image, vUv + offset).rgb;
+          center = mix(center, (a + b) * 0.5, 0.72);
+        }
+        gl_FragColor = vec4(center, 1.0);
+      }` : `
       uniform sampler2D image;
       uniform vec2 texel;
       varying vec2 vUv;
