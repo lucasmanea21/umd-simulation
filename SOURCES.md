@@ -195,3 +195,11 @@ Credits reproduce the Commons image metadata. File and author names are retained
 Terrain render levels sample the existing USGS 3DEP-derived heightfield (public domain).
 Overlay tiles use the same OpenStreetMap geometry (ODbL 1.0, © OpenStreetMap contributors).
 Tree render levels are procedural and reuse existing OSM placements and synthetic scatter.
+
+## Landmark rendering and daylight
+
+Facade LODs, instance geometry, and the sky shader are procedural project code.
+Facade placements and architectural estimates reuse the landmark records and OSM footprints
+credited above. The southwest sun angle and sky palette are art direction for a plausible
+College Park afternoon. They represent no observation, timestamp, or surveyed conditions.
+No external assets or datasets were added.
