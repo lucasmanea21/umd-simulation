@@ -1,0 +1,40 @@
+import * as THREE from 'three';
+
+const tiers = {
+  low:  { pixelRatio: 0.8, antialias: false, far: 520, fog: [95, 350], terrain: 550, fine: 125, overlays: 145, trees: 230, nearTrees: 65, shadows: false },
+  med:  { pixelRatio: 1.25, antialias: true, far: 850, fog: [140, 630], terrain: 950, fine: 220, overlays: 225, trees: 465, nearTrees: 130, shadows: false },
+  high: { pixelRatio: 2, antialias: true, far: 1300, fog: [170, 960], terrain: 1500, fine: 360, overlays: 370, trees: 745, nearTrees: 215, shadows: true },
+} as const;
+
+export function readQuality(value: string | null) {
+  const name = value === 'low' || value === 'high' ? value : 'med';
+  return { name, ...tiers[name] };
+}
+export type Quality = ReturnType<typeof readQuality>;
+
+export function distanceToChunkSquared(box: THREE.Box3, point: THREE.Vector3) {
+  const x = Math.max(box.min.x - point.x, point.x - box.max.x, 0);
+  const z = Math.max(box.min.z - point.z, point.z - box.max.z, 0);
+  return x * x + z * z;
+}
+
+export function configureShadows(renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight, direction: THREE.Vector3) {
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  const camera = sun.shadow.camera;
+  camera.left = camera.bottom = -65;
+  camera.right = camera.top = 65;
+  camera.near = 150;
+  camera.far = 390;
+  camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.13;
+  sun.shadow.bias = -0.0002;
+  const offset = direction.clone().multiplyScalar(300);
+  return (position: THREE.Vector3) => {
+    // Snap the light to a small grid so sub-metre player motion does not move the shadow map every frame.
+    sun.target.position.set(Math.round(position.x / 2) * 2, Math.round(position.y / 2) * 2, Math.round(position.z / 2) * 2);
+    sun.position.copy(sun.target.position).add(offset);
+  };
+}

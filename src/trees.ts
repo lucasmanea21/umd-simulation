@@ -4,13 +4,22 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { World } from './world';
 import { Heightfield } from './heightfield';
 import { CollisionGrid } from './buildings';
-import { CHUNK, chunkKey, mulberry32, triangulate } from './geo';
+import { chunkKey, mulberry32, triangulate } from './geo';
+import { distanceToChunkSquared, type Quality } from './perf/quality';
 
 function colorize(g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
   const ng = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = ng.attributes.position.count;
   const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   ng.setAttribute('color', new THREE.BufferAttribute(a, 3)); ng.deleteAttribute('uv'); return ng;
 }
+function farVariant(kind: number): THREE.BufferGeometry {
+  const crown = colorize(new THREE.OctahedronGeometry(kind === 0 ? 0.4 : 0.3)
+    .scale(1, kind === 0 ? 0.9 : 1.5, 1).translate(0, 0.64, 0), [0x4d8a3c, 0x5a9440, 0x2f6a3a][kind]);
+  // An open trunk reaches below grade to keep distant trees rooted on the coarser terrain.
+  const trunk = colorize(new THREE.CylinderGeometry(0.03, 0.055, 0.65, 3, 1, true).translate(0, 0.075, 0), 0x6b4f35);
+  return mergeGeometries([trunk, crown])!;
+}
+
 function variant(kind: number): THREE.BufferGeometry {
   const trunk = colorize(new THREE.CylinderGeometry(0.025, 0.04, 0.4, 5).translate(0, 0.2, 0), 0x6b4f35);
   let crown: THREE.BufferGeometry;
@@ -35,7 +44,7 @@ function roadMask(world: World) {
   return (x: number, z: number) => cells.has(key(x, z));
 }
 
-export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, maxScatter = 24000) {
+export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, quality: Quality, maxScatter = 24000) {
   const per = new Map<string, number[][]>(); // chunk -> variants -> [x,z,h,variant,tint]
   const push = (x: number, z: number, h: number, kind: number, rnd: () => number) => {
     const k = chunkKey(x, z) + '|' + kind; (per.get(k) ?? per.set(k, []).get(k)!).push([x, z, h, rnd()]);
@@ -75,7 +84,8 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     }
   }
   const geoms = [variant(0), variant(1), variant(2)];
-  const meshes: THREE.InstancedMesh[] = [];
+  const farGeoms = [farVariant(0), farVariant(1), farVariant(2)];
+  const chunks: { mesh: THREE.InstancedMesh; bounds: THREE.Box3; kind: number }[] = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
   const e = new THREE.Euler();
   let instances = 0;
@@ -90,9 +100,27 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
       const t = 0.8 + r * 0.35; col.setRGB(t, t * (0.95 + r * 0.1), t * 0.9); im.setColorAt(i, col);
     });
     im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere(); im.matrixAutoUpdate = false;
-    meshes.push(im); instances += list.length;
+    // The cheaper trunk extends lower than the near trunk. Use its bounds for both variants.
+    im.geometry = farGeoms[kind];
+    im.computeBoundingBox();
+    const bounds = im.boundingBox!.clone();
+    im.geometry = geoms[kind];
+    im.computeBoundingBox();
+    bounds.union(im.boundingBox!);
+    im.boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());
+    im.matrixAutoUpdate = false;
+    im.name = 'trees';
+    chunks.push({ mesh: im, bounds, kind });
+    instances += list.length;
   }
-  void CHUNK;
-  return { meshes, count: instances, osmCount, scattered };
+  function update(position: THREE.Vector3) {
+    for (const { mesh, bounds, kind } of chunks) {
+      const d2 = distanceToChunkSquared(bounds, position);
+      const near = d2 <= quality.nearTrees ** 2;
+      mesh.visible = d2 <= quality.trees ** 2;
+      mesh.geometry = near ? geoms[kind] : farGeoms[kind];
+      mesh.castShadow = quality.shadows && near;
+    }
+  }
+  return { meshes: chunks.map(({ mesh }) => mesh), update, count: instances, osmCount, scattered };
 }

@@ -32,7 +32,13 @@ async function startServer() {
   return { url: server.resolvedUrls.local[0], close: () => new Promise((r) => server.httpServer.close(r)) };
 }
 
-const result = { date: new Date().toISOString(), checks: {}, metrics: {}, errors: [], pass: false };
+const viewport = { width: 1280, height: 720 };
+const settleMs = 1500, sampleMs = 3000;
+const result = {
+  date: new Date().toISOString(),
+  environment: { renderer: 'Chrome headless / SwiftShader', viewport, deviceScaleFactor: 1, settleMs, sampleMs },
+  checks: {}, metrics: {}, errors: [], pass: false,
+};
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
 // Local metres and yaw radians. Spawn uses the application's normal spawn pose.
@@ -44,7 +50,7 @@ const viewpoints = {
 
 try {
   for (const tier of ['low', 'med', 'high']) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     page.on('console', (m) => m.type() === 'error' && result.errors.push(tier + ': ' + m.text()));
     page.on('pageerror', (e) => result.errors.push(tier + ': ' + e.message));
     try {
@@ -52,7 +58,8 @@ try {
       url.search = QUERY;
       url.searchParams.set('q', tier);
       const t0 = Date.now();
-      await page.goto(url.href, { waitUntil: 'load', timeout: 30000 });
+      const navigate = () => page.goto(url.href, { waitUntil: 'load', timeout: 30000 });
+      await navigate().catch(navigate);
       await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: LOAD_TIMEOUT });
       const loadMs = Date.now() - t0;
       const extra = await page.evaluate(() => {
@@ -67,8 +74,8 @@ try {
           if (pose) player.spawn(...pose);
           return { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw };
         }, pose);
-        await page.waitForTimeout(1500);
-        const fps = Math.round((await page.evaluate(() => window.__umd.sampleFps(3000))) * 10) / 10;
+        await page.waitForTimeout(settleMs);
+        const fps = Math.round((await page.evaluate((ms) => window.__umd.sampleFps(ms), sampleMs)) * 10) / 10;
         views[name] = { position, fps, ...await page.evaluate(() => window.__umd.stats()) };
         log(tier, name, JSON.stringify(views[name]));
       }

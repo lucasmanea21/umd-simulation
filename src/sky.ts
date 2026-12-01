@@ -13,6 +13,6 @@ export function makeSky(sunDir: THREE.Vector3, fogColour: THREE.Color) {
         gl_FragColor = vec4(c, 1.0); }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1000, 24, 12), mat);
-  mesh.frustumCulled = false; mesh.renderOrder = -10;
+  mesh.frustumCulled = false; mesh.renderOrder = 10;
   return mesh;
 }

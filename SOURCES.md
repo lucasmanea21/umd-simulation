@@ -181,3 +181,9 @@ Credits reproduce the Commons image metadata. File and author names are retained
 | [File:UMD Tydings South.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
 | [File:University of Maryland, McKeldin Library (5063343578).jpg](<https://commons.wikimedia.org/wiki/File:University_of_Maryland,_McKeldin_Library_(5063343578).jpg>) | carmichaellibrary | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Yes |
 | [File:Westgate entrance, SECU Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg>) | Ser Amantio di Nicolao | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+
+## Performance and LOD
+
+Terrain render levels sample the existing USGS 3DEP-derived heightfield (public domain).
+Overlay tiles use the same OpenStreetMap geometry (ODbL 1.0, © OpenStreetMap contributors).
+Tree render levels are procedural and reuse existing OSM placements and synthetic scatter.
