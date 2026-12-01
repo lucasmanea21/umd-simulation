@@ -20,7 +20,7 @@ const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/go
 );
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--no-sandbox'];
 const QUERY = process.env.UMD_QUERY ?? 'autostart=1';
-const LOAD_TIMEOUT = Number(process.env.UMD_LOAD_TIMEOUT ?? 120000);
+const LOAD_TIMEOUT = Number(process.env.UMD_LOAD_TIMEOUT ?? 30000);
 
 const log = (...a) => console.log('[eval]', ...a);
 
@@ -35,23 +35,53 @@ async function startServer() {
 const result = { date: new Date().toISOString(), checks: {}, metrics: {}, errors: [], pass: false };
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
+// Local metres and yaw radians. Spawn uses the application's normal spawn pose.
+const viewpoints = {
+  spawn: null,
+  stamp: [-150, -240, Math.PI / 2],
+  stadium: [-350, -450, Math.PI / 3],
+};
+
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  page.on('console', (m) => m.type() === 'error' && result.errors.push(m.text()));
-  page.on('pageerror', (e) => result.errors.push(e.message));
-  const t0 = Date.now();
-  await page.goto(`${server.url}?${QUERY}`, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: LOAD_TIMEOUT });
-  result.metrics.loadMs = Date.now() - t0;
-  await page.waitForTimeout(1500);
-  result.metrics.fps = Math.round((await page.evaluate(() => window.__umd.sampleFps(3000))) * 10) / 10;
-  Object.assign(result.metrics, await page.evaluate(() => window.__umd.stats()));
-  if (await page.evaluate(() => typeof window.__umd.extra === 'function')) {
-    result.metrics.extra = await page.evaluate(() => window.__umd.extra());
+  for (const tier of ['low', 'med', 'high']) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    page.on('console', (m) => m.type() === 'error' && result.errors.push(tier + ': ' + m.text()));
+    page.on('pageerror', (e) => result.errors.push(tier + ': ' + e.message));
+    try {
+      const url = new URL(server.url);
+      url.search = QUERY;
+      url.searchParams.set('q', tier);
+      const t0 = Date.now();
+      await page.goto(url.href, { waitUntil: 'load', timeout: 30000 });
+      await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: LOAD_TIMEOUT });
+      const loadMs = Date.now() - t0;
+      const extra = await page.evaluate(() => {
+        if (window.__umd.error) throw new Error(window.__umd.error);
+        return window.__umd.extra();
+      });
+      const views = {};
+      result.metrics[tier] = { loadMs, extra, viewpoints: views };
+      for (const [name, pose] of Object.entries(viewpoints)) {
+        const position = await page.evaluate((pose) => {
+          const { player } = window.__umdDebug;
+          if (pose) player.spawn(...pose);
+          return { x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw };
+        }, pose);
+        await page.waitForTimeout(1500);
+        const fps = Math.round((await page.evaluate(() => window.__umd.sampleFps(3000))) * 10) / 10;
+        views[name] = { position, fps, ...await page.evaluate(() => window.__umd.stats()) };
+        log(tier, name, JSON.stringify(views[name]));
+      }
+    } finally {
+      await page.close();
+    }
   }
+  const tiers = Object.entries(result.metrics);
   result.checks.loaded = true;
-  result.checks.zeroConsoleErrors = result.errors.length === 0;
-  result.checks.rendersSomething = result.metrics.drawCalls > 0 && result.metrics.triangles > 0;
+  result.checks.qualityTiers = tiers.every(([tier, { extra }]) => extra.quality === tier);
+  result.checks.rendersSomething = tiers.every(([, { viewpoints }]) =>
+    Object.values(viewpoints).every(({ drawCalls, triangles, fps }) => drawCalls > 0 && triangles > 0 && fps > 0));
+  result.checks.spawnDrawCalls = tiers.every(([, { viewpoints }]) => viewpoints.spawn.drawCalls <= 300);
 } catch (e) {
   result.checks.loaded = false;
   result.errors.push(String(e?.message ?? e));
@@ -59,10 +89,10 @@ try {
   await browser.close();
   await server.close();
 }
+result.checks.zeroConsoleErrors = result.errors.length === 0;
 result.pass = Object.values(result.checks).every(Boolean) && result.checks.loaded === true;
 mkdirSync(join(ROOT, 'docs'), { recursive: true });
 writeFileSync(join(ROOT, 'docs/eval.json'), JSON.stringify(result, null, 2) + '\n');
-log(JSON.stringify(result.metrics));
 log('checks', JSON.stringify(result.checks));
 if (result.errors.length) log('errors', result.errors.slice(0, 20));
 log(result.pass ? 'PASS' : 'FAIL');
