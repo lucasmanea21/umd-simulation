@@ -32,7 +32,8 @@ in their own branch, rebase on local `main` before finishing, and do not push. F
 `data/landmarks/**`, `src/kit/**` and `docs/kit/**`, plus appends to SOURCES.md and PROGRESS.md. Claude owns everything else.
 Expect PROGRESS.md/SOURCES.md merge conflicts. Resolve them by keeping both entries.
 
-### Blocker: push to GitHub
+### (Resolved 22:24 ET) push to GitHub
+The token is now present. git push to origin works and main tracks origin/main.
 `GITHUB_UMD_TOKEN` is not set in the box environment, so `git push` fails ("Invalid username or token"). Main has the
 scaffold commit (local only, not on origin yet). Everything is committed locally. The supervisor should retry
 `git push -u origin main` (and merged work) each run and keep working locally until the token is present. Lucas needs to
@@ -57,6 +58,7 @@ Overpass from this box is flaky (TLS resets / 406 without a User-Agent). The pip
 7. **Next: polish:** sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
 ## Status log
+- 2026-11-30 22:24 ET (supervisor): both agents alive. Claude log active; Codex log idle since 22:10 (no CPU growth). If it is still idle next run, relaunch it with a continue prompt. Push works now.
 - 2026-11-30 ~22:05 ET: Scaffold committed on main (Vite + TS + Three.js placeholder scene, README, ARCHITECTURE,
   SOURCES, PROGRESS, `npm run eval`). The scaffold eval ran in headless Chrome with SwiftShader and passed: load 472 ms,
   0 console errors, 2 draw calls, 14 triangles, 60.3 fps.
