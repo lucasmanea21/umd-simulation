@@ -3,7 +3,11 @@ import * as THREE from 'three';
 import type { Building, Poly, World } from './world';
 import { Heightfield } from './heightfield';
 import { NearestLine } from './detail/layout';
-import { TriSoup, chunkKey, mulberry32, pip, triangulate } from './geo';
+import { chunkKey, mulberry32, pip, triangulate } from './geo';
+import { BSoup } from './buildings/soup';
+import { sweepBand, type RingEdge } from './buildings/trim';
+import { pitchedRoof } from './buildings/roofs';
+import { ASPHALT_SHINGLE, BUFF_BRICK, FLAT_ROOF, SLATE, TRIM_WHITE, UMD_BRICK, clampColour, pickWeighted } from './buildings/palette';
 
 const BRICKS = [0x8e3b2f, 0x9b4637, 0x80352a, 0xa1503b, 0x8a4033];
 const NAMED: Record<string, number> = { red: 0xa0453a, white: 0xeeeeee, grey: 0x9a9a9a, gray: 0x9a9a9a, black: 0x333333, brown: 0x7a5a42, beige: 0xd8c9a8, yellow: 0xd9c46a, tan: 0xc8ad85, cream: 0xefe6cc, blue: 0x6f8fb0, green: 0x6f9a70, orange: 0xc77b42, silver: 0xc0c4c8, maroon: 0x7a2a2a, brick: 0x9b4637, stone: 0xb9b2a2 };
@@ -40,11 +44,18 @@ function obb(r: number[]) {
 }
 const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
 
+/** Per-building facade override (photo-matched shader entries, campus style presets). Values are estimates. */
+export interface BuildingOverride { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean; roof?: 'hip' | 'gable' | 'flat';
+  /** No generic door within r metres of (x, z), e.g. behind a portico attachment. */
+  avoidDoors?: [number, number, number][];
+  /** Force dormers on (true) or off (false) on a pitched roof. */
+  dormers?: boolean }
+
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
 
 /** Facade style ids understood by src/materials/facade.ts. */
-const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12 } as const;
+const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trimStone: 14 } as const;
 const BRICK_PALETTE: [number, number][] = [[0x8e3b2f, 4], [0x9b4637, 3], [0x80352a, 2], [0xa1503b, 3], [0x8a4033, 2], [0xa85a45, 1.5], [0x6d3a30, 1.2], [0xb87a55, 1], [0xc2a27a, 0.7], [0x7b4a3a, 1]];
 function pickBrick(rnd: () => number) { let t = rnd() * BRICK_PALETTE.reduce((a, [, w]) => a + w, 0); for (const [c, w] of BRICK_PALETTE) { if ((t -= w) <= 0) return c; } return BRICK_PALETTE[0][0]; }
 const SMALL = /^(shed|hut|service|kiosk|roof|carport|greenhouse|garage|garages|barn|cabin|toilets|transformer_tower)$/;
@@ -53,22 +64,24 @@ const HOUSE = /^(house|detached|semidetached_house|terrace|bungalow|residential)
 /** Generic façade style for a building without a landmark/kit model. The choice is a seeded estimate, not surveyed. */
 export function genericStyle(b: Building, area: number, rnd: () => number): number {
   if (b.type === 'parking' || b.type === 'garage' || b.type === 'garages' || /parking|garage/i.test(b.name ?? '')) return /garage|parking/.test(b.type) || /parking|garage/i.test(b.name ?? '') ? (area > 400 ? S.garage : S.plain) : S.plain;
-  if (SMALL.test(b.type) || area < 45 || b.height < 2.8) return S.plain;
+  if (SMALL.test(b.type)) return S.plain;
+  if (area < 45 || b.height < 2.8) return b.material && b.material !== 'brick' ? S.plain : S.brick; // small structures: textured brick, no windows
   if (b.material === 'glass') return S.glass;
   if (b.material === 'concrete' || b.material === 'stone' || b.material === 'plaster') return S.precast;
   if (HOUSE.test(b.type)) return S.trad;
+  if (b.type === 'dormitory' || (b.type === 'residential' && / hall$/i.test(b.name ?? ''))) return S.dorm;
   const r = rnd();
   // A curtain-wall (glass) look needs a reason: an explicit glass material, or an office/commercial type of tower scale. Untagged `building=yes`/
   // `university` outlines (e.g. Cole Field House, a 41 m, 23,700 m2 arena outline) used to get it from a coin flip and read as a phantom glass tower.
   if (/^(office|commercial|hotel|retail)$/.test(b.type) && area > 1500 && area < 9000 && b.height >= 12 && r < 0.5) return S.glass;
   if (area > 9000 || /arena|field ?house|stadium|coliseum|gym/i.test(b.name ?? '')) return S.precast;
-  if (r < 0.42) return S.trad;
-  if (r < 0.78) return S.modern;
+  if (r < 0.5) return S.trad;
+  if (r < 0.8) return S.modern;
   return S.precast;
 }
 
 /** Add an oriented box to the soup. `style` selects the shader branch; side faces get metre UVs for brick. */
-function addBox(s: TriSoup, cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, ang: number, rgb: number[], bid: number, style: number, seed = 0) {
+function addBox(s: BSoup, cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, ang: number, rgb: number[], bid: number, style: number, seed = 0) {
   const c = Math.cos(ang), n = Math.sin(ang);
   const P = (lx: number, ly: number, lz: number) => [cx + lx * c - lz * n, y0 + ly, cz + lx * n + lz * c];
   const hx = sx / 2, hz = sz / 2;
@@ -108,10 +121,11 @@ function snapEntrance(walls: Wall[][], e: { x: number; z: number }) {
   return best && best.d <= 1.6 ? best : null;
 }
 
-function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; kind: number }[], o: { hf: Heightfield; bottom: number; wallH0: number; floorH: number; polyArea: number; big: boolean; house: boolean; roads: NearestLine; isPart: boolean; rnd: () => number }) {
+function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; kind: number }[], o: { hf: Heightfield; bottom: number; wallH0: number; floorH: number; polyArea: number; big: boolean; house: boolean; roads: NearestLine; isPart: boolean; rnd: () => number; avoid?: [number, number, number][] }) {
   const doors = new Map<Wall, Door>(), handled: number[] = []; let rejected = 0;
   const make = (wl: Wall, u: number, kind: number, osmId?: number): Door | null => {
     if (wl.len < 3.2) { REJ.short++; return null; }
+    if (o.avoid?.some(([x, z, r]) => Math.hypot(wl.px + wl.ux * u - x, wl.pz + wl.uz * u - z) < r)) { REJ.fit++; return null; }
     const bay = Math.max(0, Math.min(wl.nBays - 1, Math.floor(u / wl.bayW))), uc = (bay + 0.5) * wl.bayW;
     const wantDouble = (o.big || kind === 1) && !o.house && wl.bayW - 0.4 >= 2.0;
     let w = Math.min(wantDouble ? 2.2 : o.house ? 1.0 : 1.2, wl.bayW - 0.4); if (w < 1.0) { REJ.narrow++; return null; }
@@ -147,7 +161,7 @@ function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; ki
 type V3 = [number, number, number];
 const DOOR_COLOURS = [0x2f4a3b, 0x33395a, 0x6a2c2c, 0x3d3a36, 0x6f5233, 0x24404f];
 /** Reveals (jambs, head, sill) and a framed leaf (painted wood with panels, or dark-framed glass with a transom) behind the facade plane. */
-function addDoor(s: TriSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number, wallRgb: number[]) {
+function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number, wallRgb: number[]) {
   const fac = [1, 3, 3, S.plain, -1, 0, 0];
   const at = (u: number, v: number, depth: number): V3 => [wl.px + wl.ux * u - wl.nx * depth, bottom + v, wl.pz + wl.uz * u - wl.nz * depth];
   // quad with a guaranteed facing direction (dx,dy,dz)
@@ -183,16 +197,17 @@ function addDoor(s: TriSoup, wl: Wall, d: Door, vo: number, bottom: number, bid:
 }
 
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean }> = new Map()) {
-  const soups = new Map<string, TriSoup>();
-  const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup(true)).get(k)!; };
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, BuildingOverride> = new Map()) {
+  const soups = new Map<string, BSoup>();
+  const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new BSoup()).get(k)!; };
   const colliders: Collider[] = [];
   const geom = new Map<number, { baseY: number; topY: number }>();
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
   const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
-  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
+  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
   const doorsOut: DoorRecord[] = [], doorsHandled = new Set<number>(), markers: DoorMarker[] = [];
+  const crowns = new Map<number, { x: number; y: number; z: number; ax: number; az: number }>();
   const roads = new NearestLine(); for (const r of world.roads) if (r.hw !== 'steps') for (let i = 0; i + 3 < r.pts.length; i += 2) roads.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]);
   const entrancesByBuilding = new Map<number, { id: number; x: number; z: number; kind: number }[]>();
   for (const e of world.detail?.entrances ?? []) (entrancesByBuilding.get(e.building) ?? entrancesByBuilding.set(e.building, []).get(e.building)!).push(e);
@@ -206,6 +221,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const ov = overrides.get(b.id);
     const style = skip.has(b.idx) ? S.plain : ov ? ov.style : genericStyle(b, bigArea, rnd);
     // Brick palette applies where no explicit colour/material tag exists; concrete/glass styles use their own light/tinted base.
+    const brickStyle = style === S.trad || style === S.modern || style === S.dorm || style === S.creamBrick;
     const tagged = !!ov || parseColour(b.colour) != null || (b.material && MATERIAL_COL[b.material] != null) || LIGHT_TYPES[b.type] != null;
     let wallHex = ov ? ov.wallHex : col.wall;
     if (!tagged) {
@@ -213,10 +229,14 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       else if (style === S.precast) wallHex = [0xb9b4a6, 0xc2baa6, 0xaaa89f, 0xcdc6b4][Math.floor(rnd() * 4)];
       else if (style === S.garage) wallHex = 0x9d9a92;
       else if (style === S.plain && (b.type === 'parking' || /garage|parking/.test(b.type))) wallHex = 0x9d9a92;
-      else wallHex = pickBrick(rnd);
+      else if (style === S.plain && HOUSE.test(b.type)) wallHex = [0xd6ccb8, 0xc9bfa9, 0xe2dccd, 0xb8b2a4, 0x9a4532][Math.floor(rnd() * 5)];
+      else wallHex = rnd() < 0.06 ? BUFF_BRICK[Math.floor(rnd() * BUFF_BRICK.length)] : pickWeighted(UMD_BRICK, rnd);
+    } else if (!ov) {
+      // OSM colour/material tags are kept as a hint, pulled into the plausible range of the drawn material
+      wallHex = clampColour(wallHex, brickStyle || style === S.brick ? 'brick' : style === S.glass ? 'glass' : style === S.precast ? 'stone' : 'any');
     }
-    const jitter = 0.9 + rnd() * 0.2;
-    const [wr, wg, wb] = C(wallHex, jitter), [rr, rg, rb] = C(col.roof, 0.95 + rnd() * 0.1);
+    const jitter = 0.92 + rnd() * 0.16;
+    const [wr, wg, wb] = C(wallHex, jitter);
     const seed = Math.floor(rnd() * 997);
     for (const poly of b.polys) {
       const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
@@ -243,34 +263,59 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         continue;
       }
       stats.styles[style]++;
-      // roof shape: tagged, or an estimated hipped/gabled roof on traditional brick buildings with a near-rectangular plan
-      let shape = b.roof?.shape;
       const polyArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
       let o: ReturnType<typeof obb> | null = null;
       if (!poly.holes.length && !b.part) o = obb(poly.outer);
-      if (!shape && o && (style === S.trad) && !(b.minHeight) && top - bottom > 5 && polyArea / o.area >= 0.9 && Math.min(o.maxU - o.minU, o.maxV - o.minV) < 20 && rnd() < 0.7) {
-        shape = rnd() < 0.7 ? 'hipped' : 'gabled'; stats.pitchedInferred++;
+      const georgian = style === S.trad || style === S.dorm;
+      const house = HOUSE.test(b.type);
+      // ---- roof plan: tagged shape, a photo-matched override, or an estimate (labelled "(inferred)") ----
+      let shape = b.roof?.shape, inferredRoof = false;
+      if (ov?.roof) shape = ov.roof === 'flat' ? 'flat' : ov.roof === 'gable' ? 'gabled' : 'hipped';
+      else if (!shape && !b.minHeight && !b.part) {
+        if (georgian && top - bottom > 5 && top - bottom <= 30 && polyArea <= 9000 && rnd() < 0.82) { shape = rnd() < 0.85 ? 'hipped' : 'gabled'; inferredRoof = true; }
+        else if (house && polyArea >= 30) { shape = rnd() < 0.7 ? 'gabled' : 'hipped'; inferredRoof = true; }
+        else if (style === S.plain && /^(shed|garage|garages|hut|barn|cabin)$/.test(b.type) && polyArea >= 12 && polyArea <= 300) { shape = 'gabled'; inferredRoof = true; }
       }
-      let sloped: null | { o: ReturnType<typeof obb>; rh: number } = null;
-      if ((shape === 'gabled' || shape === 'hipped' || shape === 'pyramidal') && poly.holes.length === 0) {
-        o = o ?? obb(poly.outer);
-        if (ringArea(poly.outer) / o.area >= 0.82) {
-          const half = Math.min(o.maxU - o.minU, o.maxV - o.minV) / 2;
-          const rh = Math.min(b.roof?.height ?? half * 0.55, 6, (top - bottom) * 0.6);
-          if (rh > 0.5) sloped = { o, rh };
-        }
+      let pitched = /^(gabled|hipped|pyramidal|half-hipped|gambrel|mansard|saltbox)$/.test(shape ?? '') && !b.minHeight;
+      const span = o ? Math.min(o.maxU - o.minU, o.maxV - o.minV) : 20;
+      const pitch = house ? 0.58 : style === S.plain ? 0.42 : 0.62;
+      const maxRise = Math.min(house ? 4.5 : style === S.plain ? 2.5 : 7, b.roof?.height ?? Infinity);
+      // a tagged / landmark height is the total height, so the roof fits under it; levels and defaults describe the walls
+      const totalH = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
+      const roofWallTop = pitched && totalH ? Math.max(bottom + 2.6, top - Math.min(maxRise, span / 2 * pitch)) : top;
+      const G = (x: number, z: number) => hf.heightAt(x, z) - bottom;
+      let roofRes: ReturnType<typeof pitchedRoof> | null = null;
+      if (pitched) {
+        const roofHex = b.roof?.colour || b.roof?.material ? col.roof : house || style === S.plain ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)];
+        roofRes = pitchedRoof(s, poly, {
+          type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.35 : style === S.plain ? 0.25 : 0.42, maxRise,
+          roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb], bid, seed,
+          dormers: ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55), chimneys: georgian ? (rnd() < 0.85 ? 2 : 0) : house ? 1 : 0,
+          dormerSpacing: Math.max(5.6, 6.6), // about every second window bay
+        });
+        if (!roofRes.ok) pitched = false;
+        else { stats.chimneys += roofRes.chimneys; if (inferredRoof) stats.pitchedInferred++; }
       }
-      const wallTop = sloped ? top - sloped.rh : top;
+      const wallTop = pitched ? roofWallTop : top;
       const wallH0 = wallTop - bottom;
-      // parapet on flat roofs of real buildings
-      const parapet = !sloped && style !== S.plain && polyArea >= 120 && wallH0 >= 4.5 ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
+      // ---- plinth: the floor grid starts above the highest ground along the walls, so no window sits below grade ----
+      let groundMax = 0;
+      { const r = poly.outer;
+        for (let i = 0; i < r.length; i += 2) {
+          const j = (i + 2) % r.length, len = Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1]), n = Math.max(1, Math.ceil(len / 4));
+          for (let k = 0; k <= n; k++) groundMax = Math.max(groundMax, G(r[i] + (r[j] - r[i]) * k / n, r[i + 1] + (r[j + 1] - r[i + 1]) * k / n));
+        } }
+      const masonry = brickStyle || style === S.precast;
+      const plinth = masonry && wallH0 > 4 ? Math.min(Math.max(groundMax + 0.45, 0.45), 4.2, wallH0 * 0.35) : style === S.glass ? Math.min(0.3, wallH0 * 0.1) : 0;
+      const parapet = !pitched && style !== S.plain && polyArea >= 120 && wallH0 >= 4.5 ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
       if (parapet) stats.parapets++;
       const wallH = wallH0 + parapet;
-      const floorTarget = ov?.floors ? wallH0 / ov.floors : ov ? 4.3 : style === S.trad ? 3.6 : style === S.garage ? 3.0 : HOUSE.test(b.type) ? 2.8 : 4.0;
-      const levelsOk = b.levels && wallH0 / b.levels >= 2.6 && wallH0 / b.levels <= 5.5;
-      const floors = Math.max(1, levelsOk ? b.levels! : Math.round(wallH0 / floorTarget));
-      const floorH = wallH0 / floors;
-      const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.4 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
+      const usable = Math.max(2.4, wallH0 - plinth);
+      const floorTarget = ov?.floors ? usable / ov.floors : ov ? 4.3 : style === S.trad ? 3.9 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : house ? 2.8 : 4.0;
+      const levelsOk = b.levels && usable / b.levels >= 2.6 && usable / b.levels <= 5.5;
+      const floors = Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
+      const floorH = Math.max(2.4, usable / floors);
+      const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.3 : style === S.dorm ? 2.9 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
       // ---- walls, with doors planned per wall first (see planDoors) ----
       const rings = [poly.outer, ...poly.holes];
@@ -286,20 +331,37 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         }
         return out;
       });
-      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house: HOUSE.test(b.type), roads, isPart: !!b.part, rnd }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
+      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house, roads, isPart: !!b.part, rnd, avoid: ov?.avoidDoors }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
       for (const id of planned.handled) doorsHandled.add(id);
       stats.doorsRejected += planned.rejected; stats.doorsRejectedSameWall = doorRejects.sameWall; stats.doorsRejectedFit = doorRejects.fit; (stats as any).rej = { ...doorRejects };
+      const packed = seed + 1000 * Math.round(plinth * 10);
+      const gaps = wallsOf.map(() => new Map<number, [number, number][]>()), doorSpans: { ri: number; k: number; u0: number; u1: number; y0: number; y1: number }[] = [];
+      wallsOf.forEach((r, ri) => r.forEach((wl, k) => {
+        const dr = planned.doors.get(wl);
+        if (dr) doorSpans.push({ ri, k, u0: dr.u - dr.w / 2 - 0.12, u1: dr.u + dr.w / 2 + 0.12, y0: dr.y0, y1: dr.y0 + dr.h });
+      }));
+      const gapsFor = (y0: number, y1: number) => {
+        for (const g of gaps) g.clear();
+        for (const d of doorSpans) if (d.y1 > y0 && d.y0 < y1) { const m = gaps[d.ri]; (m.get(d.k) ?? m.set(d.k, []).get(d.k)!).push([d.u0, d.u1]); }
+        return gaps;
+      };
       for (const r of wallsOf) for (const wl of r) {
         const { px, pz, qx, qz, len, bayW } = wl;
         const dr = planned.doors.get(wl);
-        const fac = [bayW, floorH, wallH, style, dr ? dr.bay : -1, seed, len];
+        const fac = [bayW, floorH, wallH, style, dr ? dr.bay : -1, packed, len];
         const vTop = wallH;
         const P = (u: number, v: number) => [px + wl.ux * u, bottom + v, pz + wl.uz * u];
+        const Gu = (u: number) => G(px + wl.ux * u, pz + wl.uz * u);
+        // wall quads split every <= 9 m so the local ground (aGround) follows the terrain along the wall
         const piece = (u0: number, u1: number, v0: number, v1: number) => {
           if (u1 - u0 < 1e-3 || v1 - v0 < 1e-3) return;
-          const A = P(u0, v0), B = P(u1, v0), Cc = P(u1, v1), D = P(u0, v1);
-          s.tri(A, D, Cc, wr, wg, wb, bid, [u0, v0, u0, v1, u1, v1], false, fac);
-          s.tri(A, Cc, B, wr, wg, wb, bid, [u0, v0, u1, v1, u1, v0], false, fac);
+          const n = Math.max(1, Math.ceil((u1 - u0) / 9));
+          for (let k = 0; k < n; k++) {
+            const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n, ga = Gu(ua), gb = Gu(ub);
+            const A = P(ua, v0), B = P(ub, v0), Cc = P(ub, v1), D = P(ua, v1);
+            s.tri(A, D, Cc, wr, wg, wb, bid, [ua, v0, ua, v1, ub, v1], false, fac, [ga, ga, gb]);
+            s.tri(A, Cc, B, wr, wg, wb, bid, [ua, v0, ub, v1, ub, v0], false, fac, [ga, gb, gb]);
+          }
         };
         if (dr) {
           // The wall is cut around the opening, so the door really is recessed behind the facade plane (reveals + leaf).
@@ -322,6 +384,27 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           s.tri(D, Cc, Qi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf); s.tri(D, Qi, Pi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf);
           s.tri(Pi, Qb, Qi, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Pb, Qb, k[0], k[1], k[2], bid, undefined, false, cf);
         }
+      }
+      // ---- swept mouldings (estimates): plinth + stone water table, cornice or eave bed moulding, parapet coping ----
+      {
+        const trimFac = [1, 3, 3, S.trimStone, -1, seed, 0];
+        const white = C(TRIM_WHITE), stone = C(style === S.trad || style === S.dorm ? 0xd5cdbd : 0xb4b0a6);
+        wallsOf.forEach((r, ri) => {
+          const ed: RingEdge[] = r.map((w) => ({ px: w.px, pz: w.pz, qx: w.qx, qz: w.qz, nx: w.nx, nz: w.nz, len: w.len }));
+          if (ed.length < 3) return;
+          const band = (y0: number, y1: number, depth: number, rgb: number[], fac: readonly number[], soffit: boolean, ground?: (x: number, z: number) => number, top = true) =>
+            sweepBand(s, ed, { y0, y1, depth, rgb, fac, soffit, top, bottomRef: bottom, ground, gaps: gapsFor(y0, y1)[ri] }, bid);
+          if (masonry && plinth > 0 && wallH0 > 4) {
+            band(bottom + plinth - 0.06, bottom + plinth + 0.09, 0.09, stone, trimFac, true);
+          }
+          if (!pitched && georgian && parapet) {
+            band(wallTop - 0.72, wallTop - 0.5, 0.14, white.map((c) => c * 0.96), trimFac, true);
+            band(wallTop - 0.5, wallTop - 0.06, 0.32, white, trimFac, true);
+          } else if (pitched && georgian) {
+            band(wallTop - 0.42, wallTop - 0.02, 0.1, white, trimFac, true, undefined, false);
+          }
+          if (parapet && !georgian) band(wallTop + parapet - 0.1, wallTop + parapet + 0.03, 0.05, C(0x8f8f8c), [1, 3, 3, S.plain, -1, seed, 0], true);
+        });
       }
       const placedDoors = doorsOut.filter((d) => d.bi === b.idx);
       // entrances of plain-style buildings (sheds, small utility buildings, garages) carry a framed door marker instead of a facade door
@@ -368,49 +451,19 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           }
         }
       }
-      info.set(b.idx, { style, roof: sloped ? (shape ?? 'pitched') + (b.roof?.shape ? '' : ' (inferred)') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
-      // roof
-      if (sloped) {
-        const { o: ob, rh } = sloped, c = Math.cos(ob.a), sn = Math.sin(ob.a);
-        const W = (u: number, v: number, y: number) => [u * c - v * sn, y, u * sn + v * c];
-        const longU = ob.maxU - ob.minU >= ob.maxV - ob.minV;
-        const cu = (ob.minU + ob.maxU) / 2, cv = (ob.minV + ob.maxV) / 2;
-        const lu = (ob.maxU - ob.minU) / 2, lv = (ob.maxV - ob.minV) / 2;
-        const half = Math.min(lu, lv);
-        const inset = shape === 'gabled' ? 0 : shape === 'pyramidal' ? 1e9 : half;
-        const along = longU ? lu : lv;
-        const rl = Math.max(0, along - Math.min(inset, along)); // half ridge length
-        const corners = [[ob.minU, ob.minV], [ob.maxU, ob.minV], [ob.maxU, ob.maxV], [ob.minU, ob.maxV]].map(([u, v]) => W(u, v, wallTop));
-        const r0 = longU ? W(cu - rl, cv, top) : W(cu, cv - rl, top), r1 = longU ? W(cu + rl, cv, top) : W(cu, cv + rl, top);
-        // roof triangles; normals are computed from the geometry, so orientation is forced upward
-        const rf = [1, 3, 3, S.shingle, -1, seed, 0];
-        const T = (a: number[], b2: number[], c2: number[]) => s.tri(a, b2, c2, rr, rg, rb, bid, undefined, true, rf);
-        if (longU) {
-          T(corners[0], corners[1], r1); T(corners[0], r1, r0); T(corners[3], r0, r1); T(corners[3], r1, corners[2]);
-          T(corners[0], r0, corners[3]); T(corners[1], corners[2], r1);
-        } else {
-          T(corners[0], corners[3], r1); T(corners[0], r1, r0); T(corners[1], r0, r1); T(corners[1], r1, corners[2]);
-          T(corners[0], corners[1], r0); T(corners[3], r1, corners[2]);
-        }
-        // chimneys on traditional brick roofs
-        if (style === S.trad && rnd() < 0.8) {
-          const n = along * 2 > 24 ? 2 : 1, ang = longU ? ob.a : ob.a + Math.PI / 2, brick = [wr * 0.85, wg * 0.85, wb * 0.85];
-          for (let k = 0; k < n; k++) {
-            const t = n === 1 ? 0.3 + rnd() * 0.4 : 0.22 + k * 0.56, px0 = r0[0] + (r1[0] - r0[0]) * t, pz0 = r0[2] + (r1[2] - r0[2]) * t;
-            const oz = (longU ? 1 : -1) * (hf.heightAt(px0, pz0) * 0) + 0;
-            void oz;
-            addBox(s, px0, top - rh * 0.55, pz0, 0.9, rh * 0.55 + 1.3, 0.9, ang, brick, bid, S.brick, seed);
-            addBox(s, px0, top + 1.3 - rh * 0.0, pz0, 1.1, 0.15, 1.1, ang, [0.6, 0.6, 0.58], bid, S.plain);
-            stats.chimneys++;
-          }
-        }
-      } else {
+      info.set(b.idx, { style, roof: pitched ? (shape ?? 'pitched') + (inferredRoof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
+      // flat roof (under a pitched roof it only fills the parts of the plan the roof wings do not cover)
+      {
+        const roofHex = pitched ? 0x6d6d6a : (b.roof?.colour || b.roof?.material) ? col.roof : FLAT_ROOF[Math.floor(rnd() * FLAT_ROOF.length)];
+        const [rr, rg, rb] = C(roofHex, 0.95 + rnd() * 0.1);
         const { verts, idx } = triangulate(poly.outer, poly.holes);
-        const rf = [1, 3, 3, S.flat, -1, seed, 0];
+        const rf = [1, 3, 3, S.flat, -1, seed, 0], y = pitched ? wallTop - 0.03 : top;
         for (let t = 0; t < idx.length; t += 3) {
-          const v = (k: number) => [verts[idx[t + k]][0], top, verts[idx[t + k]][1]];
+          const v = (k: number) => [verts[idx[t + k]][0], y, verts[idx[t + k]][1]];
           s.tri(v(0), v(1), v(2), rr, rg, rb, bid, undefined, true, rf);
         }
+      }
+      if (!pitched) {
         // rooftop equipment and a stair/elevator penthouse (positions are a deterministic estimate)
         if (polyArea >= 280 && style !== S.plain && style !== S.garage && o) {
           const n = Math.min(4, 1 + Math.floor(polyArea / 600)), c = Math.cos(o.a), sn = Math.sin(o.a);
@@ -419,7 +472,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             const pu = o.minU + (0.15 + 0.7 * rnd()) * (o.maxU - o.minU), pv = o.minV + (0.15 + 0.7 * rnd()) * (o.maxV - o.minV);
             const x = pu * c - pv * sn, z = pu * sn + pv * c, h = Math.max(sx, sz) / 2 + 0.6;
             if (![[h, h], [-h, h], [h, -h], [-h, -h]].every(([dx, dz]) => inside(x + dx * c - dz * sn, z + dx * sn + dz * c))) continue;
-            if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, S.plain, seed);
+            if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, brickStyle ? S.brick : S.plain, seed);
             else addBox(s, x, top, z, sx, sy, sz, o.a, [0.62, 0.64, 0.66], bid, S.equip, seed);
             stats.rooftopUnits++;
           }
@@ -427,7 +480,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       }
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let i = 0; i < poly.outer.length; i += 2) { x0 = Math.min(x0, poly.outer[i]); x1 = Math.max(x1, poly.outer[i]); z0 = Math.min(z0, poly.outer[i + 1]); z1 = Math.max(z1, poly.outer[i + 1]); }
-      geom.set(b.idx, { baseY: ground, topY: top });
+      geom.set(b.idx, { baseY: ground, topY: Math.max(top, roofRes?.ok ? roofRes.ridge : top) });
+      if (roofRes?.crown && !crowns.has(b.idx)) crowns.set(b.idx, roofRes.crown);
       const walkUnder = (b.minHeight ?? 0) >= 2.5 || b.type === 'roof' || b.type === 'carport';
       if (!walkUnder) colliders.push({ b, poly, x0, x1, z0, z1, baseY: ground, topY: top });
     }
@@ -447,7 +501,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const p = camera.position, r2 = (fogFar + 2) ** 2;
     meshes.forEach((m, i) => { const b = boxes[i], dx = Math.max(b.min.x - p.x, p.x - b.max.x, 0), dz = Math.max(b.min.z - p.z, p.z - b.max.z, 0); m.visible = dx * dx + dz * dz <= r2; });
   }
-  return { doors: doorsOut, doorsHandled, markers, meshes, colliders, geom, rendered, inferred, tris, update, stats, info };
+  return { doors: doorsOut, doorsHandled, markers, meshes, colliders, geom, crowns, rendered, inferred, tris, update, stats, info };
 }
 
 /** 2D collision grid over building footprints. */

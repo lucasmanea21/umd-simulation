@@ -27,14 +27,63 @@ const brick = new THREE.Color(0x984d3b);
 const slate = new THREE.Color(0x434b53);
 const sash = new THREE.Color(0x4a5863);
 
-export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (piece: Piece) => boolean) {
+/** Options for drawing kit masonry with the shared facade shader (src/materials/facade.ts) instead of the kit's own materials. */
+export interface FacadeShaderOptions {
+  material: THREE.Material;
+  /** Absolute terrain height, for the contact shading at the wall base (aGround). */
+  ground?: (x: number, z: number) => number;
+  /** y of the kit's local grade (wall uvs are metres above it). */
+  baseY?: number;
+  seed?: number;
+}
+
+const isBrick = (m: Surface) => m.name.startsWith('brick:');
+const isSlate = (m: Surface) => m.name === 'slate';
+
+/** World-baked, non-indexed copy of a kit piece with the facade shader attributes (style 8 brick, 6 slate, 9 plain colour). */
+function facadePiece(piece: Piece, o: FacadeShaderOptions, bid = -1) {
+  const { material } = piece;
+  const source = piece.geometry;
+  const geometry = (source.index ? source.toNonIndexed() : source.clone()).applyMatrix4(piece.matrixWorld);
+  geometry.clearGroups();
+  for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'uv'].includes(name)) geometry.deleteAttribute(name);
+  if (!geometry.hasAttribute('normal')) geometry.computeVertexNormals();
+  const count = geometry.getAttribute('position').count;
+  if (!geometry.hasAttribute('uv')) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.04), 2));
+  const color = material.color.clone();
+  if (isBrick(material)) color.multiply(brick);
+  else if (material.name.startsWith('sash:')) color.copy(sash);
+  else if (isSlate(material)) color.copy(slate);
+  const colors = new Float32Array(count * 3);
+  for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const style = isBrick(material) ? 8 : isSlate(material) ? 6 : 9;
+  if (style === 9) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.10), 2));
+  const facA = new Float32Array(count * 4), facB = new Float32Array(count * 3), ground = new Float32Array(count).fill(-1000);
+  const pos = geometry.getAttribute('position');
+  for (let i = 0; i < count; i++) {
+    facA.set([1, 3, 3, style], i * 4); facB.set([-1, o.seed ?? (bid >= 0 ? bid % 997 : 0), 0], i * 3);
+    if (style === 8 && o.ground && o.baseY !== undefined) ground[i] = o.ground(pos.getX(i), pos.getZ(i)) - o.baseY;
+  }
+  geometry.setAttribute('aFacA', new THREE.BufferAttribute(facA, 4));
+  geometry.setAttribute('aFacB', new THREE.BufferAttribute(facB, 3));
+  geometry.setAttribute('aGround', new THREE.BufferAttribute(ground, 1));
+  if (source !== geometry) source.dispose();
+  return geometry;
+}
+
+/** Merge kit pieces per material. With `shader`, brick and slate (and, for the distant LOD, everything) use the facade shader,
+ *  so kit landmarks share the generic buildings' photo brick, mortar, slate and base shading. */
+export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (piece: Piece) => boolean, shader?: FacadeShaderOptions) {
   const bins = new Map<Surface, THREE.BufferGeometry[]>();
+  const shaded: THREE.BufferGeometry[] = [];
   wings.updateMatrixWorld(true);
   wings.traverse(object => {
     if (!(object instanceof THREE.Mesh)) return;
     const piece = object as Piece;
     if (addRepeat?.(piece)) return;
     const { material } = piece;
+    if (shader && (!detailed || isBrick(material) || isSlate(material))) { shaded.push(facadePiece(piece, shader)); return; }
     const geometry = bake(piece.geometry, piece.matrixWorld);
     if (!detailed) {
       const color = material.color.clone();
@@ -54,6 +103,7 @@ export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (
   });
   const result = new THREE.Group();
   for (const [material, parts] of bins) result.add(new THREE.Mesh(join(parts), material));
+  if (shaded.length && shader) result.add(new THREE.Mesh(join(shaded), shader.material));
   return result;
 }
 
@@ -139,6 +189,7 @@ export function buildingFacadeGeometry(pieces: THREE.Group, bid: number) {
     geometry.setAttribute('aFacA', new THREE.BufferAttribute(facA, 4));
     geometry.setAttribute('aFacB', new THREE.BufferAttribute(facB, 3));
     geometry.setAttribute('bid', new THREE.BufferAttribute(new Float32Array(count).fill(bid), 1));
+    geometry.setAttribute('aGround', new THREE.BufferAttribute(new Float32Array(count).fill(-1000), 1));
     geometry.clearGroups();
     parts.push(geometry);
   });

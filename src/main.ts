@@ -10,6 +10,7 @@ import { roadMask } from './masks';
 import { buildDetail } from './detail';
 import { makeDaylight, SKY_COLORS } from './sky';
 import { createFacadeMaterial } from './materials/facade';
+import { buildingTexturesReady } from './materials/buildingTextures';
 import { setSurfaceLite } from './materials/lite';
 import { createAdaptiveScale } from './perf/adaptive';
 import { createGroundMaterials } from './materials/ground';
@@ -66,6 +67,7 @@ async function main() {
   container.appendChild(renderer.domElement);
 
   const world = await loadWorld();
+  await buildingTexturesReady(); // CC0 building textures (loading since import) must be resident before the first frame
   ui.progress('Building the campus…'); await new Promise<void>((r) => { requestAnimationFrame(() => r()); setTimeout(r, 60); });
   const hf = new Heightfield(world.terrain);
 
@@ -85,7 +87,7 @@ async function main() {
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
-  lm.finish(bld.geom, bld.meshes, wallMat); scene.add(lm.root);
+  lm.finish(bld.geom, bld.meshes, wallMat, bld.crowns); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   const trees = buildTrees(world, hf, grid, treeMat, quality);
   trees.meshes.forEach((m) => scene.add(m));

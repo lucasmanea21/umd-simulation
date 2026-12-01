@@ -3,8 +3,7 @@
 // wing gets the detailed (convex) facade; convex rings with few vertices are used as they are.
 import * as THREE from 'three';
 import { georgianPieces, type FacadeParams } from '../kit';
-import { batchFacade, facadeInstances } from '../kit/batches';
-import { prism } from '../kit/bespoke';
+import { batchFacade, facadeInstances, type FacadeShaderOptions } from '../kit/batches';
 import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
 import { facadePresets } from '../kit/presets';
 import type { Poly } from '../world';
@@ -18,6 +17,10 @@ export const GENERIC_ACADEMIC = new Set(['francis-scott-key-hall', 'marie-mount-
 const PRESET_BY_ID: Record<string, { params: FacadeParams }> = {
   'mckeldin-library': facadePresets.mckeldinLibrary, 'main-administration': facadePresets.mainAdministration, 'memorial-chapel': facadePresets.memorialChapel,
 };
+
+/** Landmarks whose footprint the kit's rectangular wings cannot cover: drawn by the generic building path (real walls on the
+ *  whole outline, wing roofs, photo brick) with photo-matched overrides and kit attachments (src/landmarks/index.ts). */
+export const GENERIC_PATH = new Set(['stamp-student-union']);
 
 export type FacadeKind = 'landmark-hints' | 'generic-academic' | 'photo-only';
 export interface FacadeInfo { photo?: string; idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; midTris: number }
@@ -117,13 +120,14 @@ function triangles(group: THREE.Group) {
 export function facadeKind(m: LandmarkMatch, photo?: PhotoIndex): FacadeKind | null {
   const l = m.landmark;
   if (!m.building || !m.primary || m.building.hidden || l.kind !== 'building') return null;
+  if (GENERIC_PATH.has(l.id)) return null;
   if (photo?.kit.has(m.building.idx)) return 'landmark-hints';
   if (l.facadeHints && (l.facadeHints.bays || PRESET_BY_ID[l.id])) return 'landmark-hints';
   if (GENERIC_ACADEMIC.has(l.id)) return 'generic-academic';
   return null;
 }
 
-export function buildFacades(geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[], quality: Quality, photo?: PhotoIndex, buildingsByIdx?: (idx: number) => import('../world').Building) {
+export function buildFacades(geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[], quality: Quality, photo?: PhotoIndex, buildingsByIdx?: (idx: number) => import('../world').Building, shader?: FacadeShaderOptions) {
   const root = new THREE.Group(); root.name = 'landmark-facades';
   const pickables: THREE.Object3D[] = [], infos: FacadeInfo[] = [];
   const instances = facadeInstances();
@@ -173,18 +177,13 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       fallback ||= Boolean(highWing.userData.kitFallback);
       eave = Math.max(eave, h);
     });
-    if (lid === 'stamp-student-union') {
-      // The rectangular roof fit leaves portions of the mapped ground-level wings exposed.
-      for (const pieces of [highWings, midWings]) {
-        prism(pieces, poly, g.baseY, g.baseY + eave * .58, 0x984d3b);
-      }
-    }
     const bounds = new THREE.Box3().setFromObject(highWings);
     const highTris = triangles(highWings), midTris = triangles(midWings);
     const high = new THREE.Group();
     high.visible = false;
-    high.add(batchFacade(highWings, true, piece => instances.add(piece, high)));
-    const mid = batchFacade(midWings, false);
+    const opts = shader && { ...shader, baseY: g.baseY, seed: b.idx % 997 };
+    high.add(batchFacade(highWings, true, piece => instances.add(piece, high), opts));
+    const mid = batchFacade(midWings, false, undefined, opts);
     mid.traverse(object => { object.userData.bid = b.idx; });
     // The simplified shell stays raycastable at every LOD, including between render frames.
     pickables.push(mid);

@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import type { Heightfield } from '../heightfield';
 import type { Building, World } from '../world';
 import { applyLandmarkHeights, matchLandmarks, type LandmarkMatch, type MatchResult } from './match';
-import { buildFacades, facadeKind, type FacadeInfo } from './facades';
+import { buildFacades, facadeKind, GENERIC_PATH, type FacadeInfo } from './facades';
 import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
 import { campusStyles } from '../style';
 import { buildProps } from './props';
 import { buildVenues, type VenueInfo } from './venues';
 import { photoIndex, type PhotoEntry } from './photo';
-import { buildExtras } from './extras';
+import { buildExtras, frontEdge, type Extra, type ExtrasInput } from './extras';
+import type { BuildingOverride } from '../buildings';
 
 export type { LandmarkMatch } from './match';
 export interface ModelInfo { kind: 'photo-matched' | 'kit-landmark-hints' | 'kit-generic-academic' | 'bespoke-bowl' | 'bespoke-arena-roof' | 'bespoke-facade' | 'generic-extrusion'; note: string }
@@ -35,8 +36,28 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
   // photo-only kit buildings are handled here, so the campus-style classifier must treat them like landmarks
   const claimed = new Map(match.byBuilding); for (const idx of photo.photoOnly) claimed.set(idx, {} as LandmarkMatch);
   const styles = campusStyles(world, hf, claimed, skip, quality);
-  const facadeOverrides = new Map<number, { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean }>();
-  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.length }); // a photo-matched portico attachment carries its own door between its columns
+  const facadeOverrides = new Map<number, BuildingOverride>();
+  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, roof: o.flat ? 'flat' : undefined, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.length }); // a photo-matched portico attachment carries its own door between its columns
+  // Landmarks on the generic building path (GENERIC_PATH): photo-matched brick, floors and roof, plus kit attachments
+  // (portico, cupola) added in finish(). No generic door within the portico's reach.
+  const genericExtras: { idx: number; id: string; extras: Extra[] }[] = [];
+  for (const m of match.matches) {
+    if (!m.building || !m.primary || !GENERIC_PATH.has(m.landmark.id)) continue;
+    const b = m.building, e = photo.byLandmark.get(m.landmark.id);
+    const p = { ...(m.landmark.facadeHints ?? {}), ...(e?.params ?? {}) } as import('../kit').FacadeParams;
+    const extras: Extra[] = [];
+    const avoid: [number, number, number][] = [];
+    if (p.portico) {
+      const pe = frontEdge(b, 0, 0);
+      const width = p.portico.width ?? 12;
+      extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, stepRise: p.portico.stepRise ?? 0.8 });
+      if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 2]);
+    }
+    extras.push({ type: 'cupola', options: p.cupola || { type: 'octagonal', roof: 'bell', finish: 'white', width: 3.6, weathervane: true } });
+    facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
+    genericExtras.push({ idx: b.idx, id: m.landmark.id, extras });
+  }
+  for (const [id, o] of styles.overrides) if (!facadeOverrides.has(id)) facadeOverrides.set(id, o);
   const model = new Map<number, ModelInfo>();
   const root = new THREE.Group(); root.name = 'landmarks';
   root.add(styles.root);
@@ -81,16 +102,17 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
     photoFor(b: Building | null | undefined): PhotoEntry | null { return b ? photo.byBuilding.get(b.idx) ?? null : null; },
     get facades() { return facadeInfos; }, get venues(): VenueInfo[] { return venues.infos; }, get props() { return propsPlaced; },
     /** Call after buildBuildings(): needs the per-building ground/top heights. */
-    finish(geom: Map<number, { baseY: number; topY: number }>, buildingMeshes: THREE.Mesh[], wallMaterial: THREE.Material) {
+    finish(geom: Map<number, { baseY: number; topY: number }>, buildingMeshes: THREE.Mesh[], wallMaterial: THREE.Material, crowns?: Map<number, { x: number; y: number; z: number; ax: number; az: number }>) {
       styles.finish(geom, buildingMeshes, wallMaterial);
       pickables.push(...styles.pickables);
-      const f = buildFacades(geom, match.matches, quality, photo, (idx) => world.buildings[idx]);
+      const f = buildFacades(geom, match.matches, quality, photo, (idx) => world.buildings[idx], { material: wallMaterial, ground: (x, z) => hf.heightAt(x, z) });
       updateFacades = f.update;
       facadeInfos = f.infos; root.add(f.root); pickables.push(...f.pickables);
       for (const i of f.infos) model.set(i.idx, { kind: i.photo ? 'photo-matched' : i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic', note: MODEL_NOTE[i.photo ? 'photo-matched' : i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic'] + (i.fallback ? ' Concave footprint: some wings use the kit’s plain brick fallback.' : '') + (i.wings > 1 ? ` Footprint split into ${i.wings} rectangular wings.` : '') });
       for (const v of venues.infos) { model.set(v.idx, { kind: v.kind === 'stadium-bowl' ? 'bespoke-bowl' : v.kind === 'arena-roof' ? 'bespoke-arena-roof' : 'bespoke-facade', note: v.note }); const g = geom.get(v.idx); if (g) g.topY = v.topY; }
-      const extrasInput: { entry: PhotoEntry; building: Building; baseY: number }[] = [];
-      for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden) extrasInput.push({ entry, building: world.buildings[idx], baseY: g.baseY }); }
+      const extrasInput: ExtrasInput[] = [];
+      for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
+      for (const { idx, id, extras } of genericExtras) { const g = geom.get(idx); if (g) extrasInput.push({ id, building: world.buildings[idx], baseY: g.baseY, extras, crown: crowns?.get(idx) }); }
       const ex = buildExtras(extrasInput); root.add(ex.root); pickables.push(...ex.pickables);
       for (const object of ex.pickables) chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance: quality.far, within: undefined });
       for (const [idx, entry] of photo.byBuilding) if (entry.kind === 'shader' && !model.has(idx)) model.set(idx, { kind: 'photo-matched', note: MODEL_NOTE['photo-matched'] });

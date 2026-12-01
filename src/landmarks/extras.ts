@@ -1,12 +1,15 @@
 // Photo-matched attachments that the facade shader cannot draw: monumental porticos on otherwise generic buildings.
 import * as THREE from 'three';
-import { balustrade, columnedFront, kitMaterials } from '../kit';
+import { balustrade, columnedFront, cupola, kitMaterials, type CupolaOptions } from '../kit';
 import { batchFacade } from '../kit/batches';
 import type { Building } from '../world';
-import type { PhotoEntry } from './photo';
+import type { PhotoExtra } from './photo';
+
+export type Extra = PhotoExtra | { type: 'cupola'; options: CupolaOptions };
+export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
 /** Longest outer edge whose outward normal points at (tx, tz); returns midpoint + normal. */
-function frontEdge(b: Building, tx: number, tz: number) {
+export function frontEdge(b: Building, tx: number, tz: number) {
   const r = b.polys[0].outer; let best: { mx: number; mz: number; nx: number; nz: number; len: number } | null = null, score = -Infinity;
   let area = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; area += r[i] * r[j + 1] - r[j] * r[i + 1]; }
   const sign = area > 0 ? 1 : -1;
@@ -19,22 +22,31 @@ function frontEdge(b: Building, tx: number, tz: number) {
   return best;
 }
 
-export function buildExtras(entries: { entry: PhotoEntry; building: Building; baseY: number }[]) {
+export function buildExtras(entries: ExtrasInput[]) {
   const root = new THREE.Group(); root.name = 'photo-extras';
   const pickables: THREE.Object3D[] = [];
   const m = kitMaterials();
-  for (const { entry, building, baseY } of entries) {
-    for (const x of entry.extras ?? []) {
-      const e = frontEdge(building, 0, 0); if (!e) continue;
+  for (const { id, building, baseY, extras, crown } of entries) {
+    for (const x of extras) {
       const group = new THREE.Group();
-      const width = Math.min(x.width, e.len * 0.8);
-      const portico = columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, stepRise: x.stepRise }, m);
-      group.add(portico);
-      if (x.balustrade) { const rail = balustrade(width + 0.6, 0.95, m); rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2); group.add(rail); }
-      group.position.set(e.mx, baseY, e.mz);
-      group.rotation.y = Math.atan2(e.nx, e.nz);
+      if (x.type === 'cupola') {
+        if (!crown) continue;
+        // on the ridge of the main roof wing, its base sunk a little into the slopes (position and size are estimates)
+        const tower = cupola(x.options, m);
+        group.add(tower);
+        group.position.set(crown.x, crown.y - 0.9, crown.z);
+        group.rotation.y = Math.atan2(crown.ax, crown.az);
+      } else {
+        const e = frontEdge(building, 0, 0); if (!e) continue;
+        const width = Math.min(x.width, e.len * 0.8);
+        const portico = columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, stepRise: x.stepRise }, m);
+        group.add(portico);
+        if (x.balustrade) { const rail = balustrade(width + 0.6, 0.95, m); rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2); group.add(rail); }
+        group.position.set(e.mx, baseY, e.mz);
+        group.rotation.y = Math.atan2(e.nx, e.nz);
+      }
       const batch = batchFacade(group, true);
-      batch.userData.bid = building.idx; batch.name = 'extra:' + entry.id;
+      batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
       root.add(batch); pickables.push(batch);
     }
   }

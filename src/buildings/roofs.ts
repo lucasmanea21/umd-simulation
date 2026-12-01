@@ -1,0 +1,208 @@
+// Pitched roofs for generic buildings, built over the footprint's rectangular wings (src/landmarks/facades.ts splitWings).
+// Every wing gets a hip (or gable) roof with the same pitch, so where wings meet, the overlapping roofs read as real
+// valleys and ridges. Wing sides on the outer wall are snapped to the wall and get an eave overhang, a fascia and a
+// soffit; interior sides are extended into the neighbouring wing so the ridge runs into its roof instead of ending in
+// a hip that floats over the junction. Dormers and chimneys are optional. All of it is an estimate (not surveyed).
+import { pip } from '../geo';
+import type { Poly } from '../world';
+import { splitWings } from '../landmarks/facades';
+import type { BSoup, V3 } from './soup';
+
+export const ROOF_STYLE = 6, PLAIN_BRICK = 8, PLAIN = 9, TRIM = 14;
+
+export interface RoofSpec {
+  type: 'hip' | 'gable';
+  /** Rise per metre of run (tan of the pitch). */
+  pitch: number;
+  wallTop: number;
+  /** Wall base y (for brick UVs on gable ends). */
+  bottom: number;
+  overhang: number;
+  roofRgb: V3; trimRgb: V3; wallRgb: V3;
+  bid: number; seed: number;
+  dormers: boolean; chimneys: number;
+  /** Dormer spacing along the slope (metres). */
+  dormerSpacing: number;
+  maxRise: number;
+}
+
+export interface RoofResult { ok: boolean; ridge: number; wings: number; dormers: number; chimneys: number; tris: number; crown?: { x: number; y: number; z: number; ax: number; az: number } }
+
+type Rect = { cx: number; cz: number; ax: number; az: number; bx: number; bz: number; u0: number; u1: number; v0: number; v1: number };
+
+function minRectAngle(r: number[]) {
+  let best = { a: 0, area: Infinity };
+  for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length, a = Math.atan2(r[j + 1] - r[i + 1], r[j] - r[i]), c = Math.cos(a), s = Math.sin(a);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let k = 0; k < r.length; k += 2) { const u = r[k] * c + r[k + 1] * s, v = -r[k] * s + r[k + 1] * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const area = (u1 - u0) * (v1 - v0); if (area < best.area) best = { a, area };
+  }
+  return best.a;
+}
+const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
+
+/** Oriented rectangle around an absolute ring, with u along the longer side. */
+function rectOf(ring: number[]): Rect {
+  const a = minRectAngle(ring), ax0 = Math.cos(a), az0 = Math.sin(a);
+  let cx = 0, cz = 0; const n = ring.length / 2; for (let i = 0; i < ring.length; i += 2) { cx += ring[i] / n; cz += ring[i + 1] / n; }
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (let i = 0; i < ring.length; i += 2) { const dx = ring[i] - cx, dz = ring[i + 1] - cz, u = dx * ax0 + dz * az0, v = -dx * az0 + dz * ax0; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  if (u1 - u0 >= v1 - v0) return { cx, cz, ax: ax0, az: az0, bx: -az0, bz: ax0, u0, u1, v0, v1 };
+  return { cx, cz, ax: -az0, az: ax0, bx: -ax0, bz: -az0, u0: v0, u1: v1, v0: -u1, v1: -u0 }; // u' = v, v' = -u
+}
+
+export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
+  const t0 = s.tris;
+  const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
+  const footArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
+  let wings = splitWings(poly).map((w) => rectOf(w.ring.map((v, i) => v + (i % 2 ? w.cz : w.cx))));
+  wings = wings.filter((r) => (r.u1 - r.u0) >= 3 && (r.v1 - r.v0) >= 3);
+  if (!wings.length) return { ok: false, ridge: spec.wallTop, wings: 0, dormers: 0, chimneys: 0, tris: 0 };
+  // convex single wing given as the raw ring: require a near-rectangular plan
+  const covered = wings.reduce((a, r) => a + (r.u1 - r.u0) * (r.v1 - r.v0), 0);
+  if (wings.length === 1 && covered > footArea * 1.22) return { ok: false, ridge: spec.wallTop, wings: 0, dormers: 0, chimneys: 0, tris: 0 };
+  const P = (r: Rect, u: number, v: number) => [r.cx + r.ax * u + r.bx * v, r.cz + r.az * u + r.bz * v] as const;
+  let ridgeTop = spec.wallTop, dormers = 0, chimneys = 0, crown: RoofResult['crown'];
+  const fac = [1, 3, 3, ROOF_STYLE, -1, spec.seed, 0], trimFac = [1, 3, 3, TRIM, -1, spec.seed, 0], brickFac = [1, 3, 3, PLAIN_BRICK, -1, spec.seed, 0], plainFac = [1, 3, 3, PLAIN, -1, spec.seed, 0];
+  const p = spec.pitch, slope = Math.sqrt(1 + p * p);
+
+  wings.forEach((r, wi) => {
+    // 1. snap each side to the wall (boundary sides) or extend it into the neighbouring wing (interior sides)
+    const sides: { key: 'u0' | 'u1' | 'v0' | 'v1'; boundary: boolean }[] = [];
+    for (const key of ['u0', 'u1', 'v0', 'v1'] as const) {
+      const alongU = key[0] === 'v', sign = key[1] === '1' ? 1 : -1;
+      const lo = alongU ? r.u0 : r.v0, hi = alongU ? r.u1 : r.v1, at = r[key];
+      const samples = [0.15, 0.5, 0.85].map((f) => lo + (hi - lo) * f);
+      const pt = (t: number, d: number) => alongU ? P(r, t, at + sign * d) : P(r, at + sign * d, t);
+      const outside = samples.every((t) => !inside(...pt(t, 0.7)));
+      if (outside) {
+        // push the side out to the wall (wing rectangles are cut from a 1 m grid, so they sit up to ~1 m inside it)
+        let dmin = 2;
+        for (const t of samples) { let d = 0; while (d < 2 && inside(...pt(t, d + 0.05))) d += 0.05; dmin = Math.min(dmin, d); }
+        r[key] = at + sign * dmin;
+        sides.push({ key, boundary: true });
+      } else {
+        const depth = (alongU ? r.v1 - r.v0 : r.u1 - r.u0);
+        const half = Math.min(r.v1 - r.v0, r.u1 - r.u0) / 2;
+        let ext = 0;
+        for (const e of [half, half * 0.5]) if (samples.every((t) => inside(...pt(t, e)))) { ext = e; break; }
+        void depth;
+        r[key] = at + sign * ext;
+        sides.push({ key, boundary: false });
+      }
+    }
+    const isB = (k: string) => sides.find((x) => x.key === k)!.boundary;
+    // 2. heights
+    const W = (r.v1 - r.v0) / 2, L = (r.u1 - r.u0) / 2;
+    const rise = Math.min(W * p, spec.maxRise), pp = rise / W; // a capped rise flattens the pitch for very deep wings
+    const H = spec.wallTop + rise, ov = spec.overhang, ye = spec.wallTop - pp * ov;
+    ridgeTop = Math.max(ridgeTop, H);
+    if (wi === 0) { const [x, z] = P(r, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2); crown = { x, y: H, z, ax: r.ax, az: r.az }; }
+    const vc = (r.v0 + r.v1) / 2;
+    const gable = spec.type === 'gable' && wings.length === 1;
+    const rl = gable ? L + ov : Math.max(0, L - W); // half ridge length
+    const uc = (r.u0 + r.u1) / 2;
+    const eu0 = r.u0 - ov, eu1 = r.u1 + ov, ev0 = r.v0 - ov, ev1 = r.v1 + ov;
+    const Y = (x: readonly [number, number], y: number): V3 => [x[0], y, x[1]];
+    const R0 = Y(P(r, uc - rl, vc), H), R1 = Y(P(r, uc + rl, vc), H);
+    const E = [Y(P(r, eu0, ev0), ye), Y(P(r, eu1, ev0), ye), Y(P(r, eu1, ev1), ye), Y(P(r, eu0, ev1), ye)];
+    const up: V3 = [0, 1, 0];
+    const rgb = spec.roofRgb, rgbHi = rgb.map((c) => c * 0.94);
+    const slopeLen = (W + ov) * Math.sqrt(1 + pp * pp);
+    const longLen = (eu1 - eu0);
+    // long slopes (uv: u along the eave, v up the slope)
+    const ruA = gable ? 0 : (uc - rl) - eu0, ruB = gable ? longLen : (uc + rl) - eu0;
+    s.quadF(E[0], E[1], R1, R0, rgb, spec.bid, fac, up, [0, 0, longLen, 0, ruB, slopeLen, ruA, slopeLen], undefined, rgbHi);
+    s.quadF(E[2], E[3], R0, R1, rgb, spec.bid, fac, up, [0, 0, longLen, 0, longLen - ruA, slopeLen, longLen - ruB, slopeLen], undefined, rgbHi);
+    const shortLen = ev1 - ev0;
+    if (!gable) {
+      // hip ends
+      const hipLen = (W + ov) * Math.sqrt(1 + pp * pp);
+      s.triF(E[3], E[0], R0, rgb, spec.bid, fac, up, [0, 0, shortLen, 0, shortLen / 2, hipLen]);
+      s.triF(E[1], E[2], R1, rgb, spec.bid, fac, up, [0, 0, shortLen, 0, shortLen / 2, hipLen]);
+    } else {
+      // brick gable walls at the wall line (only on outer walls) and rake boards along the verge
+      for (const [u, key, sgn] of [[r.u0, 'u0', -1], [r.u1, 'u1', 1]] as const) {
+        const A = Y(P(r, u, r.v0), spec.wallTop), B = Y(P(r, u, r.v1), spec.wallTop), C = Y(P(r, u, vc), H);
+        if (isB(key)) s.triF(A, B, C, spec.wallRgb, spec.bid, brickFac, [r.ax * sgn, 0, r.az * sgn], [0, spec.wallTop - spec.bottom, 2 * W, spec.wallTop - spec.bottom, W, H - spec.bottom]);
+        const eu = sgn < 0 ? eu0 : eu1;
+        const ea = Y(P(r, eu, ev0), ye), eb = Y(P(r, eu, ev1), ye), ec = Y(P(r, eu, vc), H);
+        for (const [a2, b2] of [[ea, ec], [ec, eb]] as const) s.quadF(a2, b2, [b2[0], b2[1] - 0.24, b2[2]], [a2[0], a2[1] - 0.24, a2[2]], spec.trimRgb, spec.bid, trimFac, [r.ax * sgn, 0, r.az * sgn]);
+      }
+    }
+    // fascia (white trim band under the eave edge) and soffit on the outer sides
+    const fasciaH = 0.26;
+    const edgesE: [number, number, 'u0' | 'u1' | 'v0' | 'v1', V3][] = [[0, 1, 'v0', [-r.bx, 0, -r.bz]], [1, 2, 'u1', [r.ax, 0, r.az]], [2, 3, 'v1', [r.bx, 0, r.bz]], [3, 0, 'u0', [-r.ax, 0, -r.az]]];
+    for (const [i, j, key, n] of edgesE) {
+      if (gable && (key === 'u0' || key === 'u1')) continue;
+      if (!isB(key) && wings.length > 1) continue;
+      const a = E[i], b = E[j];
+      s.quadF(a, b, [b[0], b[1] - fasciaH, b[2]], [a[0], a[1] - fasciaH, a[2]], spec.trimRgb, spec.bid, trimFac, n);
+      // soffit: from the eave edge back to the wall line, just under the fascia
+      const inA = [a[0] - n[0] * ov, a[1] - fasciaH, a[2] - n[2] * ov], inB = [b[0] - n[0] * ov, b[1] - fasciaH, b[2] - n[2] * ov];
+      s.quadF([a[0], a[1] - fasciaH, a[2]], [b[0], b[1] - fasciaH, b[2]], inB, inA, spec.trimRgb.map((c) => c * 0.72), spec.bid, trimFac, [0, -1, 0]);
+    }
+    // 3. dormers along both long slopes (outer sides only), clear of the hips
+    if (spec.dormers && rise >= 2.2 && W >= 4.5) {
+      const margin = (gable ? 1.6 : W + 1.0), span = (r.u1 - r.u0) - 2 * margin;
+      const n = span < 0 ? 0 : Math.min(9, 1 + Math.floor(span / spec.dormerSpacing));
+      for (let k = 0; k < n; k++) {
+        const u = n === 1 ? uc : r.u0 + margin + span * k / (n - 1);
+        for (const side of [-1, 1] as const) {
+          const key = side < 0 ? 'v0' : 'v1';
+          if (!isB(key)) continue;
+          dormer(s, r, u, side, spec, pp, fac, trimFac, plainFac);
+          dormers++;
+        }
+      }
+    }
+    // 4. chimneys on the ridge of the largest wing
+    if (wi === 0 && spec.chimneys > 0 && rl > 1.5) {
+      const count = Math.min(spec.chimneys, rl > 8 ? 2 : 1);
+      for (let k = 0; k < count; k++) {
+        const u = count === 1 ? uc + rl * 0.55 : uc + (k ? 1 : -1) * rl * 0.8;
+        chimney(s, r, u, vc + W * 0.25, H, spec, brickFac);
+        chimneys++;
+      }
+    }
+  });
+  return { ok: true, ridge: ridgeTop, wings: wings.length, dormers, chimneys, tris: s.tris - t0, crown };
+}
+
+function dormer(s: BSoup, r: Rect, u: number, side: -1 | 1, spec: RoofSpec, p: number, fac: readonly number[], trimFac: readonly number[], plainFac: readonly number[]) {
+  const P = (uu: number, v: number, y: number): V3 => [r.cx + r.ax * uu + r.bx * v, y, r.cz + r.az * uu + r.bz * v];
+  const wall = side < 0 ? r.v0 : r.v1, inward = -side;   // v direction from the wall towards the ridge
+  const setback = 0.7, hw = 0.78, wallH = 1.45, rise = 0.5, ov = 0.12;
+  const vf = wall + inward * setback, yf = spec.wallTop + p * setback; // dormer front sits on the slope
+  const yTop = yf + wallH, yRidge = yTop + rise;
+  const vBackEave = wall + inward * ((yTop - spec.wallTop) / p), vBackRidge = wall + inward * ((yRidge - spec.wallTop) / p);
+  const out: V3 = [r.bx * side, 0, r.bz * side];
+  const white = spec.trimRgb, glass: V3 = [0.09, 0.11, 0.13];
+  // front wall, window, muntins
+  s.quadF(P(u - hw, vf, yf), P(u + hw, vf, yf), P(u + hw, vf, yTop), P(u - hw, vf, yTop), white, spec.bid, plainFac, out);
+  const g = (dv: number) => vf - inward * dv;
+  s.quadF(P(u - 0.5, g(0.01), yf + 0.25), P(u + 0.5, g(0.01), yf + 0.25), P(u + 0.5, g(0.01), yTop - 0.2), P(u - 0.5, g(0.01), yTop - 0.2), glass, spec.bid, plainFac, out);
+  const ym = (yf + 0.25 + yTop - 0.2) / 2;
+  s.quadF(P(u - 0.5, g(0.02), ym - 0.03), P(u + 0.5, g(0.02), ym - 0.03), P(u + 0.5, g(0.02), ym + 0.03), P(u - 0.5, g(0.02), ym + 0.03), white, spec.bid, plainFac, out);
+  s.quadF(P(u - 0.03, g(0.02), yf + 0.25), P(u + 0.03, g(0.02), yf + 0.25), P(u + 0.03, g(0.02), yTop - 0.2), P(u - 0.03, g(0.02), yTop - 0.2), white, spec.bid, plainFac, out);
+  // front gable (pediment) and cheeks
+  s.triF(P(u - hw - ov, vf, yTop), P(u + hw + ov, vf, yTop), P(u, vf, yRidge), white, spec.bid, trimFac, out);
+  for (const sg of [-1, 1]) s.triF(P(u + sg * hw, vf, yf), P(u + sg * hw, vf, yTop), P(u + sg * hw, vBackEave, yTop), white.map((c) => c * 0.9), spec.bid, plainFac, [r.ax * sg, 0, r.az * sg]);
+  // small gable roof running back into the main slope
+  const vfo = vf - inward * ov;
+  for (const sg of [-1, 1]) {
+    const eave = u + sg * (hw + ov);
+    s.quadF(P(eave, vfo, yTop - 0.06), P(eave, vBackEave, yTop - 0.06), P(u, vBackRidge, yRidge), P(u, vfo, yRidge), spec.roofRgb, spec.bid, fac, [0, 1, 0], [0, 0, 2, 0, 2, 1, 0, 1]);
+  }
+}
+
+function chimney(s: BSoup, r: Rect, u: number, v: number, H: number, spec: RoofSpec, brickFac: readonly number[]) {
+  const P = (uu: number, vv: number, y: number): V3 => [r.cx + r.ax * uu + r.bx * vv, y, r.cz + r.az * uu + r.bz * vv];
+  const hu = 0.55, hv = 0.35, y0 = H - 1.6, y1 = H + 1.5, rgb = spec.wallRgb.map((c) => c * 0.88);
+  const sides: [number, number, number, number, V3][] = [[-hu, -hv, hu, -hv, [-r.bx, 0, -r.bz]], [hu, -hv, hu, hv, [r.ax, 0, r.az]], [hu, hv, -hu, hv, [r.bx, 0, r.bz]], [-hu, hv, -hu, -hv, [-r.ax, 0, -r.az]]];
+  for (const [a, b, c, d, n] of sides) s.quadF(P(u + a, v + b, y0), P(u + c, v + d, y0), P(u + c, v + d, y1), P(u + a, v + b, y1), rgb, spec.bid, brickFac, n, [0, y0 - spec.bottom, 2 * hu, y0 - spec.bottom, 2 * hu, y1 - spec.bottom, 0, y1 - spec.bottom]);
+  const cap: V3 = [0.62, 0.6, 0.57], e = 0.08, yc = y1 + 0.12;
+  s.quadF(P(u - hu - e, v - hv - e, yc), P(u + hu + e, v - hv - e, yc), P(u + hu + e, v + hv + e, yc), P(u - hu - e, v + hv + e, yc), cap, spec.bid, [1, 3, 3, PLAIN, -1, 0, 0], [0, 1, 0]);
+  for (const [a, b, c, d, n] of sides) s.quadF(P(u + a * 1.15, v + b * 1.2, y1), P(u + c * 1.15, v + d * 1.2, y1), P(u + c * 1.15, v + d * 1.2, yc), P(u + a * 1.15, v + b * 1.2, yc), cap, spec.bid, [1, 3, 3, PLAIN, -1, 0, 0], n);
+}

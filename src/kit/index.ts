@@ -12,7 +12,7 @@ export {
   balustrade, beltCourse, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, entrancePortico,
   fanlightDoor, windowWall,
 } from './components';
-export type { PorticoOptions };
+export type { PorticoOptions, CupolaOptions };
 export { masonryVolume, roof } from './massing';
 
 export interface FacadeParams extends SurfaceOptions {
