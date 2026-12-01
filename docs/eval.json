@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T15:43:54.773Z",
+  "date": "2026-12-01T22:00:38.269Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -525,7 +525,7 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 3817,
+      "loadMs": 3463,
       "extra": {
         "quality": "low",
         "buildings": 2049,
@@ -541,7 +541,7 @@
         "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
         "overlayTris": 399587,
-        "buildingTris": 122055,
+        "buildingTris": 310238,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -563,7 +563,7 @@
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36651,
+          "shellTriangles": 0,
           "detailTriangles": 0
         },
         "species": {
@@ -581,40 +581,42 @@
         },
         "facadeStats": {
           "styles": [
-            739,
-            335,
-            240,
+            845,
+            286,
+            221,
             3,
             7,
             0,
             0,
             0,
-            0,
-            633,
+            561,
+            70,
             0,
             5,
-            1
+            1,
+            31,
+            0
           ],
-          "hedges": 1743,
-          "parapets": 410,
-          "rooftopUnits": 330,
-          "chimneys": 399,
-          "doors": 523,
-          "doorsOsm": 199,
-          "doorsInferred": 324,
-          "doorsRejected": 279,
-          "doorsRejectedSameWall": 1,
-          "doorsRejectedFit": 197,
-          "pitchedInferred": 32,
+          "hedges": 2704,
+          "parapets": 196,
+          "rooftopUnits": 269,
+          "chimneys": 825,
+          "doors": 580,
+          "doorsOsm": 308,
+          "doorsInferred": 272,
+          "doorsRejected": 516,
+          "doorsRejectedSameWall": 3,
+          "doorsRejectedFit": 360,
+          "pitchedInferred": 70,
           "rej": {
-            "sameWall": 1,
-            "fit": 197,
-            "short": 87,
+            "sameWall": 3,
+            "fit": 360,
+            "short": 119,
             "narrow": 0,
-            "corner": 10,
-            "lowFloor": 93,
-            "ground": 215,
-            "top": 76
+            "corner": 35,
+            "lowFloor": 257,
+            "ground": 328,
+            "top": 121
           }
         },
         "textures": [
@@ -674,8 +676,8 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 18,
-        "kitWings": 45,
+        "kitFacades": 17,
+        "kitWings": 44,
         "venues": 2,
         "props": 2,
         "spawnedBy": null,
@@ -693,12 +695,12 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 37.3,
-          "renderScale": 0.58,
-          "drawCalls": 54,
-          "triangles": 99029,
-          "geometries": 54,
-          "textures": 8
+          "fps": 31,
+          "renderScale": 0.5,
+          "drawCalls": 57,
+          "triangles": 120597,
+          "geometries": 57,
+          "textures": 9
         },
         "stamp": {
           "position": {
@@ -707,12 +709,12 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 35,
-          "renderScale": 0.51,
-          "drawCalls": 50,
-          "triangles": 68605,
-          "geometries": 82,
-          "textures": 11
+          "fps": 21,
+          "renderScale": 0.5,
+          "drawCalls": 44,
+          "triangles": 57896,
+          "geometries": 75,
+          "textures": 9
         },
         "stadium": {
           "position": {
@@ -721,12 +723,12 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 42.7,
-          "renderScale": 0.68,
+          "fps": 34.3,
+          "renderScale": 0.5,
           "drawCalls": 38,
-          "triangles": 55887,
-          "geometries": 110,
-          "textures": 11
+          "triangles": 58591,
+          "geometries": 103,
+          "textures": 9
         },
         "iribe": {
           "position": {
@@ -735,18 +737,18 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 36,
-          "renderScale": 0.53,
-          "drawCalls": 45,
-          "triangles": 73416,
-          "geometries": 144,
-          "textures": 11
+          "fps": 30,
+          "renderScale": 0.5,
+          "drawCalls": 46,
+          "triangles": 90096,
+          "geometries": 138,
+          "textures": 9
         }
       },
       "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 3707,
+      "loadMs": 3584,
       "extra": {
         "quality": "med",
         "buildings": 2049,
@@ -762,7 +764,7 @@
         "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
         "overlayTris": 399587,
-        "buildingTris": 122055,
+        "buildingTris": 310238,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -784,8 +786,8 @@
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36651,
-          "detailTriangles": 87506
+          "shellTriangles": 0,
+          "detailTriangles": 0
         },
         "species": {
           "white oak": 5980,
@@ -802,40 +804,42 @@
         },
         "facadeStats": {
           "styles": [
-            739,
-            335,
-            240,
+            845,
+            286,
+            221,
             3,
             7,
             0,
             0,
             0,
-            0,
-            633,
+            561,
+            70,
             0,
             5,
-            1
+            1,
+            31,
+            0
           ],
-          "hedges": 1743,
-          "parapets": 410,
-          "rooftopUnits": 330,
-          "chimneys": 399,
-          "doors": 523,
-          "doorsOsm": 199,
-          "doorsInferred": 324,
-          "doorsRejected": 279,
-          "doorsRejectedSameWall": 1,
-          "doorsRejectedFit": 197,
-          "pitchedInferred": 32,
+          "hedges": 2704,
+          "parapets": 196,
+          "rooftopUnits": 269,
+          "chimneys": 825,
+          "doors": 580,
+          "doorsOsm": 308,
+          "doorsInferred": 272,
+          "doorsRejected": 516,
+          "doorsRejectedSameWall": 3,
+          "doorsRejectedFit": 360,
+          "pitchedInferred": 70,
           "rej": {
-            "sameWall": 1,
-            "fit": 197,
-            "short": 87,
+            "sameWall": 3,
+            "fit": 360,
+            "short": 119,
             "narrow": 0,
-            "corner": 10,
-            "lowFloor": 93,
-            "ground": 215,
-            "top": 76
+            "corner": 35,
+            "lowFloor": 257,
+            "ground": 328,
+            "top": 121
           }
         },
         "textures": [
@@ -897,8 +901,8 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 18,
-        "kitWings": 45,
+        "kitFacades": 17,
+        "kitWings": 44,
         "venues": 2,
         "props": 2,
         "spawnedBy": null,
@@ -916,12 +920,12 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 15,
+          "fps": 9.3,
           "renderScale": 0.7,
-          "drawCalls": 79,
-          "triangles": 119346,
-          "geometries": 79,
-          "textures": 8
+          "drawCalls": 82,
+          "triangles": 143993,
+          "geometries": 82,
+          "textures": 9
         },
         "stamp": {
           "position": {
@@ -930,12 +934,12 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 14,
+          "fps": 8,
           "renderScale": 0.7,
-          "drawCalls": 79,
-          "triangles": 116700,
-          "geometries": 118,
-          "textures": 11
+          "drawCalls": 73,
+          "triangles": 109865,
+          "geometries": 111,
+          "textures": 9
         },
         "stadium": {
           "position": {
@@ -944,12 +948,12 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 18.3,
+          "fps": 11.3,
           "renderScale": 0.7,
           "drawCalls": 55,
-          "triangles": 79574,
-          "geometries": 143,
-          "textures": 11
+          "triangles": 84229,
+          "geometries": 136,
+          "textures": 9
         },
         "iribe": {
           "position": {
@@ -958,18 +962,18 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 11.7,
+          "fps": 8.3,
           "renderScale": 0.7,
-          "drawCalls": 71,
-          "triangles": 133076,
-          "geometries": 198,
-          "textures": 11
+          "drawCalls": 72,
+          "triangles": 146615,
+          "geometries": 192,
+          "textures": 9
         }
       },
       "campusFacadeInspect": true
     },
     "high": {
-      "loadMs": 4498,
+      "loadMs": 2910,
       "extra": {
         "quality": "high",
         "buildings": 2049,
@@ -985,7 +989,7 @@
         "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
         "overlayTris": 399587,
-        "buildingTris": 122055,
+        "buildingTris": 310238,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -1007,8 +1011,8 @@
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36651,
-          "detailTriangles": 87506
+          "shellTriangles": 0,
+          "detailTriangles": 0
         },
         "species": {
           "white oak": 5980,
@@ -1025,40 +1029,42 @@
         },
         "facadeStats": {
           "styles": [
-            739,
-            335,
-            240,
+            845,
+            286,
+            221,
             3,
             7,
             0,
             0,
             0,
-            0,
-            633,
+            561,
+            70,
             0,
             5,
-            1
+            1,
+            31,
+            0
           ],
-          "hedges": 1743,
-          "parapets": 410,
-          "rooftopUnits": 330,
-          "chimneys": 399,
-          "doors": 523,
-          "doorsOsm": 199,
-          "doorsInferred": 324,
-          "doorsRejected": 279,
-          "doorsRejectedSameWall": 1,
-          "doorsRejectedFit": 197,
-          "pitchedInferred": 32,
+          "hedges": 2704,
+          "parapets": 196,
+          "rooftopUnits": 269,
+          "chimneys": 825,
+          "doors": 580,
+          "doorsOsm": 308,
+          "doorsInferred": 272,
+          "doorsRejected": 516,
+          "doorsRejectedSameWall": 3,
+          "doorsRejectedFit": 360,
+          "pitchedInferred": 70,
           "rej": {
-            "sameWall": 1,
-            "fit": 197,
-            "short": 87,
+            "sameWall": 3,
+            "fit": 360,
+            "short": 119,
             "narrow": 0,
-            "corner": 10,
-            "lowFloor": 93,
-            "ground": 215,
-            "top": 76
+            "corner": 35,
+            "lowFloor": 257,
+            "ground": 328,
+            "top": 121
           }
         },
         "textures": [
@@ -1120,8 +1126,8 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 18,
-        "kitWings": 45,
+        "kitFacades": 17,
+        "kitWings": 44,
         "venues": 2,
         "props": 2,
         "spawnedBy": null,
@@ -1139,12 +1145,12 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 6.7,
+          "fps": 5.3,
           "renderScale": 0.8,
-          "drawCalls": 135,
-          "triangles": 243439,
-          "geometries": 125,
-          "textures": 13
+          "drawCalls": 137,
+          "triangles": 288274,
+          "geometries": 127,
+          "textures": 12
         },
         "stamp": {
           "position": {
@@ -1153,12 +1159,12 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 6.7,
+          "fps": 4.7,
           "renderScale": 0.8,
-          "drawCalls": 119,
-          "triangles": 188581,
-          "geometries": 161,
-          "textures": 15
+          "drawCalls": 113,
+          "triangles": 197255,
+          "geometries": 153,
+          "textures": 12
         },
         "stadium": {
           "position": {
@@ -1167,12 +1173,12 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 7,
+          "fps": 5.7,
           "renderScale": 0.8,
-          "drawCalls": 90,
-          "triangles": 163943,
-          "geometries": 195,
-          "textures": 15
+          "drawCalls": 91,
+          "triangles": 175906,
+          "geometries": 187,
+          "textures": 12
         },
         "iribe": {
           "position": {
@@ -1181,12 +1187,12 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 5,
+          "fps": 4,
           "renderScale": 0.8,
-          "drawCalls": 112,
-          "triangles": 307583,
-          "geometries": 270,
-          "textures": 15
+          "drawCalls": 113,
+          "triangles": 323325,
+          "geometries": 263,
+          "textures": 12
         }
       },
       "campusFacadeInspect": true
@@ -1196,22 +1202,22 @@
   "pass": true,
   "summary": {
     "low": {
-      "spawn": "37.3 fps / 54 calls / 99029 tris",
-      "stamp": "35 fps / 50 calls / 68605 tris",
-      "stadium": "42.7 fps / 38 calls / 55887 tris",
-      "iribe": "36 fps / 45 calls / 73416 tris"
+      "spawn": "31 fps / 57 calls / 120597 tris",
+      "stamp": "21 fps / 44 calls / 57896 tris",
+      "stadium": "34.3 fps / 38 calls / 58591 tris",
+      "iribe": "30 fps / 46 calls / 90096 tris"
     },
     "med": {
-      "spawn": "15 fps / 79 calls / 119346 tris",
-      "stamp": "14 fps / 79 calls / 116700 tris",
-      "stadium": "18.3 fps / 55 calls / 79574 tris",
-      "iribe": "11.7 fps / 71 calls / 133076 tris"
+      "spawn": "9.3 fps / 82 calls / 143993 tris",
+      "stamp": "8 fps / 73 calls / 109865 tris",
+      "stadium": "11.3 fps / 55 calls / 84229 tris",
+      "iribe": "8.3 fps / 72 calls / 146615 tris"
     },
     "high": {
-      "spawn": "6.7 fps / 135 calls / 243439 tris",
-      "stamp": "6.7 fps / 119 calls / 188581 tris",
-      "stadium": "7 fps / 90 calls / 163943 tris",
-      "iribe": "5 fps / 112 calls / 307583 tris"
+      "spawn": "5.3 fps / 137 calls / 288274 tris",
+      "stamp": "4.7 fps / 113 calls / 197255 tris",
+      "stadium": "5.7 fps / 91 calls / 175906 tris",
+      "iribe": "4 fps / 113 calls / 323325 tris"
     }
   }
 }
