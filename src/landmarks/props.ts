@@ -1,45 +1,108 @@
-// Small props at OSM positions: Testudo statue (stylised placeholder) and the McKeldin Mall fountain basin.
 import * as THREE from 'three';
 import type { Heightfield } from '../heightfield';
+import { batchFacade } from '../kit/batches';
+import { box, piece, ringPoints } from '../kit/bespoke';
+import type { Quality } from '../perf/quality';
 import type { LandmarkMatch } from './match';
 
-const mat = (hex: number, extra: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ color: hex, ...extra });
-
-function testudo(): THREE.Group {
-  // Stylised placeholder, not a scan: plinth + domed shell + head + four legs. Real statue: bronze terrapin on a granite base.
-  const g = new THREE.Group(), bronze = mat(0x6b5a2e), stone = mat(0x9a968c);
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 1.2), stone); plinth.position.y = 0.275; g.add(plinth);
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), bronze); shell.scale.set(1, 0.62, 0.78); shell.position.y = 0.55; g.add(shell);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), bronze); head.scale.set(1.3, 0.9, 0.9); head.position.set(0.72, 0.7, 0); g.add(head);
-  for (const [x, z] of [[0.38, 0.38], [0.38, -0.38], [-0.4, 0.38], [-0.4, -0.38]]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), bronze); l.scale.set(1.4, 0.55, 1); l.position.set(x, 0.62, z * 1.15); g.add(l); }
-  return g;
+function testudo(detailed: boolean) {
+  const group = new THREE.Group();
+  const bronze = 0x645039, shell = 0x53432f;
+  box(group, 0x8e8d86, 2.16, .15, 1.43, 0, .075, 0);
+  box(group, 0xa39f92, 1.99, .70, 1.25, 0, .45, 0);
+  box(group, 0xbbb5a3, 2.04, .1, 1.29, 0, .85, 0);
+  box(group, bronze, .023, .26, .53, 1.005, .51, 0);
+  const ball = (color: number, x: number, y: number, z: number, w: number, h: number, d: number, angle = 0) => {
+    const mesh = piece(group, new THREE.SphereGeometry(1, detailed ? 12 : 7, detailed ? 8 : 5), color, x, y, z);
+    mesh.scale.set(w, h, d);
+    mesh.rotation.z = angle;
+  };
+  ball(0x736047, -.13, 1.03, 0, .73, .15, .48);
+  const dome = piece(group, new THREE.SphereGeometry(1, detailed ? 18 : 10, detailed ? 9 : 5, 0, Math.PI * 2, 0, Math.PI / 2), shell, -.13, 1.06, 0);
+  dome.scale.set(.73, .42, .50);
+  ball(bronze, .53, 1.1, 0, .31, .12, .14, .29);
+  ball(bronze, .78, 1.20, 0, .23, .135, .166, -.11);
+  ball(0xaa8550, .938, 1.18, 0, .074, .059, .1);
+  ball(bronze, -.79, .98, 0, .23, .045, .059, .25);
+  for (const side of [-1, 1]) {
+    ball(bronze, .34, 1.00, side * .36, .18, .091, .215);
+    ball(bronze, .44, .943, side * .51, .16, .054, .115);
+    ball(bronze, -.55, .996, side * .35, .18, .087, .19);
+    ball(bronze, -.64, .942, side * .46, .14, .051, .10);
+    if (detailed) ball(0x241e17, .83, 1.231, side * .145, .025, .02, .014);
+  }
+  if (detailed) {
+    // Angular seams follow the shell, with smaller central scutes and broader flank plates.
+    const scute = (longitude: number, latitude: number, a: number, b: number) => {
+      const reading = (lon: number, lat: number) => new THREE.Vector3(
+        -.13 + .734 * Math.cos(lat) * Math.cos(lon), 1.06 + .424 * Math.sin(lat), .504 * Math.cos(lat) * Math.sin(lon));
+      const points = Array.from({ length: 7 }, (_, i) => {
+        const t = i * Math.PI / 3;
+        return reading(longitude + Math.cos(t) * a, latitude + Math.sin(t) * b);
+      });
+      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0), 12, .009, 3, false);
+      piece(group, tube, 0x786045);
+    };
+    for (let i = 0; i < 8; i++) scute(i * Math.PI / 4, .45, .34, .27);
+    for (let i = 0; i < 4; i++) scute((i + .5) * Math.PI / 2, 1.00, .68, .28);
+  }
+  return group;
 }
 
-function fountain(r: number): THREE.Group {
-  // Stylised basin + jet; radius from the OSM water polygon. Geometry is generic, not a model of the real fountain.
-  const g = new THREE.Group(), stone = mat(0xbdb8ac), water = mat(0x6fa8c8, { transparent: true, opacity: 0.85 });
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.55, 32, 1, true), stone.clone()); (wall.material as THREE.Material).side = THREE.DoubleSide; wall.position.y = 0.275; g.add(wall);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(r, 0.12, 6, 32), stone); rim.rotation.x = Math.PI / 2; rim.position.y = 0.55; g.add(rim);
-  const surf = new THREE.Mesh(new THREE.CircleGeometry(r - 0.05, 32), water); surf.rotation.x = -Math.PI / 2; surf.position.y = 0.4; g.add(surf);
-  const jet = new THREE.Mesh(new THREE.ConeGeometry(0.25, 3.2, 10, 1, true), mat(0xe8f4ff, { transparent: true, opacity: 0.55, side: THREE.DoubleSide })); jet.position.y = 2.0; g.add(jet);
-  return g;
+function fountain(ring: number[], hf: Heightfield, detailed: boolean) {
+  const corners = ringPoints(ring);
+  const center = corners[0].clone().lerp(corners[2], .5);
+  const long = corners[1].distanceTo(corners[2]) > corners[0].distanceTo(corners[1]);
+  const axis = (long ? corners[2].clone().sub(corners[1]) : corners[1].clone().sub(corners[0]));
+  const length = axis.length(), width = long ? corners[0].distanceTo(corners[1]) : corners[1].distanceTo(corners[2]);
+  axis.normalize();
+  const sample = (x: number) => hf.heightAt(center.x + axis.x * x, center.y + axis.y * x);
+  const group = new THREE.Group();
+  group.position.set(center.x, 0, center.y);
+  group.rotation.y = Math.atan2(-axis.y, axis.x);
+  const stone = 0xb9afa0;
+  let previous: number | undefined;
+  for (let i = 0; i < 5; i++) {
+    const size = length / 5, x = (i - 2) * size;
+    const top = Math.max(sample(x - size / 2), sample(x), sample(x + size / 2)) + .29;
+    const base = Math.min(sample(x - size / 2), sample(x + size / 2), sample(x)) - .08;
+    box(group, 0x568b9b, size, .12, width, x, top - .19, 0);
+    for (const sign of [-1, 1]) {
+      box(group, stone, size, top - base, .24, x, (top + base) / 2, sign * width / 2);
+      if (detailed) box(group, 0xd0c3ad, size, .08, .35, x, top + .02, sign * width / 2);
+    }
+    const edge = x - size / 2;
+    const wallTop = Math.max(previous ?? top, top);
+    const wallBase = Math.min(previous ?? base, base);
+    box(group, stone, .24, wallTop - wallBase, width, edge, (wallTop + wallBase) / 2, 0);
+    if (detailed && previous !== undefined) {
+      const drop = Math.abs(previous - top) + .11;
+      box(group, 0x8dbbc2, .28, drop, width * .74, edge, wallTop - drop / 2 + .01, 0);
+    }
+    if (i === 4) box(group, stone, .24, top - base, width, x + size / 2, (top + base) / 2, 0);
+    previous = top;
+  }
+  return { group, x: center.x, z: center.y };
 }
 
-export function buildProps(hf: Heightfield, matches: LandmarkMatch[]) {
+export function buildProps(hf: Heightfield, matches: LandmarkMatch[], quality: Quality) {
   const root = new THREE.Group(); root.name = 'landmark-props';
   const pickables: THREE.Object3D[] = [], placed: { id: string; x: number; z: number; label: string }[] = [];
   for (const m of matches) {
-    let g: THREE.Group | null = null, x = 0, z = 0, label = '';
-    if (m.landmark.id === 'testudo-mckeldin' && m.point) { g = testudo(); ({ x, z } = m.point); label = 'Testudo statue: stylised placeholder model'; }
-    else if (m.landmark.id === 'odk-fountain' && m.area) {
-      const o = m.area.poly.outer; let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-      for (let i = 0; i < o.length; i += 2) { x0 = Math.min(x0, o[i]); x1 = Math.max(x1, o[i]); z0 = Math.min(z0, o[i + 1]); z1 = Math.max(z1, o[i + 1]); }
-      x = (x0 + x1) / 2; z = (z0 + z1) / 2; g = fountain(Math.max(1.5, Math.min(x1 - x0, z1 - z0) / 2)); label = 'Fountain: stylised basin sized from the OSM water outline';
-    }
-    if (!g) continue;
-    g.position.set(x, hf.heightAt(x, z), z); g.name = 'prop:' + m.landmark.id;
-    g.traverse((o) => { o.userData.prop = { match: m, label }; });
-    root.add(g); pickables.push(g); placed.push({ id: m.landmark.id, x, z, label });
+    let group: THREE.Group, x: number, z: number, label: string;
+    if (m.landmark.id === 'testudo-mckeldin' && m.point) {
+      ({ x, z } = m.point);
+      group = testudo(quality.name !== 'low');
+      group.position.set(x, hf.heightAt(x, z), z);
+      label = 'Testudo statue: stylised terrapin. All model dimensions are estimates.';
+    } else if (m.landmark.id === 'odk-fountain' && m.area?.poly.outer.length === 8) {
+      ({ group, x, z } = fountain(m.area.poly.outer, hf, quality.name !== 'low'));
+      label = 'Five-tier fountain along the OSM water outline. Rim, tier spacing and spillway dimensions are estimates.';
+    } else continue;
+    const batch = batchFacade(group, false);
+    batch.name = 'prop:' + m.landmark.id;
+    batch.userData.prop = { match: m, label };
+    root.add(batch); pickables.push(batch); placed.push({ id: m.landmark.id, x, z, label });
   }
   return { root, pickables, placed };
 }
