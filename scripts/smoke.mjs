@@ -20,6 +20,12 @@ try {
   const spawn = await page.evaluate(() => { const d = window.__umdDebug; return { x: d.player.pos.x, y: d.player.pos.y, z: d.player.pos.z, yaw: d.player.yaw }; });
   check('spawn at Mall centre', Math.hypot(spawn.x, spawn.z) < 15, JSON.stringify(spawn));
   // facing west: pick towards McKeldin Library (240 m west) -> raycast should hit something or nothing within 400 m; walk west
+  const classify = ([r, g, b]) => (b > r + 25 && b > g ? 'S' : g > r + 8 && g > b + 15 ? 'g' : r > g + 25 && r > b + 25 ? 'R' : Math.max(r, g, b) - Math.min(r, g, b) < 18 ? (r > 170 ? 'W' : r > 100 ? 'c' : 'D') : 'o');
+  const grid = await page.evaluate(() => window.__umdDebug.sampleGrid(40, 12));
+  console.log('  coarse look at spawn (S sky, g grass, R brick, c/W/D grey tones, o other):');
+  grid.forEach((row) => console.log('   ' + row.map(classify).join('')));
+  const flat = grid.flat(); const kinds = new Set(flat.map(classify));
+  check('framebuffer has sky and ground variety', kinds.has('S') && kinds.size >= 3, [...kinds].join(''));
   const pick = await page.evaluate(() => { const d = window.__umdDebug; const i = d.inspect(); return i == null ? null : d.world.buildings[i].name ?? '(unnamed)'; });
   console.log('  pick at spawn ->', pick);
   // deterministic walk: hold W + Shift and step the player 0.05 s at a time (independent of render fps)

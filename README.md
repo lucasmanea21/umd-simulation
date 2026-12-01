@@ -10,7 +10,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production bundle
 npm run eval       # headless Chrome: loads world, zero console errors, draw calls, triangles, FPS sample -> docs/eval.json
-npm run pipeline   # rebuild data/world/* from OSM + USGS 3DEP (slice 1)
+npm run pipeline   # fetch (cached) + build + validate data/world/*  (add -- --refetch to redownload)
+npm run smoke      # headless behaviour test: spawn, collision, picking, terrain following
 ```
 
 Controls (target, slice 2): click to lock the pointer, WASD + mouse look, Shift to run, click a building to inspect it

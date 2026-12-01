@@ -254,12 +254,13 @@ function buildTerrain() {
   const originElev = sample(ol, oa);
   const KX = (6378137 * Math.PI / 180) * Math.cos(oa * Math.PI / 180), KZ = (6378137 * Math.PI) / 180;
   const raw = new Float64Array(nx * nz);
-  let nan = 0;
+  let nan = 0, voids0 = 0;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = x0 + i * RES, z = z0 + j * RES;
     raw[j * nx + i] = sample(ol + x / KX, oa - z / KZ);
     if (Number.isNaN(raw[j * nx + i])) nan++;
   }
+  voids0 = nan;
   // fill rare voids by neighbour average
   for (let pass = 0; pass < 20 && nan > 0; pass++) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i; if (!Number.isNaN(raw[k])) continue;
@@ -269,9 +270,15 @@ function buildTerrain() {
   const q = Array.from(raw, (v) => Math.round((v - originElev) * 10)); // decimetres relative to origin
   const deltas = q.map((v, i) => (i === 0 ? v : v - q[i - 1]));
   let absMin = Infinity, absMax = -Infinity; for (const v of raw) { if (v < absMin) absMin = v; if (v > absMax) absMax = v; }
-  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: nan === 0 ? 'some/none' : nan }, _q: q, sample, tiles: meta };
+  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: voids0 }, _q: q, sample, tiles: meta };
 }
 
+function originCheck(areasOsm) {
+  const m = areasOsm.elements.find((e) => e.id === 27643847 && e.type === 'way');
+  if (!m) return null;
+  const r = m.geometry.map(P); const c = centroid(r);
+  return { mckeldinMallPolygonCentroidLocalM: [r1(c[0]), r1(c[1])], mallAreaM2: Math.round(area(r)), note: 'origin kept at 38.98590,-76.94230; the OSM McKeldin Mall lawn centroid lies within ~10 m of it' };
+}
 // ---------- run ----------
 export function build() {
   const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks') };
@@ -309,6 +316,8 @@ export function build() {
     name: 'UMD College Park campus world', version: 1,
     bbox: BBOX, origin: { ...ORIGIN, description: 'McKeldin Mall centre', frame: 'x east, z south, y up; metres; equirectangular about origin' },
     localRect: world.localRect,
+    bboxNote: 'Requested bbox S38.9800 W-76.9560 N38.9975 E-76.9250 widened by ~0.0005-0.001 deg (55-110 m) so Adelphi Rd / Campus Dr / Route 1 / University Blvd edge roads and the Discovery District are fully covered. The OSM campus relation (14718558) spans 38.967-39.008 N, -76.966..-76.918 E (incl. South Campus, golf course); only the main campus is modelled.',
+    originCheck: originCheck(osm.areas),
     campusRelation: { osmId: 14718558, name: 'University of Maryland, College Park' },
     files: { 'world.json.gz': { bytes: gz.length, uncompressedBytes: json.length } },
     counts: {

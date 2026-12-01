@@ -131,7 +131,19 @@ async function main() {
   ui.ready(autostart);
   window.__umd!.ready = true;
   // test hook for headless checks
-  (window as any).__umdDebug = { player, world, inspect, scene, camera, grid, hf };
+  // coarse numeric look at the framebuffer (no screenshots): renders and returns a cols x rows grid of average RGB
+  const sampleGrid = (cols: number, rows: number) => {
+    renderer.render(scene, camera);
+    const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, buf = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    const out: number[][][] = [];
+    for (let r = 0; r < rows; r++) { const row: number[][] = []; for (let c = 0; c < cols; c++) {
+      let R = 0, G = 0, B = 0, n = 0;
+      for (let y = Math.floor(((rows - 1 - r) * h) / rows); y < Math.floor(((rows - r) * h) / rows); y += 4) for (let x = Math.floor((c * w) / cols); x < Math.floor(((c + 1) * w) / cols); x += 4) { const i = (y * w + x) * 4; R += buf[i]; G += buf[i + 1]; B += buf[i + 2]; n++; }
+      row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
+    return out;
+  };
+  (window as any).__umdDebug = { sampleGrid, player, world, inspect, scene, camera, grid, hf };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

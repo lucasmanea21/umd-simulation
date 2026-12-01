@@ -19,6 +19,15 @@
     1540.2,
     712.4
   ],
+  "bboxNote": "Requested bbox S38.9800 W-76.9560 N38.9975 E-76.9250 widened by ~0.0005-0.001 deg (55-110 m) so Adelphi Rd / Campus Dr / Route 1 / University Blvd edge roads and the Discovery District are fully covered. The OSM campus relation (14718558) spans 38.967-39.008 N, -76.966..-76.918 E (incl. South Campus, golf course); only the main campus is modelled.",
+  "originCheck": {
+    "mckeldinMallPolygonCentroidLocalM": [
+      0.3,
+      -9.7
+    ],
+    "mallAreaM2": 42159,
+    "note": "origin kept at 38.98590,-76.94230; the OSM McKeldin Mall lawn centroid lies within ~10 m of it"
+  },
   "campusRelation": {
     "osmId": 14718558,
     "name": "University of Maryland, College Park"
@@ -55,7 +64,7 @@
     "originElevationM_NAVD88": 35.45,
     "minElev": 10.5,
     "maxElev": 59.8,
-    "voidsFilled": "some/none",
+    "voidsFilled": 0,
     "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
     "fetched": "2026-12-01T04:26:35.102Z"
   },

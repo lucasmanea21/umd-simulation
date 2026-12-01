@@ -1,11 +1,13 @@
 # Architecture
 
 ## Coordinates
-- Campus bbox (WGS84): south 38.9800, west -76.9560, north 38.9975, east -76.9250. It covers Route 1 (Baltimore Ave)
-  and the east-of-Route-1 Discovery District to Paint Branch Pkwy, north to University Blvd, west past Stadium Dr /
-  Campus Dr to Adelphi Rd, and south to the campus edge. The pipeline may widen it slightly and must record the final value
-  in `data/world/meta.json`.
-- Local frame: metres, origin at McKeldin Mall centre (38.98590, -76.94230). x = east, z = south (Three.js, y up),
+- Campus bbox (WGS84), **final**: south 38.9795, west -76.9575, north 38.9985, east -76.9245 (the requested
+  38.9800 / -76.9560 / 38.9975 / -76.9250 widened by 55–110 m so the edge roads are complete). It covers Route 1 (Baltimore Ave)
+  and the Discovery District to Paint Branch Pkwy, north to University Blvd, west past Stadium Dr / Campus Dr to Adelphi Rd.
+  In local metres that is x −1315…1540, z −1403…712 (2.86 km × 2.12 km). The OSM `amenity=university` relation (14718558) is much
+  larger (38.967–39.008 N: South Campus, golf course); only the main campus is modelled. Recorded in `data/world/meta.json`.
+- Local frame: metres, origin at McKeldin Mall centre (38.98590, -76.94230), checked against OSM: the McKeldin Mall lawn polygon centroid is 0.3 m east, 9.7 m north of it, and it sits midway
+  between McKeldin Library (x≈−244) and the Admin Building (x≈+216). x = east, z = south (Three.js, y up),
   equirectangular projection about the origin. That is accurate to centimetres at this scale.
 - Elevation: metres above NAVD88 from 3DEP, stored relative to the origin's ground elevation.
 
@@ -19,6 +21,39 @@ src/             app: main.ts (bootstrap), world loading/meshing, controls, insp
 src/kit/         reusable Georgian facade kit (Codex slice): self-contained, procedural, no external assets
 docs/            eval.json and notes (no screenshots in the overnight run)
 ```
+
+## Data pipeline (`npm run pipeline`)
+`scripts/pipeline.mjs` runs three Node steps (no dependencies; Node ≥ 20 `fetch`/`zlib`):
+1. `pipeline/fetch.mjs` – Overpass queries (buildings, highways, parking, areas, water, waterways, trees, railways, campus,
+   landmarks) with mirror fallback (overpass-api.de → maps.mail.ru → overpass.kumi.systems), retries and backoff; 3DEP
+   `exportImage` float32 GeoTIFF tiles (30 tiles of 128×128 px at ≈4 m). Everything is cached in `pipeline/cache/` (gitignored), so reruns are offline.
+   `npm run pipeline -- --refetch` wipes the cache and refetches.
+2. `pipeline/build.mjs` – projects to the local frame, assembles multipolygons, clips lines/areas to the bbox, derives heights
+   (see below), resamples terrain to a 5 m grid and writes `data/world/world.json.gz` + `meta.json`. Deterministic: same cache → same bytes.
+3. `pipeline/validate.mjs` – counts, NaN checks, closed footprints, heights > 0, everything inside the bbox, terrain sanity,
+   and the landmark spot checks (McKeldin, Admin, Stamp, Chapel, Xfinity, SECU Stadium).
+
+### World file (`world.json.gz`, version 1)
+Gzipped JSON. All coordinates are integer **decimetres** in the local frame; rings and polylines are delta-encoded
+`[dx0,dz0,dx1,dz1,…]`; terrain heights are delta-encoded decimetres relative to the origin ground elevation (`terrain.originElev` m NAVD88).
+Top level: `origin, bbox, localRect, terrain{res,nx,nz,x0,z0,originElev,h}, buildings[], roads[], areas[], waterways[], rails[], treeRows[], trees[x,z,conifer,height ×N]`.
+Building: `id, osm(way|relation), name?, ref?, addr?, type, part?, parent?, hidden?, height, heightSource, defaultNote?, levels?, roofLevels?,
+minHeight?, colour?, material?, roof{shape,colour,material,height}?, wikidata?, inherited[]?, fp[ polygon[ outerRing, holeRing… ] … ]`.
+The app loads it with `fetch` + `DecompressionStream` (and also accepts an already-decoded response).
+
+### Height rules
+`height` tag → `osm:height`; else `building:levels` × 3.5 m (+ `roof:levels` × 1.5 m) → `osm:levels`; else `inferred:default`
+by type (house 7 m, garage/shed 3 m, parking structure 10.5 m, dormitory 14 m, university/other 3 levels = 10.5 m, 4 levels if the footprint > 6000 m², arena/stadium by name and footprint 14–26 m, chapel/church by name 14 m, tiny < 25 m² buildings 3 m).
+`building:part` outlines whose area is > 70 % covered by parts are `hidden` (their parts are drawn instead and inherit name/ref/address).
+Unnamed buildings inside a named `leisure=stadium` outline inherit its name (marked `inherited`).
+
+## App (`src/`)
+`world.ts` load/decode · `heightfield.ts` terrain sampling (same triangulation as the mesh) · `ground.ts` terrain + draped overlays
+(roads/paths as ribbons resampled to ≤ 6 m, areas triangulated and subdivided ≤ 12 m, water, rails) merged per 256 m chunk ·
+`buildings.ts` extrusions on `min(terrain under footprint)`, flat roofs (gabled/hipped/pyramidal when tagged and the footprint is ≥ 82 % of its oriented rectangle),
+one merged mesh per chunk with a per-vertex `bid` attribute (face → building index for picking), plus the 2D `CollisionGrid` ·
+`trees.ts` chunked `InstancedMesh` (3 variants; OSM nodes/rows + deterministic scatter in woods, parks, small lawns, never on roads/buildings) ·
+`sky.ts` gradient dome · `player.ts` pointer lock, WASD, ground following, collision · `ui.ts` panel/help/FPS · `main.ts` wiring and `window.__umd`.
 
 ## Provenance
 Every building carries provenance in the world file: the OSM id; `height` and its source (`osm:height`,

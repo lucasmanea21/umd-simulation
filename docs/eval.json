@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-01T04:29:04.493Z",
+  "date": "2026-12-01T04:30:02.163Z",
   "checks": {
     "loaded": true,
     "zeroConsoleErrors": true,
     "rendersSomething": true
   },
   "metrics": {
-    "loadMs": 1003,
-    "fps": 5.7,
-    "drawCalls": 208,
-    "triangles": 419703,
+    "loadMs": 1845,
+    "fps": 5.3,
+    "drawCalls": 207,
+    "triangles": 415963,
     "geometries": 123,
     "textures": 1,
     "extra": {
@@ -17,9 +17,9 @@
       "inferredHeights": 196,
       "roadsKm": 99.5,
       "pathsKm": 139.15,
-      "trees": 9549,
+      "trees": 9298,
       "osmTrees": 23,
-      "scatteredTrees": 9526,
+      "scatteredTrees": 9275,
       "terrainRes": 5,
       "terrainGrid": "574x425",
       "worldBytes": 367593,

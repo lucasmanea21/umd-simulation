@@ -22,6 +22,19 @@ function variant(kind: number): THREE.BufferGeometry {
 
 const polyArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
 
+/** 2 m occupancy grid of road/path surfaces so scattered trees stay off them. */
+function roadMask(world: World) {
+  const cells = new Set<number>(); const C = 2, key = (x: number, z: number) => (Math.floor(x / C) + 5000) * 10000 + (Math.floor(z / C) + 5000);
+  for (const r of world.roads) {
+    const rad = r.w / 2 + 0.8;
+    for (let i = 0; i + 3 < r.pts.length; i += 2) {
+      const ax = r.pts[i], az = r.pts[i + 1], bx = r.pts[i + 2], bz = r.pts[i + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5));
+      for (let k = 0; k <= n; k++) { const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n; for (let dx = -rad; dx <= rad; dx += C) for (let dz = -rad; dz <= rad; dz += C) if (dx * dx + dz * dz <= rad * rad + 2) cells.add(key(x + dx, z + dz)); }
+    }
+  }
+  return (x: number, z: number) => cells.has(key(x, z));
+}
+
 export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, maxScatter = 24000) {
   const per = new Map<string, number[][]>(); // chunk -> variants -> [x,z,h,variant,tint]
   const push = (x: number, z: number, h: number, kind: number, rnd: () => number) => {
@@ -30,6 +43,7 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
   const [rx0, rz0, rx1, rz1] = world.rect;
   let osmCount = 0, scattered = 0;
   const r0 = mulberry32(12345);
+  const onRoad = roadMask(world);
   for (const t of world.trees) {
     if (coll.hit(t.x, t.z, 0.3)) continue;
     const kind = t.conifer ? 2 : r0() < 0.35 ? 1 : 0;
@@ -54,7 +68,7 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
       for (let k = 0; k < n && scattered < maxScatter; k++) {
         let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
         const x = A[0] + u * (B[0] - A[0]) + v * (Cc[0] - A[0]), z = A[1] + u * (B[1] - A[1]) + v * (Cc[1] - A[1]);
-        if (x < rx0 || x > rx1 || z < rz0 || z > rz1 || coll.hit(x, z, 1)) continue;
+        if (x < rx0 || x > rx1 || z < rz0 || z > rz1 || coll.hit(x, z, 1) || onRoad(x, z)) continue;
         const kind = rnd() < (a.kind === 'wood' ? 0.25 : 0.1) ? 2 : rnd() < 0.3 ? 1 : 0;
         push(x, z, 8 + rnd() * 10, kind, rnd); scattered++;
       }
