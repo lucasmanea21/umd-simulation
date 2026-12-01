@@ -74,9 +74,12 @@ function batch(pieces: Group) {
       original.dispose();
       return;
     }
-    const geometry = original.index ? original.toNonIndexed() : original;
+    const geometry = original;
+    if (!geometry.index) {
+      const count = geometry.getAttribute('position').count;
+      geometry.setIndex(Array.from({ length: count }, (_, i) => i));
+    }
     geometry.applyMatrix4(object.matrixWorld);
-    if (geometry !== original) original.dispose();
     const siblings = bins.get(material);
     if (siblings) siblings.push(geometry);
     else bins.set(material, [geometry]);
@@ -142,7 +145,7 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
         wall.add(windowWall({
           width: edge.length, height, floors, bays: Math.max(1, Math.round(edge.length / spacing)),
           windowSpacing: spacing, windowWidth: p.windowWidth, windowHeight: p.windowHeight,
-          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front,
+          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front, masonry: false,
         }, m));
       }
       wall.add(dentilCornice(edge.length, height, m));
@@ -206,8 +209,16 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
     }
     if (p.cupola) {
       const tower = cupola(p.cupola, m);
-      // Sink the drum base below the ridge to connect it across the sloping roof.
-      tower.position.y = type === 'flat' ? baseY : baseY - Math.min(rise, rise * (p.cupola.width ?? 3.4) / span);
+      // A tower can move toward the entrance while retaining a base inside the walls.
+      const radius = (p.cupola.width ?? 3.4) * .7;
+      const inset = Math.min(...edges.map(edge => edge.a.clone().sub(center).dot(edge.normal))) - radius;
+      const offset = Math.max(-Math.max(0, inset), Math.min(Math.max(0, inset), p.cupola.offsetTowardFront ?? 0));
+      tower.position.set(front.normal.dot(axis) * offset, 0, front.normal.dot(cross) * offset);
+      const projectedFront = new Vector2(front.normal.dot(axis), front.normal.dot(cross));
+      tower.rotation.y = Math.atan2(projectedFront.x, projectedFront.y);
+      // Lower the base as it moves out of the ridge to keep the tower and roof connected.
+      tower.position.y = type === 'flat' ? baseY :
+        Math.max(0, baseY - rise * (radius + Math.abs(offset)) / (span / 2));
       cover.add(tower);
     }
   }

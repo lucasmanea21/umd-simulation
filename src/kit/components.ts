@@ -37,11 +37,17 @@ export interface WallOptions {
   entry?: boolean;
   lintel?: 'flat' | 'keystone';
   shutters?: boolean;
+  masonry?: boolean;
+  thickness?: number;
 }
 
 /** Trim and openings for a masonry wall on z = 0, facing +z. */
-export function windowWall(o: WallOptions, m = kitMaterials()): Group {
+export function windowWall(o: WallOptions, m = kitMaterials({ shutters: o.shutters ? 'green' : undefined })): Group {
   const group = new Group();
+  if (o.masonry !== false) {
+    const depth = o.thickness ?? .34;
+    brickBox(group, o.width, o.height, depth, -depth / 2, m);
+  }
   const pitch = Math.min(o.windowSpacing ?? o.width / o.bays, o.width / o.bays);
   const storey = o.height / o.floors;
   const width = Math.min(o.windowWidth ?? 1.32, pitch * (o.shutters ? .55 : .72));
@@ -182,14 +188,18 @@ export function columnedFront(o: PorticoOptions, m = kitMaterials()): Group {
   return group;
 }
 
-export function chimney(width: number, height: number, depth: number, m = kitMaterials()): Group {
-  const group = new Group();
-  const shaft = box(group, m.brick, width, height, depth, 0, height / 2, 0);
+function brickBox(group: Group, width: number, height: number, depth: number, z: number, m: KitMaterials) {
+  const shaft = box(group, m.brick, width, height, depth, 0, height / 2, z);
   const uv = shaft.geometry.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) {
     const face = Math.floor(i / 4);
     uv.setXY(i, uv.getX(i) * (face < 2 ? depth : width), uv.getY(i) * (face === 2 || face === 3 ? depth : height));
   }
+}
+
+export function chimney(width: number, height: number, depth: number, m = kitMaterials()): Group {
+  const group = new Group();
+  brickBox(group, width, height, depth, 0, m);
   box(group, m.stone, width + .18, .14, depth + .18, 0, height, 0);
   return group;
 }
@@ -201,6 +211,8 @@ export interface CupolaOptions {
   width?: number;
   height?: number;
   weathervane?: boolean;
+  clock?: boolean;
+  offsetTowardFront?: number;
 }
 
 export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
@@ -231,6 +243,18 @@ export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
     box(face, m.glass, x, drum * .36, .035, 0, y + drum * .13, z);
     piece(face, new CircleGeometry(x / 2, 12, 0, Math.PI), m.glass, 0, y + drum * .31, z + .020);
     for (let slat = 0; slat < 5; slat++) box(face, m.trim, x, drum * .018, .045, 0, y + drum * .04 + slat * drum * .055, z + .014);
+    if (o.clock && sides === 4) {
+      const r = width * .14;
+      const dialY = drum * .78;
+      piece(face, new CircleGeometry(r * 1.11, 20), m.stone, 0, dialY, z + .013);
+      piece(face, new CircleGeometry(r, 20), m.trim, 0, dialY, z + .019);
+      for (const angle of [Math.PI / 4, -Math.PI * .62]) {
+        const length = r * (angle > 0 ? .7 : .51);
+        const hand = box(face, m.wood, r * .09, length, .035, -Math.sin(angle) * length / 2,
+          dialY + Math.cos(angle) * length / 2, z + .033);
+        hand.rotation.z = angle;
+      }
+    }
     group.add(face);
   }
   round(group, m.copper, .03, .065, .50, 0, height + .20, 0, 8);
