@@ -56,12 +56,22 @@ vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
 }
 
 vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes, float rail,
-             vec3 frameCol, vec3 revealCol, float varied, float blind, float fw) {
+             vec3 frameCol, vec3 revealCol, float varied, float blind, float fw, float distance) {
+  vec2 delta = abs(wc) - hs;
+  if (max(delta.x, delta.y) >= fw * 0.5) return vec4(0.0);
   float open = fCov(fSdBox(wc, hs), fw);
   if (open <= 0.0) return vec4(0.0);
   vec3 view = normalize(cameraPosition - vWPos);
-  vec3 tangent = vec3(outward.z, 0.0, -outward.x) * sign(edge);
   float cosine = dot(view, outward);
+  #ifndef FACADE_PBR
+    // At this range the reveal and individual muntins span less than a pixel.
+    // Keep the opening, reflected sky and outer frame.
+    if (distance > 85.0) {
+      float frame = 1.0 - fCov(fSdBox(wc, hs - vec2(0.065)), fw);
+      return vec4(mix(windowGlass(view, outward, cosine, varied) * 0.9, frameCol, frame), open);
+    }
+  #endif
+  vec3 tangent = vec3(outward.z, 0.0, -outward.x) * sign(edge);
   vec2 viewInPlane = vec2(dot(view, tangent), view.y);
   vec2 g = wc - viewInPlane / max(cosine, 0.22) * depth;            // where the eye ray meets the sash plane
   float onSash = fCov(fSdBox(g, hs), fw * 1.5);
@@ -93,6 +103,7 @@ const FRAG_COLOR = /* glsl */ `
   {
     vec3 tint = vColor;
     float style = floor(vFacA.w + 0.5);
+    #ifndef FACADE_KIT
     bool sash = style >= ${WINDOW_SASH}.0;
     bool cutWall = !sash && style >= ${RECESSED_WALL}.0;
     if (sash) style -= ${WINDOW_SASH}.0;
@@ -101,6 +112,7 @@ const FRAG_COLOR = /* glsl */ `
     if (style > 10.5 && style < 11.5) { style = 3.0; variant = 1.0; }
     else if (style > 11.5 && style < 12.5) { style = 1.0; variant = 2.0; }
     else if (style > 12.5 && style < 13.5) { style = 0.0; variant = 3.0; }
+    #endif
     float plinth = floor(vFacB.y / 1000.0) * 0.1, seed = mod(vFacB.y, 1000.0);
     vec2 q = vFUv;
     vec3 col = tint;
@@ -109,7 +121,19 @@ const FRAG_COLOR = /* glsl */ `
     float facadeDetail = 1.0 - smoothstep(uFar, uFar + 55.0, fdist);
     vec3 Nw = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix));
     float ao = mix(0.6, 1.0, clamp((q.y - vGround) / 1.5, 0.0, 1.0));
-    if (style > 4.5 && style < 7.5) {
+    if (style == 6.0) {
+      vec2 sq = q.x == 0.04 && q.y == 0.04 ? vWPos.xz : q;
+      vec3 a = texture2D(tSlateA, sq / ${BUILDING_TEXTURE_METRES.slate} + vec2(seed * 0.13, 0.0)).rgb;
+      col = a / uSlateRef * tint; fRough = 0.7;
+    } else if (style == 8.0) {
+      fBrickUv = brickUv(q, seed);
+      col = masonry(texture2D(tBrickA, fBrickUv), tint) * ao;
+      fBrick = 1.0;
+    } else if (style == 9.0) {
+      col = tint * mix(vec3(1.0), stoneAt(panelUv(vWPos, Nw)), 0.24) * ao;
+    }
+    #ifndef FACADE_KIT
+    else if (style > 4.5 && style < 7.5) {
       vec2 w = vWPos.xz;
       if (style < 5.5) {
         vec4 t = texture2D(tFlat, w / 3.2 + seed);
@@ -119,19 +143,11 @@ const FRAG_COLOR = /* glsl */ `
         float sheet = floor(w.x / 3.05);
         float seam = fCov(1.47 - abs(fract(w.x / 3.05) - 0.5) * 3.05, fwR) * (1.0 - smoothstep(0.08, 0.4, fwR));
         col *= (0.93 + 0.12 * fH21(vec2(sheet, seed))) * (1.0 - 0.18 * seam);
-      } else if (style < 6.5) {
-        vec2 sq = q.x == 0.04 && q.y == 0.04 ? w : q;          // slate rows run along the eave when the roof has uvs
-        vec3 a = texture2D(tSlateA, sq / ${BUILDING_TEXTURE_METRES.slate} + vec2(seed * 0.13, 0.0)).rgb;
-        col = a / uSlateRef * tint; fRough = 0.7;
       } else {
         vec2 e = vec2(vWPos.x + vWPos.z, vWPos.y);
         float rib = step(0.5, fract(e.x * 2.5)) * 0.1;
         col = tint * (0.85 + rib); fRough = 0.55; fMetal = 0.35;
       }
-    } else if (style > 7.5 && style < 8.5) {
-      fBrickUv = brickUv(q, seed);
-      col = masonry(texture2D(tBrickA, fBrickUv), tint) * ao;
-      fBrick = 1.0;
     } else if (style > 14.5) {
       // Small service buildings and sheds: shallow lap siding over a concrete base.
       float course = fract(q.y / 0.21);
@@ -145,8 +161,6 @@ const FRAG_COLOR = /* glsl */ `
       vec3 hp = vWPos;
       float n = fNoise(hp.xz * 6.0 + hp.y * 3.0) * 0.65 + fNoise(hp.xz * 17.0 + hp.y * 9.0) * 0.35;
       col = tint * (0.55 + n * 0.95); fRough = 1.0;
-    } else if (style > 8.5) {
-      col = tint * mix(vec3(1.0), stoneAt(panelUv(vWPos, Nw)), 0.24) * ao;
     } else {
       float bayW = max(vFacA.x, 0.5), floorH = max(vFacA.y, 1.5), wallH = vFacA.z, len = abs(vFacB.z);
       float corners = floor((vFacB.x + 1.0) / 1000.0);
@@ -172,7 +186,13 @@ const FRAG_COLOR = /* glsl */ `
       vec3 brickCol = wallCol;
       vec3 panelCol = tint * stoneK;
       vec3 limestone = vec3(0.53, 0.48, 0.40) * stoneK;
-      wallCol *= 0.95 + 0.11 * fNoise(q * vec2(0.22, 0.14) + seed);
+      #ifdef FACADE_PBR
+        wallCol *= 0.95 + 0.11 * fNoise(q * vec2(0.22, 0.14) + seed);
+      #else
+        if (fdist < 85.0) wallCol *= 1.005 + (fNoise(q * vec2(0.22, 0.14) + seed) - 0.5) * 0.11
+          * (1.0 - smoothstep(45.0, 85.0, fdist));
+        else wallCol *= 1.005;
+      #endif
       float blind = step(0.69, rnd) * (0.15 + 0.48 * fH21(vec2(bay, fl + seed)));
       float trimMask = 0.0, concMask = 0.0; vec4 win = vec4(0.0);
       if (variant > 2.5) {
@@ -192,7 +212,7 @@ const FRAG_COLOR = /* glsl */ `
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (hasWin && !isDoorBay && floorH >= wh + 0.46 && q.y - fv + sill > vGround + 0.18) {
           if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, dorm ? vec2(1.0, 1.0) : vec2(3.0, 4.0), 1.0,
-                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw);
+                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist);
           // stone sill with a cast shadow under it; head: keystone lintel (Georgian) or soldier course (residence)
           if (!cutWall) trimMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.055), vec2(hs.x + 0.1, 0.055)), fw);
           concMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.2), vec2(hs.x + 0.06, 0.1)), fw) * 0.35;
@@ -214,14 +234,14 @@ const FRAG_COLOR = /* glsl */ `
         float wl = bayW * 0.82, wh = floorH * 0.48, sill = floorH * 0.27;
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (nF > 1.0 && fl > 0.5) concMask = max(concMask, fCov(abs(fv - 0.12) - 0.2, fw));
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(max(1.0, floor(wl / 1.1)), 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(max(1.0, floor(wl / 1.1)), 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw, fdist);
         if (variant > 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
       } else if (style < 2.5) {
         // precast panels with punched windows
         float wl = bayW * 0.5, wh = floorH * 0.55, sill = floorH * 0.25;
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         concMask = max(concMask, fCov(bayW * 0.5 - abs(bu) - 0.025, fw) * 0.4 + fCov(abs(fv) - 0.02, fw) * 0.4);
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw, fdist);
       } else if (style < 3.5) {
         // curtain wall: mullion grid, opaque spandrels at the floor lines
         float spand = 0.95;
@@ -260,6 +280,7 @@ const FRAG_COLOR = /* glsl */ `
       fRough = mix(fRough, 0.32, win.a);
       fBrick *= 1.0 - max(trimMask, max(concMask, win.a));
     }
+    #endif
     #ifdef FACADE_PBR
       brickMap = texture2D(tBrickN, fBrickUv).rgb;
       fRough = mix(fRough, brickMap.b, fBrick);
@@ -277,13 +298,16 @@ const FRAG_COLOR = /* glsl */ `
 
 export interface FacadeMaterial extends THREE.MeshStandardMaterial { userData: { facade: true } }
 
-export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, tier: string) {
+export function createFacadeMaterial(
+  sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color },
+  tier: string,
+  kit = false,
+) {
   const pbr = tier === 'high';
   const mat = pbr
     ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.name = 'facade';
-  mat.userData.recessedWindows = tier !== 'low';
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       tBrickA: { value: buildingTextures.brick }, tBrickN: { value: buildingTextures.brickNormal },
@@ -296,7 +320,9 @@ export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', FACADE_GLSL_VERT + '\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vFacA = aFacA; vFacB = aFacB; vFUv = uv; vGround = aGround; vWPos = (modelMatrix * vec4(position, 1.0)).xyz;');
-    shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : '') + shader.fragmentShader
+    // Kit batches carry only slate, brick and plain trim. Omit generic window
+    // and wall modules from their shader while keeping the same surface shading.
+    shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : '') + (kit ? '#define FACADE_KIT\n' : '') + shader.fragmentShader
       .replace('void main() {', FRAG_PARS + '\nvoid main() {')
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -317,6 +343,6 @@ export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.
           normal = normalize(frame * vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))));
         }`);
   };
-  mat.customProgramCacheKey = () => 'facade-v5-' + tier;
+  mat.customProgramCacheKey = () => 'facade-v6-' + tier + (kit ? '-kit' : '');
   return mat;
 }

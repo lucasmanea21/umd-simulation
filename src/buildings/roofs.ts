@@ -21,7 +21,8 @@ export interface RoofSpec {
   overhang: number;
   roofRgb: V3; trimRgb: V3; wallRgb: V3;
   bid: number; seed: number;
-  dormers: boolean; chimneys: number;
+  dormers: number; chimneys: number;
+  addDetail: (add: () => void) => void;
   /** Dormer spacing along the slope (metres). */
   dormerSpacing: number;
   maxRise: number;
@@ -235,25 +236,29 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
     // 3. dormers along both long slopes (outer sides only), clear of the hips
     if (spec.dormers && rise >= 2.4 && W >= 4.1) {
       const margin = (gable ? 1.6 : W + 1.0), span = (r.u1 - r.u0) - 2 * margin;
-      const n = span < 0 ? 0 : Math.min(9, 1 + Math.floor(span / spec.dormerSpacing));
-      for (let k = 0; k < n; k++) {
-        const u = n === 1 ? uc : r.u0 + margin + span * k / (n - 1);
-        for (const side of [-1, 1] as const) {
-          const key = side < 0 ? 'v0' : 'v1';
-          if (!isB(key)) continue;
-          dormer(s, r, u, side, spec, pp, fac, trimFac, plainFac);
-          dormers++;
-        }
+      const n = span < 0 ? 0 : Math.min(spec.dormers, 1 + Math.floor(span / spec.dormerSpacing));
+      for (const side of [-1, 1] as const) {
+        const key = side < 0 ? 'v0' : 'v1';
+        if (!isB(key)) continue;
+        spec.addDetail(() => {
+          for (let k = 0; k < n; k++) {
+            const u = n === 1 ? uc : r.u0 + margin + span * k / (n - 1);
+            dormer(s, r, u, side, spec, pp, fac, trimFac, plainFac);
+            dormers++;
+          }
+        });
       }
     }
     // 4. chimneys on the ridge of the largest wing
     if (wi === 0 && spec.chimneys > 0 && rl > 1.5) {
       const count = Math.min(spec.chimneys, rl > 8 ? 2 : 1);
-      for (let k = 0; k < count; k++) {
-        const u = count === 1 ? uc + rl * 0.55 : uc + (k ? 1 : -1) * rl * 0.8;
-        chimney(s, r, u, vc + W * 0.25, H, spec, brickFac);
-        chimneys++;
-      }
+      spec.addDetail(() => {
+        for (let k = 0; k < count; k++) {
+          const u = count === 1 ? uc + rl * 0.55 : uc + (k ? 1 : -1) * rl * 0.8;
+          chimney(s, r, u, vc + W * 0.25, H, spec, brickFac);
+          chimneys++;
+        }
+      });
     }
   });
   return { ok: true, ridge: ridgeTop, wings: wings.length, dormers, chimneys, tris: s.tris - t0, crown };

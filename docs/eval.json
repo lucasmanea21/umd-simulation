@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T22:00:38.269Z",
+  "date": "2026-12-01T23:03:30.944Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -11,7 +11,7 @@
     "sampleMs": 3000
   },
   "baseline": {
-    "date": "2026-12-01T09:20:45.043Z",
+    "date": "2026-12-01T22:51:48.185Z",
     "environment": {
       "renderer": "Chrome headless / SwiftShader",
       "viewport": {
@@ -27,54 +27,132 @@
       "qualityTiers": true,
       "rendersSomething": true,
       "spawnDrawCalls": true,
+      "mediumSpawnTriangles": true,
       "campusFacadeCoverage": true,
       "campusFacadeInspect": true,
       "mediumSpawnDrawCalls": true,
+      "treeSpecies": true,
+      "proceduralMaterials": true,
+      "genericFacadeDetail": true,
+      "photoMatched": true,
       "zeroConsoleErrors": true
     },
     "metrics": {
       "low": {
-        "loadMs": 2132,
+        "loadMs": 3573,
         "extra": {
           "quality": "low",
-          "buildings": 2054,
+          "shadowBakeMs": 102,
+          "shadowBytes": 3866220,
+          "msaa": false,
+          "aaMode": "auto",
+          "buildings": 2049,
           "inferredHeights": 196,
           "roadsKm": 99.5,
           "pathsKm": 139.15,
-          "trees": 9298,
+          "trees": 17657,
           "osmTrees": 23,
-          "scatteredTrees": 9275,
+          "scatteredTrees": 17634,
           "terrainRes": 5,
           "terrainGrid": "574x425",
-          "worldBytes": 412532,
-          "worldBytesUncompressed": 1934953,
+          "worldBytes": 412554,
+          "worldBytesUncompressed": 1934697,
           "terrainTris": 485904,
-          "overlayTris": 292241,
-          "buildingTris": 49304,
+          "overlayTris": 342367,
+          "buildingTris": 428072,
           "campusStyles": {
             "classified": 70,
             "kitStyled": 70,
-            "wings": 151,
+            "wings": 148,
             "presets": {
-              "academic": 37,
-              "residence": 33
+              "academic": 35,
+              "residence": 35
             },
             "skipped": {
-              "landmark treatment": 36,
-              "outside core": 1442,
+              "landmark treatment": 41,
               "parking": 17,
-              "hidden outline": 7,
+              "hidden outline": 12,
               "footprint or height": 44,
               "special-use building": 12,
+              "outside core": 1434,
               "service or outbuilding": 75,
-              "insufficient campus signals": 9,
+              "insufficient campus signals": 7,
               "modern signal": 11,
               "house": 319,
               "building part or complex geometry": 19
             },
-            "shellTriangles": 39165,
+            "shellTriangles": 0,
             "detailTriangles": 0
           },
+          "species": {
+            "white oak": 5984,
+            "red maple": 5073,
+            "willow oak": 561,
+            "southern magnolia": 125,
+            "loblolly pine": 4863,
+            "weeping willow": 1051
+          },
+          "photoMatched": {
+            "buildings": 33,
+            "photos": 42,
+            "entries": 23
+          },
+          "facadeStats": {
+            "styles": [
+              837,
+              293,
+              220,
+              3,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              1,
+              35,
+              38,
+              593
+            ],
+            "recessedWindows": 0,
+            "doorLandings": 859,
+            "garageBays": 0,
+            "dormers": 475,
+            "pavilions": 25,
+            "hedges": 2833,
+            "parapets": 219,
+            "rooftopUnits": 286,
+            "chimneys": 794,
+            "doors": 865,
+            "doorsOsm": 500,
+            "doorsInferred": 365,
+            "doorsRejected": 245,
+            "doorsRejectedSameWall": 3,
+            "doorsRejectedFit": 175,
+            "pitchedInferred": 133,
+            "rej": {
+              "sameWall": 3,
+              "fit": 175,
+              "short": 122,
+              "narrow": 0,
+              "corner": 51,
+              "lowFloor": 196,
+              "ground": 1,
+              "top": 18
+            }
+          },
+          "textures": [
+            "brick",
+            "stone",
+            "shingle",
+            "flat roof",
+            "grass",
+            "paver",
+            "concrete",
+            "asphalt"
+          ],
           "detail": {
             "counts": {
               "lamp": 262,
@@ -84,13 +162,15 @@
               "flagpole": 14,
               "artwork": 16,
               "fountain": 7,
+              "bollard": 180,
+              "wayfinding": 32,
               "lampScatter": 57,
               "fence": 122,
               "retaining_wall": 55,
               "wall": 179,
               "hedge": 11,
               "fenceMetres": 18364,
-              "entrance": 798,
+              "entrance": 2,
               "crossing": 393,
               "crossingNode": 110,
               "crossingNodeCovered": 342,
@@ -99,16 +179,17 @@
               "parkingLots": 110,
               "pitchMarkings": 44,
               "parkingStallLines": 12232,
+              "parkedCar": 4765,
               "scatterLamps": 57,
-              "instances": 936
+              "instances": 1159
             },
-            "meshes": 158,
-            "visibleMeshes": 0,
+            "meshes": 163,
+            "visibleMeshes": 1,
             "chunks": 90,
-            "mergedTris": 152478,
+            "mergedTris": 224932,
             "parkingLots": 110,
             "pitchesMarked": 44,
-            "templateTris": 403
+            "templateTris": 897
           },
           "brickPaths": 135,
           "landmarks": {
@@ -122,9 +203,9 @@
             "points": 2
           },
           "landmarkHeightOverrides": 7,
-          "kitFacades": 11,
-          "kitWings": 26,
-          "venues": 8,
+          "kitFacades": 17,
+          "kitWings": 44,
+          "venues": 2,
           "props": 2,
           "spawnedBy": null,
           "spawn": {
@@ -141,96 +222,173 @@
               "z": 0,
               "yaw": 1.5707963267948966
             },
-            "fps": 34,
-            "drawCalls": 41,
-            "triangles": 73277,
-            "geometries": 40,
-            "textures": 1
+            "fps": 28.3,
+            "renderScale": 0.5,
+            "drawCalls": 51,
+            "triangles": 142103,
+            "geometries": 51,
+            "textures": 13
           },
           "stamp": {
             "position": {
               "x": -158.05770669481882,
-              "y": 8.418207520713503,
+              "y": 14.251282738365727,
               "z": -228.5512724366298,
               "yaw": 1.5707963267948966
             },
-            "fps": 23.7,
-            "drawCalls": 43,
-            "triangles": 60439,
-            "geometries": 67,
-            "textures": 4
+            "fps": 18.7,
+            "renderScale": 0.5,
+            "drawCalls": 42,
+            "triangles": 70709,
+            "geometries": 72,
+            "textures": 13
           },
           "stadium": {
             "position": {
               "x": -362.802886789384,
-              "y": -1.107301827291152,
+              "y": -1.414603637173302,
               "z": -465.36509322647333,
               "yaw": 1.0471975511965976
             },
-            "fps": 45,
-            "drawCalls": 33,
-            "triangles": 46662,
-            "geometries": 93,
-            "textures": 4
+            "fps": 28.3,
+            "renderScale": 0.5,
+            "drawCalls": 37,
+            "triangles": 64179,
+            "geometries": 100,
+            "textures": 13
           },
           "iribe": {
             "position": {
               "x": 575,
-              "y": -13.53999996185303,
+              "y": -13.460000038146973,
               "z": -337,
               "yaw": 0.46
             },
-            "fps": 29,
-            "drawCalls": 40,
-            "triangles": 95187,
-            "geometries": 126,
-            "textures": 4
+            "fps": 26,
+            "renderScale": 0.5,
+            "drawCalls": 54,
+            "triangles": 106717,
+            "geometries": 145,
+            "textures": 13
           }
         },
         "campusFacadeInspect": true
       },
       "med": {
-        "loadMs": 2285,
+        "loadMs": 4835,
         "extra": {
           "quality": "med",
-          "buildings": 2054,
+          "shadowBakeMs": 87,
+          "shadowBytes": 3866220,
+          "msaa": true,
+          "aaMode": "auto",
+          "buildings": 2049,
           "inferredHeights": 196,
           "roadsKm": 99.5,
           "pathsKm": 139.15,
-          "trees": 9298,
+          "trees": 17657,
           "osmTrees": 23,
-          "scatteredTrees": 9275,
+          "scatteredTrees": 17634,
           "terrainRes": 5,
           "terrainGrid": "574x425",
-          "worldBytes": 412532,
-          "worldBytesUncompressed": 1934953,
+          "worldBytes": 412554,
+          "worldBytesUncompressed": 1934697,
           "terrainTris": 485904,
-          "overlayTris": 292241,
-          "buildingTris": 49304,
+          "overlayTris": 342367,
+          "buildingTris": 545776,
           "campusStyles": {
             "classified": 70,
             "kitStyled": 70,
-            "wings": 151,
+            "wings": 148,
             "presets": {
-              "academic": 37,
-              "residence": 33
+              "academic": 35,
+              "residence": 35
             },
             "skipped": {
-              "landmark treatment": 36,
-              "outside core": 1442,
+              "landmark treatment": 41,
               "parking": 17,
-              "hidden outline": 7,
+              "hidden outline": 12,
               "footprint or height": 44,
               "special-use building": 12,
+              "outside core": 1434,
               "service or outbuilding": 75,
-              "insufficient campus signals": 9,
+              "insufficient campus signals": 7,
               "modern signal": 11,
               "house": 319,
               "building part or complex geometry": 19
             },
-            "shellTriangles": 39165,
-            "detailTriangles": 92910
+            "shellTriangles": 0,
+            "detailTriangles": 0
           },
+          "species": {
+            "white oak": 5984,
+            "red maple": 5073,
+            "willow oak": 561,
+            "southern magnolia": 125,
+            "loblolly pine": 4863,
+            "weeping willow": 1051
+          },
+          "photoMatched": {
+            "buildings": 33,
+            "photos": 42,
+            "entries": 23
+          },
+          "facadeStats": {
+            "styles": [
+              837,
+              293,
+              220,
+              3,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              1,
+              35,
+              38,
+              593
+            ],
+            "recessedWindows": 4335,
+            "doorLandings": 859,
+            "garageBays": 1387,
+            "dormers": 475,
+            "pavilions": 25,
+            "hedges": 2833,
+            "parapets": 219,
+            "rooftopUnits": 286,
+            "chimneys": 794,
+            "doors": 865,
+            "doorsOsm": 500,
+            "doorsInferred": 365,
+            "doorsRejected": 245,
+            "doorsRejectedSameWall": 3,
+            "doorsRejectedFit": 175,
+            "pitchedInferred": 133,
+            "rej": {
+              "sameWall": 3,
+              "fit": 175,
+              "short": 122,
+              "narrow": 0,
+              "corner": 51,
+              "lowFloor": 196,
+              "ground": 1,
+              "top": 18
+            }
+          },
+          "textures": [
+            "brick",
+            "stone",
+            "shingle",
+            "flat roof",
+            "grass",
+            "paver",
+            "concrete",
+            "asphalt"
+          ],
           "detail": {
             "counts": {
               "lamp": 262,
@@ -242,13 +400,14 @@
               "fountain": 7,
               "picnic": 68,
               "bollard": 180,
+              "wayfinding": 32,
               "lampScatter": 75,
               "fence": 122,
               "retaining_wall": 55,
               "wall": 179,
               "hedge": 11,
               "fenceMetres": 18364,
-              "entrance": 798,
+              "entrance": 2,
               "crossing": 393,
               "crossingNode": 110,
               "crossingNodeCovered": 342,
@@ -257,16 +416,17 @@
               "parkingLots": 110,
               "pitchMarkings": 44,
               "parkingStallLines": 12232,
+              "parkedCar": 4765,
               "scatterLamps": 75,
-              "instances": 1202
+              "instances": 1306
             },
-            "meshes": 158,
-            "visibleMeshes": 0,
+            "meshes": 163,
+            "visibleMeshes": 1,
             "chunks": 90,
-            "mergedTris": 159802,
+            "mergedTris": 235568,
             "parkingLots": 110,
             "pitchesMarked": 44,
-            "templateTris": 403
+            "templateTris": 897
           },
           "brickPaths": 135,
           "landmarks": {
@@ -280,9 +440,9 @@
             "points": 2
           },
           "landmarkHeightOverrides": 7,
-          "kitFacades": 11,
-          "kitWings": 26,
-          "venues": 8,
+          "kitFacades": 17,
+          "kitWings": 44,
+          "venues": 2,
           "props": 2,
           "spawnedBy": null,
           "spawn": {
@@ -299,96 +459,173 @@
               "z": 0,
               "yaw": 1.5707963267948966
             },
-            "fps": 17.3,
-            "drawCalls": 69,
-            "triangles": 86673,
-            "geometries": 64,
-            "textures": 1
+            "fps": 5,
+            "renderScale": 0.85,
+            "drawCalls": 82,
+            "triangles": 230887,
+            "geometries": 82,
+            "textures": 13
           },
           "stamp": {
             "position": {
               "x": -158.05770669481882,
-              "y": 8.418207520713503,
+              "y": 14.251282738365727,
               "z": -228.5512724366298,
               "yaw": 1.5707963267948966
             },
-            "fps": 12,
-            "drawCalls": 70,
-            "triangles": 98138,
-            "geometries": 99,
-            "textures": 4
+            "fps": 5,
+            "renderScale": 0.85,
+            "drawCalls": 76,
+            "triangles": 173226,
+            "geometries": 114,
+            "textures": 13
           },
           "stadium": {
             "position": {
               "x": -362.802886789384,
-              "y": -1.107301827291152,
+              "y": -1.414603637173302,
               "z": -465.36509322647333,
               "yaw": 1.0471975511965976
             },
-            "fps": 17.3,
-            "drawCalls": 63,
-            "triangles": 63401,
-            "geometries": 122,
-            "textures": 4
+            "fps": 7,
+            "renderScale": 0.85,
+            "drawCalls": 62,
+            "triangles": 99199,
+            "geometries": 144,
+            "textures": 13
           },
           "iribe": {
             "position": {
               "x": 575,
-              "y": -13.53999996185303,
+              "y": -13.460000038146973,
               "z": -337,
               "yaw": 0.46
             },
-            "fps": 12,
-            "drawCalls": 74,
-            "triangles": 132915,
-            "geometries": 176,
-            "textures": 4
+            "fps": 5,
+            "renderScale": 0.85,
+            "drawCalls": 86,
+            "triangles": 216781,
+            "geometries": 213,
+            "textures": 13
           }
         },
         "campusFacadeInspect": true
       },
       "high": {
-        "loadMs": 1938,
+        "loadMs": 5386,
         "extra": {
           "quality": "high",
-          "buildings": 2054,
+          "shadowBakeMs": 8,
+          "shadowBytes": 3866220,
+          "msaa": true,
+          "aaMode": "auto",
+          "buildings": 2049,
           "inferredHeights": 196,
           "roadsKm": 99.5,
           "pathsKm": 139.15,
-          "trees": 9298,
+          "trees": 17657,
           "osmTrees": 23,
-          "scatteredTrees": 9275,
+          "scatteredTrees": 17634,
           "terrainRes": 5,
           "terrainGrid": "574x425",
-          "worldBytes": 412532,
-          "worldBytesUncompressed": 1934953,
+          "worldBytes": 412554,
+          "worldBytesUncompressed": 1934697,
           "terrainTris": 485904,
-          "overlayTris": 292241,
-          "buildingTris": 49304,
+          "overlayTris": 375987,
+          "buildingTris": 545776,
           "campusStyles": {
             "classified": 70,
             "kitStyled": 70,
-            "wings": 151,
+            "wings": 148,
             "presets": {
-              "academic": 37,
-              "residence": 33
+              "academic": 35,
+              "residence": 35
             },
             "skipped": {
-              "landmark treatment": 36,
-              "outside core": 1442,
+              "landmark treatment": 41,
               "parking": 17,
-              "hidden outline": 7,
+              "hidden outline": 12,
               "footprint or height": 44,
               "special-use building": 12,
+              "outside core": 1434,
               "service or outbuilding": 75,
-              "insufficient campus signals": 9,
+              "insufficient campus signals": 7,
               "modern signal": 11,
               "house": 319,
               "building part or complex geometry": 19
             },
-            "shellTriangles": 39165,
-            "detailTriangles": 92910
+            "shellTriangles": 0,
+            "detailTriangles": 0
           },
+          "species": {
+            "white oak": 5984,
+            "red maple": 5073,
+            "willow oak": 561,
+            "southern magnolia": 125,
+            "loblolly pine": 4863,
+            "weeping willow": 1051
+          },
+          "photoMatched": {
+            "buildings": 33,
+            "photos": 42,
+            "entries": 23
+          },
+          "facadeStats": {
+            "styles": [
+              837,
+              293,
+              220,
+              3,
+              5,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              1,
+              35,
+              38,
+              593
+            ],
+            "recessedWindows": 4335,
+            "doorLandings": 859,
+            "garageBays": 1387,
+            "dormers": 475,
+            "pavilions": 25,
+            "hedges": 2833,
+            "parapets": 219,
+            "rooftopUnits": 286,
+            "chimneys": 794,
+            "doors": 865,
+            "doorsOsm": 500,
+            "doorsInferred": 365,
+            "doorsRejected": 245,
+            "doorsRejectedSameWall": 3,
+            "doorsRejectedFit": 175,
+            "pitchedInferred": 133,
+            "rej": {
+              "sameWall": 3,
+              "fit": 175,
+              "short": 122,
+              "narrow": 0,
+              "corner": 51,
+              "lowFloor": 196,
+              "ground": 1,
+              "top": 18
+            }
+          },
+          "textures": [
+            "brick",
+            "stone",
+            "shingle",
+            "flat roof",
+            "grass",
+            "paver",
+            "concrete",
+            "asphalt"
+          ],
           "detail": {
             "counts": {
               "lamp": 262,
@@ -400,13 +637,14 @@
               "fountain": 7,
               "picnic": 68,
               "bollard": 180,
+              "wayfinding": 32,
               "lampScatter": 75,
               "fence": 122,
               "retaining_wall": 55,
               "wall": 179,
               "hedge": 11,
               "fenceMetres": 18364,
-              "entrance": 798,
+              "entrance": 2,
               "crossing": 393,
               "crossingNode": 110,
               "crossingNodeCovered": 342,
@@ -415,16 +653,17 @@
               "parkingLots": 110,
               "pitchMarkings": 44,
               "parkingStallLines": 12232,
+              "parkedCar": 4765,
               "scatterLamps": 75,
-              "instances": 1202
+              "instances": 1306
             },
-            "meshes": 158,
-            "visibleMeshes": 0,
+            "meshes": 163,
+            "visibleMeshes": 1,
             "chunks": 90,
-            "mergedTris": 159802,
+            "mergedTris": 235568,
             "parkingLots": 110,
             "pitchesMarked": 44,
-            "templateTris": 403
+            "templateTris": 897
           },
           "brickPaths": 135,
           "landmarks": {
@@ -438,9 +677,9 @@
             "points": 2
           },
           "landmarkHeightOverrides": 7,
-          "kitFacades": 11,
-          "kitWings": 26,
-          "venues": 8,
+          "kitFacades": 17,
+          "kitWings": 44,
+          "venues": 2,
           "props": 2,
           "spawnedBy": null,
           "spawn": {
@@ -457,63 +696,88 @@
               "z": 0,
               "yaw": 1.5707963267948966
             },
-            "fps": 9,
-            "drawCalls": 136,
-            "triangles": 178647,
-            "geometries": 107,
-            "textures": 5
+            "fps": 3,
+            "renderScale": 0.8,
+            "drawCalls": 134,
+            "triangles": 430637,
+            "geometries": 128,
+            "textures": 16
           },
           "stamp": {
             "position": {
               "x": -158.05770669481882,
-              "y": 8.418207520713503,
+              "y": 14.251282738365727,
               "z": -228.5512724366298,
               "yaw": 1.5707963267948966
             },
-            "fps": 8.7,
-            "drawCalls": 128,
-            "triangles": 153161,
-            "geometries": 138,
-            "textures": 7
+            "fps": 2.7,
+            "renderScale": 0.8,
+            "drawCalls": 117,
+            "triangles": 302538,
+            "geometries": 156,
+            "textures": 16
           },
           "stadium": {
             "position": {
               "x": -362.802886789384,
-              "y": -1.107301827291152,
+              "y": -1.414603637173302,
               "z": -465.36509322647333,
               "yaw": 1.0471975511965976
             },
-            "fps": 8.3,
-            "drawCalls": 109,
-            "triangles": 132420,
-            "geometries": 168,
-            "textures": 7
+            "fps": 4,
+            "renderScale": 0.8,
+            "drawCalls": 94,
+            "triangles": 216917,
+            "geometries": 196,
+            "textures": 16
           },
           "iribe": {
             "position": {
               "x": 575,
-              "y": -13.53999996185303,
+              "y": -13.460000038146973,
               "z": -337,
               "yaw": 0.46
             },
-            "fps": 6.7,
-            "drawCalls": 126,
-            "triangles": 212265,
-            "geometries": 238,
-            "textures": 7
+            "fps": 2.7,
+            "renderScale": 0.8,
+            "drawCalls": 134,
+            "triangles": 342734,
+            "geometries": 292,
+            "textures": 16
           }
         },
         "campusFacadeInspect": true
       }
     },
     "errors": [],
-    "pass": true
+    "pass": true,
+    "summary": {
+      "low": {
+        "spawn": "28.3 fps / 51 calls / 142103 tris",
+        "stamp": "18.7 fps / 42 calls / 70709 tris",
+        "stadium": "28.3 fps / 37 calls / 64179 tris",
+        "iribe": "26 fps / 54 calls / 106717 tris"
+      },
+      "med": {
+        "spawn": "5 fps / 82 calls / 230887 tris",
+        "stamp": "5 fps / 76 calls / 173226 tris",
+        "stadium": "7 fps / 62 calls / 99199 tris",
+        "iribe": "5 fps / 86 calls / 216781 tris"
+      },
+      "high": {
+        "spawn": "3 fps / 134 calls / 430637 tris",
+        "stamp": "2.7 fps / 117 calls / 302538 tris",
+        "stadium": "4 fps / 94 calls / 216917 tris",
+        "iribe": "2.7 fps / 134 calls / 342734 tris"
+      }
+    }
   },
   "checks": {
     "loaded": true,
     "qualityTiers": true,
     "rendersSomething": true,
     "spawnDrawCalls": true,
+    "mediumSpawnTriangles": true,
     "campusFacadeCoverage": true,
     "campusFacadeInspect": true,
     "mediumSpawnDrawCalls": true,
@@ -525,38 +789,42 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 3463,
+      "loadMs": 3099,
       "extra": {
         "quality": "low",
+        "shadowBakeMs": 83,
+        "shadowBytes": 3866220,
+        "msaa": false,
+        "aaMode": "auto",
         "buildings": 2049,
         "inferredHeights": 196,
         "roadsKm": 99.5,
         "pathsKm": 139.15,
-        "trees": 17689,
+        "trees": 17657,
         "osmTrees": 23,
-        "scatteredTrees": 17666,
+        "scatteredTrees": 17634,
         "terrainRes": 5,
         "terrainGrid": "574x425",
         "worldBytes": 412554,
         "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
-        "overlayTris": 399587,
-        "buildingTris": 310238,
+        "overlayTris": 342367,
+        "buildingTris": 418952,
         "campusStyles": {
-          "classified": 66,
-          "kitStyled": 66,
-          "wings": 140,
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 148,
           "presets": {
             "academic": 35,
-            "residence": 31
+            "residence": 35
           },
           "skipped": {
             "landmark treatment": 41,
-            "outside core": 1438,
             "parking": 17,
             "hidden outline": 12,
             "footprint or height": 44,
             "special-use building": 12,
+            "outside core": 1434,
             "service or outbuilding": 75,
             "insufficient campus signals": 7,
             "modern signal": 11,
@@ -567,12 +835,12 @@
           "detailTriangles": 0
         },
         "species": {
-          "white oak": 5980,
-          "red maple": 5095,
-          "willow oak": 564,
-          "southern magnolia": 129,
-          "loblolly pine": 4868,
-          "weeping willow": 1053
+          "white oak": 5984,
+          "red maple": 5073,
+          "willow oak": 561,
+          "southern magnolia": 125,
+          "loblolly pine": 4863,
+          "weeping willow": 1051
         },
         "photoMatched": {
           "buildings": 33,
@@ -581,42 +849,48 @@
         },
         "facadeStats": {
           "styles": [
-            845,
-            286,
-            221,
+            837,
+            293,
+            220,
             3,
-            7,
+            5,
             0,
             0,
             0,
-            561,
-            70,
+            0,
+            0,
             0,
             5,
             1,
-            31,
-            0
+            35,
+            38,
+            593
           ],
-          "hedges": 2704,
-          "parapets": 196,
-          "rooftopUnits": 269,
-          "chimneys": 825,
-          "doors": 580,
-          "doorsOsm": 308,
-          "doorsInferred": 272,
-          "doorsRejected": 516,
+          "recessedWindows": 0,
+          "doorLandings": 859,
+          "garageBays": 0,
+          "dormers": 317,
+          "pavilions": 25,
+          "hedges": 2833,
+          "parapets": 219,
+          "rooftopUnits": 136,
+          "chimneys": 635,
+          "doors": 865,
+          "doorsOsm": 500,
+          "doorsInferred": 365,
+          "doorsRejected": 245,
           "doorsRejectedSameWall": 3,
-          "doorsRejectedFit": 360,
-          "pitchedInferred": 70,
+          "doorsRejectedFit": 175,
+          "pitchedInferred": 133,
           "rej": {
             "sameWall": 3,
-            "fit": 360,
-            "short": 119,
+            "fit": 175,
+            "short": 122,
             "narrow": 0,
-            "corner": 35,
-            "lowFloor": 257,
-            "ground": 328,
-            "top": 121
+            "corner": 51,
+            "lowFloor": 196,
+            "ground": 1,
+            "top": 18
           }
         },
         "textures": [
@@ -638,6 +912,8 @@
             "flagpole": 14,
             "artwork": 16,
             "fountain": 7,
+            "bollard": 180,
+            "wayfinding": 32,
             "lampScatter": 57,
             "fence": 122,
             "retaining_wall": 55,
@@ -653,16 +929,17 @@
             "parkingLots": 110,
             "pitchMarkings": 44,
             "parkingStallLines": 12232,
+            "parkedCar": 4765,
             "scatterLamps": 57,
-            "instances": 936
+            "instances": 1159
           },
-          "meshes": 156,
-          "visibleMeshes": 0,
+          "meshes": 163,
+          "visibleMeshes": 1,
           "chunks": 90,
-          "mergedTris": 150894,
+          "mergedTris": 224932,
           "parkingLots": 110,
           "pitchesMarked": 44,
-          "templateTris": 403
+          "templateTris": 897
         },
         "brickPaths": 135,
         "landmarks": {
@@ -695,12 +972,12 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 31,
+          "fps": 37.3,
           "renderScale": 0.5,
-          "drawCalls": 57,
-          "triangles": 120597,
-          "geometries": 57,
-          "textures": 9
+          "drawCalls": 49,
+          "triangles": 112331,
+          "geometries": 49,
+          "textures": 13
         },
         "stamp": {
           "position": {
@@ -709,12 +986,12 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 21,
+          "fps": 19.3,
           "renderScale": 0.5,
-          "drawCalls": 44,
-          "triangles": 57896,
-          "geometries": 75,
-          "textures": 9
+          "drawCalls": 42,
+          "triangles": 54202,
+          "geometries": 71,
+          "textures": 13
         },
         "stadium": {
           "position": {
@@ -723,12 +1000,12 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 34.3,
+          "fps": 42,
           "renderScale": 0.5,
-          "drawCalls": 38,
-          "triangles": 58591,
-          "geometries": 103,
-          "textures": 9
+          "drawCalls": 36,
+          "triangles": 55724,
+          "geometries": 98,
+          "textures": 13
         },
         "iribe": {
           "position": {
@@ -737,49 +1014,53 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 30,
+          "fps": 29.3,
           "renderScale": 0.5,
-          "drawCalls": 46,
-          "triangles": 90096,
-          "geometries": 138,
-          "textures": 9
+          "drawCalls": 54,
+          "triangles": 80580,
+          "geometries": 143,
+          "textures": 13
         }
       },
       "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 3584,
+      "loadMs": 4208,
       "extra": {
         "quality": "med",
+        "shadowBakeMs": 83,
+        "shadowBytes": 3866220,
+        "msaa": true,
+        "aaMode": "auto",
         "buildings": 2049,
         "inferredHeights": 196,
         "roadsKm": 99.5,
         "pathsKm": 139.15,
-        "trees": 17689,
+        "trees": 17657,
         "osmTrees": 23,
-        "scatteredTrees": 17666,
+        "scatteredTrees": 17634,
         "terrainRes": 5,
         "terrainGrid": "574x425",
         "worldBytes": 412554,
         "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
-        "overlayTris": 399587,
-        "buildingTris": 310238,
+        "overlayTris": 342367,
+        "buildingTris": 506778,
         "campusStyles": {
-          "classified": 66,
-          "kitStyled": 66,
-          "wings": 140,
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 148,
           "presets": {
             "academic": 35,
-            "residence": 31
+            "residence": 35
           },
           "skipped": {
             "landmark treatment": 41,
-            "outside core": 1438,
             "parking": 17,
             "hidden outline": 12,
             "footprint or height": 44,
             "special-use building": 12,
+            "outside core": 1434,
             "service or outbuilding": 75,
             "insufficient campus signals": 7,
             "modern signal": 11,
@@ -790,12 +1071,12 @@
           "detailTriangles": 0
         },
         "species": {
-          "white oak": 5980,
-          "red maple": 5095,
-          "willow oak": 564,
-          "southern magnolia": 129,
-          "loblolly pine": 4868,
-          "weeping willow": 1053
+          "white oak": 5984,
+          "red maple": 5073,
+          "willow oak": 561,
+          "southern magnolia": 125,
+          "loblolly pine": 4863,
+          "weeping willow": 1051
         },
         "photoMatched": {
           "buildings": 33,
@@ -804,42 +1085,48 @@
         },
         "facadeStats": {
           "styles": [
-            845,
-            286,
-            221,
+            837,
+            293,
+            220,
             3,
-            7,
+            5,
             0,
             0,
             0,
-            561,
-            70,
+            0,
+            0,
             0,
             5,
             1,
-            31,
-            0
+            35,
+            38,
+            593
           ],
-          "hedges": 2704,
-          "parapets": 196,
-          "rooftopUnits": 269,
-          "chimneys": 825,
-          "doors": 580,
-          "doorsOsm": 308,
-          "doorsInferred": 272,
-          "doorsRejected": 516,
+          "recessedWindows": 2485,
+          "doorLandings": 859,
+          "garageBays": 1387,
+          "dormers": 445,
+          "pavilions": 25,
+          "hedges": 2833,
+          "parapets": 219,
+          "rooftopUnits": 218,
+          "chimneys": 794,
+          "doors": 865,
+          "doorsOsm": 500,
+          "doorsInferred": 365,
+          "doorsRejected": 245,
           "doorsRejectedSameWall": 3,
-          "doorsRejectedFit": 360,
-          "pitchedInferred": 70,
+          "doorsRejectedFit": 175,
+          "pitchedInferred": 133,
           "rej": {
             "sameWall": 3,
-            "fit": 360,
-            "short": 119,
+            "fit": 175,
+            "short": 122,
             "narrow": 0,
-            "corner": 35,
-            "lowFloor": 257,
-            "ground": 328,
-            "top": 121
+            "corner": 51,
+            "lowFloor": 196,
+            "ground": 1,
+            "top": 18
           }
         },
         "textures": [
@@ -863,6 +1150,7 @@
             "fountain": 7,
             "picnic": 68,
             "bollard": 180,
+            "wayfinding": 32,
             "lampScatter": 75,
             "fence": 122,
             "retaining_wall": 55,
@@ -878,16 +1166,17 @@
             "parkingLots": 110,
             "pitchMarkings": 44,
             "parkingStallLines": 12232,
+            "parkedCar": 4765,
             "scatterLamps": 75,
-            "instances": 1202
+            "instances": 1306
           },
-          "meshes": 156,
-          "visibleMeshes": 0,
+          "meshes": 163,
+          "visibleMeshes": 1,
           "chunks": 90,
-          "mergedTris": 158218,
+          "mergedTris": 235568,
           "parkingLots": 110,
           "pitchesMarked": 44,
-          "templateTris": 403
+          "templateTris": 897
         },
         "brickPaths": 135,
         "landmarks": {
@@ -920,237 +1209,12 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 9.3,
-          "renderScale": 0.7,
-          "drawCalls": 82,
-          "triangles": 143993,
-          "geometries": 82,
-          "textures": 9
-        },
-        "stamp": {
-          "position": {
-            "x": -158.05770669481882,
-            "y": 14.251282738365727,
-            "z": -228.5512724366298,
-            "yaw": 1.5707963267948966
-          },
-          "fps": 8,
-          "renderScale": 0.7,
-          "drawCalls": 73,
-          "triangles": 109865,
-          "geometries": 111,
-          "textures": 9
-        },
-        "stadium": {
-          "position": {
-            "x": -362.802886789384,
-            "y": -1.414603637173302,
-            "z": -465.36509322647333,
-            "yaw": 1.0471975511965976
-          },
-          "fps": 11.3,
-          "renderScale": 0.7,
-          "drawCalls": 55,
-          "triangles": 84229,
-          "geometries": 136,
-          "textures": 9
-        },
-        "iribe": {
-          "position": {
-            "x": 575,
-            "y": -13.460000038146973,
-            "z": -337,
-            "yaw": 0.46
-          },
-          "fps": 8.3,
-          "renderScale": 0.7,
-          "drawCalls": 72,
-          "triangles": 146615,
-          "geometries": 192,
-          "textures": 9
-        }
-      },
-      "campusFacadeInspect": true
-    },
-    "high": {
-      "loadMs": 2910,
-      "extra": {
-        "quality": "high",
-        "buildings": 2049,
-        "inferredHeights": 196,
-        "roadsKm": 99.5,
-        "pathsKm": 139.15,
-        "trees": 17689,
-        "osmTrees": 23,
-        "scatteredTrees": 17666,
-        "terrainRes": 5,
-        "terrainGrid": "574x425",
-        "worldBytes": 412554,
-        "worldBytesUncompressed": 1934697,
-        "terrainTris": 485904,
-        "overlayTris": 399587,
-        "buildingTris": 310238,
-        "campusStyles": {
-          "classified": 66,
-          "kitStyled": 66,
-          "wings": 140,
-          "presets": {
-            "academic": 35,
-            "residence": 31
-          },
-          "skipped": {
-            "landmark treatment": 41,
-            "outside core": 1438,
-            "parking": 17,
-            "hidden outline": 12,
-            "footprint or height": 44,
-            "special-use building": 12,
-            "service or outbuilding": 75,
-            "insufficient campus signals": 7,
-            "modern signal": 11,
-            "house": 319,
-            "building part or complex geometry": 19
-          },
-          "shellTriangles": 0,
-          "detailTriangles": 0
-        },
-        "species": {
-          "white oak": 5980,
-          "red maple": 5095,
-          "willow oak": 564,
-          "southern magnolia": 129,
-          "loblolly pine": 4868,
-          "weeping willow": 1053
-        },
-        "photoMatched": {
-          "buildings": 33,
-          "photos": 42,
-          "entries": 23
-        },
-        "facadeStats": {
-          "styles": [
-            845,
-            286,
-            221,
-            3,
-            7,
-            0,
-            0,
-            0,
-            561,
-            70,
-            0,
-            5,
-            1,
-            31,
-            0
-          ],
-          "hedges": 2704,
-          "parapets": 196,
-          "rooftopUnits": 269,
-          "chimneys": 825,
-          "doors": 580,
-          "doorsOsm": 308,
-          "doorsInferred": 272,
-          "doorsRejected": 516,
-          "doorsRejectedSameWall": 3,
-          "doorsRejectedFit": 360,
-          "pitchedInferred": 70,
-          "rej": {
-            "sameWall": 3,
-            "fit": 360,
-            "short": 119,
-            "narrow": 0,
-            "corner": 35,
-            "lowFloor": 257,
-            "ground": 328,
-            "top": 121
-          }
-        },
-        "textures": [
-          "brick",
-          "stone",
-          "shingle",
-          "flat roof",
-          "grass",
-          "paver",
-          "concrete",
-          "asphalt"
-        ],
-        "detail": {
-          "counts": {
-            "lamp": 262,
-            "bench": 306,
-            "bin": 38,
-            "bikeRack": 236,
-            "flagpole": 14,
-            "artwork": 16,
-            "fountain": 7,
-            "picnic": 68,
-            "bollard": 180,
-            "lampScatter": 75,
-            "fence": 122,
-            "retaining_wall": 55,
-            "wall": 179,
-            "hedge": 11,
-            "fenceMetres": 18364,
-            "entrance": 2,
-            "crossing": 393,
-            "crossingNode": 110,
-            "crossingNodeCovered": 342,
-            "crossingNodeNoRoad": 0,
-            "crossingNodeUnmarked": 51,
-            "parkingLots": 110,
-            "pitchMarkings": 44,
-            "parkingStallLines": 12232,
-            "scatterLamps": 75,
-            "instances": 1202
-          },
-          "meshes": 156,
-          "visibleMeshes": 0,
-          "chunks": 90,
-          "mergedTris": 158218,
-          "parkingLots": 110,
-          "pitchesMarked": 44,
-          "templateTris": 403
-        },
-        "brickPaths": 135,
-        "landmarks": {
-          "total": 32,
-          "matchedLandmarks": 32,
-          "osmId": 32,
-          "wikidata": 0,
-          "name": 1,
-          "buildings": 37,
-          "areas": 4,
-          "points": 2
-        },
-        "landmarkHeightOverrides": 7,
-        "kitFacades": 17,
-        "kitWings": 44,
-        "venues": 2,
-        "props": 2,
-        "spawnedBy": null,
-        "spawn": {
-          "x": 0,
-          "y": 1.7,
-          "z": 0
-        }
-      },
-      "viewpoints": {
-        "spawn": {
-          "position": {
-            "x": 0,
-            "y": 1.7,
-            "z": 0,
-            "yaw": 1.5707963267948966
-          },
-          "fps": 5.3,
-          "renderScale": 0.8,
-          "drawCalls": 137,
-          "triangles": 288274,
-          "geometries": 127,
-          "textures": 12
+          "fps": 7,
+          "renderScale": 0.85,
+          "drawCalls": 79,
+          "triangles": 144706,
+          "geometries": 79,
+          "textures": 13
         },
         "stamp": {
           "position": {
@@ -1160,11 +1224,11 @@
             "yaw": 1.5707963267948966
           },
           "fps": 4.7,
-          "renderScale": 0.8,
-          "drawCalls": 113,
-          "triangles": 197255,
-          "geometries": 153,
-          "textures": 12
+          "renderScale": 0.85,
+          "drawCalls": 76,
+          "triangles": 117300,
+          "geometries": 112,
+          "textures": 13
         },
         "stadium": {
           "position": {
@@ -1173,12 +1237,12 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 5.7,
-          "renderScale": 0.8,
-          "drawCalls": 91,
-          "triangles": 175906,
-          "geometries": 187,
-          "textures": 12
+          "fps": 9.7,
+          "renderScale": 0.85,
+          "drawCalls": 59,
+          "triangles": 75135,
+          "geometries": 140,
+          "textures": 13
         },
         "iribe": {
           "position": {
@@ -1187,12 +1251,249 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 4,
+          "fps": 6,
+          "renderScale": 0.85,
+          "drawCalls": 85,
+          "triangles": 118490,
+          "geometries": 209,
+          "textures": 13
+        }
+      },
+      "campusFacadeInspect": true
+    },
+    "high": {
+      "loadMs": 5485,
+      "extra": {
+        "quality": "high",
+        "shadowBakeMs": 9,
+        "shadowBytes": 3866220,
+        "msaa": true,
+        "aaMode": "auto",
+        "buildings": 2049,
+        "inferredHeights": 196,
+        "roadsKm": 99.5,
+        "pathsKm": 139.15,
+        "trees": 17657,
+        "osmTrees": 23,
+        "scatteredTrees": 17634,
+        "terrainRes": 5,
+        "terrainGrid": "574x425",
+        "worldBytes": 412554,
+        "worldBytesUncompressed": 1934697,
+        "terrainTris": 485904,
+        "overlayTris": 375987,
+        "buildingTris": 549842,
+        "campusStyles": {
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 148,
+          "presets": {
+            "academic": 35,
+            "residence": 35
+          },
+          "skipped": {
+            "landmark treatment": 41,
+            "parking": 17,
+            "hidden outline": 12,
+            "footprint or height": 44,
+            "special-use building": 12,
+            "outside core": 1434,
+            "service or outbuilding": 75,
+            "insufficient campus signals": 7,
+            "modern signal": 11,
+            "house": 319,
+            "building part or complex geometry": 19
+          },
+          "shellTriangles": 0,
+          "detailTriangles": 0
+        },
+        "species": {
+          "white oak": 5984,
+          "red maple": 5073,
+          "willow oak": 561,
+          "southern magnolia": 125,
+          "loblolly pine": 4863,
+          "weeping willow": 1051
+        },
+        "photoMatched": {
+          "buildings": 33,
+          "photos": 42,
+          "entries": 23
+        },
+        "facadeStats": {
+          "styles": [
+            837,
+            293,
+            220,
+            3,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            5,
+            1,
+            35,
+            38,
+            593
+          ],
+          "recessedWindows": 4335,
+          "doorLandings": 859,
+          "garageBays": 1387,
+          "dormers": 475,
+          "pavilions": 25,
+          "hedges": 2833,
+          "parapets": 219,
+          "rooftopUnits": 286,
+          "chimneys": 794,
+          "doors": 865,
+          "doorsOsm": 500,
+          "doorsInferred": 365,
+          "doorsRejected": 245,
+          "doorsRejectedSameWall": 3,
+          "doorsRejectedFit": 175,
+          "pitchedInferred": 133,
+          "rej": {
+            "sameWall": 3,
+            "fit": 175,
+            "short": 122,
+            "narrow": 0,
+            "corner": 51,
+            "lowFloor": 196,
+            "ground": 1,
+            "top": 18
+          }
+        },
+        "textures": [
+          "brick",
+          "stone",
+          "shingle",
+          "flat roof",
+          "grass",
+          "paver",
+          "concrete",
+          "asphalt"
+        ],
+        "detail": {
+          "counts": {
+            "lamp": 262,
+            "bench": 306,
+            "bin": 38,
+            "bikeRack": 236,
+            "flagpole": 14,
+            "artwork": 16,
+            "fountain": 7,
+            "picnic": 68,
+            "bollard": 180,
+            "wayfinding": 32,
+            "lampScatter": 75,
+            "fence": 122,
+            "retaining_wall": 55,
+            "wall": 179,
+            "hedge": 11,
+            "fenceMetres": 18364,
+            "entrance": 2,
+            "crossing": 393,
+            "crossingNode": 110,
+            "crossingNodeCovered": 342,
+            "crossingNodeNoRoad": 0,
+            "crossingNodeUnmarked": 51,
+            "parkingLots": 110,
+            "pitchMarkings": 44,
+            "parkingStallLines": 12232,
+            "parkedCar": 4765,
+            "scatterLamps": 75,
+            "instances": 1306
+          },
+          "meshes": 163,
+          "visibleMeshes": 1,
+          "chunks": 90,
+          "mergedTris": 235568,
+          "parkingLots": 110,
+          "pitchesMarked": 44,
+          "templateTris": 897
+        },
+        "brickPaths": 135,
+        "landmarks": {
+          "total": 32,
+          "matchedLandmarks": 32,
+          "osmId": 32,
+          "wikidata": 0,
+          "name": 1,
+          "buildings": 37,
+          "areas": 4,
+          "points": 2
+        },
+        "landmarkHeightOverrides": 7,
+        "kitFacades": 17,
+        "kitWings": 44,
+        "venues": 2,
+        "props": 2,
+        "spawnedBy": null,
+        "spawn": {
+          "x": 0,
+          "y": 1.7,
+          "z": 0
+        }
+      },
+      "viewpoints": {
+        "spawn": {
+          "position": {
+            "x": 0,
+            "y": 1.7,
+            "z": 0,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 3.3,
           "renderScale": 0.8,
-          "drawCalls": 113,
-          "triangles": 323325,
-          "geometries": 263,
-          "textures": 12
+          "drawCalls": 131,
+          "triangles": 277644,
+          "geometries": 125,
+          "textures": 16
+        },
+        "stamp": {
+          "position": {
+            "x": -158.05770669481882,
+            "y": 14.251282738365727,
+            "z": -228.5512724366298,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 3,
+          "renderScale": 0.8,
+          "drawCalls": 117,
+          "triangles": 201135,
+          "geometries": 155,
+          "textures": 16
+        },
+        "stadium": {
+          "position": {
+            "x": -362.802886789384,
+            "y": -1.414603637173302,
+            "z": -465.36509322647333,
+            "yaw": 1.0471975511965976
+          },
+          "fps": 5.3,
+          "renderScale": 0.8,
+          "drawCalls": 90,
+          "triangles": 163414,
+          "geometries": 194,
+          "textures": 16
+        },
+        "iribe": {
+          "position": {
+            "x": 575,
+            "y": -13.460000038146973,
+            "z": -337,
+            "yaw": 0.46
+          },
+          "fps": 3.7,
+          "renderScale": 0.8,
+          "drawCalls": 132,
+          "triangles": 201810,
+          "geometries": 291,
+          "textures": 16
         }
       },
       "campusFacadeInspect": true
@@ -1202,22 +1503,22 @@
   "pass": true,
   "summary": {
     "low": {
-      "spawn": "31 fps / 57 calls / 120597 tris",
-      "stamp": "21 fps / 44 calls / 57896 tris",
-      "stadium": "34.3 fps / 38 calls / 58591 tris",
-      "iribe": "30 fps / 46 calls / 90096 tris"
+      "spawn": "37.3 fps / 49 calls / 112331 tris",
+      "stamp": "19.3 fps / 42 calls / 54202 tris",
+      "stadium": "42 fps / 36 calls / 55724 tris",
+      "iribe": "29.3 fps / 54 calls / 80580 tris"
     },
     "med": {
-      "spawn": "9.3 fps / 82 calls / 143993 tris",
-      "stamp": "8 fps / 73 calls / 109865 tris",
-      "stadium": "11.3 fps / 55 calls / 84229 tris",
-      "iribe": "8.3 fps / 72 calls / 146615 tris"
+      "spawn": "7 fps / 79 calls / 144706 tris",
+      "stamp": "4.7 fps / 76 calls / 117300 tris",
+      "stadium": "9.7 fps / 59 calls / 75135 tris",
+      "iribe": "6 fps / 85 calls / 118490 tris"
     },
     "high": {
-      "spawn": "5.3 fps / 137 calls / 288274 tris",
-      "stamp": "4.7 fps / 113 calls / 197255 tris",
-      "stadium": "5.7 fps / 91 calls / 175906 tris",
-      "iribe": "4 fps / 113 calls / 323325 tris"
+      "spawn": "3.3 fps / 131 calls / 277644 tris",
+      "stamp": "3 fps / 117 calls / 201135 tris",
+      "stadium": "5.3 fps / 90 calls / 163414 tris",
+      "iribe": "3.7 fps / 132 calls / 201810 tris"
     }
   }
 }

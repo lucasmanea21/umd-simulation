@@ -4,7 +4,8 @@ import type { Building, Poly, World } from './world';
 import { Heightfield } from './heightfield';
 import { NearestLine } from './detail/layout';
 import { chunkKey, mulberry32, pip, triangulate } from './geo';
-import { BSoup } from './buildings/soup';
+import type { BSoup } from './buildings/soup';
+import { BuildingChunk } from './buildings/chunk';
 import { offsetVertices, sweepBand, type RingEdge } from './buildings/trim';
 import { pitchedRoof } from './buildings/roofs';
 import { wallGrade } from './buildings/grade';
@@ -12,6 +13,7 @@ import { entrySteps } from './buildings/entry';
 import { addPavilion } from './buildings/pavilion';
 import { addGarageBay, addSash, RECESSED_WALL, sashSize } from './buildings/windows';
 import { ASPHALT_SHINGLE, BUFF_BRICK, FLAT_ROOF, SLATE, TRIM_WHITE, UMD_BRICK, clampColour, pickWeighted } from './buildings/palette';
+import { SUN_SHADOW_RADIUS, type Quality } from './perf/quality';
 
 const BRICKS = [0x8e3b2f, 0x9b4637, 0x80352a, 0xa1503b, 0x8a4033];
 const NAMED: Record<string, number> = { red: 0xa0453a, white: 0xeeeeee, grey: 0x9a9a9a, gray: 0x9a9a9a, black: 0x333333, brown: 0x7a5a42, beige: 0xd8c9a8, yellow: 0xd9c46a, tan: 0xc8ad85, cream: 0xefe6cc, blue: 0x6f8fb0, green: 0x6f9a70, orange: 0xc77b42, silver: 0xc0c4c8, maroon: 0x7a2a2a, brick: 0x9b4637, stone: 0xb9b2a2 };
@@ -54,7 +56,7 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
   avoidDoors?: [number, number, number][];
   /** Force dormers on (true) or off (false) on a pitched roof. */
   dormers?: boolean;
-  /** Cut openings with physical reveals on the medium and high tiers. */
+  /** Cut nearby openings with physical reveals when the tier allows it. */
   recessedWindows?: boolean }
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
@@ -217,10 +219,18 @@ function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: n
   if (leaves === 2) L(d.u - 0.02, d.u + 0.02, 0.0, d.h - th, dep - 0.005, frame);
 }
 
+const buildingDetail = {
+  low:    { windows: 0,  rows: 0, garage: 0,  roof: 40,  dormers: 3, chimneys: 1, units: 1, steps: 22, risers: 2, hedge: 34 },
+  mobile: { windows: 0,  rows: 0, garage: 0,  roof: 45,  dormers: 3, chimneys: 1, units: 1, steps: 25, risers: 2, hedge: 38 },
+  med:    { windows: 35, rows: 1, garage: 45, roof: 70,  dormers: 6, chimneys: 2, units: 2, steps: 38, risers: 4, hedge: 55 },
+  high:   { windows: 65, rows: 2, garage: 75, roof: 115, dormers: 9, chimneys: 2, units: 4, steps: 65, risers: 4, hedge: 90 },
+} as const;
+
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, BuildingOverride> = new Map()) {
-  const soups = new Map<string, BSoup>();
-  const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new BSoup()).get(k)!; };
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, quality: Quality, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, BuildingOverride> = new Map()) {
+  const detail = buildingDetail[quality.name];
+  const soups = new Map<string, BuildingChunk>();
+  const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new BuildingChunk()).get(k)!; };
   const colliders: Collider[] = [];
   const geom = new Map<number, { baseY: number; topY: number }>();
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
@@ -320,8 +330,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         roofRes = pitchedRoof(s, poly, {
           type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.31 : style === S.siding ? 0.25 : 0.34, maxRise: roofRiseLimit,
           roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb], bid, seed,
-          dormers: ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55), chimneys: georgian ? (rnd() < 0.85 ? 2 : 0) : house ? 1 : 0,
+          dormers: (ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55)) ? detail.dormers : 0,
+          chimneys: georgian ? (rnd() < 0.85 ? detail.chimneys : 0) : house ? 1 : 0,
           dormerSpacing: 6.6, // about every second window bay
+          addDetail: add => s.detail(detail.roof, add),
         });
         if (!roofRes.ok) pitched = false;
         else { stats.chimneys += roofRes.chimneys; stats.dormers += roofRes.dormers; if (inferredRoof || ov?.roof) stats.pitchedInferred++; }
@@ -403,7 +415,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         };
         const dorm = style === S.dorm;
         const sash = sashSize(bayW, floorH, dorm);
-        const physical = material.userData.recessedWindows && ov?.recessedWindows && !b.minHeight
+        const physical = detail.rows > 0 && ov?.recessedWindows && !b.minHeight
           && wl.ri === 0 && (style === S.trad || dorm) && bayW >= 2.05 && len >= 10
           && floorH >= sash.h + 0.46 && plinth + floors * floorH <= wallH0 + 0.002;
         const vDoor = dr ? dr.y0 - bottom : 0;
@@ -419,12 +431,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           piece(left, right, v0, vDoor, face, followGrade);
           piece(left, right, vDoor + dr.h, v1, face, followGrade);
         };
-        if (physical) {
+        const shaderWall = () => aroundDoor(0, len, 0, wallH0);
+        if (physical) s.detail(detail.windows, () => {
           const cut = [...fac];
           cut[3] += RECESSED_WALL;
           let yBottom = 0;
           // Keep the geometry close to eye level. Upper floors retain the same module with shader recesses.
-          const rows = Math.min(floors, dorm ? 1 : 2);
+          const rows = Math.min(floors, dorm ? 1 : detail.rows);
           for (let row = 0; row < rows; row++) {
             const y0 = plinth + row * floorH + (floorH - sash.h) * (row === 0 ? 0.48 : 0.53);
             const y1 = y0 + sash.h;
@@ -446,7 +459,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           const shaderFrom = plinth + rows * floorH;
           aroundDoor(0, len, yBottom, shaderFrom, cut, false);
           aroundDoor(0, len, shaderFrom, wallH0, fac, false);
-        } else if (style === S.garage && material.userData.recessedWindows && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) {
+        }, shaderWall);
+        else if (detail.garage > 0 && style === S.garage && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) s.detail(detail.garage, () => {
           const concrete = [1, 3, 3, S.trimStone, -1, seed, 0];
           let yBottom = 0;
           for (let row = 0; row < floors; row++) {
@@ -464,7 +478,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             yBottom = y1;
           }
           piece(0, len, yBottom, wallH0, concrete, false);
-        } else aroundDoor(0, len, 0, wallH0);
+        }, shaderWall);
+        else shaderWall();
         if (wl === pavilionWall) {
           const center = Math.floor(wl.nBays / 2);
           addPavilion(s, P, (center - 1) * bayW, (center + 2) * bayW, plinth + floorH - 0.065,
@@ -500,7 +515,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             }
           }
           if (!b.minHeight && !b.part) {
-            entrySteps(s, hf, (u, y, outward) => P(dr.u + u, y - bottom, -outward), dr.w, dr.y0, facing, tangent, bid);
+            s.detail(detail.steps, () => entrySteps(s, hf, (u, y, outward) => P(dr.u + u, y - bottom, -outward),
+              dr.w, dr.y0, facing, tangent, bid, detail.risers));
             stats.doorLandings++;
           }
           doorsOut.push({ src: 'shader', bi: b.idx, x: px + wl.ux * dr.u, z: pz + wl.uz * dr.u, nx: wl.nx, nz: wl.nz, w: dr.w, h: dr.h, y0: dr.y0, bayW, wallTop, protrusion: 0, recess: DOOR_DEPTH, kind: dr.kind, osmId: dr.osmId ?? null, double: dr.double, ground: hf.heightAt(px + wl.ux * dr.u, pz + wl.uz * dr.u) });
@@ -574,31 +590,33 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           const ux = (qx - px) / len, uz = (qz - pz) / len;
           let nx = uz, nz = -ux; if (inside((px + qx) / 2 + nx * 0.5, (pz + qz) / 2 + nz * 0.5)) { nx = -nx; nz = -nz; }
           const off = 1.0, hw = 0.45, hh = 0.95;
-          for (let a0 = 1.8; a0 < len - 1.8; a0 += 3.2) {
-            const a1 = Math.min(len - 1.8, a0 + 3.2), mx = px + ux * (a0 + a1) / 2 + nx * off, mz = pz + uz * (a0 + a1) / 2 + nz * off;
-            if (avoid(mx, mz) || avoid(mx + nx * 1.2, mz + nz * 1.2)) continue;
-            if (ents.some((e) => Math.hypot(e.x - mx, e.z - mz) < 3.2) || placedDoors.some((d) => Math.hypot(d.x - mx, d.z - mz) < 3.2)) continue;
-            const P0 = [px + ux * a0 + nx * off, 0, pz + uz * a0 + nz * off], P1 = [px + ux * a1 + nx * off, 0, pz + uz * a1 + nz * off];
-            const y0 = Math.min(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) - 0.15, y1 = Math.max(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) + hh;
-            const k = [hedgeCol[0], hedgeCol[1], hedgeCol[2]], fac = [1, 3, 1, S.hedge, -1, 0, 0];
-            const V = (P: number[], s2: number, y: number) => [P[0] + nx * hw * s2, y, P[2] + nz * hw * s2];
-            const mid = [(a2: number[], b2: number[], c2: number[], d: number[]) => [(a2[0] + b2[0] + c2[0] + d[0]) / 4, (a2[1] + b2[1] + c2[1] + d[1]) / 4, (a2[2] + b2[2] + c2[2] + d[2]) / 4]][0];
-            // faces are emitted facing away from the hedge centre line
-            const cx0 = (P0[0] + P1[0]) / 2, cz0 = (P0[2] + P1[2]) / 2, cy0 = (y0 + y1) / 2;
-            const q = (a: number[], b2: number[], c2: number[], d: number[]) => {
-              const m = mid(a, b2, c2, d), ox = m[0] - cx0, oy = m[1] - cy0, oz = m[2] - cz0;
-              const nrm = [(b2[1] - a[1]) * (c2[2] - a[2]) - (b2[2] - a[2]) * (c2[1] - a[1]), (b2[2] - a[2]) * (c2[0] - a[0]) - (b2[0] - a[0]) * (c2[2] - a[2]), (b2[0] - a[0]) * (c2[1] - a[1]) - (b2[1] - a[1]) * (c2[0] - a[0])];
-              if (nrm[0] * ox + nrm[1] * oy + nrm[2] * oz < 0) { s.tri(a, c2, b2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, d, c2, k[0], k[1], k[2], bid, undefined, false, fac); }
-              else { s.tri(a, b2, c2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, c2, d, k[0], k[1], k[2], bid, undefined, false, fac); }
-            };
-            // outer face (away from wall), inner face, top, end caps; faces tilt in slightly toward the top
-            q(V(P0, 1.15, y0), V(P1, 1.15, y0), V(P1, 0.8, y1), V(P0, 0.8, y1));
-            q(V(P1, -1.15, y0), V(P0, -1.15, y0), V(P0, -0.8, y1), V(P1, -0.8, y1));
-            q(V(P0, 0.8, y1), V(P1, 0.8, y1), V(P1, -0.8, y1), V(P0, -0.8, y1));
-            q(V(P0, -1.15, y0), V(P0, 1.15, y0), V(P0, 0.8, y1), V(P0, -0.8, y1));
-            q(V(P1, 1.15, y0), V(P1, -1.15, y0), V(P1, -0.8, y1), V(P1, 0.8, y1));
-            stats.hedges++; hedged = true;
-          }
+          s.detail(detail.hedge, () => {
+            for (let a0 = 1.8; a0 < len - 1.8; a0 += 3.2) {
+              const a1 = Math.min(len - 1.8, a0 + 3.2), mx = px + ux * (a0 + a1) / 2 + nx * off, mz = pz + uz * (a0 + a1) / 2 + nz * off;
+              if (avoid(mx, mz) || avoid(mx + nx * 1.2, mz + nz * 1.2)) continue;
+              if (ents.some((e) => Math.hypot(e.x - mx, e.z - mz) < 3.2) || placedDoors.some((d) => Math.hypot(d.x - mx, d.z - mz) < 3.2)) continue;
+              const P0 = [px + ux * a0 + nx * off, 0, pz + uz * a0 + nz * off], P1 = [px + ux * a1 + nx * off, 0, pz + uz * a1 + nz * off];
+              const y0 = Math.min(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) - 0.15, y1 = Math.max(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) + hh;
+              const k = [hedgeCol[0], hedgeCol[1], hedgeCol[2]], fac = [1, 3, 1, S.hedge, -1, 0, 0];
+              const V = (P: number[], s2: number, y: number) => [P[0] + nx * hw * s2, y, P[2] + nz * hw * s2];
+              const mid = [(a2: number[], b2: number[], c2: number[], d: number[]) => [(a2[0] + b2[0] + c2[0] + d[0]) / 4, (a2[1] + b2[1] + c2[1] + d[1]) / 4, (a2[2] + b2[2] + c2[2] + d[2]) / 4]][0];
+              // faces are emitted facing away from the hedge centre line
+              const cx0 = (P0[0] + P1[0]) / 2, cz0 = (P0[2] + P1[2]) / 2, cy0 = (y0 + y1) / 2;
+              const q = (a: number[], b2: number[], c2: number[], d: number[]) => {
+                const m = mid(a, b2, c2, d), ox = m[0] - cx0, oy = m[1] - cy0, oz = m[2] - cz0;
+                const nrm = [(b2[1] - a[1]) * (c2[2] - a[2]) - (b2[2] - a[2]) * (c2[1] - a[1]), (b2[2] - a[2]) * (c2[0] - a[0]) - (b2[0] - a[0]) * (c2[2] - a[2]), (b2[0] - a[0]) * (c2[1] - a[1]) - (b2[1] - a[1]) * (c2[0] - a[0])];
+                if (nrm[0] * ox + nrm[1] * oy + nrm[2] * oz < 0) { s.tri(a, c2, b2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, d, c2, k[0], k[1], k[2], bid, undefined, false, fac); }
+                else { s.tri(a, b2, c2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, c2, d, k[0], k[1], k[2], bid, undefined, false, fac); }
+              };
+              // outer face (away from wall), inner face, top, end caps; faces tilt in slightly toward the top
+              q(V(P0, 1.15, y0), V(P1, 1.15, y0), V(P1, 0.8, y1), V(P0, 0.8, y1));
+              q(V(P1, -1.15, y0), V(P0, -1.15, y0), V(P0, -0.8, y1), V(P1, -0.8, y1));
+              q(V(P0, 0.8, y1), V(P1, 0.8, y1), V(P1, -0.8, y1), V(P0, -0.8, y1));
+              q(V(P0, -1.15, y0), V(P0, 1.15, y0), V(P0, 0.8, y1), V(P0, -0.8, y1));
+              q(V(P1, 1.15, y0), V(P1, -1.15, y0), V(P1, -0.8, y1), V(P1, 0.8, y1));
+              stats.hedges++; hedged = true;
+            }
+          });
         }
       }
       info.set(b.idx, { style, roof: pitched ? (shape ?? 'pitched') + (inferredRoof || ov?.roof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
@@ -617,15 +635,20 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         // rooftop equipment and a stair/elevator penthouse (positions are a deterministic estimate)
         if (polyArea >= 280 && style !== S.siding && o) {
           const n = Math.min(4, 1 + Math.floor(polyArea / 600)), c = Math.cos(o.a), sn = Math.sin(o.a);
-          for (let k = 0; k < n; k++) {
-            const sx = 1.6 + rnd() * 2.4, sz = 1.4 + rnd() * 1.8, sy = 0.9 + rnd() * 1.3;
-            const pu = o.minU + (0.15 + 0.7 * rnd()) * (o.maxU - o.minU), pv = o.minV + (0.15 + 0.7 * rnd()) * (o.maxV - o.minV);
-            const x = pu * c - pv * sn, z = pu * sn + pv * c, h = Math.max(sx, sz) / 2 + 0.6;
-            if (![[h, h], [-h, h], [h, -h], [-h, -h]].every(([dx, dz]) => inside(x + dx * c - dz * sn, z + dx * sn + dz * c))) continue;
-            if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, brickStyle ? S.brick : S.trimStone, seed);
-            else addBox(s, x, top, z, sx, sy, sz, o.a, [0.62, 0.64, 0.66], bid, S.equip, seed);
-            stats.rooftopUnits++;
-          }
+          let units = 0;
+          s.detail(detail.roof, () => {
+            for (let k = 0; k < n; k++) {
+              const sx = 1.6 + rnd() * 2.4, sz = 1.4 + rnd() * 1.8, sy = 0.9 + rnd() * 1.3;
+              const pu = o.minU + (0.15 + 0.7 * rnd()) * (o.maxU - o.minU), pv = o.minV + (0.15 + 0.7 * rnd()) * (o.maxV - o.minV);
+              const x = pu * c - pv * sn, z = pu * sn + pv * c, h = Math.max(sx, sz) / 2 + 0.6;
+              if (units >= detail.units) continue;
+              if (![[h, h], [-h, h], [h, -h], [-h, -h]].every(([dx, dz]) => inside(x + dx * c - dz * sn, z + dx * sn + dz * c))) continue;
+              if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, brickStyle ? S.brick : S.trimStone, seed);
+              else addBox(s, x, top, z, sx, sy, sz, o.a, [0.62, 0.64, 0.66], bid, S.equip, seed);
+              units++;
+            }
+          });
+          stats.rooftopUnits += units;
         }
       }
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -634,22 +657,29 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       if (roofRes?.crown && !crowns.has(b.idx)) crowns.set(b.idx, roofRes.crown);
       const walkUnder = (b.minHeight ?? 0) >= 2.5 || b.type === 'roof' || b.type === 'carport';
       if (!walkUnder) colliders.push({ b, poly, x0, x1, z0, z1, baseY: ground, topY: top });
+      s.endFootprint();
     }
   }
 
-  const meshes: THREE.Mesh[] = [];
+  const chunks: NonNullable<ReturnType<BuildingChunk['finish']>>[] = [];
   let tris = 0;
-  for (const [, s] of soups) {
-    const g = s.build(true); if (!g) continue;
+  for (const s of soups.values()) {
+    const chunk = s.finish(material);
+    if (!chunk) continue;
+    chunks.push(chunk);
     tris += s.tris;
-    const m = new THREE.Mesh(g, material); m.matrixAutoUpdate = false; m.userData.isBuilding = true;
-    meshes.push(m);
   }
-  // Chunks entirely beyond the fog end are fully fogged, so skipping them is visually lossless and saves draw calls.
-  const boxes = meshes.map((m) => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox!; });
-  function update(camera: THREE.Camera, fogFar: number) {
-    const p = camera.position, r2 = (fogFar + 2) ** 2;
-    meshes.forEach((m, i) => { const b = boxes[i], dx = Math.max(b.min.x - p.x, p.x - b.max.x, 0), dz = Math.max(b.min.z - p.z, p.z - b.max.z, 0); m.visible = dx * dx + dz * dz <= r2; });
+  const meshes = chunks.map(chunk => chunk.mesh);
+  const frustum = new THREE.Frustum();
+  const viewProjection = new THREE.Matrix4();
+  const lastViewProjection = new THREE.Matrix4();
+  const shadowRange = quality.shadows ? SUN_SHADOW_RADIUS : 0;
+  function update(camera: THREE.Camera) {
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    if (lastViewProjection.equals(viewProjection)) return;
+    lastViewProjection.copy(viewProjection);
+    frustum.setFromProjectionMatrix(viewProjection);
+    for (const chunk of chunks) chunk.update(camera.position, frustum, quality.fog[1], shadowRange);
   }
   return { doors: doorsOut, doorsHandled, markers, meshes, colliders, geom, crowns, rendered, inferred, tris, update, stats, info };
 }

@@ -4,7 +4,7 @@ import type { BSoup, V3 } from './soup';
 /** A threshold landing and up to four risers, fitted to the approach falling away from the door. */
 export function entrySteps(
   soup: BSoup, hf: Heightfield, at: (u: number, y: number, outward: number) => V3,
-  w: number, threshold: number, facing: V3, tangent: V3, bid: number,
+  w: number, threshold: number, facing: V3, tangent: V3, bid: number, maxRisers: number,
 ) {
   const stone = [0.42, 0.40, 0.36], trim = [1, 3, 3, 14, -1, 0, 0];
   const landing = 0.62, tread = 0.32, half = w / 2 + 0.22;
@@ -13,7 +13,7 @@ export function entrySteps(
     return hf.heightAt(p[0], p[2]);
   };
   const base = Math.min(ground(-half, landing), ground(0, landing), ground(half, landing));
-  const count = Math.min(4, Math.max(1, Math.ceil((threshold - base) / 0.16)));
+  const count = Math.min(maxRisers, Math.max(1, Math.ceil((threshold - base) / 0.16)));
   const rise = Math.max(0.10, Math.min(0.18, (threshold - base) / count));
   for (let i = 0; i < count; i++) {
     const back = i === 0 ? 0 : landing + (i - 1) * tread;

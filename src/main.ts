@@ -93,15 +93,16 @@ async function main() {
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
   const groundMaterials = createGroundMaterials(SKY_COLORS, quality.name !== 'high', near, vertexLight);
   const wallMat = createFacadeMaterial(SKY_COLORS, quality.name);
+  const kitMat = createFacadeMaterial(SKY_COLORS, quality.name, true);
   const treeMat = treeMaterial();
 
   const ground = buildGround(world, hf, groundMaterials, quality);
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
-  const lm = createLandmarks(world, hf, quality, wallMat); // matching + height overrides before meshing
-  const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world), lm.facadeOverrides);
+  const lm = createLandmarks(world, hf, quality, kitMat); // matching + height overrides before meshing
+  const bld = buildBuildings(world, hf, wallMat, quality, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
-  lm.finish(bld.geom, bld.meshes, wallMat, bld.crowns); scene.add(lm.root);
+  lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
@@ -134,7 +135,9 @@ async function main() {
   };
   ui.onInspectClose = () => { outline.visible = false; };
   function inspect(x = 0, y = 0): number | null {
-    camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(x, y), camera);
+    camera.updateMatrixWorld();
+    bld.update(camera);
+    ray.setFromCamera(new THREE.Vector2(x, y), camera);
     const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
     const dh = detail.raycast(ray), th = trees.raycast(ray);
     if (th && (!h || th.distance < h.distance) && (!dh || th.distance < dh.distance)) { outline.visible = false; ui.showDetail(th.item, th.distance); return null; }
@@ -159,7 +162,7 @@ async function main() {
     lm.update(camera);
     trees.update(camera);
     detail.update(camera);
-    bld.update(camera, quality.fog[1]);
+    bld.update(camera);
     updateShadows?.(camera.position);
     renderer.info.reset();
     if (useFxaa() && fxaa) fxaa(scene, camera);

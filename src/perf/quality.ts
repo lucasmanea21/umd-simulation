@@ -10,7 +10,7 @@ const tiers = {
 
 export function readQuality(value: string | null) {
   const mobile = coarsePointer();
-  const name = value === 'low' || value === 'med' || value === 'high' || value === 'mobile' ? value : mobile ? 'mobile' : 'med';
+  const name: keyof typeof tiers = value === 'low' || value === 'med' || value === 'high' || value === 'mobile' ? value : mobile ? 'mobile' : 'med';
   return { name, ...tiers[name], pixelRatio: Math.min(tiers[name].pixelRatio, mobile && name !== 'mobile' ? 1.5 : Infinity) };
 }
 export type Quality = ReturnType<typeof readQuality>;
@@ -27,21 +27,26 @@ export function withinDistance(distanceSquared: number, threshold: number, previ
   return distanceSquared <= Math.max(0, threshold + offset) ** 2;
 }
 
+const sunShadow = { halfWidth: 85, offset: 300, near: 150, far: 390 };
+// Enclose the shadow camera volume, including up to 1 m of target snapping per axis.
+export const SUN_SHADOW_RADIUS = Math.hypot(sunShadow.halfWidth, sunShadow.halfWidth,
+  Math.max(sunShadow.offset - sunShadow.near, sunShadow.far - sunShadow.offset)) + Math.sqrt(3);
+
 export function configureShadows(renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight, direction: THREE.Vector3) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   const camera = sun.shadow.camera;
-  camera.left = camera.bottom = -85;
-  camera.right = camera.top = 85;
-  camera.near = 150;
-  camera.far = 390;
+  camera.left = camera.bottom = -sunShadow.halfWidth;
+  camera.right = camera.top = sunShadow.halfWidth;
+  camera.near = sunShadow.near;
+  camera.far = sunShadow.far;
   camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.13;
   sun.shadow.radius = 2.2;
   sun.shadow.bias = -0.0002;
-  const offset = direction.clone().multiplyScalar(300);
+  const offset = direction.clone().multiplyScalar(sunShadow.offset);
   return (position: THREE.Vector3) => {
     // Snap the light to a small grid so sub-metre player motion does not move the shadow map every frame.
     sun.target.position.set(Math.round(position.x / 2) * 2, Math.round(position.y / 2) * 2, Math.round(position.z / 2) * 2);

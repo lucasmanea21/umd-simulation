@@ -498,3 +498,49 @@ workstream may *add* views, not change existing ones.
 - **Download:** total new texture payload ≤ 6 MB (WebP/KTX2, 512²-1k). Load-time regression ≤ 30 %.
 - **Licences:** CC0 or other open-licence assets only, each recorded in SOURCES.md with its URL and licence. No paid
   APIs.
+
+## Harsh review, merged buildings, 2026-12-01 evening
+
+**Verdict.** Decent for a walkable campus model. The Mall and several major landmarks are recognizable from the
+paths, and the building stock has more depth and variety. It still looks like a low-poly model in close-up and
+from the air, especially where the scene needs sculpture, distinctive entrances or convincing grounds.
+
+- **Stamp.** In `after-merged/stamp.png` the hillside plinth reached into the floor grid and ate the windows,
+  leaving a full-height brick wall beside Campus Drive. The cap in `09e7546` restores the exposed bays and drops
+  windows where the grade still buries them. It also preserves a usable uphill elevation at South Campus Dining
+  Hall and other buildings on slopes. `after-review/stamp.png` finally reads as an occupied building, with sills, quoins and
+  a visible water table. The front has a portico and fanlight, and `6a22cf1` keeps generic doors off the portico
+  stairs. A conifer still blocks the front in `close-stamp.png`, and the long wings have a mechanically even rhythm.
+- **Mall ring.** Tydings gains plausible punched sash bays and a lower row on the raised stone base. The same
+  base-window fix applies to Main Administration and McKeldin. McKeldin's annexes now read as part of its front,
+  and Marie Mount's portico gives the path a destination. The white trim is still chalky, the repeated bays
+  flatten long elevations, and McKeldin's pediment is conspicuously blank.
+- **Chapel, Iribe and dorms.** Memorial Chapel's tall arched windows, nave, steeple and east portico make it the
+  strongest landmark upgrade. Its white trim still reads flat in the sun. Iribe's copper floor bands give the
+  glazed wall its identity, though the glass looks opaque head-on. Ellicott's punched windows finally read as a
+  dorm facade. The upper floors are repetitive, and the retaining walls still dominate the approach.
+- **Xfinity and SECU.** Xfinity's brick, concrete pylons, glass slots and layered roof give the old dome a
+  believable arena silhouette. The approach still has a broad blank apron and a crude dark retaining edge.
+  SECU's west wall is lighter after `09e7546`, and the colored tiers and aisles read from `fly-secu-stadium.png`.
+  The bowl itself is crude. The tiers are continuous striped wedges, and the dark stand and press-box masses
+  lack the structure and openings that would give them scale.
+- **Testudo.** Still weak. Even in `after-review/close-testudo-statue.png`, the turtle reads as a small lump
+  with indistinct head and legs. The base is a stack of rectangular blocks, and the adjacent lamp still
+  crowds the statue's silhouette.
+- **Generic buildings and roofs.** Woods Hall has a legible entrance, sills and cornice. Garage bays have
+  believable depth nearby, but terminate in dark planes. Many modern facades still have nearly identical ribbon
+  windows. Opus flagged the flat roofs as plain grey slabs. `6a22cf1` adds membrane seams in the shader, which
+  helps the finish when viewed from above. Large uninterrupted roof spans, repeated equipment boxes and a few
+  schematic roof joins still make the flyovers look sparse. Faceted trees and abrupt paving ends make the
+  surrounding grounds look similarly unfinished.
+
+Compared matching views in `/home/box/agent-work/umd-shots/before/`, `after-merged/` and `after-review/`.
+The close front of the Chapel, the Stamp portico, the tight Testudo view and the SECU flyover were added after the
+original baseline capture.
+
+The final close-ups in `after-lod/` retain the Stamp windows and portico, the Tydings base windows,
+the Chapel arches, Iribe's copper bands and Ellicott's punched windows. Woods Hall still shows the cut
+ground-floor sashes and the garage keeps its recessed bays in the close view. The tree trunk still
+crosses Stamp's entrance in the frontal view. The archived desktop captures settled at 0.70× render scale.
+The final desktop captures ran at 0.85× with Workstream B's lighting and grounds, which also affect the
+appearance of the comparisons.

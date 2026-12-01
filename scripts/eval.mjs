@@ -126,9 +126,9 @@ try {
   result.checks.qualityTiers = tiers.every(([tier, { extra }]) => extra.quality === tier);
   result.checks.rendersSomething = tiers.every(([, { viewpoints }]) =>
     Object.values(viewpoints).every(({ drawCalls, triangles, fps }) => drawCalls > 0 && triangles > 0 && fps > 0));
-  const spawnBudget = { low: 70, med: 120, high: 180 };
+  const spawnBudget = { low: 70, med: 90, high: 180 };
   result.checks.spawnDrawCalls = tiers.every(([tier, { viewpoints }]) => viewpoints.spawn.drawCalls <= spawnBudget[tier]);
-  result.checks.mediumSpawnTriangles = result.metrics.med.viewpoints.spawn.triangles <= 250000;
+  result.checks.mediumSpawnTriangles = result.metrics.med.viewpoints.spawn.triangles <= 180000;
   result.checks.campusFacadeCoverage = tiers.every(([, { extra }]) => {
     const { classified, kitStyled, presets, skipped } = extra.campusStyles;
     return presets.academic > 0 && presets.residence > 0 &&
@@ -136,7 +136,7 @@ try {
       classified + Object.values(skipped).reduce((sum, count) => sum + count, 0) === extra.buildings + (skipped['hidden outline'] ?? 0);
   });
   result.checks.campusFacadeInspect = tiers.every(([, measurement]) => measurement.campusFacadeInspect);
-  result.checks.mediumSpawnDrawCalls = result.metrics.med.viewpoints.spawn.drawCalls <= 120;
+  result.checks.mediumSpawnDrawCalls = result.metrics.med.viewpoints.spawn.drawCalls <= spawnBudget.med;
   // detail pass: fidelity metrics read from window.__umd.extra()
   result.checks.treeSpecies = tiers.every(([, { extra }]) => Object.values(extra.species ?? {}).filter((n) => n > 50).length >= 6);
   result.checks.proceduralMaterials = tiers.every(([, { extra }]) => (extra.textures?.length ?? 0) >= 8);

@@ -327,3 +327,37 @@ Desktop SwiftShader measurements at 1280 × 720 with adaptive resolution. Cells 
 Medium spawn is **+6 calls / +74,669 triangles** against the recorded `6a8c4fb` baseline of 79 calls / 119,346 triangles. Low and high meet the 70- and 180-call limits. Desktop spawn FPS was lower than the archived baseline in this loaded SwiftShader run.
 
 Upper dorm floors still look repetitive, and tall downhill plinths can read as broad brick bands. The most irregular roof joins remain schematic. Garage bays end in shaded back planes, and straight cornice edges still alias at the phone render scale.
+
+## 2026-12-01 18:08 ET · Combined quality overhaul
+
+- The generic buildings and photo-matched landmarks were combined in `f7a6c19`. The review fixes in
+  `09e7546` and `6a22cf1` restore Stamp's exposed windows above the hillside, put kit windows on raised stone
+  bases, lighten SECU's west wall, keep generic doors clear of portico stairs, and add shader membrane seams.
+  `a8b06e7` brings in Workstream B's rendering, ground, trees and props from `99b44dc`.
+- Generic building batches now submit only visible footprints and active detail, with conservative caster
+  bounds for the high tier's sun shadows. Medium uses cut sashes on the first row within 35 m and shader
+  recesses farther away and on upper floors. Low and mobile use shader recesses throughout. Roof furniture,
+  dormers, chimneys, hedges and entry steps have tier-specific distance limits. The kit and venues use the
+  same brick, slate and trim shading with a smaller shader, and distant windows on the non-PBR tiers use a
+  simpler sash. The existing batches retain picking IDs, and the collider remains footprint-based.
+
+Mall spawn at 1280 × 720, DPR 1, in headless Chrome with SwiftShader. Cells give **FPS / draw calls / triangles**.
+
+| Tier | Workstream B alone | Merged before LOD, quiet reference | Final eval | Render scale |
+| --- | ---: | ---: | ---: | ---: |
+| Low | 37–41 / 48 / 102,466 | 30.7 / 51 / 142,103 | 37.3 / 49 / 112,331 | 0.50 |
+| Medium | 9.3–10.7 / 79 / 129,766 | 5.0 / 82 / 230,887 | 7.0 / 79 / 144,706 | 0.85 |
+| High | 6.3 / 132 / 249,093 | 3.3 / 134 / 430,637 | 3.3 / 131 / 277,644 | 0.80 |
+
+The reproduced `a8b06e7` baseline recorded 28.3, 5.0 and 3.0 FPS with the same triangle and call counts as
+the quiet reference. Another run of the final code recorded 34.7,
+7.3 and 4.0 FPS. Medium shed 86,181 spawn triangles (37%) and reached the 7–8 FPS target, with a remaining
+2.3–3.7 FPS gap to B alone in the final eval. The medium Stamp viewpoint still measured 4.7 FPS. [Eval report](docs/eval.json)
+
+- `npm run build` passed. `npm run eval` passed with 0 console errors. Smoke passed 56 checks, the standalone
+  door test passed all 867 placements, multiplayer passed 9 checks, and mobile passed 22 checks. The optional
+  public Nostr pairing probe timed out after 15 seconds. The standalone tree audit checked 17,657 trees with
+  0 placement failures. The terrain audit passed with 0 road, path or curb vertex violations and 0 open LOD seams.
+- The Woods Hall browser probe verified cut sashes near the facade, shader walls farther away, culling when
+  facing away, and detail restored on return. Twelve fresh captures with 0 render errors are in
+  `/home/box/agent-work/umd-shots/after-lod/`. [Visual audit](QUALITY_AUDIT.md)
