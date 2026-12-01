@@ -222,3 +222,12 @@ Default barrier heights (fence 1.5 m, wall 0.9 m, retaining wall 1.0 m, hedge 1.
 ## Slice 7: crossing nodes and navigation
 - `highway=crossing` nodes (503 inside the modelled rectangle, 503 returned by Overpass) fetched 2026-12-01 with `[out:json][timeout:60]; (node["highway"="crossing"](38.9795,-76.9575,38.9985,-76.9245);); out;` via `pipeline/patch-crossing-nodes.mjs` (same query family as `detailNodes`; same ODbL licence and attribution). Stored in `world.json.gz` as `detail.crossingNodes` with `crossing` / `markings` tags. Stripe direction and length come from the nearest road centreline and width in the same dataset: inferred, not surveyed.
 - Teleport standing points (`src/nav/spots.ts`) are computed from the matched OSM footprints (or the landmark dataset's `approxLatLon` if unmatched); they are a convenience, not a surveyed position.
+## Slice 3c campus facade classification
+
+The classifier uses the committed OpenStreetMap building snapshot credited above.
+Its core-campus polygon is an approximation in local metres drawn from that map.
+The generic styles use OSM use, names, facade materials and colours, roof shape,
+and footprint and height cues. The loader does not currently carry construction dates
+in the committed snapshot. The classifier accepts a `start_date` tag when present.
+Heuristic style labels describe procedural models. Landmark style claims retain
+the inventory's field-level source links. No datasets or assets were added.

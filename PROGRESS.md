@@ -22,12 +22,9 @@ Times are America/New_York (ET).
 - Rules: no Vercel projects, no spending, no screenshots, and report only real test numbers.
 
 ## Running now
-| Agent | Slice | Worktree | Branch | Log | Started (ET) |
-|---|---|---|---|---|---|
-| Claude Code (lead) | 7 polish: navigation, teleport, fallbacks, crossings | /home/box/agent-work/umd-wt/claude-polish | claude/slice7-polish | /home/box/agent-work/logs/claude-slice7.log | 2026-12-01 ~02:55 |
-| Codex | 3c campus-wide Georgian facades (assumed style, labelled) | /home/box/agent-work/umd-wt/codex-facades | codex/slice3c-campus-facades | /home/box/agent-work/logs/codex-slice3c.log | 2026-12-01 ~02:55 |
+None. Every slice in the queue is done and merged, so the campus plan is complete for the overnight run.
 
-Merged ~02:50 ET: slice 6 (street detail, Claude) and 3b (bespoke landmark detail, Codex). Main eval: medium spawn 69 draw calls / 72.1k tris, 0 console errors, PASS; smoke 21/21 PASS.
+Merged ~04:30 ET: slice 7 (polish and navigation, Claude) and 3c (campus-wide Georgian facades on 70 buildings, styles labelled assumed, Codex). Post-merge main eval: PASS, 0 console errors, spawn draw calls/tris low 41/73.3k, med 69/86.7k, high 136/178.6k (SwiftShader). Smoke: 36 PASS, 0 FAIL.
 
 Prompts are in /home/box/agent-work/umd-prompts/ (claude-slice4.md, codex-slice5.md). Agents commit only on their own branch, rebase on local main before finishing, and do not push.
 File ownership: Codex owns src/ground.ts, src/trees.ts, src/heightfield.ts, src/sky.ts, new src/perf/**, scripts/eval.mjs and scripts/smoke.mjs perf additions. Claude owns src/buildings.ts, src/ui.ts, src/world.ts, src/kit/**, data/landmarks/**, new src/landmarks/**, pipeline/**. src/main.ts: both may make small wiring edits. Both append to PROGRESS.md and SOURCES.md; resolve conflicts by keeping both entries.
@@ -49,7 +46,7 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
    ≤ 300 draw calls at spawn, with eval numbers in PROGRESS.md.
 6. **Street furniture and campus detail** (Claude, done, merged): lampposts, benches, brick paths on the Mall, signage, parking lots,
    sports fields, building entrances.
-7. **Polish** (Claude, running): sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
+7. **Polish** (Claude, done, merged): sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
 ## Status log
 - 2026-12-01 03:49 ET (Claude, slice 7 polish + navigation, branch `claude/slice7-polish`). Rebased on local main (main had not moved since the branch point, so no conflicts). `npm run build`, `npm run eval` (PASS, 0 console errors, `mediumSpawnDrawCalls` passes) and `npm run smoke` (36/36 PASS) ran on this tree.
@@ -60,6 +57,25 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
   - **Files.** `src/nav/*` (new), `src/{player,ui,main,world}.ts`, `src/detail/{index,layout}.ts`, `pipeline/{lib,build,patch-crossing-nodes}.mjs`, `data/world/{world.json.gz,meta.json}`, `scripts/smoke.mjs`, `README.md`, `SOURCES.md`, `ARCHITECTURE.md`, `docs/eval.json`.
   - **Known gaps.** (1) Stand points are computed: no check that the spot is flat, on a path, or has line of sight. (2) Zebra direction/length are inferred from the nearest road; skewed or median-split crossings are drawn straight. (3) Touch controls are basic and untested on a real device (only the `pointer: coarse` code path exists). (4) Minimap has no zoom. (5) The world file was patched, not rebuilt by the full pipeline. (6) Visuals checked numerically only.
   - **Next steps.** Real-device touch test; minimap zoom and landmark labels; hand-picked viewpoints per landmark; rerun the full pipeline when network and time allow.
+- 2026-12-01 03:51 ET (Codex, slice 3c, branch `codex/slice3c-campus-facades`). Rebased on local main.
+  - Classified and kit-styled **70** additional buildings, 37 academic and 33 residence, with 151 footprint wings evaluated. The inspect table shows “Style · assumed (heuristic)”.
+    Full footprint shells retain courtyards. Roof wings stay within the existing height budget. Low uses simple windows and cornices. Medium and high add near-tile trim at 65 m and 90 m.
+    The existing building tiles carry the combined geometry. Inspect rays use the original extrusion geometry. Collision, height and OSM provenance follow the existing building path.
+  - The campus classifier skipped 1,991 records, including 1,442 outside core, 319 house, 75 service or outbuilding, 44 footprint or height, 36 landmark treatment, 19 building part or complex geometry, 17 parking, 12 special-use building, 11 modern signal, 9 insufficient campus signals, 7 hidden outline.
+  - Build, eval and smoke passed after rebase. Smoke passed 21/21. Eval measured zero console or page errors and verified picking, style provenance and collider height at Woods Hall in each tier.
+    Headless Chrome with SwiftShader at 1280 × 720, DPR 1. Cells give FPS / draw calls / triangles. High includes shadow passes. FPS describes software rendering.
+
+  | Viewpoint | Low | Medium | High |
+  |---|---:|---:|---:|
+  | McKeldin Mall spawn | 38.7 / 41 / 73,251 | 17.3 / 69 / 86,573 | 8.7 / 136 / 178,547 |
+  | Stamp | 23.7 / 43 / 60,369 | 10.3 / 70 / 98,068 | 8.0 / 128 / 152,939 |
+  | SECU Stadium | 37.3 / 33 / 46,564 | 19.7 / 63 / 63,303 | 10.3 / 109 / 132,274 |
+  | Iribe Center | 25.0 / 40 / 95,153 | 11.0 / 74 / 132,803 | 7.3 / 126 / 212,153 |
+
+  - Files touched include `src/style/{classify,facades,index}.ts`, `src/kit/batches.ts`, `src/landmarks/index.ts`, `src/main.ts`, `scripts/eval.mjs`, `docs/eval.json`, `SOURCES.md` and `PROGRESS.md`.
+  - The core boundary, facade layouts, colours and wing roofs are approximate. The committed snapshot carries no building materials, colours or construction dates, so names, use, roof shape and massing drive current coverage.
+    Complex building parts keep their prior rendering. Future work can retain those OSM tags in the pipeline and check buildings with ambiguous style signals against sourced records.
+
 - 2026-12-01 02:18 ET (Claude, slice 6, branch `claude/slice6-street-detail`). Rebased on local main (incl. Codex 5b/7a). `npm run build`, `npm run eval` (PASS, 0 console errors, medium-spawn ≤ 70 draw-call check passes) and `npm run smoke` (21/21 PASS) ran on the rebased tree.
   - **Pipeline.** New Overpass queries `detailNodes` / `detailWays` (cached, mirror retry as before). `data/world/world.json.gz` grew 367,593 → 406,747 bytes gz (1,857 → 1,906 KB json): new `detail` section plus `sport`/`surface`/`parking`/`cap` tags on areas. World counts: 262 street lamps, 306 benches, 38 waste baskets, 236 bicycle parking, 8 fountains (7 drawn; the Mall fountain is Codex's prop), 16 artworks, 14 flagpoles, 68 picnic tables, 180 bollards, 798 of 830 entrance nodes (snapped to building outlines within 1.2 m), 418 crossing ways (503 `highway=crossing` nodes seen, not drawn), 367 fence/wall/hedge/retaining-wall lines, 53 pitch/track areas with sport tags, 196 parking areas (66 with a `surface` tag). `validate.mjs` extended and passes.
   - **App (`src/detail/`).** Chunked on the perf tile grid (`makeTiles`, read-only use), distance and frustum culled with `quality.overlays` (far group 1.0×: lamps, flagpoles, artworks, fountains, fences/walls/hedges, pitch lines; mid group 0.6×: benches, bins, racks, picnic tables, bollards, door markers, zebra crossings, stall stripes). Low tier skips picnic tables and bollards and thins the scatter. Furniture is procedural low-poly. **Deviation:** templates are merged into one static mesh per chunk and range group instead of `InstancedMesh`: per-type instanced meshes cost 25 extra draw calls at medium spawn and the eval check caps medium spawn at 70. Pitch lines (soccer/football/lacrosse/field hockey, basketball, tennis, volleyball-type, running-track lanes; 44 areas marked) and surface-lot stall stripes (110 lots, 12,232 stall lines) are layouts fitted to the OSM outline's oriented box (`inferred:layout`). 75 lamps are a deterministic scatter along McKeldin Mall paths where OSM has no lamp within 20 m (`inferred:scatter`). Barrier heights are inferred defaults unless OSM has `height`.

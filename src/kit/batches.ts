@@ -109,3 +109,49 @@ export function facadeInstances() {
   }
   return { add, build };
 }
+
+/** Bake kit pieces into the generic building batch's position/normal/color/uv/bid layout. */
+export function buildingFacadeGeometry(pieces: THREE.Group, bid: number) {
+  const parts: THREE.BufferGeometry[] = [];
+  pieces.updateMatrixWorld(true);
+  pieces.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    const piece = object as Piece;
+    const { material } = piece;
+    const source = piece.geometry;
+    const geometry = (source.index ? source.toNonIndexed() : source).applyMatrix4(piece.matrixWorld);
+    if (source !== geometry) source.dispose();
+    const count = geometry.getAttribute('position').count;
+    const color = material.color.clone();
+    if (material.name.startsWith('brick:')) color.multiply(brick);
+    else if (material.name.startsWith('sash:')) color.copy(sash);
+    else if (material.name === 'slate') color.copy(slate);
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    // The existing building texture has a solid white sample at this UV.
+    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.10), 2));
+    geometry.setAttribute('bid', new THREE.BufferAttribute(new Float32Array(count).fill(bid), 1));
+    geometry.clearGroups();
+    parts.push(geometry);
+  });
+  return parts.length ? join(parts) : undefined;
+}
+
+export function mergeBuildingFacadeTile(
+  mesh: THREE.Mesh,
+  shells: THREE.BufferGeometry[],
+  details: THREE.BufferGeometry[],
+) {
+  const base = [...(mesh.geometry.hasAttribute('position') ? [mesh.geometry] : []), ...shells];
+  const original = mesh.geometry;
+  const originalBounds = original.boundingBox;
+  const baseCount = base.reduce((count, geometry) => count + geometry.getAttribute('position').count, 0);
+  mesh.geometry = join([...base, ...details]);
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
+  // The building distance culler retains a reference to the original bounds.
+  originalBounds?.copy(mesh.geometry.boundingBox!);
+  if (!original.hasAttribute('position')) original.dispose();
+  return baseCount;
+}

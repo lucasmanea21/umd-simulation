@@ -5,6 +5,7 @@ import type { Building, World } from '../world';
 import { applyLandmarkHeights, matchLandmarks, type LandmarkMatch, type MatchResult } from './match';
 import { buildFacades, facadeKind, type FacadeInfo } from './facades';
 import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
+import { campusStyles } from '../style';
 import { buildProps } from './props';
 import { buildVenues, type VenueInfo } from './venues';
 
@@ -14,7 +15,7 @@ export interface LandmarkInfo { match: LandmarkMatch; model: ModelInfo }
 
 const MODEL_NOTE: Record<ModelInfo['kind'], string> = {
   'kit-landmark-hints': 'Procedural Georgian facade (src/kit) fitted to the OSM footprint using this landmark’s facade hints. All facade and roof dimensions, bay layout, trim and colours are modelling estimates.',
-  'kit-generic-academic': 'Generic Georgian academic preset fitted to the OSM footprint. The style is assumed for Mall-side academic buildings, not verified for this building; all detail is an estimate.',
+  'kit-generic-academic': 'Generic Georgian academic preset fitted to the OSM footprint. Style: assumed (heuristic). All detail is an estimate.',
   'bespoke-bowl': '', 'bespoke-arena-roof': '', 'bespoke-facade': '',
   'generic-extrusion': 'Generic extruded footprint (no facade model).',
 };
@@ -26,8 +27,10 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
   const kitIdx = new Set<number>();
   for (const m of match.matches) if (facadeKind(m)) kitIdx.add(m.building!.idx);
   const skip = new Set<number>([...kitIdx, ...venues.skip]);
+  const styles = campusStyles(world, hf, match.byBuilding, skip, quality);
   const model = new Map<number, ModelInfo>();
   const root = new THREE.Group(); root.name = 'landmarks';
+  root.add(styles.root);
   for (const { near, far } of venues.models) root.add(near, far);
   let facadeInfos: FacadeInfo[] = [], propsPlaced: { id: string; x: number; z: number; label: string }[] = [];
   const venuePickables = venues.models.map(({ near, far }) => {
@@ -47,6 +50,7 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
   return {
     update(camera: THREE.PerspectiveCamera) {
       frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      styles.update(camera.position);
       updateFacades?.(camera.position, frustum);
       for (const chunk of chunks) {
         chunk.within = withinDistance(distanceToChunkSquared(chunk.bounds, camera.position), chunk.distance, chunk.within);
@@ -64,10 +68,12 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
         venue.far.visible = visible && !venue.detailed;
       }
     },
-    match, heightOverrides, skip, root, pickables,
+    match, heightOverrides, skip, root, pickables, styles,
     get facades() { return facadeInfos; }, get venues(): VenueInfo[] { return venues.infos; }, get props() { return propsPlaced; },
     /** Call after buildBuildings(): needs the per-building ground/top heights. */
-    finish(geom: Map<number, { baseY: number; topY: number }>) {
+    finish(geom: Map<number, { baseY: number; topY: number }>, buildingMeshes: THREE.Mesh[], wallMaterial: THREE.Material) {
+      styles.finish(geom, buildingMeshes, wallMaterial);
+      pickables.push(...styles.pickables);
       const f = buildFacades(geom, match.matches, quality);
       updateFacades = f.update;
       facadeInfos = f.infos; root.add(f.root); pickables.push(...f.pickables);

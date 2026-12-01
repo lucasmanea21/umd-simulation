@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T07:54:49.729Z",
+  "date": "2026-12-01T09:20:45.043Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -15,12 +15,14 @@
     "qualityTiers": true,
     "rendersSomething": true,
     "spawnDrawCalls": true,
+    "campusFacadeCoverage": true,
+    "campusFacadeInspect": true,
     "mediumSpawnDrawCalls": true,
     "zeroConsoleErrors": true
   },
   "metrics": {
     "low": {
-      "loadMs": 1872,
+      "loadMs": 2132,
       "extra": {
         "quality": "low",
         "buildings": 2054,
@@ -36,7 +38,31 @@
         "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53210,
+        "buildingTris": 49304,
+        "campusStyles": {
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 151,
+          "presets": {
+            "academic": 37,
+            "residence": 33
+          },
+          "skipped": {
+            "landmark treatment": 36,
+            "outside core": 1442,
+            "parking": 17,
+            "hidden outline": 7,
+            "footprint or height": 44,
+            "special-use building": 12,
+            "service or outbuilding": 75,
+            "insufficient campus signals": 9,
+            "modern signal": 11,
+            "house": 319,
+            "building part or complex geometry": 19
+          },
+          "shellTriangles": 39165,
+          "detailTriangles": 0
+        },
         "detail": {
           "counts": {
             "lamp": 262,
@@ -103,9 +129,9 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 1.8,
+          "fps": 34,
           "drawCalls": 41,
-          "triangles": 63056,
+          "triangles": 73277,
           "geometries": 40,
           "textures": 1
         },
@@ -116,9 +142,9 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 14.3,
+          "fps": 23.7,
           "drawCalls": 43,
-          "triangles": 49744,
+          "triangles": 60439,
           "geometries": 67,
           "textures": 4
         },
@@ -129,9 +155,9 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 28,
+          "fps": 45,
           "drawCalls": 33,
-          "triangles": 41524,
+          "triangles": 46662,
           "geometries": 93,
           "textures": 4
         },
@@ -142,16 +168,17 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 24,
+          "fps": 29,
           "drawCalls": 40,
-          "triangles": 85896,
+          "triangles": 95187,
           "geometries": 126,
           "textures": 4
         }
-      }
+      },
+      "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 2198,
+      "loadMs": 2285,
       "extra": {
         "quality": "med",
         "buildings": 2054,
@@ -167,7 +194,31 @@
         "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53210,
+        "buildingTris": 49304,
+        "campusStyles": {
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 151,
+          "presets": {
+            "academic": 37,
+            "residence": 33
+          },
+          "skipped": {
+            "landmark treatment": 36,
+            "outside core": 1442,
+            "parking": 17,
+            "hidden outline": 7,
+            "footprint or height": 44,
+            "special-use building": 12,
+            "service or outbuilding": 75,
+            "insufficient campus signals": 9,
+            "modern signal": 11,
+            "house": 319,
+            "building part or complex geometry": 19
+          },
+          "shellTriangles": 39165,
+          "detailTriangles": 92910
+        },
         "detail": {
           "counts": {
             "lamp": 262,
@@ -236,9 +287,9 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 10.7,
+          "fps": 17.3,
           "drawCalls": 69,
-          "triangles": 72247,
+          "triangles": 86673,
           "geometries": 64,
           "textures": 1
         },
@@ -249,9 +300,9 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 8.3,
+          "fps": 12,
           "drawCalls": 70,
-          "triangles": 81882,
+          "triangles": 98138,
           "geometries": 99,
           "textures": 4
         },
@@ -262,9 +313,9 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 12,
+          "fps": 17.3,
           "drawCalls": 63,
-          "triangles": 58263,
+          "triangles": 63401,
           "geometries": 122,
           "textures": 4
         },
@@ -275,16 +326,17 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 8.3,
+          "fps": 12,
           "drawCalls": 74,
-          "triangles": 111616,
+          "triangles": 132915,
           "geometries": 176,
           "textures": 4
         }
-      }
+      },
+      "campusFacadeInspect": true
     },
     "high": {
-      "loadMs": 2504,
+      "loadMs": 1938,
       "extra": {
         "quality": "high",
         "buildings": 2054,
@@ -300,7 +352,31 @@
         "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53210,
+        "buildingTris": 49304,
+        "campusStyles": {
+          "classified": 70,
+          "kitStyled": 70,
+          "wings": 151,
+          "presets": {
+            "academic": 37,
+            "residence": 33
+          },
+          "skipped": {
+            "landmark treatment": 36,
+            "outside core": 1442,
+            "parking": 17,
+            "hidden outline": 7,
+            "footprint or height": 44,
+            "special-use building": 12,
+            "service or outbuilding": 75,
+            "insufficient campus signals": 9,
+            "modern signal": 11,
+            "house": 319,
+            "building part or complex geometry": 19
+          },
+          "shellTriangles": 39165,
+          "detailTriangles": 92910
+        },
         "detail": {
           "counts": {
             "lamp": 262,
@@ -369,9 +445,9 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 10.3,
+          "fps": 9,
           "drawCalls": 136,
-          "triangles": 153514,
+          "triangles": 178647,
           "geometries": 107,
           "textures": 5
         },
@@ -382,9 +458,9 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 8.3,
+          "fps": 8.7,
           "drawCalls": 128,
-          "triangles": 123105,
+          "triangles": 153161,
           "geometries": 138,
           "textures": 7
         },
@@ -395,9 +471,9 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 10,
+          "fps": 8.3,
           "drawCalls": 109,
-          "triangles": 118966,
+          "triangles": 132420,
           "geometries": 168,
           "textures": 7
         },
@@ -408,13 +484,14 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 7.7,
+          "fps": 6.7,
           "drawCalls": 126,
-          "triangles": 172980,
+          "triangles": 212265,
           "geometries": 238,
           "textures": 7
         }
-      }
+      },
+      "campusFacadeInspect": true
     }
   },
   "errors": [],
