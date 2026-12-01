@@ -1,0 +1,3440 @@
+[
+  {
+    "id": "mckeldin-library",
+    "name": "McKeldin Library",
+    "aliases": [
+      "Theodore R. McKeldin Library",
+      "McKeldin"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "035",
+    "approxLatLon": [
+      38.9859629,
+      -76.9451156
+    ],
+    "osmIds": [
+      "way/23408799"
+    ],
+    "yearBuilt": 1958,
+    "yearsRenovated": [
+      1988,
+      1990,
+      1993
+    ],
+    "architect": "Henry Powell Hopkins (Hopkins and Pfeiffer)",
+    "style": "Neoclassical",
+    "floors": 7,
+    "heightM": null,
+    "whatsInside": "Main library with book and map collections, study rooms and library services.",
+    "notableFeatures": [
+      "East-facing limestone portico with six prominent front columns and a round pediment opening",
+      "Red colonial brick",
+      "Gray slate on the original wing"
+    ],
+    "facadeHints": {
+      "bays": 11,
+      "floors": 3,
+      "frontBearing": 90,
+      "roofType": "gable",
+      "brickColor": "#984d3b",
+      "trimColor": "#f7f3e7",
+      "portico": {
+        "columns": 6,
+        "order": "ionic",
+        "pediment": true,
+        "width": 19,
+        "height": 12,
+        "depth": 4.8,
+        "oculus": true,
+        "stepRise": 1.08
+      },
+      "cupola": {
+        "type": "octagonal",
+        "roof": "bell",
+        "width": 3.4,
+        "finish": "white"
+      },
+      "quoins": true,
+      "lintel": "keystone"
+    },
+    "confidence": "low",
+    "notes": [
+      "The seven mapped storeys cover the library complex. The preset models the lower, original Mall facade. The roof cupola is a requested design approximation, with no verified roof tower in the cited sources. The Facilities Report lists 1990; the DRUM case study gives 1993 for original-wing renovation completion.",
+      "Floor count is from the OSM building:levels tag.",
+      "Facade hints are approximate modelling inputs for the visible elevation."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23408799",
+        "title": "OpenStreetMap • Theodore R. McKeldin Library (way 23408799)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-035",
+        "title": "UMD Building Inventory • 035 McKeldin Library",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://www.lib.umd.edu/sites/default/files/2022-08/2022.08.25McKFloorPlanHandout.pdf",
+        "title": "UMD Libraries McKeldin floor plans",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://api.drum.lib.umd.edu/server/api/core/bitstreams/448d91a1-c9a5-45d9-9b4f-f29ef7cccf0e/content#page=104",
+        "title": "UMD DRUM • McKeldin design and expansion case study",
+        "accessed": "2026-11-30",
+        "fields": [
+          "architect",
+          "style",
+          "notableFeatures",
+          "yearsRenovated",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://api.drum.lib.umd.edu/server/api/core/bitstreams/e2305202-9859-414b-af27-d84a81b93ca5/content#page=10",
+        "title": "UMD DRUM • McKeldin Library reprogramming front elevation",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://bpw.maryland.gov/MeetingDocsArchives/10-1988%20October%205%20Minutes.pdf?csf=1&e=PnJWEJ#page=88",
+        "title": "Maryland Board of Public Works • 1988 Portico repair award",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearsRenovated",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
+        "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG",
+        "title": "File:UMD McKeldin Library.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg",
+        "title": "File:McKeldin Library Jan 2019.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/McKeldin_Library%2C_front_view%2C_mid-afternoon_light%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD McKeldin Library.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/UMD_McKeldin_Library.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:McKeldin Library Jan 2019.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/8/80/McKeldin_Library_Jan_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Meihe Chen",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "main-administration",
+    "name": "Thomas V. Miller, Jr. Administration Building",
+    "aliases": [
+      "Main Administration Building",
+      "Miller Administration Building"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "077",
+    "approxLatLon": [
+      38.9860173,
+      -76.9397902
+    ],
+    "osmIds": [
+      "way/23544752"
+    ],
+    "yearBuilt": 1940,
+    "yearsRenovated": [
+      1964
+    ],
+    "architect": null,
+    "style": "Colonial Revival",
+    "floors": 3,
+    "heightM": null,
+    "whatsInside": "University administration and University Relations offices.",
+    "notableFeatures": [
+      "Mall-facing red-brick elevation",
+      "White columned entrance portico",
+      "Decorated triangular pediment and broad staircase"
+    ],
+    "facadeHints": {
+      "bays": 11,
+      "floors": 3,
+      "frontBearing": 270,
+      "roofType": "hip",
+      "brickColor": "#984d3b",
+      "trimColor": "#f7f3e7",
+      "portico": {
+        "columns": 6,
+        "order": "ionic",
+        "pediment": true,
+        "width": 13,
+        "height": 8.1,
+        "depth": 3.7,
+        "stepRise": 0.9
+      },
+      "cupola": {
+        "type": "octagonal",
+        "roof": "bell",
+        "finish": "white",
+        "width": 3.1
+      },
+      "quoins": true
+    },
+    "confidence": "low",
+    "notes": [
+      "The cupola, portico dimensions, column order and fenestration are kit approximations. The cited elevations document the portico and pediment.",
+      "Floor count is from the OSM building:levels tag.",
+      "Facade hints are approximate modelling inputs for the visible elevation."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23544752",
+        "title": "OpenStreetMap • Thomas V. Miller, Jr. Administration Building (way 23544752)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-077",
+        "title": "UMD Building Inventory • 077 Thomas V. Miller, Jr. Administration Building",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://iap-new.umd.edu/documents/23_IAP_Yearbook_Fv3_digital.pdf#page=29",
+        "title": "UMD Individualized Studies 2023 Yearbook • Administration Building elevation",
+        "accessed": "2026-11-30",
+        "fields": [
+          "style",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://terp.umd.edu/a-built-legacy",
+        "title": "Terp Magazine • A Built Legacy",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "aliases"
+        ]
+      },
+      {
+        "url": "https://mpower.maryland.edu/umcp/",
+        "title": "MPower Maryland campus profile",
+        "accessed": "2026-11-30",
+        "fields": [
+          "style"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+        "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "memorial-chapel",
+    "name": "Memorial Chapel",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "009",
+    "approxLatLon": [
+      38.9841575,
+      -76.9409112
+    ],
+    "osmIds": [
+      "way/23579314"
+    ],
+    "yearBuilt": 1952,
+    "yearsRenovated": [
+      1987
+    ],
+    "architect": "Henry Powell Hopkins",
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Main Chapel, West Chapel and Chapel of the Blessed Sacrament; used for services and events.",
+    "notableFeatures": [
+      "White clock steeple and bell tower",
+      "Columned portico",
+      "Brick exterior"
+    ],
+    "facadeHints": {
+      "bays": 5,
+      "floors": 1,
+      "frontBearing": 90,
+      "roofType": "gable",
+      "brickColor": "#984d3b",
+      "trimColor": "#f7f3e7",
+      "portico": {
+        "columns": 6,
+        "order": "doric",
+        "pediment": true,
+        "width": 13,
+        "height": 6.7,
+        "depth": 3,
+        "stepRise": 0.72
+      },
+      "cupola": {
+        "type": "steeple",
+        "roof": "spire",
+        "finish": "white",
+        "width": 4.8,
+        "height": 17,
+        "offsetTowardFront": 6,
+        "clock": true
+      },
+      "roofRise": 4.8,
+      "height": 10.8
+    },
+    "confidence": "low",
+    "notes": [
+      "Dedicated in 1952 according to the chapel history. The Facilities Report uses 1953. Hint floors represent one tall nave storey. Steeple geometry and height are estimates.",
+      "Facade hints are approximate modelling inputs for the visible elevation."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23579314",
+        "title": "OpenStreetMap • Memorial Chapel (way 23579314)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-009",
+        "title": "UMD Building Inventory • 009 Memorial Chapel",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://cvs.umd.edu/campus-attractions",
+        "title": "UMD Campus Attractions",
+        "accessed": "2026-11-30",
+        "fields": [
+          "architect",
+          "whatsInside",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://stamp.umd.edu/visit/memorial_chapel/about_memorial_chapel",
+        "title": "Stamp • About Memorial Chapel",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "yearsRenovated",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://www.academia.edu/66231859/STAGING_SACRED_SPACE_A_Ritual_Performance_History_of_the_UMD_Memorial_Chapel",
+        "title": "Staging Sacred Space • Chapel architectural description",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
+        "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG",
+        "title": "File:UMD Chapel Steeple.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/4/49/Memorial_Chapel_at_UMCP%2C_front_view_off-center%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Chapel Steeple.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/UMD_Chapel_Steeple.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "stamp-student-union",
+    "name": "Adele H. Stamp Student Union",
+    "aliases": [
+      "Stamp Student Union",
+      "STAMP"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "163",
+    "approxLatLon": [
+      38.988185,
+      -76.9446934
+    ],
+    "osmIds": [
+      "way/23543832"
+    ],
+    "yearBuilt": 1955,
+    "yearsRenovated": [
+      2002
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Student union with the Stamp Gallery, bookstore, food court, Hoff Theater and TerpZone.",
+    "notableFeatures": [
+      "Multi-storey interior atrium"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23543832",
+        "title": "OpenStreetMap • Adele H. Stamp Student Union (way 23543832)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-163",
+        "title": "UMD Building Inventory • 163 Adele H. Stamp Student Union",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://stamp.umd.edu/visit/building_map",
+        "title": "Stamp building maps",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG",
+        "title": "File:UMD Stamp.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Stamp_co-op,_food_court_beams.jpg",
+        "title": "File:UMD Stamp co-op, food court beams.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Stamp.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/0/04/UMD_Stamp.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Stamp co-op, food court beams.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Stamp_co-op,_food_court_beams.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/UMD_Stamp_co-op%2C_food_court_beams.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Moxfyre",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "hornbake-library",
+    "name": "Hornbake Library",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "147",
+    "approxLatLon": [
+      38.9881723,
+      -76.9415525
+    ],
+    "osmIds": [
+      "way/23580263"
+    ],
+    "yearBuilt": 1972,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Special Collections and University Archives, a reading room and exhibition space, and the Maryland Institute for Technology in the Humanities.",
+    "notableFeatures": [
+      "Raised entrance facing Hornbake Plaza"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23580263",
+        "title": "OpenStreetMap • Hornbake Library (way 23580263)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-147",
+        "title": "UMD Building Inventory • 147 Hornbake Library",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://arhu.umd.edu/about/facilities",
+        "title": "UMD College of Arts and Humanities facilities",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg",
+        "title": "File:Hornbake Library, main entrance, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG",
+        "title": "File:UMD Hornbake Library.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Hornbake Library, main entrance, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Hornbake_Library%2C_main_entrance%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Hornbake Library.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/UMD_Hornbake_Library.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "clarice-smith-performing-arts-center",
+    "name": "Clarice Smith Performing Arts Center",
+    "aliases": [
+      "The Clarice",
+      "CSPAC"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "386",
+    "approxLatLon": [
+      38.9906845,
+      -76.9505868
+    ],
+    "osmIds": [
+      "relation/9660599"
+    ],
+    "yearBuilt": 2000,
+    "yearsRenovated": [],
+    "architect": "Moore Ruble Yudell",
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "School of Music, School of Theatre, Dance, and Performance Studies, performance venues, rehearsal studios and the Michelle Smith Performing Arts Library.",
+    "notableFeatures": [
+      "Multiple performance venues and a tall atrium"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "The Facilities Report uses 2000. The venue records a September 2001 dedication and opening."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/relation/9660599",
+        "title": "OpenStreetMap • Clarice Smith Performing Arts Center (relation 9660599)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-386",
+        "title": "UMD Building Inventory • 386 Clarice Smith Performing Arts Center",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://cvs.umd.edu/campus-attractions",
+        "title": "UMD Campus Attractions",
+        "accessed": "2026-11-30",
+        "fields": [
+          "architect"
+        ]
+      },
+      {
+        "url": "https://theclarice.umd.edu/about",
+        "title": "The Clarice • About",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "aliases"
+        ]
+      },
+      {
+        "url": "https://today.umd.edu/a-silver-anniversary-for-the-gold-standard-in-performing-arts",
+        "title": "Maryland Today • A Silver Anniversary for the Gold Standard in Performing Arts",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+        "title": "File:Clarice Smith Performing Arts Center.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Concert_hall_of_the_Clarice_Smith_Performing_Arts_Center_before_a_concert_by_the_NOI.jpg",
+        "title": "File:Concert hall of the Clarice Smith Performing Arts Center before a concert by the NOI.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg",
+        "title": "File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Clarice Smith Performing Arts Center.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Clarice_Smith_Performing_Arts_Center.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bpaulh (talk)",
+        "license": {
+          "shortName": "Public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing"
+        },
+        "attributionRequired": false
+      },
+      {
+        "title": "File:Concert hall of the Clarice Smith Performing Arts Center before a concert by the NOI.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Concert_hall_of_the_Clarice_Smith_Performing_Arts_Center_before_a_concert_by_the_NOI.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/1/13/Concert_hall_of_the_Clarice_Smith_Performing_Arts_Center_before_a_concert_by_the_NOI.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Ser Amantio di Nicolao",
+        "license": {
+          "shortName": "CC0",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        },
+        "attributionRequired": false
+      },
+      {
+        "title": "File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Ser Amantio di Nicolao",
+        "license": {
+          "shortName": "CC0",
+          "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        },
+        "attributionRequired": false
+      }
+    ]
+  },
+  {
+    "id": "mckeldin-mall",
+    "name": "McKeldin Mall",
+    "aliases": [
+      "University Mall"
+    ],
+    "kind": "landscape",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9859938,
+      -76.9423441
+    ],
+    "osmIds": [
+      "way/27643847"
+    ],
+    "yearBuilt": null,
+    "yearsRenovated": [
+      1990
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Open lawn and pedestrian paths between McKeldin Library and the Miller Administration Building.",
+    "notableFeatures": [
+      "Omicron Delta Kappa Fountain",
+      "Class of 1965 sundial",
+      "Paths based on historic pedestrian routes"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/27643847",
+        "title": "OpenStreetMap • McKeldin Mall (way 27643847)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/landmarks",
+        "title": "UMD Landmarks",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures",
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://cvs.umd.edu/campus-attractions",
+        "title": "UMD Campus Attractions",
+        "accessed": "2026-11-30",
+        "fields": [
+          "aliases",
+          "yearsRenovated",
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:The_McKeldin_Mall_at_the_University_of_Maryland_at_night.jpg",
+        "title": "File:The McKeldin Mall at the University of Maryland at night.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:University_of_Maryland,_McKeldin_Library_(5063343578).jpg",
+        "title": "File:University of Maryland, McKeldin Library (5063343578).jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Mckeldin_Mall.jpg",
+        "title": "File:Mckeldin Mall.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:The McKeldin Mall at the University of Maryland at night.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:The_McKeldin_Mall_at_the_University_of_Maryland_at_night.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d9/The_McKeldin_Mall_at_the_University_of_Maryland_at_night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Moxfyre",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:University of Maryland, McKeldin Library (5063343578).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:University_of_Maryland,_McKeldin_Library_(5063343578).jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/University_of_Maryland%2C_McKeldin_Library_%285063343578%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "carmichaellibrary",
+        "license": {
+          "shortName": "CC BY 2.0",
+          "url": "https://creativecommons.org/licenses/by/2.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Mckeldin Mall.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Mckeldin_Mall.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Mckeldin_Mall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Radhika Kshirsagar",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "testudo-mckeldin",
+    "name": "Testudo at McKeldin Library",
+    "aliases": [
+      "Testudo",
+      "Original Testudo statue"
+    ],
+    "kind": "sculpture",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9859711,
+      -76.9445694
+    ],
+    "osmIds": [
+      "node/259042342"
+    ],
+    "yearBuilt": 1933,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": null,
+    "notableFeatures": [
+      "Bronze diamondback terrapin",
+      "Polished nose from the good-luck tradition"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "1933 is the dedication date."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/node/259042342",
+        "title": "OpenStreetMap • Testudo (McKeldin) (node 259042342)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/landmarks",
+        "title": "UMD Landmarks",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "notableFeatures",
+          "aliases"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg",
+        "title": "File:UMD Testudo McKeldin.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Testudo_Offerings.jpg",
+        "title": "File:Testudo Offerings.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Testudo McKeldin.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/UMD_Testudo_McKeldin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Testudo Offerings.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Testudo_Offerings.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Testudo_Offerings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "AviationFreak",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "rossborough-inn",
+    "name": "Rossborough Inn",
+    "aliases": [
+      "Rossburg Inn"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "080",
+    "approxLatLon": [
+      38.9853126,
+      -76.9376352
+    ],
+    "osmIds": [
+      "way/23988920",
+      "way/1499355407"
+    ],
+    "yearBuilt": 1798,
+    "yearsRenovated": [
+      1939
+    ],
+    "architect": null,
+    "style": "Late Georgian / Federal",
+    "floors": null,
+    "heightM": 11.49,
+    "whatsInside": "Undergraduate Admissions space in a former inn and agricultural experiment station.",
+    "notableFeatures": [
+      "Federal-style brick building",
+      "Gabled roof",
+      "Historic inn frontage"
+    ],
+    "facadeHints": {
+      "bays": 5,
+      "floors": 2,
+      "frontBearing": 90,
+      "roofType": "gable",
+      "brickColor": "#984d3b",
+      "trimColor": "#f7f3e7",
+      "portico": false,
+      "dormers": 0,
+      "shutters": "green",
+      "chimneys": 2
+    },
+    "confidence": "low",
+    "notes": [
+      "The Facilities Report uses 1798 while Conferences & Visitor Services gives circa 1803. Two named OSM footprints share the official building number.",
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height.",
+      "Facade hints are approximate modelling inputs for the visible elevation."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23988920",
+        "title": "OpenStreetMap • Rossborough Inn (way 23988920)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/1499355407",
+        "title": "OpenStreetMap • Rossborough Inn (way 1499355407)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-080",
+        "title": "UMD Building Inventory • 080 Rossborough Inn",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://api.drum.lib.umd.edu/server/api/core/bitstreams/8fdaa60e-f0ff-45fb-903b-b56063f2b7e0/content#page=64",
+        "title": "UMD DRUM • Rossborough Inn architectural assessment",
+        "accessed": "2026-11-30",
+        "fields": [
+          "style",
+          "aliases",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://today.umd.edu/historical-inn-vestigation-49de9bf8-cb5c-40c2-b9b2-f33080a7cb38",
+        "title": "Maryland Today • A Historical Inn-vestigation",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://cvs.umd.edu/campus-attractions",
+        "title": "UMD Campus Attractions",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+        "title": "File:UMD Rossborough Inn.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg",
+        "title": "File:Rossborough Inn in College Park, MD.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn,_Maryland_Agricultural_College,_circa_1901.jpg",
+        "title": "File:Rossborough Inn, Maryland Agricultural College, circa 1901.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Rossborough Inn.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/UMD_Rossborough_Inn.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Rossborough Inn in College Park, MD.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/d/db/Rossborough_Inn_in_College_Park%2C_MD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Blacktupelo",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Rossborough Inn, Maryland Agricultural College, circa 1901.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn,_Maryland_Agricultural_College,_circa_1901.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b9/Rossborough_Inn%2C_Maryland_Agricultural_College%2C_circa_1901.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Unknown authorUnknown author",
+        "license": {
+          "shortName": "Public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn,_Maryland_Agricultural_College,_circa_1901.jpg#Licensing"
+        },
+        "attributionRequired": false
+      }
+    ]
+  },
+  {
+    "id": "morrill-hall",
+    "name": "Morrill Hall",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "040",
+    "approxLatLon": [
+      38.984314,
+      -76.9442136
+    ],
+    "osmIds": [
+      "way/24306090"
+    ],
+    "yearBuilt": 1898,
+    "yearsRenovated": [
+      1994
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Academic offices, including the Maryland Population Research Center.",
+    "notableFeatures": [
+      "Historic academic building dating to 1898",
+      "Brick facade"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/24306090",
+        "title": "OpenStreetMap • Morrill Hall (way 24306090)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-040",
+        "title": "UMD Building Inventory • 040 Morrill Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/history",
+        "title": "UMD Traditions & History",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG",
+        "title": "File:UMD Morrill Hall.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg",
+        "title": "File:UMD Morrill.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Morrill Hall.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d9/UMD_Morrill_Hall.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Morrill.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/UMD_Morrill.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "taliaferro-hall",
+    "name": "Taliaferro Hall",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "043",
+    "approxLatLon": [
+      38.9848554,
+      -76.9431219
+    ],
+    "osmIds": [
+      "way/24942053"
+    ],
+    "yearBuilt": null,
+    "yearsRenovated": [
+      2003
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Academic space used by History and Women, Gender, and Sexuality Studies, among other units.",
+    "notableFeatures": [
+      "One of the surviving buildings in the historic Morrill Quadrangle"
+    ],
+    "facadeHints": null,
+    "confidence": "low",
+    "notes": [
+      "Facilities lists 1909. Arts and Humanities reports original construction in 1894–96 and dedication in 1908. The Facilities plan labels an engineering addition in 1909.",
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/24942053",
+        "title": "OpenStreetMap • Taliaferro Hall (way 24942053)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-043",
+        "title": "UMD Building Inventory • 043 Taliaferro Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/sites/default/files/2025-05/Campus-Facilities-Plan-text_ACCESSIBLE.pdf",
+        "title": "UMD Campus Facilities Plan",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://arhu.umd.edu/about/facilities",
+        "title": "UMD College of Arts and Humanities facilities",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "tydings-hall",
+    "name": "Millard and Joseph Tydings Hall",
+    "aliases": [
+      "Tydings Hall",
+      "Millard E. Tydings Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "042",
+    "approxLatLon": [
+      38.9848619,
+      -76.944046
+    ],
+    "osmIds": [
+      "way/23546167"
+    ],
+    "yearBuilt": 1961,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Economics, Government and Politics, and Behavioral and Social Sciences offices.",
+    "notableFeatures": [
+      "Brick facade with a regular window rhythm"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23546167",
+        "title": "OpenStreetMap • Tydings Hall (way 23546167)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-042",
+        "title": "UMD Building Inventory • 042 Millard and Joseph Tydings Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG",
+        "title": "File:UMD Tydings North.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG",
+        "title": "File:UMD Tydings South.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Tydings North.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/UMD_Tydings_North.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Tydings South.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/UMD_Tydings_South.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "francis-scott-key-hall",
+    "name": "Francis Scott Key Hall",
+    "aliases": [
+      "FSK Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "048",
+    "approxLatLon": [
+      38.9850656,
+      -76.9431249
+    ],
+    "osmIds": [
+      "way/23544871"
+    ],
+    "yearBuilt": 1932,
+    "yearsRenovated": [
+      2003
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "History department and College of Arts and Humanities advising offices.",
+    "notableFeatures": [
+      "Academic building bordering the south side of McKeldin Mall"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23544871",
+        "title": "OpenStreetMap • Francis Scott Key Hall (way 23544871)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-048",
+        "title": "UMD Building Inventory • 048 Francis Scott Key Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://history.umd.edu/academics/undergraduate/advising",
+        "title": "UMD History advising",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://hesp.umd.edu/sites/hesp.umd.edu/files/Directions_for_the_HESP_Open_House_in_Marie_Mount_Hall.pdf#page=3",
+        "title": "UMD campus walking map",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "marie-mount-hall",
+    "name": "Marie Mount Hall",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "046",
+    "approxLatLon": [
+      38.9849962,
+      -76.9408032
+    ],
+    "osmIds": [
+      "way/23544831"
+    ],
+    "yearBuilt": 1940,
+    "yearsRenovated": [
+      1980
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Classics, Communication and Linguistics offices, and the University Senate.",
+    "notableFeatures": [
+      "Academic building southeast of McKeldin Mall"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23544831",
+        "title": "OpenStreetMap • Marie Mount Hall (way 23544831)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-046",
+        "title": "UMD Building Inventory • 046 Marie Mount Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://hesp.umd.edu/sites/hesp.umd.edu/files/Directions_for_the_HESP_Open_House_in_Marie_Mount_Hall.pdf#page=3",
+        "title": "UMD campus walking map",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "shoemaker-building",
+    "name": "Shoemaker Building",
+    "aliases": [
+      "Shoemaker",
+      "Shoemaker Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "037",
+    "approxLatLon": [
+      38.9839393,
+      -76.9427828
+    ],
+    "osmIds": [
+      "way/23579330"
+    ],
+    "yearBuilt": 1932,
+    "yearsRenovated": [
+      2010
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "University Counseling Center and Accessibility and Disability Service space.",
+    "notableFeatures": [
+      "Brick exterior with pale entry trim"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23579330",
+        "title": "OpenStreetMap • Shoemaker Building (way 23579330)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-037",
+        "title": "UMD Building Inventory • 037 Shoemaker Building",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG",
+        "title": "File:UMD Shoemaker.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg",
+        "title": "File:Shoemaker building snow University Maryland College Park.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Shoemaker.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ed/UMD_Shoemaker.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Shoemaker building snow University Maryland College Park.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Shoemaker_building_snow_University_Maryland_College_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Blacktupelo",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "symons-hall",
+    "name": "Symons Hall",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "076",
+    "approxLatLon": [
+      38.9870842,
+      -76.9408187
+    ],
+    "osmIds": [
+      "way/23937007"
+    ],
+    "yearBuilt": 1940,
+    "yearsRenovated": [
+      2000
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": 17.81,
+    "whatsInside": "College of Agriculture and Natural Resources offices and Institute of Applied Agriculture space.",
+    "notableFeatures": [
+      "Gabled roof"
+    ],
+    "facadeHints": {
+      "roofType": "gable"
+    },
+    "confidence": "low",
+    "notes": [
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height.",
+      "Gable roof option follows the OpenStreetMap roof tag. Fenestration remains unspecified.",
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23937007",
+        "title": "OpenStreetMap • Symons Hall (way 23937007)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-076",
+        "title": "UMD Building Inventory • 076 Symons Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "lefrak-hall",
+    "name": "LeFrak Hall",
+    "aliases": [
+      "Lefrak Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "038",
+    "approxLatLon": [
+      38.9836952,
+      -76.9436602
+    ],
+    "osmIds": [
+      "way/314901003"
+    ],
+    "yearBuilt": 1928,
+    "yearsRenovated": [
+      1978
+    ],
+    "architect": null,
+    "style": null,
+    "floors": 3,
+    "heightM": null,
+    "whatsInside": "Geographical Sciences, Hearing and Speech Sciences and Criminology and Criminal Justice space.",
+    "notableFeatures": [],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Floor count is from the OSM building:levels tag.",
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/314901003",
+        "title": "OpenStreetMap • LeFrak Hall (way 314901003)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-038",
+        "title": "UMD Building Inventory • 038 LeFrak Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "jimenez-hall",
+    "name": "Jiménez Hall",
+    "aliases": [
+      "Jimenez Hall",
+      "Jiminez Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "034",
+    "approxLatLon": [
+      38.986802,
+      -76.9445794
+    ],
+    "osmIds": [
+      "way/23578622"
+    ],
+    "yearBuilt": 1962,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": 17.25,
+    "whatsInside": "School of Languages, Literatures, and Cultures.",
+    "notableFeatures": [
+      "Gabled roof"
+    ],
+    "facadeHints": {
+      "roofType": "gable"
+    },
+    "confidence": "low",
+    "notes": [
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height.",
+      "Gable roof option follows the OpenStreetMap roof tag. Fenestration remains unspecified."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23578622",
+        "title": "OpenStreetMap • Jimenez Hall (way 23578622)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-034",
+        "title": "UMD Building Inventory • 034 Jiménez Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG",
+        "title": "File:UMD McKeldin Jiminez.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "facadeHints"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD McKeldin Jiminez.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/UMD_McKeldin_Jiminez.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "brendan-iribe-center",
+    "name": "Brendan Iribe Center for Computer Science and Engineering",
+    "aliases": [
+      "Iribe Center",
+      "Brendan Iribe Center"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "432",
+    "approxLatLon": [
+      38.9892878,
+      -76.9362057
+    ],
+    "osmIds": [
+      "way/684949095"
+    ],
+    "yearBuilt": 2018,
+    "yearsRenovated": [],
+    "architect": "HDR",
+    "style": "Contemporary",
+    "floors": 6,
+    "heightM": null,
+    "whatsInside": "Computer Science and UMIACS, with research labs, collaborative classrooms, auditoriums and a makerspace.",
+    "notableFeatures": [
+      "Rooftop park and garden terrace",
+      "Glazed exterior"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Facilities lists construction in 2018, and UMD announced the opening in 2019."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/684949095",
+        "title": "OpenStreetMap • Brendan Iribe Center for Computer Science and Engineering (way 684949095)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-432",
+        "title": "UMD Building Inventory • 432 Brendan Iribe Center for Computer Science and Engineering",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://iribe.umd.edu/",
+        "title": "UMD Iribe Center project site",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "floors",
+          "notableFeatures",
+          "style"
+        ]
+      },
+      {
+        "url": "https://www.cs.umd.edu/cs50/schedule",
+        "title": "UMD Computer Science anniversary program",
+        "accessed": "2026-11-30",
+        "fields": [
+          "architect"
+        ]
+      },
+      {
+        "url": "https://umdrightnow.umd.edu/news-releases/umd-celebrate-opening-brendan-iribe-center-computer-science-and-engineering",
+        "title": "UMD Right Now • Iribe Center opening",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg",
+        "title": "File:Iribe Center UMD College Park MD.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Iribe Center UMD College Park MD.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Iribe_Center_UMD_College_Park_MD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Blacktupelo",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "kim-engineering-building",
+    "name": "Jeong H. Kim Engineering Building",
+    "aliases": [
+      "Kim Engineering Building",
+      "Kim Building"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "225",
+    "approxLatLon": [
+      38.9909081,
+      -76.9380444
+    ],
+    "osmIds": [
+      "way/23937556"
+    ],
+    "yearBuilt": 2005,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": 20.71,
+    "whatsInside": "Shared engineering teaching and research labs, including the Center for Advanced Transportation Technology Laboratory.",
+    "notableFeatures": [
+      "Exposed structural and mechanical systems used for instruction",
+      "Glass-enclosed elevator shaft"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23937556",
+        "title": "OpenStreetMap • Jeong H Kim Engineering Building (way 23937556)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-225",
+        "title": "UMD Building Inventory • 225 Jeong H. Kim Engineering Building",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://eng.umd.edu/facilities/kim-building",
+        "title": "UMD Engineering • Kim Building",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg",
+        "title": "File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_%284342883632%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "thisisbossi from Washington, DC, USA",
+        "license": {
+          "shortName": "CC BY-SA 2.0",
+          "url": "https://creativecommons.org/licenses/by-sa/2.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "a-james-clark-hall",
+    "name": "A. James Clark Hall",
+    "aliases": [
+      "Clark Hall"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "429",
+    "approxLatLon": [
+      38.9919014,
+      -76.937668
+    ],
+    "osmIds": [
+      "way/363185813"
+    ],
+    "yearBuilt": 2017,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": "Contemporary",
+    "floors": null,
+    "heightM": 29.72,
+    "whatsInside": "Engineering teaching and research space for the Clark School of Engineering.",
+    "notableFeatures": [
+      "Flat roof",
+      "Modern street-facing elevation"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/363185813",
+        "title": "OpenStreetMap • A. James Clark Hall (way 363185813)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-429",
+        "title": "UMD Building Inventory • 429 A. James Clark Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://sustainability.umd.edu/buildings",
+        "title": "SustainableUMD Buildings",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg",
+        "title": "File:A. James Clark Hall at street level.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures",
+          "style"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:A. James Clark Hall at street level.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/4/44/A._James_Clark_Hall_at_street_level.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "WrenFalcon",
+        "license": {
+          "shortName": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "van-munching-hall",
+    "name": "Van Munching Hall",
+    "aliases": [],
+    "kind": "building",
+    "umdBuildingNumber": "039",
+    "approxLatLon": [
+      38.983064,
+      -76.9474043
+    ],
+    "osmIds": [
+      "way/24006939"
+    ],
+    "yearBuilt": 1992,
+    "yearsRenovated": [
+      2011
+    ],
+    "architect": null,
+    "style": null,
+    "floors": 4,
+    "heightM": 25.98,
+    "whatsInside": "Robert H. Smith School of Business teaching and office space.",
+    "notableFeatures": [
+      "Flat-roofed academic complex"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height.",
+      "Floor count is from the OSM building:levels tag.",
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/24006939",
+        "title": "OpenStreetMap • Van Munching Hall (way 24006939)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors",
+          "heightM",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-039",
+        "title": "UMD Building Inventory • 039 Van Munching Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "eppley-recreation-center",
+    "name": "Geary F. Eppley Recreation Center",
+    "aliases": [
+      "Eppley Recreation Center",
+      "Campus Recreation Center",
+      "ERC"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "068",
+    "approxLatLon": [
+      38.9935688,
+      -76.9452054
+    ],
+    "osmIds": [
+      "way/23545077"
+    ],
+    "yearBuilt": 1998,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": 4,
+    "heightM": null,
+    "whatsInside": "Natatorium, fitness rooms, courts, bouldering and recreation facilities.",
+    "notableFeatures": [
+      "Indoor swimming and diving complex"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Floor count is from the OSM building:levels tag."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23545077",
+        "title": "OpenStreetMap • Eppley Recreation Center (way 23545077)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-068",
+        "title": "UMD Building Inventory • 068 Geary F. Eppley Recreation Center",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://recwell.umd.edu/eppley-recreation-center-0",
+        "title": "UMD RecWell • Eppley Recreation Center",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "aliases",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Eppley.jpg",
+        "title": "File:Eppley.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Eppley.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Eppley.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Eppley.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bknyterp",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "xfinity-center",
+    "name": "Xfinity Center",
+    "aliases": [
+      "Comcast Center",
+      "XFINITY Center"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "360",
+    "approxLatLon": [
+      38.9956305,
+      -76.941266
+    ],
+    "osmIds": [
+      "way/23544340"
+    ],
+    "yearBuilt": 2002,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Maryland basketball and gymnastics arena.",
+    "notableFeatures": [
+      "Indoor spectator bowl and main entrance plaza"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23544340",
+        "title": "OpenStreetMap • XFINITY Center (way 23544340)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-360",
+        "title": "UMD Building Inventory • 360 Xfinity Center",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/history",
+        "title": "UMD Traditions & History",
+        "accessed": "2026-11-30",
+        "fields": [
+          "aliases",
+          "whatsInside",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg",
+        "title": "File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance_panorama,_August_21,_2006.jpg",
+        "title": "File:Comcast Center at UMCP, main entrance panorama, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Comcast_Center_at_UMCP%2C_main_entrance%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Comcast Center at UMCP, main entrance panorama, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance_panorama,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/9/99/Comcast_Center_at_UMCP%2C_main_entrance_panorama%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "secu-stadium",
+    "name": "SECU Stadium",
+    "aliases": [
+      "Maryland Stadium",
+      "Byrd Stadium",
+      "Capital One Field at Maryland Stadium"
+    ],
+    "kind": "venue",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9903019,
+      -76.9473445
+    ],
+    "osmIds": [
+      "way/23547175"
+    ],
+    "yearBuilt": 1950,
+    "yearsRenovated": [
+      1995,
+      2009
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Outdoor home field for Maryland football.",
+    "notableFeatures": [
+      "Outdoor grandstands",
+      "Tyser Tower press box and suites"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Facilities has separate numbers for the upper deck and support structures. The record represents the whole stadium."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23547175",
+        "title": "OpenStreetMap • SECU Stadium (way 23547175)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://umterps.com/facilities/secu-stadium/1",
+        "title": "Maryland Athletics • SECU Stadium",
+        "accessed": "2026-11-30",
+        "fields": [
+          "aliases",
+          "yearBuilt",
+          "yearsRenovated",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
+        "title": "File:Westgate entrance, SECU Stadium.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg",
+        "title": "File:Pano of Maryland Stadium.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Westgate entrance, SECU Stadium.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Westgate_entrance%2C_SECU_Stadium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Ser Amantio di Nicolao",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Pano of Maryland Stadium.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Pano_of_Maryland_Stadium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bluesnote",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "mitchell-building",
+    "name": "Clarence M. Mitchell, Jr. Building",
+    "aliases": [
+      "Mitchell Building",
+      "Clarence Mitchell Building"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "052",
+    "approxLatLon": [
+      38.9867193,
+      -76.9395397
+    ],
+    "osmIds": [
+      "way/23970685"
+    ],
+    "yearBuilt": 1958,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Office of the University Registrar and undergraduate enrollment offices.",
+    "notableFeatures": [],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23970685",
+        "title": "OpenStreetMap • Mitchell Building (way 23970685)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-052",
+        "title": "UMD Building Inventory • 052 Clarence M. Mitchell, Jr. Building",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside"
+        ]
+      },
+      {
+        "url": "https://registrar.umd.edu/contact-us",
+        "title": "UMD Office of the University Registrar",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "whatsInside"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "cole-field-house",
+    "name": "Cole Field House / Jones-Hill House",
+    "aliases": [
+      "Cole Student Activities Building",
+      "Cole Fieldhouse",
+      "Jones-Hill House"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "162",
+    "approxLatLon": [
+      38.9881859,
+      -76.9471472
+    ],
+    "osmIds": [
+      "way/23502754"
+    ],
+    "yearBuilt": 1955,
+    "yearsRenovated": [
+      1971,
+      2021
+    ],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": 41.29,
+    "whatsInside": "The former basketball arena now contains an indoor football practice field and training facilities.",
+    "notableFeatures": [
+      "Large enclosed former arena converted to an indoor practice facility"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Basketball began in December 1955. The Facilities Report dates construction to 1956. Historical photos show the pre-conversion arena.",
+      "Height is the OSM height tag, whose measurement convention can differ from the kit eave height."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/23502754",
+        "title": "OpenStreetMap • Jones-Hill House (way 23502754)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "heightM"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt",
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-162",
+        "title": "UMD Building Inventory • 162 Cole Field House / Jones-Hill House",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://umterps.com/sports/2020/5/6/cole-field-house",
+        "title": "Maryland Athletics • Cole Field House",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "aliases"
+        ]
+      },
+      {
+        "url": "https://umterps.com/facilities/jones-hill-house/1072",
+        "title": "Maryland Athletics • Jones-Hill House",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/history",
+        "title": "UMD Traditions & History",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearsRenovated"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_INSIDE.jpg",
+        "title": "File:Cole Fieldhouse INSIDE.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_OUTSIDE.jpg",
+        "title": "File:Cole Fieldhouse OUTSIDE.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Cole Fieldhouse INSIDE.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_INSIDE.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/6/65/Cole_Fieldhouse_INSIDE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Greenstrat",
+        "license": {
+          "shortName": "Public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_INSIDE.jpg#Licensing"
+        },
+        "attributionRequired": false
+      },
+      {
+        "title": "File:Cole Fieldhouse OUTSIDE.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_OUTSIDE.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Cole_Fieldhouse_OUTSIDE.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Greenstrat",
+        "license": {
+          "shortName": "Public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Cole_Fieldhouse_OUTSIDE.jpg#Licensing"
+        },
+        "attributionRequired": false
+      }
+    ]
+  },
+  {
+    "id": "edward-st-john-learning-and-teaching-center",
+    "name": "Edward St. John Learning and Teaching Center",
+    "aliases": [
+      "ESJ",
+      "Edward St. John Center"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "226",
+    "approxLatLon": [
+      38.987071,
+      -76.941753
+    ],
+    "osmIds": [
+      "way/476961971"
+    ],
+    "yearBuilt": 2017,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": 3,
+    "heightM": null,
+    "whatsInside": "Active-learning classrooms, chemistry teaching labs and the Teaching and Learning Transformation Center.",
+    "notableFeatures": [
+      "Historic Holzapfel Hall entrance with columns",
+      "Atriums and double-height classrooms",
+      "Green roofs"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Three above-basement named levels. Entry grade changes across the sloping site.",
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/476961971",
+        "title": "OpenStreetMap • Edward St. John Learning and Teaching Center (way 476961971)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-226",
+        "title": "UMD Building Inventory • 226 Edward St. John Learning and Teaching Center",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://provost.umd.edu/resources/esjmaps",
+        "title": "UMD Provost • ESJ building maps",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "floors",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://provost.umd.edu/resources/esjphotos",
+        "title": "UMD Provost • ESJ photos and statistics",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://sustainability.umd.edu/news/built-be-green-edward-st-john-teaching-and-learning-center",
+        "title": "SustainableUMD • ESJ green roofs",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "thurgood-marshall-hall",
+    "name": "Thurgood Marshall Hall",
+    "aliases": [
+      "School of Public Policy",
+      "Thurgood Marshall Hall area"
+    ],
+    "kind": "building",
+    "umdBuildingNumber": "433",
+    "approxLatLon": [
+      38.9851896,
+      -76.9388226
+    ],
+    "osmIds": [
+      "way/958049551"
+    ],
+    "yearBuilt": 2022,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": 4,
+    "heightM": null,
+    "whatsInside": "School of Public Policy classrooms, gathering spaces and a deliberation chamber.",
+    "notableFeatures": [
+      "Deliberation chamber",
+      "Site next to Chapel Field and the Purple Line corridor"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "Floor count is from the OSM building:levels tag."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/958049551",
+        "title": "OpenStreetMap • Thurgood Marshall Hall (way 958049551)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds",
+          "floors"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/fm-staff-connect/tools-resources/business-apps-systems/facilities-report",
+        "title": "UMD Facilities Management Facilities Report",
+        "accessed": "2026-11-30",
+        "fields": [
+          "umdBuildingNumber",
+          "yearBuilt"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/info-resources/building-inventory/bldg-433",
+        "title": "UMD Building Inventory • 433 Thurgood Marshall Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "name",
+          "umdBuildingNumber",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://admin.umd.edu/current-projects/thurgood-marshall-hall",
+        "title": "UMD Division of Administration • Thurgood Marshall Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
+        "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg",
+        "title": "File:TMH West Entrance.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/be/Thurgood_Marshall_Hall%2C_University_of_Maryland_School_of_Public_Policy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "UMDCommsSpecialistSPP",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:TMH West Entrance.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2c/TMH_West_Entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "UMDCommsSpecialistSPP",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "chapel-field",
+    "name": "Chapel Field",
+    "aliases": [
+      "Chapel Fields",
+      "Chapel Lawn"
+    ],
+    "kind": "landscape",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9835001,
+      -76.9388541
+    ],
+    "osmIds": [
+      "way/26339235"
+    ],
+    "yearBuilt": null,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": "Open grassy area near Memorial Chapel and Thurgood Marshall Hall.",
+    "notableFeatures": [
+      "Lawn below Memorial Chapel"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "No clearly identified Commons photo with verified free-license metadata was retained."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/26339235",
+        "title": "OpenStreetMap • Chapel Field (way 26339235)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://facilities.umd.edu/sites/default/files/2025-05/Campus-Facilities-Plan-text_ACCESSIBLE.pdf",
+        "title": "UMD Campus Facilities Plan",
+        "accessed": "2026-11-30",
+        "fields": [
+          "aliases",
+          "whatsInside",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://admin.umd.edu/current-projects/thurgood-marshall-hall",
+        "title": "UMD Division of Administration • Thurgood Marshall Hall",
+        "accessed": "2026-11-30",
+        "fields": [
+          "whatsInside"
+        ]
+      }
+    ],
+    "referencePhotos": []
+  },
+  {
+    "id": "odk-fountain",
+    "name": "Omicron Delta Kappa Fountain",
+    "aliases": [
+      "McKeldin Mall Fountain",
+      "ODK Fountain"
+    ],
+    "kind": "fountain",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9859937,
+      -76.9418577
+    ],
+    "osmIds": [
+      "way/66574557"
+    ],
+    "yearBuilt": 1997,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": null,
+    "notableFeatures": [
+      "Long granite fountain with five tiers",
+      "Engraved names of Sigma Circle members"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [
+      "1997 is the documented dedication. The university also cites earlier Mall and fountain work."
+    ],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/way/66574557",
+        "title": "OpenStreetMap • McKeldin Mall fountain (way 66574557)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://odk.umd.edu/odk-fountain",
+        "title": "Omicron Delta Kappa • ODK Fountain",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://arboretum.umd.edu/omicron-delta-kappa-odk-fountain",
+        "title": "UMD Arboretum • ODK Fountain",
+        "accessed": "2026-11-30",
+        "fields": [
+          "yearBuilt",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+        "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Mckeldin_Fountain.JPG",
+        "title": "File:UMD Mckeldin Fountain.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Mckeldin_Mall.jpg",
+        "title": "File:Mckeldin Mall.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cf/UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "User:Tomf688",
+        "license": {
+          "shortName": "CC BY-SA 2.5",
+          "url": "https://creativecommons.org/licenses/by-sa/2.5"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:UMD Mckeldin Fountain.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Mckeldin_Fountain.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/UMD_Mckeldin_Fountain.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "CC BY-SA 3.0",
+          "url": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Mckeldin Mall.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Mckeldin_Mall.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Mckeldin_Mall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Radhika Kshirsagar",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
+  },
+  {
+    "id": "testudo-alumni-center",
+    "name": "Testudo at the Riggs Alumni Center",
+    "aliases": [
+      "Testudo (Alumni Center)"
+    ],
+    "kind": "sculpture",
+    "umdBuildingNumber": null,
+    "approxLatLon": [
+      38.9892097,
+      -76.9490517
+    ],
+    "osmIds": [
+      "node/259042570"
+    ],
+    "yearBuilt": null,
+    "yearsRenovated": [],
+    "architect": null,
+    "style": null,
+    "floors": null,
+    "heightM": null,
+    "whatsInside": null,
+    "notableFeatures": [
+      "Terrapin statue behind the Riggs Alumni Center"
+    ],
+    "facadeHints": null,
+    "confidence": null,
+    "notes": [],
+    "sources": [
+      {
+        "url": "https://www.openstreetmap.org/node/259042570",
+        "title": "OpenStreetMap • Testudo (Alumni Center) (node 259042570)",
+        "accessed": "2026-11-30",
+        "fields": [
+          "approxLatLon",
+          "osmIds"
+        ]
+      },
+      {
+        "url": "https://umd.edu/about/landmarks",
+        "title": "UMD Landmarks",
+        "accessed": "2026-11-30",
+        "fields": [
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG",
+        "title": "File:UMD Testudo Statue.JPG",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos",
+          "notableFeatures"
+        ]
+      }
+    ],
+    "referencePhotos": [
+      {
+        "title": "File:UMD Testudo Statue.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f8/UMD_Testudo_Statue.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Bgervais",
+        "license": {
+          "shortName": "Public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG#Licensing"
+        },
+        "attributionRequired": false
+      }
+    ]
+  }
+]
