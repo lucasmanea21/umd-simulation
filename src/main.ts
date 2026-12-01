@@ -70,7 +70,7 @@ async function main() {
   const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
   const msaa = context.getContextAttributes()?.antialias === true;
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
-  const fxaa = aa === 'off' ? undefined : createFxaa(renderer);
+  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa);
   resize(baseRatio);
   container.appendChild(renderer.domElement);
 
@@ -155,8 +155,8 @@ async function main() {
     bld.update(camera, quality.fog[1]);
     updateShadows?.(camera.position);
     renderer.info.reset();
-    renderer.render(scene, camera);
-    if (useFxaa()) fxaa?.();
+    if (useFxaa() && fxaa) fxaa(scene, camera);
+    else renderer.render(scene, camera);
   };
   let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();

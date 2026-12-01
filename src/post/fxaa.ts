@@ -1,11 +1,22 @@
 import * as THREE from 'three';
 
 /** Filter the resolved, display-space image so fog, MSAA and scene tone mapping keep their normal paths. */
-export function createFxaa(renderer: THREE.WebGLRenderer) {
-  let image: THREE.FramebufferTexture | undefined;
+export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean) {
+  const size = new THREE.Vector2();
+  const target = Object.assign(new THREE.WebGLRenderTarget(1, 1, {
+    samples: msaa ? Math.min(renderer.capabilities.maxSamples, 4) : 0,
+    colorSpace: THREE.SRGBColorSpace,
+    internalFormat: 'RGBA8',
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  }), {
+    // In r170 this is the renderer's display-target path. It applies the same
+    // output transform and output-space fog as a direct canvas render.
+    isXRRenderTarget: true,
+  });
   const material = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false,
-    uniforms: { image: { value: null }, texel: { value: new THREE.Vector2() } },
+    uniforms: { image: { value: target.texture }, texel: { value: new THREE.Vector2() } },
     vertexShader: `
       varying vec2 vUv;
       void main() {
@@ -42,21 +53,21 @@ export function createFxaa(renderer: THREE.WebGLRenderer) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const triangle = new THREE.Mesh(geometry, material);
   triangle.frustumCulled = false;
-  const scene = new THREE.Scene();
-  scene.add(triangle);
-  const camera = new THREE.Camera();
-  return () => {
-    const { width, height } = renderer.domElement;
-    if (!image || image.image.width !== width || image.image.height !== height) {
-      image?.dispose();
-      image = new THREE.FramebufferTexture(width, height);
-      material.uniforms.image.value = image;
-      material.uniforms.texel.value.set(1 / width, 1 / height);
+  const screen = new THREE.Scene();
+  screen.add(triangle);
+  const screenCamera = new THREE.Camera();
+  return (scene: THREE.Scene, camera: THREE.Camera) => {
+    renderer.getDrawingBufferSize(size);
+    if (target.width !== size.x || target.height !== size.y) {
+      target.setSize(size.x, size.y);
+      material.uniforms.texel.value.set(1 / size.x, 1 / size.y);
     }
-    renderer.copyFramebufferToTexture(image);
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
-    renderer.render(scene, camera);
+    renderer.render(screen, screenCamera);
     renderer.autoClear = autoClear;
   };
 }
