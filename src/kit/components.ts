@@ -103,8 +103,8 @@ export function fanlightDoor(width: number, height: number, m = kitMaterials()):
   const group = new Group();
   const radius = width / 2;
   const spring = height - radius;
-  box(group, m.trim, width + .22, spring + .12, .18, 0, spring / 2, .06);
-  box(group, m.wood, width, spring - .06, .08, 0, spring / 2, .17);
+  box(group, m.trim, width + .22, spring + .06, .18, 0, (spring + .06) / 2, .06);
+  box(group, m.wood, width, spring * .94, .08, 0, spring / 2, .17);
   for (const x of [-width * .25, width * .25]) {
     for (const y of [spring * .25, spring * .70]) {
       box(group, m.trim, width * .34, spring * .33, .035, x, y, .22);
@@ -182,7 +182,7 @@ export function columnedFront(o: PorticoOptions, m = kitMaterials()): Group {
       box(group, m.stone, o.width + .6, rise / steps, depth, 0, rise / steps * (i - .5), depth / 2);
     }
   }
-  const door = fanlightDoor(Math.min(2.1, o.width * .29), Math.min(3.25, o.height * .82), m);
+  const door = fanlightDoor(Math.min(2.1, o.width * .29, o.height * .82), Math.min(3.25, o.height * .82), m);
   door.position.y = rise;
   group.add(door);
   return group;

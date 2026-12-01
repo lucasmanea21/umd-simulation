@@ -51,8 +51,12 @@ function ringFor(footprint: Footprint) {
     const d = positive(footprint.depth, 1) / 2;
     return [new Vector2(-w, d), new Vector2(w, d), new Vector2(w, -d), new Vector2(-w, -d)];
   }
-  const ring = footprint.filter((p, i) => Number.isFinite(p.x) && Number.isFinite(p.y) &&
-    (i === 0 || p.distanceToSquared(footprint[i - 1]) > 1e-10));
+  const ring: Vector2[] = [];
+  for (const point of footprint) {
+    const previous = ring.at(-1);
+    if (Number.isFinite(point.x) && Number.isFinite(point.y) &&
+        (!previous || point.distanceToSquared(previous) > 1e-10)) ring.push(point);
+  }
   if (ring.length > 1 && ring[0].distanceToSquared(ring.at(-1)!) < 1e-10) ring.pop();
   return ring;
 }
@@ -113,7 +117,7 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
     return group;
   }
   const m = kitMaterials(p);
-  const floors = Math.max(1, Math.round(positive(p.floors, (p.height ?? 10.8) / 3.6)));
+  const floors = Math.max(1, Math.round(positive(p.floors, positive(p.height, 10.8) / positive(p.floorHeight, 3.6))));
   const height = positive(p.height, floors * positive(p.floorHeight, 3.6));
   const winding = ShapeUtils.isClockWise(ring) ? -1 : 1;
   const edges = ring.map((a, i) => {
@@ -159,7 +163,8 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
             depth: portico.depth ?? Math.max(1.8, width * .25),
           }, m));
         } else {
-          wall.add(fanlightDoor(Math.min(1.6, edge.length * .57), Math.min(2.9, height * .9), m));
+          const doorHeight = Math.min(2.9, height * .9);
+          wall.add(fanlightDoor(Math.min(1.6, edge.length * .57, doorHeight), doorHeight, m));
         }
       }
       if (p.quoins && edge.length > 2) {
