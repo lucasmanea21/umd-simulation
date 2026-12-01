@@ -1,0 +1,29 @@
+.mp-hud {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 20px;
+  background: #141d29e6;
+  color: #eef4fa;
+  font: 12px system-ui, sans-serif;
+  white-space: nowrap;
+}
+.mp-hud button, .mp-hud input {
+  font: inherit;
+  color: inherit;
+  background: #303e50;
+  border: 0;
+  border-radius: 15px;
+  padding: 5px 8px;
+}
+.mp-hud button { cursor: pointer; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; }
+.mp-hud input { font-size: 16px; width: min(120px, 30vw); }
+@media (pointer: coarse), (max-width: 600px) {
+  .mp-hud button { min-height: 34px; }
+}
