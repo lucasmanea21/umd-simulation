@@ -14,11 +14,21 @@ export interface Building {
   heightBeforeLandmark?: { height: number; source: string };
 }
 export interface Road { id: number; hw: string; name?: string; w: number; ws: string; lanes?: number; surface?: string; bridge?: boolean; pts: Ring }
-export interface AreaFeat { id: number; kind: string; name?: string; poly: Poly }
+export interface AreaFeat { id: number; kind: string; name?: string; o?: 'r'; lei?: string; sport?: string; surface?: string; parking?: string; cap?: number; access?: string; poly: Poly }
+/** Slice 6 detail. Points: id, local metres, way = OSM way/relation centroid (else node), selected OSM tags. */
+export interface DPoint { id: number; x: number; z: number; way: boolean; tags?: Record<string, string> }
+export interface DEntrance { id: number; x: number; z: number; angle: number; kind: number; building: number }
+export interface DCrossing { id: number; c?: string; mk?: string; pts: Ring }
+export interface DLine { id: number; k: string; h?: number; m?: string; pts: Ring }
+export interface Detail {
+  lamps: DPoint[]; benches: DPoint[]; bins: DPoint[]; bikeRacks: DPoint[]; fountains: DPoint[]; artworks: DPoint[]; flagpoles: DPoint[]; picnic: DPoint[]; bollards: DPoint[];
+  entrances: DEntrance[]; crossings: DCrossing[]; lines: DLine[];
+}
 export interface Waterway { id: number; type: string; name?: string; w: number; pts: Ring }
 export interface World {
   origin: { lat: number; lon: number }; bbox: { south: number; west: number; north: number; east: number }; rect: [number, number, number, number];
   terrain: { res: number; nx: number; nz: number; x0: number; z0: number; originElev: number; h: Float32Array };
+  detail: Detail;
   buildings: Building[]; roads: Road[]; areas: AreaFeat[]; waterways: Waterway[]; rails: { pts: Ring }[]; treeRows: Ring[];
   trees: { x: number; z: number; conifer: boolean; h: number }[];
   bytes: number; bytesUncompressed: number;
@@ -40,6 +50,18 @@ async function gunzip(buf: ArrayBuffer): Promise<string> {
   return new TextDecoder().decode(b); // server already decompressed
 }
 
+const dpts = (a: any[] | undefined): DPoint[] => (a ?? []).map((r) => ({ id: r[0], x: r[1] / 10, z: r[2] / 10, way: r[3] === 1, tags: r[4] }));
+function decodeDetail(d: any): Detail {
+  d ??= {};
+  return {
+    lamps: dpts(d.lamps), benches: dpts(d.benches), bins: dpts(d.bins), bikeRacks: dpts(d.bikeRacks), fountains: dpts(d.fountains), artworks: dpts(d.artworks),
+    flagpoles: dpts(d.flagpoles), picnic: dpts(d.picnic), bollards: dpts(d.bollards),
+    entrances: (d.entrances ?? []).map((r: number[]): DEntrance => ({ id: r[0], x: r[1] / 10, z: r[2] / 10, angle: r[3], kind: r[4], building: r[5] })),
+    crossings: (d.crossings ?? []).map((c: any): DCrossing => ({ id: c.id, c: c.c, mk: c.mk, pts: ring(c.pts) })),
+    lines: (d.lines ?? []).map((l: any): DLine => ({ id: l.id, k: l.k, h: l.h, m: l.m, pts: ring(l.pts) })),
+  };
+}
+
 export async function loadWorld(): Promise<World> {
   const res = await fetch(worldUrl);
   if (!res.ok) throw new Error(`world fetch failed: ${res.status}`);
@@ -58,7 +80,8 @@ export async function loadWorld(): Promise<World> {
     terrain: { res: T.res, nx: T.nx, nz: T.nz, x0: T.x0, z0: T.z0, originElev: T.originElev, h },
     buildings: j.buildings.map((b: any, idx: number): Building => ({ ...b, idx, polys: b.fp.map(poly) })),
     roads: j.roads.map((r: any): Road => ({ ...r, bridge: !!r.bridge, pts: ring(r.pts) })),
-    areas: j.areas.map((a: any): AreaFeat => ({ id: a.id, kind: a.kind, name: a.name, poly: poly(a.poly) })),
+    areas: j.areas.map((a: any): AreaFeat => ({ id: a.id, kind: a.kind, name: a.name, o: a.o, lei: a.lei, sport: a.sport, surface: a.surface, parking: a.parking, cap: a.cap, access: a.access, poly: poly(a.poly) })),
+    detail: decodeDetail(j.detail),
     waterways: j.waterways.map((w: any): Waterway => ({ ...w, pts: ring(w.pts) })),
     rails: j.rails.map((r: any) => ({ pts: ring(r.pts) })),
     treeRows: j.treeRows.map((r: any) => ring(r.pts)),

@@ -196,7 +196,7 @@ function buildAreas(...sets) {
       const c = clipPoly(normalise(p)); if (!c) continue;
       const ex = {};
       if (el.type === 'relation') ex.o = 'r';
-      if (kind === 'pitch' || kind === 'court' || kind === 'track') { if (t.sport) ex.sport = t.sport; if (t.surface) ex.surface = t.surface; }
+      if (kind === 'pitch' || kind === 'court' || kind === 'track') { ex.lei = t.leisure; if (t.sport) ex.sport = t.sport; if (t.surface) ex.surface = t.surface; }
       if (kind === 'parking') { if (t.parking) ex.parking = t.parking; if (t.surface) ex.surface = t.surface; if (t.capacity) ex.cap = num(t.capacity) ?? undefined; if (t.access) ex.access = t.access; }
       out.push({ id: el.id, kind, name: t.name, ...ex, poly: encPoly(c), _a: area(c.outer) });
     }
@@ -296,7 +296,7 @@ function buildDetail(nodes, ways, bld) {
     else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodes++;
     else if (el.type === 'way' && (t.footway === 'crossing' || t.highway === 'crossing')) {
       const pts = lineOf(el); if (pts.length < 2) continue;
-      for (const seg of clipLine(pts, RECT)) out.crossings.push({ id: el.id, mk: t['crossing:markings'] ?? t.crossing_ref ?? undefined, pts: encLine(seg) });
+      for (const seg of clipLine(pts, RECT)) out.crossings.push({ id: el.id, c: t.crossing ?? undefined, mk: t['crossing:markings'] ?? undefined, pts: encLine(seg) });
     }
     else if (el.type === 'way' && t.barrier && ['fence', 'wall', 'hedge', 'retaining_wall'].includes(t.barrier)) {
       const pts = lineOf(el); const hh = num(t.height);
