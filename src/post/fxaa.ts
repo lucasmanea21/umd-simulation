@@ -1,0 +1,62 @@
+import * as THREE from 'three';
+
+/** Filter the resolved, display-space image so fog, MSAA and scene tone mapping keep their normal paths. */
+export function createFxaa(renderer: THREE.WebGLRenderer) {
+  let image: THREE.FramebufferTexture | undefined;
+  const material = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, toneMapped: false,
+    uniforms: { image: { value: null }, texel: { value: new THREE.Vector2() } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = position.xy * 0.5 + 0.5;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D image;
+      uniform vec2 texel;
+      varying vec2 vUv;
+      float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+      void main() {
+        vec3 center = texture2D(image, vUv).rgb;
+        float nw = luma(texture2D(image, vUv - texel).rgb);
+        float ne = luma(texture2D(image, vUv + texel * vec2(1.0, -1.0)).rgb);
+        float sw = luma(texture2D(image, vUv + texel * vec2(-1.0, 1.0)).rgb);
+        float se = luma(texture2D(image, vUv + texel).rgb);
+        float lo = min(luma(center), min(min(nw, ne), min(sw, se)));
+        float hi = max(luma(center), max(max(nw, ne), max(sw, se)));
+        if (hi - lo < max(0.035, hi * 0.14)) {
+          gl_FragColor = vec4(center, 1.0);
+          return;
+        }
+        vec2 dir = vec2(sw + se - nw - ne, nw + sw - ne - se);
+        float reduction = max((nw + ne + sw + se) * 0.03125, 0.0078125);
+        dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + reduction), -6.0, 6.0) * texel;
+        vec3 inner = 0.5 * (texture2D(image, vUv - dir / 6.0).rgb + texture2D(image, vUv + dir / 6.0).rgb);
+        vec3 outer = 0.5 * inner + 0.25 * (texture2D(image, vUv - dir * 0.5).rgb + texture2D(image, vUv + dir * 0.5).rgb);
+        float mid = luma(outer);
+        gl_FragColor = vec4(mid < lo || mid > hi ? inner : outer, 1.0);
+      }`,
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const triangle = new THREE.Mesh(geometry, material);
+  triangle.frustumCulled = false;
+  const scene = new THREE.Scene();
+  scene.add(triangle);
+  const camera = new THREE.Camera();
+  return () => {
+    const { width, height } = renderer.domElement;
+    if (!image || image.image.width !== width || image.image.height !== height) {
+      image?.dispose();
+      image = new THREE.FramebufferTexture(width, height);
+      material.uniforms.image.value = image;
+      material.uniforms.texel.value.set(1 / width, 1 / height);
+    }
+    renderer.copyFramebufferToTexture(image);
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.render(scene, camera);
+    renderer.autoClear = autoClear;
+  };
+}

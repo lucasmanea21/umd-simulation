@@ -12,6 +12,7 @@ import { makeDaylight, SKY_COLORS } from './sky';
 import { createFacadeMaterial } from './materials/facade';
 import { setSurfaceLite } from './materials/lite';
 import { createAdaptiveScale } from './perf/adaptive';
+import { createFxaa } from './post/fxaa';
 import { createGroundMaterials } from './materials/ground';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
@@ -52,17 +53,24 @@ window.__umd = {
 
 async function main() {
   const container = document.getElementById('app')!;
-  const probe = document.createElement('canvas');
-  const hasGl = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
-  try { if (!hasGl) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ antialias: quality.antialias }); } catch (e) { // no WebGL: say so clearly instead of a blank page
+  const aa = params.get('aa');
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', { alpha: false, antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' });
+  try { if (!context) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ canvas, context }); } catch (e) { // no WebGL: say so clearly instead of a blank page
     ui.noWebGL(); window.__umd!.error = 'WebGL is not available'; (window.__umd as any).webgl = false; console.warn('WebGL unavailable:', e); return;
   }
   (window.__umd as any).webgl = true;
   renderer.info.autoReset = false; // Include shadow-pass submissions in the frame counters.
-  const baseRatio = Math.min(window.devicePixelRatio, quality.pixelRatio);
-  renderer.setPixelRatio(baseRatio);
-  const adapt = createAdaptiveScale(renderer, baseRatio, Math.min(baseRatio, quality.name === 'low' ? 0.5 : quality.name === 'med' ? 0.7 : 0.8), params.get('drs') !== '0');
-  renderer.setSize(innerWidth, innerHeight);
+  const baseRatio = Math.min(window.devicePixelRatio || 1, quality.pixelRatio);
+  const resize = (ratio: number) => {
+    renderer.setDrawingBufferSize(innerWidth, innerHeight, ratio);
+    Object.assign(renderer.domElement.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
+  };
+  const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
+  const msaa = context.getContextAttributes()?.antialias === true;
+  const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
+  const fxaa = aa === 'off' ? undefined : createFxaa(renderer);
+  resize(baseRatio);
   container.appendChild(renderer.domElement);
 
   const world = await loadWorld();
@@ -75,8 +83,8 @@ async function main() {
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'low' ? [12, 30] : quality.name === 'med' ? [18, 45] : [40, 100]);
-  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'low' ? 45 : quality.name === 'med' ? 70 : 140, quality.name !== 'high');
+  const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30]);
+  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'high' ? 140 : quality.name === 'med' ? 70 : 45, quality.name !== 'high');
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);
@@ -132,7 +140,7 @@ async function main() {
     return idx;
   }
 
-  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); resize(adapt.ratio); });
 
   const renderFrame = () => {
     camera.updateMatrixWorld();
@@ -145,6 +153,7 @@ async function main() {
     updateShadows?.(camera.position);
     renderer.info.reset();
     renderer.render(scene, camera);
+    if (useFxaa()) fxaa?.();
   };
   let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();
@@ -157,7 +166,7 @@ async function main() {
   const lenKm = (pts: number[]) => { let l = 0; for (let i = 2; i < pts.length; i += 2) l += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); return l / 1000; };
   void lenKm;
   extra = {
-    quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
+    quality: quality.name, msaa, aaMode: aa ?? 'auto', buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
     campusStyles: lm.styles.summary, species: trees.species, photoMatched: { buildings: lm.photo.byBuilding.size, photos: new Set([...lm.photo.byBuilding.values()].flatMap((e) => e.photos.map((p) => p.title))).size, entries: new Set([...lm.photo.byBuilding.values()]).size }, facadeStats: bld.stats, textures: ['brick', 'stone', 'shingle', 'flat roof', 'grass', 'paver', 'concrete', 'asphalt'],
@@ -183,7 +192,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });
