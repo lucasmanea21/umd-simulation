@@ -50,7 +50,7 @@ function noise(x: number, z: number) {
     THREE.MathUtils.lerp(hash(xi, zi + 1), hash(xi + 1, zi + 1), sx), sz);
 }
 
-const grass = new THREE.Color(0x7aa456), dry = new THREE.Color(0x9ab063);
+const grass = new THREE.Color(0x688d4e), dry = new THREE.Color(0x80995b);
 
 export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material) {
   const i1 = Math.min(hf.nx - 1, i0 + cells), j1 = Math.min(hf.nz - 1, j0 + cells);

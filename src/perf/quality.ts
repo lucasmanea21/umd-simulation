@@ -3,8 +3,8 @@ import { coarsePointer } from '../input/touch-device';
 
 const tiers = {
   low:  { pixelRatio: 0.8, scales: [0.65, 0.5], antialias: false, far: 520, fog: [95, 350], terrain: 550, fine: 125, overlays: 145, trees: 230, nearTrees: 65, facadeDetail: 32, props: 95, shadows: false },
-  med:  { pixelRatio: 1.5, scales: [1.25, 1, 0.85], antialias: true, far: 850, fog: [140, 630], terrain: 950, fine: 220, overlays: 225, trees: 465, nearTrees: 130, facadeDetail: 65, props: 145, shadows: false },
-  high: { pixelRatio: 2, scales: [1.5, 1.25, 1, 0.8], antialias: true, far: 1300, fog: [170, 960], terrain: 1500, fine: 360, overlays: 370, trees: 745, nearTrees: 215, facadeDetail: 90, props: 215, shadows: true },
+  med:  { pixelRatio: 1.5, scales: [1.25, 1, 0.85], antialias: true, far: 850, fog: [250, 800], terrain: 950, fine: 220, overlays: 225, trees: 465, nearTrees: 130, facadeDetail: 65, props: 145, shadows: false },
+  high: { pixelRatio: 2, scales: [1.5, 1.25, 1, 0.8], antialias: true, far: 1300, fog: [300, 1030], terrain: 1500, fine: 360, overlays: 370, trees: 745, nearTrees: 215, facadeDetail: 90, props: 215, shadows: true },
   mobile: { pixelRatio: 2, scales: [1.5, 1.25, 1], antialias: true, far: 580, fog: [160, 520], terrain: 600, fine: 105, overlays: 155, trees: 260, nearTrees: 55, facadeDetail: 32, props: 95, shadows: false },
 } as const;
 

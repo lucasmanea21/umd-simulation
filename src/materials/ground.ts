@@ -19,7 +19,7 @@ export const isRibbonKind = (k: number) => k === GROUND_KIND.paver || k === GROU
 const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;\n`;
 const VERT_NEAR = `#include <project_vertex>
  { vec2 q = vWP.xz; float big = 0.5 + 0.3 * sin(q.x * 0.037 + 1.7 * sin(q.y * 0.021)) + 0.2 * sin(q.y * 0.049 + q.x * 0.013);
-   vTint = mix(vec3(0.86, 1.04, 0.88), vec3(1.16, 1.03, 0.72), smoothstep(0.3, 0.7, big)); }`;
+   vTint = mix(vec3(0.83, 0.91, 0.95), vec3(1.08, 1.02, 0.91), smoothstep(0.3, 0.7, big)); }`;
 const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;
 uniform sampler2D tGrass, tPaver, tConc, tAsph, tShadow; uniform vec4 uShadowRect; uniform vec3 uSkyH, uSkyZ, uGround;
 ${COMMON_GLSL}
@@ -42,6 +42,10 @@ const FRAG_AREA = `
       vec3 N0 = normalize(vNormal), Vv = normalize(vViewPosition);
       float fres = 0.1 + 0.75 * pow(1.0 - clamp(dot(N0, Vv), 0., 1.), 4.0);
       col = mix(base * (0.85 + 0.3 * sin(vWP.x * 1.7 + sin(vWP.z * 1.3) * 2.0)), fSky(inverseTransformDirection(reflect(-Vv, N0), viewMatrix)), fres);
+    } else if (kind > 0.5 && kind < 1.5) {
+      // Alternating mower passes, muted in the distance and broken by the broad terrain tint.
+      float stripe = smoothstep(-0.25, 0.25, sin((vWP.z + 0.035 * vWP.x) * 0.71));
+      col *= mix(0.96, 1.045, stripe);
     } else if (kind > 7.5 && kind < 8.5) {                      // pitch: mowing stripes
       col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.16 * (0.4 + 0.6 * vNear);
     }
