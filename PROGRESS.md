@@ -253,3 +253,5 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
     rendered footprint mass for McKeldin, Administration and Memorial Chapel, retain the feature ID and grade
     for inspection and collisions, and split complex rings into convex wings as needed. Apply low LOD with distance.
     Use the per-field citations and confidence notes in the inspect panel.
+
+- 2026-12-01 10:13 ET (Codex, `codex/movement-speed`). Walk/run increased from 1.4/4.0 to 5.5/14 m/s, and fly/fast fly from 25/80 to 30/90 m/s. Movement uses up to 250 ms of elapsed time per frame in steps of at most 1/60 s, with exponential terrain following. At 5 and 60 fps, keyboard and full joystick deflection covered 11 m walking and 28 m running in 2 s. The low-FPS run stopped outside McKeldin Library. `npm run build`, `npm run eval` (PASS), `npm run smoke`, `npm run mp:test` (9/9), and `npm run mobile:test` (20/20) passed.

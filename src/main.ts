@@ -148,7 +148,7 @@ async function main() {
   let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();
   renderer.setAnimationLoop(() => {
-    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
     frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
     renderFrame();
   });

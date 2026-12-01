@@ -33,6 +33,20 @@ await testApp(async ({ newClient, load, check }) => {
   check('Run is visible and toggles', await run.isVisible());
   await tapControl(run);
 
+  async function checkJoystickSpeed(label, speed) {
+    for (const fps of [5, 60]) {
+      const distance = await page.evaluate(fps => {
+        const { player } = window.__umdDebug;
+        player.spawn(0, 0, Math.PI / 2);
+        const start = player.pos.clone();
+        for (let frame = 0; frame < 2 * fps; frame++) player.update(1 / fps);
+        return Math.hypot(player.pos.x - start.x, player.pos.z - start.z);
+      }, fps);
+      check(`${label} at ${fps} fps covers ${distance.toFixed(2)} m in 2 s`,
+        Math.abs(distance / (speed * 2) - 1) <= 0.15);
+    }
+  }
+
   const initialX = await page.evaluate(() => window.__umdDebug.player.pos.x);
   await finger('touchStart', 90, 610);
   check('the joystick appears under the left thumb', await page.locator('.touch-stick[data-active]').isVisible() &&
@@ -40,18 +54,34 @@ await testApp(async ({ newClient, load, check }) => {
       const bounds = el.getBoundingClientRect();
       return Math.abs(bounds.x + bounds.width / 2 - 90) < 1 && Math.abs(bounds.y + bounds.height / 2 - 610) < 1;
     }));
+  await finger('touchMove', 90, 584); // midpoint between the 8 px dead zone and 44 px rim
+  await checkJoystickSpeed('half-deflected joystick walking', 5.5 / 2);
   await finger('touchMove', 90, 550);
+  await checkJoystickSpeed('fully deflected joystick walking', 5.5);
   await waitFor(page, x => window.__umdDebug.player.pos.x < x - 0.35, initialX);
   await finger('touchEnd');
   check('a left drag moves the player and release resets the joystick', await page.evaluate(() =>
     window.__umdDebug.player.touchFwd === 0 && !document.querySelector('.touch-stick').hasAttribute('data-active')));
 
-  const yaw = await page.evaluate(() => window.__umdDebug.player.yaw);
+  await tapControl(run);
+  await finger('touchStart', 90, 610);
+  await finger('touchMove', 90, 550);
+  await checkJoystickSpeed('fully deflected joystick with Run on', 14);
+  await finger('touchEnd');
+  await tapControl(run);
+
+  const look = await page.evaluate(() => {
+    const { yaw, pitch } = window.__umdDebug.player;
+    return { yaw, pitch };
+  });
   await finger('touchStart', 285, 515);
   await finger('touchMove', 345, 525);
   await finger('touchEnd');
-  check('a right drag turns the player without opening inspection', await page.evaluate(yaw =>
-    Math.abs(window.__umdDebug.player.yaw - yaw) > 0.2 && !document.querySelector('[data-inspect-panel]').checkVisibility(), yaw));
+  check('a 60 px right drag turns about 15 degrees without opening inspection', await page.evaluate(before => {
+    const { yaw, pitch } = window.__umdDebug.player;
+    return Math.abs(yaw - before.yaw + 0.27) < 0.02 && Math.abs(pitch - before.pitch + 0.045) < 0.01 &&
+      !document.querySelector('[data-inspect-panel]').checkVisibility();
+  }, look));
 
   await tapControl(page.locator('.touch-map'));
   const minimap = page.locator('canvas[aria-label=minimap]');

@@ -24,14 +24,14 @@ The browser tests need system Chrome or Chromium (`CHROME=/path/to/chrome` to ov
 | Key / input | Action |
 |---|---|
 | Click the view | capture the mouse (Esc releases); mouse looks |
-| W A S D / arrows | walk (1.4 m/s); **Shift** runs (4 m/s) |
+| W A S D / arrows | Walk at 5.5 m/s or hold **Shift** to run at 14 m/s |
 | E, or click while standing still | inspect the building / street object under the crosshair (name, height and where it came from, OSM link, landmark sources) |
 | **T** | landmark list: type to filter, ↑↓ + Enter or click to teleport to a standing point outside it, facing it. Esc closes |
 | **M** | minimap on/off (off by default): north-up footprints, roads, paths, streams, landmark buildings in gold, red heading arrow |
-| **F** | fly / noclip on/off: no collisions, pitch-directed forward, Space up, C down, Shift = fast |
+| **F** | Toggle fly / noclip at 30 m/s or hold **Shift** for 90 m/s. Forward follows your view. Use **Space** to rise and **C** to descend. |
 | **H** | help overlay |
 
-On a phone, drag from anywhere on the left half of the view to walk. The joystick appears under your thumb. Drag on the right to look, or tap a building to inspect it. Tap **Run** to toggle running, **Places** to teleport, and **Map** to toggle the minimap.
+On a phone, drag from anywhere on the left half of the view to walk. The joystick appears under your thumb. Partial deflection scales your speed, and full deflection reaches 5.5 m/s walking or 14 m/s with **Run** on. Drag on the right to look, or tap a building to inspect it. Tap **Run** to toggle running, **Places** to teleport, and **Map** to toggle the minimap.
 If WebGL is unavailable the page says so in plain text instead of showing a blank screen.
 
 ## Multiplayer

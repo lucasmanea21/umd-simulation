@@ -60,13 +60,43 @@ try {
   check('terrain, overlay and tree chunks are culled', perf.culls);
   const pick = await page.evaluate(() => { const d = window.__umdDebug; const i = d.inspect(); return i == null ? null : d.world.buildings[i].name ?? '(unnamed)'; });
   console.log('  pick at spawn ->', pick);
-  // deterministic walk: hold W + Shift and step the player 0.05 s at a time (independent of render fps)
+  // Inject frame deltas while the normal keyboard handlers hold the movement keys.
+  const distances = await page.evaluate(() => {
+    const { player } = window.__umdDebug;
+    const cases = [];
+    for (const fps of [5, 60]) {
+      for (const [mode, fly, run, speed] of [
+        ['walk', false, false, 5.5],
+        ['run', false, true, 14],
+        ['fly', true, false, 30],
+        ['fast fly', true, true, 90],
+      ]) {
+        player.spawn(0, 0, Math.PI / 2);
+        player.fly = fly;
+        const start = player.pos.clone();
+        const keys = run ? ['KeyW', 'ShiftLeft'] : ['KeyW'];
+        for (const code of keys) window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+        for (let frame = 0; frame < 2 * fps; frame++) player.update(1 / fps);
+        for (const code of keys) window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+        const distance = Math.hypot(player.pos.x - start.x, player.pos.z - start.z);
+        cases.push({ mode, fps, speed, distance });
+      }
+    }
+    player.fly = false;
+    return cases;
+  });
+  for (const { mode, fps, speed, distance } of distances) {
+    check(`keyboard ${mode} speed at ${fps} fps`, Math.abs(distance / (speed * 2) - 1) <= 0.15,
+      `${distance.toFixed(2)} m in 2 s`);
+  }
+
+  // Run into McKeldin Library using 5 fps frame deltas.
   const p2 = await page.evaluate(() => {
     const d = window.__umdDebug; const P = d.player;
     P.pos.set(-100, 40, -7); P.yaw = Math.PI / 2;
     addEventListener('keydown', () => {}); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
-    let t = 0; const xs = [];
-    for (let i = 0; i < 1600; i++) { P.update(0.05); t += 0.05; if (i % 400 === 0) xs.push(+P.pos.x.toFixed(1)); }
+    const xs = [];
+    for (let i = 0; i < 400; i++) { P.update(0.2); if (i % 100 === 0) xs.push(+P.pos.x.toFixed(1)); }
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
     const i = d.inspect();
     return { x: P.pos.x, y: P.pos.y, z: P.pos.z, xs, picked: i == null ? null : d.world.buildings[i].name, inside: !!d.grid.hit(P.pos.x, P.pos.z, 0) };
