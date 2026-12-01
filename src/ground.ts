@@ -73,7 +73,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const [r, g, b] = C(st.col);
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
-      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], quality.name === "low" ? 12 : 6, (p, q, s) => {
+      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 12, (p, q, s) => {
         const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1], u[0], u[1], 0, st.lift];
         emit(v(p), v(q), v(s), r, g, b, AREA_KIND[a.kind] ?? 0);
       });

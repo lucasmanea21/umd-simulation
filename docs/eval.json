@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T12:07:51.185Z",
+  "date": "2026-12-01T15:43:54.773Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -525,23 +525,23 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 2266,
+      "loadMs": 3817,
       "extra": {
         "quality": "low",
-        "buildings": 2054,
+        "buildings": 2049,
         "inferredHeights": 196,
         "roadsKm": 99.5,
         "pathsKm": 139.15,
-        "trees": 9293,
+        "trees": 17689,
         "osmTrees": 23,
-        "scatteredTrees": 9270,
+        "scatteredTrees": 17666,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 412532,
-        "worldBytesUncompressed": 1934953,
+        "worldBytes": 412554,
+        "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
-        "overlayTris": 292241,
-        "buildingTris": 110949,
+        "overlayTris": 399587,
+        "buildingTris": 122055,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -552,27 +552,27 @@
           },
           "skipped": {
             "landmark treatment": 41,
-            "outside core": 1441,
+            "outside core": 1438,
             "parking": 17,
-            "hidden outline": 7,
+            "hidden outline": 12,
             "footprint or height": 44,
             "special-use building": 12,
             "service or outbuilding": 75,
-            "insufficient campus signals": 9,
+            "insufficient campus signals": 7,
             "modern signal": 11,
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36523,
+          "shellTriangles": 36651,
           "detailTriangles": 0
         },
         "species": {
-          "white oak": 2721,
-          "red maple": 2240,
-          "willow oak": 1322,
-          "southern magnolia": 680,
-          "loblolly pine": 1452,
-          "weeping willow": 878
+          "white oak": 5980,
+          "red maple": 5095,
+          "willow oak": 564,
+          "southern magnolia": 129,
+          "loblolly pine": 4868,
+          "weeping willow": 1053
         },
         "photoMatched": {
           "buildings": 33,
@@ -581,10 +581,10 @@
         },
         "facadeStats": {
           "styles": [
-            734,
-            344,
-            227,
-            17,
+            739,
+            335,
+            240,
+            3,
             7,
             0,
             0,
@@ -595,12 +595,27 @@
             5,
             1
           ],
-          "hedges": 1965,
-          "parapets": 414,
-          "rooftopUnits": 331,
-          "chimneys": 401,
-          "doors": 1032,
-          "pitchedInferred": 32
+          "hedges": 1743,
+          "parapets": 410,
+          "rooftopUnits": 330,
+          "chimneys": 399,
+          "doors": 523,
+          "doorsOsm": 199,
+          "doorsInferred": 324,
+          "doorsRejected": 279,
+          "doorsRejectedSameWall": 1,
+          "doorsRejectedFit": 197,
+          "pitchedInferred": 32,
+          "rej": {
+            "sameWall": 1,
+            "fit": 197,
+            "short": 87,
+            "narrow": 0,
+            "corner": 10,
+            "lowFloor": 93,
+            "ground": 215,
+            "top": 76
+          }
         },
         "textures": [
           "brick",
@@ -627,7 +642,7 @@
             "wall": 179,
             "hedge": 11,
             "fenceMetres": 18364,
-            "entrance": 798,
+            "entrance": 2,
             "crossing": 393,
             "crossingNode": 110,
             "crossingNodeCovered": 342,
@@ -639,10 +654,10 @@
             "scatterLamps": 57,
             "instances": 936
           },
-          "meshes": 158,
+          "meshes": 156,
           "visibleMeshes": 0,
           "chunks": 90,
-          "mergedTris": 152478,
+          "mergedTris": 150894,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -678,76 +693,76 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 36.7,
-          "renderScale": 0.7,
-          "drawCalls": 53,
-          "triangles": 86298,
-          "geometries": 51,
+          "fps": 37.3,
+          "renderScale": 0.58,
+          "drawCalls": 54,
+          "triangles": 99029,
+          "geometries": 54,
           "textures": 8
         },
         "stamp": {
           "position": {
             "x": -158.05770669481882,
-            "y": 8.418207520713503,
+            "y": 14.251282738365727,
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 39.3,
-          "renderScale": 0.55,
-          "drawCalls": 49,
-          "triangles": 64922,
-          "geometries": 80,
+          "fps": 35,
+          "renderScale": 0.51,
+          "drawCalls": 50,
+          "triangles": 68605,
+          "geometries": 82,
           "textures": 11
         },
         "stadium": {
           "position": {
             "x": -362.802886789384,
-            "y": -1.107301827291152,
+            "y": -1.414603637173302,
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 41.3,
-          "renderScale": 0.73,
-          "drawCalls": 34,
-          "triangles": 52399,
-          "geometries": 108,
+          "fps": 42.7,
+          "renderScale": 0.68,
+          "drawCalls": 38,
+          "triangles": 55887,
+          "geometries": 110,
           "textures": 11
         },
         "iribe": {
           "position": {
             "x": 575,
-            "y": -13.53999996185303,
+            "y": -13.460000038146973,
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 34.7,
-          "renderScale": 0.64,
-          "drawCalls": 44,
-          "triangles": 69744,
-          "geometries": 143,
+          "fps": 36,
+          "renderScale": 0.53,
+          "drawCalls": 45,
+          "triangles": 73416,
+          "geometries": 144,
           "textures": 11
         }
       },
       "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 2468,
+      "loadMs": 3707,
       "extra": {
         "quality": "med",
-        "buildings": 2054,
+        "buildings": 2049,
         "inferredHeights": 196,
         "roadsKm": 99.5,
         "pathsKm": 139.15,
-        "trees": 9293,
+        "trees": 17689,
         "osmTrees": 23,
-        "scatteredTrees": 9270,
+        "scatteredTrees": 17666,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 412532,
-        "worldBytesUncompressed": 1934953,
+        "worldBytes": 412554,
+        "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
-        "overlayTris": 292241,
-        "buildingTris": 110949,
+        "overlayTris": 399587,
+        "buildingTris": 122055,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -758,27 +773,27 @@
           },
           "skipped": {
             "landmark treatment": 41,
-            "outside core": 1441,
+            "outside core": 1438,
             "parking": 17,
-            "hidden outline": 7,
+            "hidden outline": 12,
             "footprint or height": 44,
             "special-use building": 12,
             "service or outbuilding": 75,
-            "insufficient campus signals": 9,
+            "insufficient campus signals": 7,
             "modern signal": 11,
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36523,
-          "detailTriangles": 87122
+          "shellTriangles": 36651,
+          "detailTriangles": 87506
         },
         "species": {
-          "white oak": 2721,
-          "red maple": 2240,
-          "willow oak": 1322,
-          "southern magnolia": 680,
-          "loblolly pine": 1452,
-          "weeping willow": 878
+          "white oak": 5980,
+          "red maple": 5095,
+          "willow oak": 564,
+          "southern magnolia": 129,
+          "loblolly pine": 4868,
+          "weeping willow": 1053
         },
         "photoMatched": {
           "buildings": 33,
@@ -787,10 +802,10 @@
         },
         "facadeStats": {
           "styles": [
-            734,
-            344,
-            227,
-            17,
+            739,
+            335,
+            240,
+            3,
             7,
             0,
             0,
@@ -801,12 +816,27 @@
             5,
             1
           ],
-          "hedges": 1965,
-          "parapets": 414,
-          "rooftopUnits": 331,
-          "chimneys": 401,
-          "doors": 1032,
-          "pitchedInferred": 32
+          "hedges": 1743,
+          "parapets": 410,
+          "rooftopUnits": 330,
+          "chimneys": 399,
+          "doors": 523,
+          "doorsOsm": 199,
+          "doorsInferred": 324,
+          "doorsRejected": 279,
+          "doorsRejectedSameWall": 1,
+          "doorsRejectedFit": 197,
+          "pitchedInferred": 32,
+          "rej": {
+            "sameWall": 1,
+            "fit": 197,
+            "short": 87,
+            "narrow": 0,
+            "corner": 10,
+            "lowFloor": 93,
+            "ground": 215,
+            "top": 76
+          }
         },
         "textures": [
           "brick",
@@ -835,7 +865,7 @@
             "wall": 179,
             "hedge": 11,
             "fenceMetres": 18364,
-            "entrance": 798,
+            "entrance": 2,
             "crossing": 393,
             "crossingNode": 110,
             "crossingNodeCovered": 342,
@@ -847,10 +877,10 @@
             "scatterLamps": 75,
             "instances": 1202
           },
-          "meshes": 158,
+          "meshes": 156,
           "visibleMeshes": 0,
           "chunks": 90,
-          "mergedTris": 159802,
+          "mergedTris": 158218,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -886,52 +916,52 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 16.7,
+          "fps": 15,
           "renderScale": 0.7,
-          "drawCalls": 83,
-          "triangles": 104303,
-          "geometries": 77,
+          "drawCalls": 79,
+          "triangles": 119346,
+          "geometries": 79,
           "textures": 8
         },
         "stamp": {
           "position": {
             "x": -158.05770669481882,
-            "y": 8.418207520713503,
+            "y": 14.251282738365727,
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 15.3,
+          "fps": 14,
           "renderScale": 0.7,
-          "drawCalls": 78,
-          "triangles": 105081,
-          "geometries": 116,
+          "drawCalls": 79,
+          "triangles": 116700,
+          "geometries": 118,
           "textures": 11
         },
         "stadium": {
           "position": {
             "x": -362.802886789384,
-            "y": -1.107301827291152,
+            "y": -1.414603637173302,
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
           "fps": 18.3,
           "renderScale": 0.7,
-          "drawCalls": 84,
-          "triangles": 73220,
-          "geometries": 142,
+          "drawCalls": 55,
+          "triangles": 79574,
+          "geometries": 143,
           "textures": 11
         },
         "iribe": {
           "position": {
             "x": 575,
-            "y": -13.53999996185303,
+            "y": -13.460000038146973,
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 14,
+          "fps": 11.7,
           "renderScale": 0.7,
-          "drawCalls": 87,
-          "triangles": 103862,
+          "drawCalls": 71,
+          "triangles": 133076,
           "geometries": 198,
           "textures": 11
         }
@@ -939,23 +969,23 @@
       "campusFacadeInspect": true
     },
     "high": {
-      "loadMs": 3727,
+      "loadMs": 4498,
       "extra": {
         "quality": "high",
-        "buildings": 2054,
+        "buildings": 2049,
         "inferredHeights": 196,
         "roadsKm": 99.5,
         "pathsKm": 139.15,
-        "trees": 9293,
+        "trees": 17689,
         "osmTrees": 23,
-        "scatteredTrees": 9270,
+        "scatteredTrees": 17666,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 412532,
-        "worldBytesUncompressed": 1934953,
+        "worldBytes": 412554,
+        "worldBytesUncompressed": 1934697,
         "terrainTris": 485904,
-        "overlayTris": 292241,
-        "buildingTris": 110949,
+        "overlayTris": 399587,
+        "buildingTris": 122055,
         "campusStyles": {
           "classified": 66,
           "kitStyled": 66,
@@ -966,27 +996,27 @@
           },
           "skipped": {
             "landmark treatment": 41,
-            "outside core": 1441,
+            "outside core": 1438,
             "parking": 17,
-            "hidden outline": 7,
+            "hidden outline": 12,
             "footprint or height": 44,
             "special-use building": 12,
             "service or outbuilding": 75,
-            "insufficient campus signals": 9,
+            "insufficient campus signals": 7,
             "modern signal": 11,
             "house": 319,
             "building part or complex geometry": 19
           },
-          "shellTriangles": 36523,
-          "detailTriangles": 87122
+          "shellTriangles": 36651,
+          "detailTriangles": 87506
         },
         "species": {
-          "white oak": 2721,
-          "red maple": 2240,
-          "willow oak": 1322,
-          "southern magnolia": 680,
-          "loblolly pine": 1452,
-          "weeping willow": 878
+          "white oak": 5980,
+          "red maple": 5095,
+          "willow oak": 564,
+          "southern magnolia": 129,
+          "loblolly pine": 4868,
+          "weeping willow": 1053
         },
         "photoMatched": {
           "buildings": 33,
@@ -995,10 +1025,10 @@
         },
         "facadeStats": {
           "styles": [
-            734,
-            344,
-            227,
-            17,
+            739,
+            335,
+            240,
+            3,
             7,
             0,
             0,
@@ -1009,12 +1039,27 @@
             5,
             1
           ],
-          "hedges": 1965,
-          "parapets": 414,
-          "rooftopUnits": 331,
-          "chimneys": 401,
-          "doors": 1032,
-          "pitchedInferred": 32
+          "hedges": 1743,
+          "parapets": 410,
+          "rooftopUnits": 330,
+          "chimneys": 399,
+          "doors": 523,
+          "doorsOsm": 199,
+          "doorsInferred": 324,
+          "doorsRejected": 279,
+          "doorsRejectedSameWall": 1,
+          "doorsRejectedFit": 197,
+          "pitchedInferred": 32,
+          "rej": {
+            "sameWall": 1,
+            "fit": 197,
+            "short": 87,
+            "narrow": 0,
+            "corner": 10,
+            "lowFloor": 93,
+            "ground": 215,
+            "top": 76
+          }
         },
         "textures": [
           "brick",
@@ -1043,7 +1088,7 @@
             "wall": 179,
             "hedge": 11,
             "fenceMetres": 18364,
-            "entrance": 798,
+            "entrance": 2,
             "crossing": 393,
             "crossingNode": 110,
             "crossingNodeCovered": 342,
@@ -1055,10 +1100,10 @@
             "scatterLamps": 75,
             "instances": 1202
           },
-          "meshes": 158,
+          "meshes": 156,
           "visibleMeshes": 0,
           "chunks": 90,
-          "mergedTris": 159802,
+          "mergedTris": 158218,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -1094,52 +1139,52 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 7.3,
+          "fps": 6.7,
           "renderScale": 0.8,
-          "drawCalls": 170,
-          "triangles": 213706,
+          "drawCalls": 135,
+          "triangles": 243439,
           "geometries": 125,
           "textures": 13
         },
         "stamp": {
           "position": {
             "x": -158.05770669481882,
-            "y": 8.418207520713503,
+            "y": 14.251282738365727,
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 8,
+          "fps": 6.7,
           "renderScale": 0.8,
-          "drawCalls": 161,
-          "triangles": 165425,
+          "drawCalls": 119,
+          "triangles": 188581,
           "geometries": 161,
           "textures": 15
         },
         "stadium": {
           "position": {
             "x": -362.802886789384,
-            "y": -1.107301827291152,
+            "y": -1.414603637173302,
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 8.3,
+          "fps": 7,
           "renderScale": 0.8,
-          "drawCalls": 149,
-          "triangles": 144428,
+          "drawCalls": 90,
+          "triangles": 163943,
           "geometries": 195,
           "textures": 15
         },
         "iribe": {
           "position": {
             "x": 575,
-            "y": -13.53999996185303,
+            "y": -13.460000038146973,
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 7,
+          "fps": 5,
           "renderScale": 0.8,
-          "drawCalls": 163,
-          "triangles": 209421,
+          "drawCalls": 112,
+          "triangles": 307583,
           "geometries": 270,
           "textures": 15
         }
@@ -1151,22 +1196,22 @@
   "pass": true,
   "summary": {
     "low": {
-      "spawn": "36.7 fps / 53 calls / 86298 tris",
-      "stamp": "39.3 fps / 49 calls / 64922 tris",
-      "stadium": "41.3 fps / 34 calls / 52399 tris",
-      "iribe": "34.7 fps / 44 calls / 69744 tris"
+      "spawn": "37.3 fps / 54 calls / 99029 tris",
+      "stamp": "35 fps / 50 calls / 68605 tris",
+      "stadium": "42.7 fps / 38 calls / 55887 tris",
+      "iribe": "36 fps / 45 calls / 73416 tris"
     },
     "med": {
-      "spawn": "16.7 fps / 83 calls / 104303 tris",
-      "stamp": "15.3 fps / 78 calls / 105081 tris",
-      "stadium": "18.3 fps / 84 calls / 73220 tris",
-      "iribe": "14 fps / 87 calls / 103862 tris"
+      "spawn": "15 fps / 79 calls / 119346 tris",
+      "stamp": "14 fps / 79 calls / 116700 tris",
+      "stadium": "18.3 fps / 55 calls / 79574 tris",
+      "iribe": "11.7 fps / 71 calls / 133076 tris"
     },
     "high": {
-      "spawn": "7.3 fps / 170 calls / 213706 tris",
-      "stamp": "8 fps / 161 calls / 165425 tris",
-      "stadium": "8.3 fps / 149 calls / 144428 tris",
-      "iribe": "7 fps / 163 calls / 209421 tris"
+      "spawn": "6.7 fps / 135 calls / 243439 tris",
+      "stamp": "6.7 fps / 119 calls / 188581 tris",
+      "stadium": "7 fps / 90 calls / 163943 tris",
+      "iribe": "5 fps / 112 calls / 307583 tris"
     }
   }
 }

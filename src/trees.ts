@@ -209,8 +209,8 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     return mesh;
   }));
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), e = new THREE.Euler();
-  const place = (mesh: THREE.InstancedMesh, n: number, t: TreeRec, id: number) => {
-    const r = t.r, hh = t.h * HEIGHT_K[t.sp] * (0.8 + r * 0.45), w = hh * WIDTH_K[t.sp] * (0.85 + ((r * 7.31) % 1) * 0.3);
+  const place = (mesh: THREE.InstancedMesh, n: number, t: TreeRec, id: number, grow = 1) => {
+    const r = t.r, hh = t.h * HEIGHT_K[t.sp] * (0.8 + r * 0.45), w = hh * WIDTH_K[t.sp] * (0.85 + ((r * 7.31) % 1) * 0.3) * grow;
     e.set(0, r * 6.28, 0); q.setFromEuler(e); pos.set(t.x, hf.heightAt(t.x, t.z) - 0.1, t.z); sc.set(w, hh, w);
     m4.compose(pos, q, sc); mesh.setMatrixAt(n, m4);
     const tt = 0.8 + r * 0.35, q2 = (r * 13.7) % 1;
@@ -225,12 +225,22 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     if (moved < 14 && Math.abs(Math.atan2(Math.sin(yaw - lastYaw), Math.cos(yaw - lastYaw))) < 10) return;   // refill only after real movement
     last.copy(camera.position); lastYaw = yaw; rebuilds++;
     const nearD = quality.nearTrees, farD = quality.trees, counts2 = new Array(pool.length).fill(0);
-    visibleTiles = 0;
-    for (const tile of tileList) {
-      const d2 = distanceToChunkSquared(tile.box, camera.position); if (d2 > farD * farD) continue;
-      visibleTiles++;
-      const lod = d2 <= nearD * nearD ? 0 : 1;
-      for (let sp = 0; sp < SPECIES.length; sp++) { const l = tile.lists[sp]; if (!l.length) continue; const pi = sp * 2 + lod, mesh = pool[pi]; for (const id of l) { place(mesh, counts2[pi]++, recs[id], id); } }
+    // Full-crown budget (triangles stay flat in dense woods): the nearest tiles get the detailed crown until the budget is spent, the rest get the cheap one;
+    // beyond 55 % of the draw distance every second tree is skipped (stable per tree) and the others are widened 25 % to keep the canopy look.
+    const budget = quality.name === 'high' ? 700 : quality.name === 'med' ? 300 : 150;
+    const order: { tile: typeof tileList[number]; d2: number }[] = [];
+    for (const tile of tileList) { const d2 = distanceToChunkSquared(tile.box, camera.position); if (d2 <= farD * farD) order.push({ tile, d2 }); }
+    order.sort((a, b2) => a.d2 - b2.d2);
+    visibleTiles = order.length; let nearUsed = 0;
+    const thin = (0.55 * farD) ** 2;
+    for (const { tile, d2 } of order) {
+      let lod = 1;
+      if (d2 <= nearD * nearD) { const n = tile.lists.reduce((a, l) => a + l.length, 0); if (nearUsed + n <= budget) { lod = 0; nearUsed += n; } }
+      const far2 = lod === 1 && d2 > thin;
+      for (let sp = 0; sp < SPECIES.length; sp++) {
+        const l = tile.lists[sp]; if (!l.length) continue; const pi = sp * 2 + lod, mesh = pool[pi];
+        for (const id of l) { const t = recs[id]; if (far2 && t.r > 0.5) continue; place(mesh, counts2[pi]++, t, id, far2 ? 1.25 : 1); }
+      }
     }
     instances = 0;
     pool.forEach((mesh, i) => {

@@ -173,12 +173,10 @@ function addDoor(s: TriSoup, wl: Wall, d: Door, vo: number, bottom: number, bid:
   L(uL, uR, 0, d.h, D, frame);                                // whole leaf in the frame colour
   const m = 0.09, bar = 0.05, leaves = d.double ? 2 : 1, lw = d.w / leaves;
   L(uL + m, uR - m, d.h - th + bar, d.h - m, dep, glass);      // transom glass
-  L(uL + m, uR - m, d.h - th - 0.005, d.h - th + bar * 0.8, dep, light); // transom bar
   for (let k = 0; k < leaves; k++) {
     const a = uL + k * lw + m, b2 = uL + (k + 1) * lw - m, top = d.h - th - m;
     if (glassy) { L(a, b2, 0.95, top, dep, glass); L(a + 0.05, b2 - 0.05, top - 0.1, top - 0.02, dep, sky); L(a, b2, 0.12, 0.8, dep, light); }
     else { const mid = 0.9 + (top - 0.9) * 0.5; L(a + 0.05, b2 - 0.05, 0.14, 0.78, dep, light); L(a + 0.05, b2 - 0.05, 0.92, mid - 0.03, dep, light); L(a + 0.05, b2 - 0.05, mid + 0.03, top - 0.06, dep, light); }
-    const hx = k === 0 && leaves === 2 ? uL + lw - 0.14 : uL + (k + 1) * lw - 0.14 - (leaves === 1 ? 0 : 0); L(hx - 0.02, hx + 0.02, 1.0, 1.12, dep - 0.015, [0.8, 0.72, 0.4]);
   }
   if (leaves === 2) L(d.u - 0.02, d.u + 0.02, 0.0, d.h - th, dep - 0.005, frame);
   void wallRgb;
