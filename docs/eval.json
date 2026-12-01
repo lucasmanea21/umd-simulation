@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-01T03:00:32.346Z",
+  "checks": {
+    "loaded": true,
+    "zeroConsoleErrors": true,
+    "rendersSomething": true
+  },
+  "metrics": {
+    "loadMs": 472,
+    "fps": 60.3,
+    "drawCalls": 2,
+    "triangles": 14,
+    "geometries": 2,
+    "textures": 0
+  },
+  "errors": [],
+  "pass": true
+}

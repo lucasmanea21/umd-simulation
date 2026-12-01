@@ -1,0 +1,24 @@
+{
+  "name": "umd-campus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Walkable, true-scale 3D model of the University of Maryland, College Park campus in the browser, built from open data (OSM, USGS 3DEP).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "eval": "node scripts/eval.mjs",
+    "pipeline": "node scripts/pipeline.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "playwright-core": "1.49.0",
+    "typescript": "5.6.3",
+    "vite": "6.0.3"
+  }
+}
