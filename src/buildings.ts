@@ -43,7 +43,7 @@ export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
 
 /** Facade style ids understood by src/materials/facade.ts. */
-const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9 } as const;
+const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10 } as const;
 const BRICK_PALETTE: [number, number][] = [[0x8e3b2f, 4], [0x9b4637, 3], [0x80352a, 2], [0xa1503b, 3], [0x8a4033, 2], [0xa85a45, 1.5], [0x6d3a30, 1.2], [0xb87a55, 1], [0xc2a27a, 0.7], [0x7b4a3a, 1]];
 function pickBrick(rnd: () => number) { let t = rnd() * BRICK_PALETTE.reduce((a, [, w]) => a + w, 0); for (const [c, w] of BRICK_PALETTE) { if ((t -= w) <= 0) return c; } return BRICK_PALETTE[0][0]; }
 const SMALL = /^(shed|hut|service|kiosk|roof|carport|greenhouse|garage|garages|barn|cabin|toilets|transformer_tower)$/;
@@ -81,14 +81,15 @@ function addBox(s: TriSoup, cx: number, y0: number, cz: number, sx: number, sy: 
 }
 
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set()) {
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false) {
   const soups = new Map<string, TriSoup>();
   const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup(true)).get(k)!; };
   const colliders: Collider[] = [];
   const geom = new Map<number, { baseY: number; topY: number }>();
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
-  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, pitchedInferred: 0 };
+  const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
+  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, pitchedInferred: 0 };
   const entrancesByBuilding = new Map<number, { x: number; z: number }[]>();
   for (const e of world.detail?.entrances ?? []) (entrancesByBuilding.get(e.building) ?? entrancesByBuilding.set(e.building, []).get(e.building)!).push(e);
 
@@ -200,6 +201,37 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           }
         }
       }
+      // foundation hedge along long street-side walls of traditional/modern brick buildings (procedural estimate, not mapped)
+      let hedged = false;
+      if ((style === S.trad || style === S.modern) && wallH0 > 6 && polyArea > 250 && rnd() < 0.55) {
+        const hedgeCol = C([0x2f5a2c, 0x35602f, 0x2a5230, 0x3b6733][Math.floor(rnd() * 4)]);
+        const r = poly.outer;
+        for (let i = 0; i < r.length; i += 2) {
+          const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1], len = Math.hypot(qx - px, qz - pz);
+          if (len < 12) continue;
+          const ux = (qx - px) / len, uz = (qz - pz) / len;
+          let nx = uz, nz = -ux; if (inside((px + qx) / 2 + nx * 0.5, (pz + qz) / 2 + nz * 0.5)) { nx = -nx; nz = -nz; }
+          const off = 1.0, hw = 0.45, hh = 0.95;
+          for (let a0 = 1.8; a0 < len - 1.8; a0 += 3.2) {
+            const a1 = Math.min(len - 1.8, a0 + 3.2), mx = px + ux * (a0 + a1) / 2 + nx * off, mz = pz + uz * (a0 + a1) / 2 + nz * off;
+            if (avoid(mx, mz) || avoid(mx + nx * 1.2, mz + nz * 1.2)) continue;
+            if (ents.some((e) => Math.hypot(e.x - mx, e.z - mz) < 3.2)) continue;
+            const P0 = [px + ux * a0 + nx * off, 0, pz + uz * a0 + nz * off], P1 = [px + ux * a1 + nx * off, 0, pz + uz * a1 + nz * off];
+            const y0 = Math.min(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) - 0.15, y1 = Math.max(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) + hh;
+            const k = [hedgeCol[0], hedgeCol[1], hedgeCol[2]], fac = [1, 3, 1, S.hedge, -1, 0, 0];
+            const V = (P: number[], s2: number, y: number) => [P[0] + nx * hw * s2, y, P[2] + nz * hw * s2];
+            const q = (a: number[], b2: number[], c2: number[], d: number[]) => { s.tri(a, b2, c2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, c2, d, k[0], k[1], k[2], bid, undefined, false, fac); };
+            // outer face (away from wall), inner face, top, end caps; faces tilt in slightly toward the top
+            q(V(P0, 1.15, y0), V(P1, 1.15, y0), V(P1, 0.8, y1), V(P0, 0.8, y1));
+            q(V(P1, -1.15, y0), V(P0, -1.15, y0), V(P0, -0.8, y1), V(P1, -0.8, y1));
+            q(V(P0, 0.8, y1), V(P1, 0.8, y1), V(P1, -0.8, y1), V(P0, -0.8, y1));
+            q(V(P0, -1.15, y0), V(P0, 1.15, y0), V(P0, 0.8, y1), V(P0, -0.8, y1));
+            q(V(P1, 1.15, y0), V(P1, -1.15, y0), V(P1, -0.8, y1), V(P1, 0.8, y1));
+            stats.hedges++; hedged = true;
+          }
+        }
+      }
+      info.set(b.idx, { style, roof: sloped ? (shape ?? 'pitched') + (b.roof?.shape ? '' : ' (inferred)') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
       // roof
       if (sloped) {
         const { o: ob, rh } = sloped, c = Math.cos(ob.a), sn = Math.sin(ob.a);
@@ -278,7 +310,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const p = camera.position, r2 = (fogFar + 2) ** 2;
     meshes.forEach((m, i) => { const b = boxes[i], dx = Math.max(b.min.x - p.x, p.x - b.max.x, 0), dz = Math.max(b.min.z - p.z, p.z - b.max.z, 0); m.visible = dx * dx + dz * dz <= r2; });
   }
-  return { meshes, colliders, geom, rendered, inferred, tris, update, stats };
+  return { meshes, colliders, geom, rendered, inferred, tris, update, stats, info };
 }
 
 /** 2D collision grid over building footprints. */

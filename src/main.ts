@@ -6,9 +6,11 @@ import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
 import { buildBuildings, CollisionGrid } from './buildings';
 import { buildTrees } from './trees';
+import { roadMask } from './masks';
 import { buildDetail } from './detail';
 import { makeDaylight, SKY_COLORS } from './sky';
 import { createFacadeMaterial } from './materials/facade';
+import { createGroundMaterials } from './materials/ground';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
 import { UI } from './ui';
@@ -68,8 +70,7 @@ async function main() {
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const overlayMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const { terrain: terrainMat, overlay: overlayMat } = createGroundMaterials(SKY_COLORS);
   const wallMat = createFacadeMaterial(SKY_COLORS);
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
@@ -77,7 +78,7 @@ async function main() {
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
-  const bld = buildBuildings(world, hf, wallMat, lm.skip);
+  const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world));
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, wallMat); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
@@ -152,7 +153,7 @@ async function main() {
     quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
-    campusStyles: lm.styles.summary,
+    campusStyles: lm.styles.summary, species: trees.species, facadeStats: bld.stats, textures: ['brick', 'stone', 'shingle', 'flat roof', 'grass', 'paver', 'concrete', 'asphalt'],
     detail: detail.summary(), brickPaths: ground.brickPaths,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },

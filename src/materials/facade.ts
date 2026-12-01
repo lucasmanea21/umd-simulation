@@ -2,8 +2,9 @@
 // parameters (bay width, floor height, wall height, style, door bay) in metre coordinates. No extra geometry per window.
 //   aFacA = (bayWidth, floorHeight, wallHeight, style)   aFacB = (doorBay, seed, edgeLength)   uv = (metres along edge, metres above base)
 // Styles: 0 brick + stone trim (traditional) · 1 brick + concrete bands (modern) · 2 precast panels · 3 glass curtain wall ·
-//         4 parking structure · 5 low-slope roof · 6 slate/shingle roof · 7 rooftop equipment · 8 plain brick (uv in metres) · 9 plain/flat colour.
+//         4 parking structure · 5 low-slope roof · 6 slate/shingle roof · 7 rooftop equipment · 8 plain brick (uv in metres) · 9 plain/flat colour · 10 hedge.
 import * as THREE from 'three';
+import { COMMON_GLSL } from './glsl';
 import { brickTexture, flatRoofTexture, shingleTexture, stoneTexture } from './textures';
 
 export const FAC_STYLE = { brickTrad: 0, brickModern: 1, precast: 2, glass: 3, garage: 4, flatRoof: 5, shingle: 6, equipment: 7, plainBrick: 8, plain: 9 } as const;
@@ -17,17 +18,7 @@ const FRAG_PARS = /* glsl */ `
 varying vec4 vFacA; varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
 uniform sampler2D tBrick, tStone, tShingle, tFlat;
 uniform vec3 uSkyH, uSkyZ, uGround;
-float fH21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float fSdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
-float fCov(float d, float fw){ return clamp(0.5 - d / fw, 0., 1.); }
-float fNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-  return mix(mix(fH21(i), fH21(i+vec2(1,0)), f.x), mix(fH21(i+vec2(0,1)), fH21(i+vec2(1,1)), f.x), f.y); }
-vec3 fSky(vec3 r){ float h = clamp(r.y, -1., 1.); return h > 0. ? mix(uSkyH, uSkyZ, smoothstep(0., .65, h)) : mix(uSkyH, uGround, smoothstep(0., .35, -h)); }
-vec3 perturbBump(vec3 pos, vec3 n, float h, float fd, float gain){
-  vec3 sx = dFdx(pos), sy = dFdy(pos); vec2 d = vec2(dFdx(h), dFdy(h)) * gain;
-  vec3 r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1) * fd;
-  return normalize(abs(det) * n - sign(det) * (d.x * r1 + d.y * r2));
-}
+${COMMON_GLSL}
 `;
 
 // Runs in place of <color_fragment>. Writes diffuseColor.rgb, fRough, fMetal, fBump.
@@ -56,6 +47,10 @@ const FRAG_COLOR = /* glsl */ `
     } else if (style > 7.5 && style < 8.5) {
       vec4 t = texture2D(tBrick, (q + vec2(seed * 1.37, 0.)) / vec2(1.8, 0.9));
       col = mix(tint * (0.65 + t.r * 0.7), vec3(0.62, 0.59, 0.53), t.g); fBump = t.a * 0.012;
+    } else if (style > 9.5) {
+      // clipped hedge: layered leaf noise in world space
+      vec3 hp = vWPos; float n = fNoise(hp.xz * 6.0 + hp.y * 3.0) * 0.5 + fNoise(hp.xz * 17.0 + hp.y * 9.0) * 0.35 + fNoise(hp.xz * 41.0 + hp.y * 21.0) * 0.15;
+      col = tint * (0.55 + n * 0.95); fRough = 1.0; fBump = n * 0.08;
     } else if (style > 8.5) {
       col = tint * (0.9 + fNoise(vWPos.xz * 0.7) * 0.2);
     } else {

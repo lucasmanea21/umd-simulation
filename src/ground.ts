@@ -6,8 +6,10 @@ import { TriSoup, triangulate } from './geo';
 import { distanceToChunkSquared, type Quality } from './perf/quality';
 import { terrainTile } from './perf/terrain';
 import { clipEdge, makeTiles } from './perf/tiles';
+import { GROUND_FLAG, GROUND_KIND as K } from './materials/ground';
 
 const C = (hex: number) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
+const AREA_KIND: Record<string, number> = { grass: K.grass, park: K.grass, wood: K.forest, scrub: K.forest, wetland: K.forest, farm: K.bare, bare: K.bare, golf: K.grass, pitch: K.pitch, track: K.track, court: K.concrete, playground: K.bare, parking: K.parking, water: K.water, pool: K.water };
 const AREA_STYLE: Record<string, { col: number; lift: number }> = {
   grass: { col: 0x86ad5e, lift: 0.04 }, park: { col: 0x7fa957, lift: 0.045 }, wood: { col: 0x5f8a45, lift: 0.05 }, scrub: { col: 0x7d9a55, lift: 0.05 },
   wetland: { col: 0x6f9a70, lift: 0.055 }, farm: { col: 0xb2b36a, lift: 0.04 }, bare: { col: 0xb9a888, lift: 0.04 }, golf: { col: 0x78b052, lift: 0.045 },
@@ -43,7 +45,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     return tile;
   });
   const soups = new Map<number, TriSoup>();
-  function emit(a: number[], b: number[], c: number[], r: number, g: number, blue: number) {
+  // Vertices are [x, y, z, across, along, halfWidth] (extras interpolate through tile clipping).
+  function emit(a: number[], b: number[], c: number[], r: number, g: number, blue: number, kind = 0, flags = 0) {
     const c0 = tiles.colAt(Math.min(a[0], b[0], c[0])), c1 = tiles.colAt(Math.max(a[0], b[0], c[0]));
     const r0 = tiles.rowAt(Math.min(a[2], b[2], c[2])), r1 = tiles.rowAt(Math.max(a[2], b[2], c[2]));
     for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
@@ -54,9 +57,10 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       if (row < r1) vertices = clipEdge(vertices, 2, hf.z0 + (row + 1) * tiles.size, -1);
       if (vertices.length < 3) continue;
       const key = tiles.key(col, row);
-      const soup = soups.get(key) ?? soups.set(key, new TriSoup()).get(key)!;
+      const soup = soups.get(key) ?? soups.set(key, new TriSoup(true)).get(key)!;
       for (let i = 1; i + 1 < vertices.length; i++) {
-        soup.tri(vertices[0], vertices[i], vertices[i + 1], r, g, blue, -1, undefined, true);
+        const v0 = vertices[0], v1 = vertices[i], v2 = vertices[i + 1];
+        soup.tri(v0, v1, v2, r, g, blue, -1, undefined, true, [kind, v0[3], v0[4], v0[5], flags, 0, 0, kind, v1[3], v1[4], v1[5], flags, 0, 0, kind, v2[3], v2[4], v2[5], flags, 0, 0]);
       }
     }
   }
@@ -67,13 +71,13 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
       subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 12, (p, q, s) => {
-        const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1]];
-        emit(v(p), v(q), v(s), r, g, b);
+        const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1], u[0], u[1], 0];
+        emit(v(p), v(q), v(s), r, g, b, AREA_KIND[a.kind] ?? 0);
       });
     }
   }
 
-  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false) => {
+  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false, kind = 0, flags = 0) => {
     // resample to <= 6 m steps
     const P: number[][] = [[pts[0], pts[1]]];
     for (let i = 2; i < pts.length; i += 2) {
@@ -84,19 +88,20 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const Y = P.map((p) => hf.heightAt(p[0], p[1]));
     if (bridge) { const y0 = Y[0], y1 = Y[Y.length - 1]; for (let i = 0; i < Y.length; i++) Y[i] = y0 + ((y1 - y0) * i) / (Y.length - 1); }
     const L: number[][] = [], R: number[][] = [];
+    const along: number[] = [0]; for (let i = 1; i < P.length; i++) along.push(along[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     for (let i = 0; i < P.length; i++) {
       const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(P.length - 1, i + 1)];
       let dx = p1[0] - p0[0], dz = p1[1] - p0[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       const h = width / 2, y = Y[i] + lift + (bridge ? 0.3 : 0);
-      L.push([P[i][0] + dz * h, y, P[i][1] - dx * h]); R.push([P[i][0] - dz * h, y, P[i][1] + dx * h]);
+      L.push([P[i][0] + dz * h, y, P[i][1] - dx * h, h, along[i], h]); R.push([P[i][0] - dz * h, y, P[i][1] + dx * h, -h, along[i], h]);
     }
     const [r, g, b] = C(col);
     let len = 0;
     if (brick) brickPaths++;
     for (let i = 0; i + 1 < P.length; i++) {
       const f = brick ? 0.94 + ((i * 7) % 5) * 0.03 : 1; // faint course-to-course tone variation for brick
-      emit(L[i], R[i], L[i + 1], r * f, g * f, b * f);
-      emit(R[i], R[i + 1], L[i + 1], r * f, g * f, b * f);
+      emit(L[i], R[i], L[i + 1], r * f, g * f, b * f, kind, flags);
+      emit(R[i], R[i + 1], L[i + 1], r * f, g * f, b * f, kind, flags);
       len += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
     }
     return len;
@@ -122,10 +127,14 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   const order = (r: Road) => (PATH_CLASSES.has(r.hw) ? 1 : 0);
   for (const r of [...world.roads].sort((a, b) => order(a) - order(b))) {
     const st = ROAD_STYLE[r.hw]; if (!st) continue;
-    const l = ribbon(r.pts, r.w, isBrick(r) ? 0xa4604a : st.col, st.lift, !!r.bridge, isBrick(r));
+    const brickPath = isBrick(r), isPath = PATH_CLASSES.has(r.hw), car = !isPath;
+    const kind = isPath ? (brickPath ? K.paver : K.concrete) : K.asphalt;
+    const named = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$/.test(r.hw);
+    const flags = car ? (r.w >= 4.5 ? GROUND_FLAG.curb : 0) | (named && r.w >= 5.5 ? GROUND_FLAG.edge | GROUND_FLAG.center : 0) | (named && r.w >= 8 ? GROUND_FLAG.solidCenter : 0) : 0;
+    const l = ribbon(r.pts, r.w, brickPath ? 0xa4604a : st.col, st.lift, !!r.bridge, brickPath, kind, flags);
     if (PATH_CLASSES.has(r.hw)) pathsM += l; else roadsM += l;
   }
-  for (const w of world.waterways) ribbon(w.pts, w.w, 0x3f7fb5, 0.09, false);
+  for (const w of world.waterways) ribbon(w.pts, w.w, 0x3f7fb5, 0.09, false, false, K.water);
   for (const rl of world.rails) ribbon(rl.pts, 2.2, 0x6b625a, 0.16, false);
 
   let overlayTris = 0;

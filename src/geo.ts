@@ -18,7 +18,7 @@ export class TriSoup {
     for (let k = 0; k < 3; k++) {
       this.pos.push(P[k][0], P[k][1], P[k][2]); this.nor.push(nx, ny, nz); this.col.push(r, g, bl); this.bid.push(bid);
       this.uv.push(uvs ? uvs[k * 2] : 0.04, uvs ? uvs[k * 2 + 1] : 0.04);
-      if (this.withFacade) { const f = fac ?? PLAIN_FAC; this.facA.push(f[0], f[1], f[2], f[3]); this.facB.push(f[4], f[5], f[6]); }
+      if (this.withFacade) { const f = fac ?? PLAIN_FAC, o = fac && fac.length === 21 ? k * 7 : 0; this.facA.push(f[o], f[o + 1], f[o + 2], f[o + 3]); this.facB.push(f[o + 4], f[o + 5], f[o + 6]); }
     }
   }
   build(withBid = false): THREE.BufferGeometry | null {
