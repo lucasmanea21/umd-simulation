@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { COMMON_GLSL } from './glsl';
 import { concreteTexture, grassTexture, paverTexture } from './textures';
 import { asphaltAggregate } from './groundTextures';
+import type { bakeGroundShadows } from '../perf/ground-shadows';
 
 export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10, curb: 11 } as const;
 /** Marking flags carried by road triangles. */
@@ -20,7 +21,7 @@ const VERT_NEAR = `#include <project_vertex>
  { vec2 q = vWP.xz; float big = 0.5 + 0.3 * sin(q.x * 0.037 + 1.7 * sin(q.y * 0.021)) + 0.2 * sin(q.y * 0.049 + q.x * 0.013);
    vTint = mix(vec3(0.86, 1.04, 0.88), vec3(1.16, 1.03, 0.72), smoothstep(0.3, 0.7, big)); }`;
 const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;
-uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround;
+uniform sampler2D tGrass, tPaver, tConc, tAsph, tShadow; uniform vec4 uShadowRect; uniform vec3 uSkyH, uSkyZ, uGround;
 ${COMMON_GLSL}
 `;
 const FRAG_AREA = `
@@ -87,12 +88,15 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
   // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
   for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }
+  const shadow = { value: null as THREE.DataTexture | null };
+  const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon', params: THREE.MeshLambertMaterialParameters) => {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
     m.name = variant;
     const terrain = variant === 'terrain';
     m.onBeforeCompile = (shader) => {
       Object.entries(tex).forEach(([k, v]) => { shader.uniforms[k] = { value: v }; });
+      shader.uniforms.tShadow = shadow; shader.uniforms.uShadowRect = shadowRect;
       shader.uniforms.uSkyH = { value: sky.horizon }; shader.uniforms.uSkyZ = { value: sky.zenith }; shader.uniforms.uGround = { value: sky.ground };
       shader.uniforms.uNear = { value: new THREE.Vector2(near[0], near[1]) };
       shader.vertexShader = shader.vertexShader
@@ -102,6 +106,11 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + FRAG_PARS + '\nvoid main() {')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (variant === 'ribbon' ? FRAG_RIBBON : FRAG_AREA))
+        .replace('#include <opaque_fragment>', `
+          float shade = texture2D(tShadow, (vWP.xz - uShadowRect.xy) * uShadowRect.zw).r;
+          outgoingLight *= mix(vec3(1.0), vec3(0.46, 0.52, 0.62), shade);
+          #include <opaque_fragment>
+        `)
         // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (variant === 'ribbon' && !lowDetail ? ' normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);' : ''));
     };
@@ -109,5 +118,9 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
     return m;
   };
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
-  return { terrain: make('terrain', {}), overlay: make('area', offset), ribbon: make('ribbon', { ...offset, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
+  const setShadows = (bake: ReturnType<typeof bakeGroundShadows>) => {
+    shadow.value = bake.texture;
+    shadowRect.value.copy(bake.rect);
+  };
+  return { setShadows, terrain: make('terrain', {}), overlay: make('area', offset), ribbon: make('ribbon', { ...offset, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
 }

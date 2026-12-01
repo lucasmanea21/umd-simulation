@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { World, DPoint } from '../world';
 import type { Heightfield } from '../heightfield';
+import type { ContactShadow } from '../perf/ground-shadows';
 import type { CollisionGrid } from '../buildings';
 import { pip } from '../geo';
 import { distanceToChunkSquared, type Quality } from '../perf/quality';
@@ -52,11 +53,15 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   type Inst = { x: number; z: number; yaw: number; item: DetailItem };
   const up = new THREE.Vector3(0, 1, 0);
   const inst = new Map<string, Inst[]>(); // `${chunkKey}|${model}`
+  const contactShadows: ContactShadow[] = [];
   const FAR = new Set(['lamp', 'flagpole', 'artwork', 'fountain']);
   const addInst = (model: string, x: number, z: number, yaw: number, item: DetailItem) => {
     const c = chunkAt(x, z), key = `${tiles.key(tiles.colAt(x), tiles.rowAt(z))}|${model}`;
     (inst.get(key) ?? inst.set(key, []).get(key)!).push({ x, z, yaw, item });
     void c;
+    if (model === 'lamp' || model === 'bench' || model === 'bin' || model === 'rack' || model === 'bollard') {
+      contactShadows.push({ x, z, radius: model === 'bench' || model === 'rack' ? 1.55 : 1.05 });
+    }
   };
   const hash = (id: number) => mulberry32(id >>> 0)();
   const facePath = (x: number, z: number, id: number, mode: 'bench' | 'lamp') => {
@@ -338,5 +343,5 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     let vis = 0, meshes = 0; root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { meshes++; if (o.visible) vis++; } });
     return { counts: { ...counts, scatterLamps: scatter, instances: instanced }, meshes, visibleMeshes: vis, chunks: chunks.size, mergedTris, parkingLots: lots, pitchesMarked, templateTris: tris };
   };
-  return { doorMarkers, root, update, raycast, summary, counts, scatterLamps: scatter };
+  return { doorMarkers, root, contactShadows, update, raycast, summary, counts, scatterLamps: scatter };
 }
