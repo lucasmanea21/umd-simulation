@@ -73,7 +73,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     }
   }
 
-  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean) => {
+  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false) => {
     // resample to <= 6 m steps
     const P: number[][] = [[pts[0], pts[1]]];
     for (let i = 2; i < pts.length; i += 2) {
@@ -92,19 +92,37 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     }
     const [r, g, b] = C(col);
     let len = 0;
+    if (brick) brickPaths++;
     for (let i = 0; i + 1 < P.length; i++) {
-      emit(L[i], R[i], L[i + 1], r, g, b);
-      emit(R[i], R[i + 1], L[i + 1], r, g, b);
+      const f = brick ? 0.94 + ((i * 7) % 5) * 0.03 : 1; // faint course-to-course tone variation for brick
+      emit(L[i], R[i], L[i + 1], r * f, g * f, b * f);
+      emit(R[i], R[i + 1], L[i + 1], r * f, g * f, b * f);
       len += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
     }
     return len;
   };
 
+  // Brick paving (colour only): surface=paving_stones/bricks/sett/pavers, or a footway/pedestrian/path within 14 m of the McKeldin Mall lawn polygon.
+  const mall = world.areas.find((a) => a.id === 27643847)?.poly.outer;
+  const nearMall = (x: number, z: number) => {
+    if (!mall) return false;
+    let inside = false, d = Infinity;
+    for (let i = 0, j = mall.length - 2; i < mall.length; j = i, i += 2) {
+      const xi = mall[i], zi = mall[i + 1], xj = mall[j], zj = mall[j + 1];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+      const dx = xi - xj, dz = zi - zj, t = Math.max(0, Math.min(1, ((x - xj) * dx + (z - zj) * dz) / (dx * dx + dz * dz || 1e-9)));
+      d = Math.min(d, Math.hypot(x - xj - t * dx, z - zj - t * dz));
+    }
+    return inside || d < 14;
+  };
+  const BRICK = /^(paving_stones|paving_stone|bricks|brick|sett|pavers|cobblestone)$/;
+  const isBrick = (r: Road) => r.hw !== 'steps' && PATH_CLASSES.has(r.hw) && (BRICK.test(r.surface ?? '') || nearMall(r.pts[Math.floor(r.pts.length / 4) * 2], r.pts[Math.floor(r.pts.length / 4) * 2 + 1]));
+  let brickPaths = 0;
   let roadsM = 0, pathsM = 0;
   const order = (r: Road) => (PATH_CLASSES.has(r.hw) ? 1 : 0);
   for (const r of [...world.roads].sort((a, b) => order(a) - order(b))) {
     const st = ROAD_STYLE[r.hw]; if (!st) continue;
-    const l = ribbon(r.pts, r.w, st.col, st.lift, !!r.bridge);
+    const l = ribbon(r.pts, r.w, isBrick(r) ? 0xa4604a : st.col, st.lift, !!r.bridge, isBrick(r));
     if (PATH_CLASSES.has(r.hw)) pathsM += l; else roadsM += l;
   }
   for (const w of world.waterways) ribbon(w.pts, w.w, 0x3f7fb5, 0.09, false);
@@ -142,5 +160,5 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     });
   }
   const terrainTris = (hf.nx - 1) * (hf.nz - 1) * 2; // Full-resolution source surface, excluding skirts.
-  return { meshes, update, terrainTris, overlayTris, roadsKm: roadsM / 1000, pathsKm: pathsM / 1000 };
+  return { brickPaths, meshes, update, terrainTris, overlayTris, roadsKm: roadsM / 1000, pathsKm: pathsM / 1000 };
 }

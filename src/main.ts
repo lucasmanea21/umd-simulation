@@ -6,6 +6,7 @@ import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
 import { buildBuildings, CollisionGrid } from './buildings';
 import { buildTrees } from './trees';
+import { buildDetail } from './detail';
 import { makeDaylight } from './sky';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
@@ -84,6 +85,7 @@ async function main() {
   const grid = new CollisionGrid(bld.colliders);
   const trees = buildTrees(world, hf, grid, treeMat, quality);
   trees.meshes.forEach((m) => scene.add(m));
+  const detail = buildDetail(world, hf, grid, quality); scene.add(detail.root);
 
   // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
@@ -106,6 +108,8 @@ async function main() {
   function inspect(): number | null {
     camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera);
     const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
+    const dh = detail.raycast(ray);
+    if (dh && (!h || dh.distance < h.distance)) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
     if (!h) { outline.visible = false; ui.showInspect(null); return null; }
     const r = lm.resolve(h);
     if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
@@ -121,6 +125,7 @@ async function main() {
     updateGround(camera);
     lm.update(camera);
     trees.update(camera.position);
+    detail.update(camera);
     updateShadows?.(camera.position);
     renderer.info.reset();
     renderer.render(scene, camera);
@@ -138,6 +143,7 @@ async function main() {
     quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
+    detail: detail.summary(), brickPaths: ground.brickPaths,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
@@ -156,7 +162,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm };
+  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

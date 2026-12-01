@@ -58,6 +58,17 @@ export class UI {
     const info: LandmarkInfo = { match: m, model: { kind: 'bespoke-arena-roof', note: label } };
     this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(m.landmark.name)}</div><div style="font-size:12px">${esc(label)} ${'<span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">estimate</span>'}</div>${hit ? `<div style="opacity:.7">Distance ${hit.distance.toFixed(0)} m</div>` : ''}` + this.landmarkHtml(info));
   }
+  showDetail(it: { kind: string; label: string; id?: number; osm?: string; tags?: Record<string, string>; prov: string; notes: string[] }, distance?: number) {
+    const row = (k: string, v: string) => `<tr><td style="opacity:.65;padding-right:10px;vertical-align:top">${k}</td><td>${v}</td></tr>`;
+    const inferred = it.prov.startsWith('inferred');
+    const chip = inferred ? ' <span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">' + esc(it.prov) + '</span>' : '';
+    const tags = Object.entries(it.tags ?? {}).map(([k, v]) => `<code>${esc(k)}=${esc(String(v))}</code>`).join(' ');
+    this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(it.label)}${chip}</div><table style="border-collapse:collapse">` +
+      (it.id != null && it.osm ? row('OSM id', `<a style="color:#8cf" target="_blank" rel="noopener" href="https://www.openstreetmap.org/${it.osm}/${it.id}">${it.osm}/${it.id}</a>`) : row('OSM id', '<b style="color:#ffc857">none</b> (not a mapped feature)')) +
+      row('Provenance', inferred ? 'inferred (' + esc(it.prov) + ')' : 'OSM survey data') +
+      (tags ? row('Tags', tags) : '') + (distance != null ? row('Distance', distance.toFixed(0) + ' m') : '') +
+      '</table>' + it.notes.map((n) => `<div style="font-size:12px;opacity:.8;margin-top:4px">${esc(n)}</div>`).join(''));
+  }
   showInspect(b: Building | null, hit?: { distance: number }, lm?: LandmarkInfo | null) {
     if (!b) { this.panelHtml('<span style="opacity:.7">No building under the crosshair.</span>'); return; }
     const inferred = b.heightSource === 'inferred:default', fromLm = b.heightSource.startsWith('landmark:');
