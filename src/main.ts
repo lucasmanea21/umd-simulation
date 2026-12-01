@@ -70,7 +70,7 @@ async function main() {
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const { terrain: terrainMat, overlay: overlayMat } = createGroundMaterials(SKY_COLORS);
+  const { terrain: terrainMat, overlay: overlayMat } = createGroundMaterials(SKY_COLORS, quality.name === 'low');
   const wallMat = createFacadeMaterial(SKY_COLORS);
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 

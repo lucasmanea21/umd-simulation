@@ -14,8 +14,14 @@ const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP;
 uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround; uniform float uTerrain;
 ${COMMON_GLSL}
 vec3 grassTone(vec2 w, vec3 base, out float bump) {
-  vec4 a = texture2D(tGrass, w / 8.0), b = texture2D(tGrass, w.yx / 2.3 + 0.37), lo = texture2D(tGrass, w / 190.0);
+  vec4 a = texture2D(tGrass, w / 8.0), lo = texture2D(tGrass, w / 190.0);
+#ifdef LOW_DETAIL
+  vec4 b = a;
+  float tone = 0.5 + (a.r - 0.5) * 1.3;
+#else
+  vec4 b = texture2D(tGrass, w.yx / 2.3 + 0.37);
   float tone = 0.5 + (a.r - 0.5) * 1.0 + (b.r - 0.5) * 0.6;
+#endif
   float big = lo.b;                                                           // large-scale health variation (low-frequency channel, 190 m period)
   vec3 dry = vec3(1.16, 1.03, 0.72), lush = vec3(0.86, 1.04, 0.88);
   bump = (a.a - 0.5) * 0.05 + (b.a - 0.5) * 0.03;
@@ -90,7 +96,7 @@ const FRAG_COLOR = `
   }
 `;
 
-export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }) {
+export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false) {
   const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltTexture() };
   const make = (terrain: boolean, params: THREE.MeshLambertMaterialParameters) => {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
@@ -104,11 +110,11 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n vGA = ' + (terrain ? 'vec4(1.0, 0.0, 0.0, 0.0)' : 'aFacA') + '; vGB = ' + (terrain ? 'vec3(0.0)' : 'aFacB') + '; vWP = (modelMatrix * vec4(position, 1.0)).xyz;');
       if (terrain) shader.vertexShader = shader.vertexShader.replace('attribute vec4 aFacA; attribute vec3 aFacB;', '');
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', FRAG_PARS + '\nvoid main() {')
+        .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + FRAG_PARS + '\nvoid main() {')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (uTerrain < 0.5) normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);');
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (lowDetail ? '' : ' if (uTerrain < 0.5) normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);'));
     };
-    m.customProgramCacheKey = () => 'ground-' + (terrain ? 't' : 'o') + '-v1';
+    m.customProgramCacheKey = () => 'ground-' + (terrain ? 't' : 'o') + (lowDetail ? 'L' : '') + '-v1';
     return m;
   };
   return { terrain: make(true, {}), overlay: make(false, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
