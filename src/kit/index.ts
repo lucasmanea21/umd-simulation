@@ -1,0 +1,218 @@
+import { BufferGeometry, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShapeUtils, Vector2 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  balustrade, beltCourse, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, fanlightDoor,
+  windowWall, type CupolaOptions, type PorticoOptions,
+} from './components';
+import { masonryVolume, roof, type RoofType } from './massing';
+import { kitMaterials, type KitMaterials, type SurfaceOptions } from './materials';
+
+export { disposeKit, kitMaterials } from './materials';
+export {
+  balustrade, beltCourse, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, entrancePortico,
+  fanlightDoor, windowWall,
+} from './components';
+export { masonryVolume, roof } from './massing';
+
+export interface FacadeParams extends SurfaceOptions {
+  /** Wall/eave height above local grade. Roof and cupola are additional. */
+  height?: number;
+  floors?: number;
+  floorHeight?: number;
+  /** Desired bays on the front. Other edges inherit its bay spacing. */
+  bays?: number;
+  windowSpacing?: number;
+  windowWidth?: number;
+  windowHeight?: number;
+  lintel?: 'flat' | 'keystone';
+  frontEdge?: number;
+  /** Tie-break/select an outward-facing edge by north-based azimuth in degrees (x east, z south). */
+  frontBearing?: number;
+  portico?: false | (Pick<PorticoOptions, 'columns'> & Partial<Omit<PorticoOptions, 'columns'>>);
+  cupola?: false | CupolaOptions;
+  roofType?: RoofType;
+  roofRise?: number;
+  dormers?: number;
+  chimneys?: number;
+  balustrade?: boolean;
+  quoins?: boolean;
+  lod?: 'high' | 'low';
+}
+
+export type Footprint = Vector2[] | { width: number; depth: number };
+
+function positive(value: number | undefined, fallback: number) {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+function ringFor(footprint: Footprint) {
+  if (!Array.isArray(footprint)) {
+    const w = positive(footprint.width, 1) / 2;
+    const d = positive(footprint.depth, 1) / 2;
+    return [new Vector2(-w, d), new Vector2(w, d), new Vector2(w, -d), new Vector2(-w, -d)];
+  }
+  const ring = footprint.filter((p, i) => Number.isFinite(p.x) && Number.isFinite(p.y) &&
+    (i === 0 || p.distanceToSquared(footprint[i - 1]) > 1e-10));
+  if (ring.length > 1 && ring[0].distanceToSquared(ring.at(-1)!) < 1e-10) ring.pop();
+  return ring;
+}
+
+/** Merge all single-material pieces. Transient source geometries are released after baking. */
+function batch(pieces: Group) {
+  type Surface = KitMaterials[keyof KitMaterials];
+  const bins = new Map<Surface, BufferGeometry[]>();
+  const windows: Matrix4[] = [];
+  let sash: Surface | undefined;
+  pieces.updateMatrixWorld(true);
+  pieces.traverse(object => {
+    if (!(object instanceof Mesh)) return;
+    const material = object.material as Surface;
+    const original = object.geometry as BufferGeometry;
+    if (original instanceof PlaneGeometry && material.name.startsWith('sash:')) {
+      sash = material;
+      windows.push(object.matrixWorld);
+      original.dispose();
+      return;
+    }
+    const geometry = original.index ? original.toNonIndexed() : original;
+    geometry.applyMatrix4(object.matrixWorld);
+    if (geometry !== original) original.dispose();
+    const siblings = bins.get(material);
+    if (siblings) siblings.push(geometry);
+    else bins.set(material, [geometry]);
+  });
+  const group = new Group();
+  for (const [material, geometries] of bins) {
+    const geometry = geometries.length === 1 ? geometries[0] : mergeGeometries(geometries);
+    if (!geometry) throw new Error(`Failed to merge kit geometry for ${material.name}`);
+    if (geometries.length > 1) geometries.forEach(item => item.dispose());
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    group.add(new Mesh(geometry, material));
+  }
+  if (sash) {
+    const openings = new InstancedMesh(new PlaneGeometry(1, 1), sash, windows.length);
+    windows.forEach((matrix, i) => openings.setMatrixAt(i, matrix));
+    openings.instanceMatrix.needsUpdate = true;
+    openings.computeBoundingBox();
+    openings.computeBoundingSphere();
+    group.add(openings);
+  }
+  return group;
+}
+
+/** Builds a local y-up assembly with y = 0 as grade. Vector2 points are (x, z) in metres. */
+export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}): Group {
+  const ring = ringFor(footprint);
+  if (ring.length < 3 || Math.abs(ShapeUtils.area(ring)) < 1e-6) {
+    const group = new Group();
+    group.userData.kitFallback = 'degenerate footprint';
+    return group;
+  }
+  const m = kitMaterials(p);
+  const floors = Math.max(1, Math.round(positive(p.floors, (p.height ?? 10.8) / 3.6)));
+  const height = positive(p.height, floors * positive(p.floorHeight, 3.6));
+  const winding = ShapeUtils.isClockWise(ring) ? -1 : 1;
+  const edges = ring.map((a, i) => {
+    const b = ring[(i + 1) % ring.length];
+    const delta = b.clone().sub(a);
+    const length = delta.length();
+    const direction = delta.clone().multiplyScalar(winding / length);
+    const normal = new Vector2(direction.y, -direction.x);
+    return { a, delta, length, direction, normal, center: a.clone().lerp(b, .5) };
+  });
+  const longest = edges.reduce((best, edge) => edge.length > best.length ? edge : best);
+  const bearing = p.frontBearing;
+  const heading = bearing === undefined ? null : new Vector2(Math.sin(bearing * Math.PI / 180), -Math.cos(bearing * Math.PI / 180));
+  const front = edges[p.frontEdge ?? -1] ?? (heading ? edges.reduce((best, edge) =>
+    edge.length * Math.max(0, heading.dot(edge.normal)) ** 4 > best.length * Math.max(0, heading.dot(best.normal)) ** 4 ? edge : best, longest) : longest);
+  const convex = edges.every((edge, i) => edge.delta.cross(edges[(i + 1) % edges.length].delta) * winding >= -1e-7);
+  const pieces = new Group();
+  pieces.add(new Mesh(masonryVolume(ring, height), m.brick));
+  const high = p.lod !== 'low' && convex;
+
+  for (const edge of edges) {
+    const wall = new Group();
+    // Local x points along the edge with local +z facing out.
+    wall.rotation.y = Math.atan2(edge.normal.x, edge.normal.y);
+    wall.position.set(edge.center.x, 0, edge.center.y);
+    if (high) {
+      const spacing = positive(p.windowSpacing, front.length / positive(p.bays, Math.max(1, Math.round(front.length / 3.4))));
+      if (edge.length >= 2.2) {
+        wall.add(windowWall({
+          width: edge.length, height, floors, bays: Math.max(1, Math.round(edge.length / spacing)),
+          windowSpacing: spacing, windowWidth: p.windowWidth, windowHeight: p.windowHeight,
+          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front,
+        }, m));
+      }
+      wall.add(dentilCornice(edge.length, height, m));
+      if (floors > 1) wall.add(beltCourse(edge.length, height / floors, m));
+      if (edge === front && edge.length >= 2.2) {
+        const portico = p.portico;
+        if (portico) {
+          const width = Math.min(portico.width ?? Math.max(3, edge.length * .32), edge.length * .95);
+          wall.add(columnedFront({
+            ...portico, width, height: portico.height ?? height * .72,
+            depth: portico.depth ?? Math.max(1.8, width * .25),
+          }, m));
+        } else {
+          wall.add(fanlightDoor(Math.min(1.6, edge.length * .57), Math.min(2.9, height * .9), m));
+        }
+      }
+      if (p.quoins && edge.length > 2) {
+        const i = edges.indexOf(edge);
+        const previous = edges[(i - 1 + edges.length) % edges.length];
+        const next = edges[(i + 1) % edges.length];
+        const adjacent = winding === 1 ? next : previous;
+        const turn = Math.atan2(edge.normal.cross(adjacent.normal), edge.normal.dot(adjacent.normal));
+        if (Math.abs(turn) > 1e-3) {
+          const quoins = cornerQuoins(height, turn, m);
+          quoins.position.x = -edge.length / 2;
+          wall.add(quoins);
+        }
+      }
+      if (p.balustrade) {
+        const railing = balustrade(edge.length, .9, m);
+        railing.position.set(0, height, -.20);
+        wall.add(railing);
+      }
+    } else if (!convex) {
+      wall.add(beltCourse(edge.length, height - .13, m));
+    }
+    pieces.add(wall);
+  }
+
+  const center = ring.reduce((sum, point) => sum.add(point), new Vector2()).multiplyScalar(1 / ring.length);
+  const axis = longest.direction;
+  const cross = new Vector2(-axis.y, axis.x);
+  const roofRing = ring.map(point => {
+    const offset = point.clone().sub(center);
+    return new Vector2(offset.dot(axis), offset.dot(cross));
+  });
+  const span = Math.max(...roofRing.map(point => point.y)) - Math.min(...roofRing.map(point => point.y));
+  const rise = positive(p.roofRise, Math.min(5, span * .23));
+  const type = convex ? (p.roofType ?? 'hip') : 'flat';
+  const cover = roof(roofRing, { type, rise, dormers: high ? p.dormers : 0 }, m);
+  cover.position.set(center.x, height, center.y);
+  cover.rotation.y = Math.atan2(-axis.y, axis.x);
+  if (high) {
+    const min = Math.min(...roofRing.map(point => point.x));
+    const max = Math.max(...roofRing.map(point => point.x));
+    const baseY = type === 'flat' ? .045 : rise;
+    for (let i = 0; i < (p.chimneys ?? 0); i++) {
+      const stack = chimney(.76, 1.95, 1.1, m);
+      stack.position.set(min + (max - min) * (i + 1) / ((p.chimneys ?? 0) + 1), baseY - .68, 0);
+      cover.add(stack);
+    }
+    if (p.cupola) {
+      const tower = cupola(p.cupola, m);
+      // Sink the drum base below the ridge to connect it across the sloping roof.
+      tower.position.y = type === 'flat' ? baseY : baseY - Math.min(rise, rise * (p.cupola.width ?? 3.4) / span);
+      cover.add(tower);
+    }
+  }
+  pieces.add(cover);
+  const group = batch(pieces);
+  if (!convex) group.userData.kitFallback = 'concave footprint';
+  return group;
+}
