@@ -1,0 +1,76 @@
+// Step 3: validate data/world/world.json.gz and print a summary + landmark spot checks.
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import { OUT, project, ORIGIN, BBOX } from './lib.mjs';
+import { area, centroid } from './geom.mjs';
+
+const world = JSON.parse(gunzipSync(readFileSync(join(OUT, 'world.json.gz'))).toString());
+const meta = JSON.parse(readFileSync(join(OUT, 'meta.json'), 'utf8'));
+const errors = [], warns = [];
+const err = (m) => errors.push(m);
+const [x0, z0, x1, z1] = world.localRect;
+const TOL = 0.2;
+const inside = (x, z, m = 0) => x >= x0 - TOL - m && x <= x1 + TOL + m && z >= z0 - TOL - m && z <= z1 + TOL + m;
+const dec = (flat) => { const o = []; let x = 0, z = 0; for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; o.push([x / 10, z / 10]); } return o; };
+const finite = (a) => a.every((v) => Number.isFinite(v));
+
+// terrain
+const T = world.terrain;
+if (T.h.length !== T.nx * T.nz) err('terrain size mismatch');
+if (!finite(T.h)) err('terrain NaN');
+let acc = 0; const H = T.h.map((d) => (acc += d) / 10);
+const hAt = (x, z) => { const i = Math.round((x - T.x0) / T.res), j = Math.round((z - T.z0) / T.res); return H[j * T.nx + i] + T.originElev; };
+const elevMin = Math.min(...H) + T.originElev, elevMax = Math.max(...H) + T.originElev;
+if (T.originElev < 5 || T.originElev > 80) err(`origin elevation ${T.originElev} outside 5..80 m`);
+if (elevMin < -5 || elevMax > 120) err(`terrain range ${elevMin}..${elevMax} implausible`);
+// Paint Branch valley (east of campus) should be lower than the Mall
+const paint = Math.min(...[-76.9290, -76.9275, -76.9265].map((lon) => { const [x, z] = project(lon, 38.9835); return hAt(x, z); }));
+
+// buildings
+let nb = 0, bad = 0;
+const byName = new Map();
+for (const b of world.buildings) {
+  nb++;
+  if (!(b.height > 0) || !Number.isFinite(b.height)) err(`building ${b.id} height ${b.height}`);
+  if (!['osm:height', 'osm:levels', 'inferred:default'].includes(b.heightSource)) err(`building ${b.id} bad source`);
+  if (!b.fp?.length) err(`building ${b.id} no footprint`);
+  for (const poly of b.fp) for (const [k, ring] of poly.entries()) {
+    const pts = dec(ring);
+    if (pts.length < 3) { err(`building ${b.id} ring <3`); continue; }
+    if (!finite(ring)) err(`building ${b.id} NaN`);
+    if (k === 0 && area(pts) < 0.5) bad++;
+    for (const [x, z] of pts) if (!inside(x, z, 80)) { err(`building ${b.id} vertex outside bbox`); break; }
+  }
+  if (b.name) { const c = centroid(dec(b.fp[0][0])); const e = byName.get(b.name) ?? []; e.push({ b, c, a: area(dec(b.fp[0][0])) }); byName.set(b.name, e); }
+}
+for (const r of world.roads) { const p = dec(r.pts); if (!finite(r.pts) || p.length < 2 || !(r.w > 0)) err(`road ${r.id} invalid`); if (p.some(([x, z]) => !inside(x, z))) err(`road ${r.id} outside bbox`); }
+for (const a of world.areas) for (const ring of a.poly) { const p = dec(ring); if (p.length < 3 || !finite(ring)) err(`area ${a.id} invalid`); if (p.some(([x, z]) => !inside(x, z))) err(`area ${a.id} outside bbox`); }
+for (let i = 0; i < world.trees.length; i += 4) if (!inside(world.trees[i] / 10, world.trees[i + 1] / 10)) err('tree outside bbox');
+
+// summary
+const c = meta.counts;
+console.log('--- validate ---');
+console.log(`file: ${(meta.files['world.json.gz'].bytes / 1024).toFixed(0)} KB gz / ${(meta.files['world.json.gz'].uncompressedBytes / 1024).toFixed(0)} KB json`);
+console.log(`bbox: S${BBOX.south} W${BBOX.west} N${BBOX.north} E${BBOX.east}   local rect x[${x0},${x1}] z[${z0},${z1}] m`);
+console.log(`terrain: ${T.nx}x${T.nz} @ ${T.res} m, origin elev ${T.originElev} m, range ${elevMin.toFixed(1)}..${elevMax.toFixed(1)} m, Paint Branch valley (east edge) ~${paint.toFixed(1)} m`);
+console.log(`buildings: ${nb} (parts ${c.buildingParts}, hidden outlines ${c.hiddenOutlines}, named ${c.buildingsWithName}, ref ${c.buildingsWithRef}) heights ${JSON.stringify(c.heightSources)}`);
+console.log(`roads: ${c.roads} segs, ${c.roadsKm} km; areas ${c.areas}; waterways ${c.waterways}; rails ${c.rails}; trees ${c.trees} + ${c.treeRows} rows`);
+const CHECK = [
+  ['McKeldin Library', /mckeldin library/i, 12, 40], ['Main Administration', /main administration/i, 8, 35], ['Stamp Student Union', /stamp student union|adele h\. stamp/i, 8, 45],
+  ['Memorial Chapel', /memorial chapel/i, 8, 40], ['Xfinity Center', /xfinity/i, 10, 40], ['SECU Stadium', /secu stadium|byrd stadium|maryland stadium/i, 8, 60],
+];
+console.log('landmark spot checks (local metres from McKeldin Mall centre):');
+for (const [label, re, hmin, hmax] of CHECK) {
+  const hits = [...byName.entries()].filter(([n]) => re.test(n));
+  if (!hits.length) { warns.push(`${label}: NOT FOUND by name`); console.log(`  ${label}: NOT FOUND`); continue; }
+  for (const [n, es] of hits) for (const { b, c: cc, a } of es.sort((p, q) => q.a - p.a).slice(0, 2)) {
+    const ok = b.height >= hmin && b.height <= hmax;
+    if (!ok) warns.push(`${label} height ${b.height} outside plausible ${hmin}-${hmax}`);
+    console.log(`  ${label}: "${n}" osm ${b.osm}/${b.id} at x=${cc[0].toFixed(0)} z=${cc[1].toFixed(0)} (${Math.hypot(...cc).toFixed(0)} m from origin), footprint ${a.toFixed(0)} m2, h=${b.height} m [${b.heightSource}]${b.ref ? ' ref=' + b.ref : ''}${ok ? '' : '  <-- implausible'}`);
+  }
+}
+if (bad) warns.push(`${bad} footprints <0.5 m2`);
+warns.forEach((w) => console.log('WARN', w));
+if (errors.length) { console.log(`FAIL: ${errors.length} errors`); errors.slice(0, 20).forEach((e) => console.log('  ', e)); process.exit(1); }
+console.log('validate: PASS');

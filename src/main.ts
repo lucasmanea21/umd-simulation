@@ -1,6 +1,14 @@
-// Scaffold entry point. The walkable world (slice 2) replaces the placeholder scene below.
-// Contract used by scripts/eval.mjs: window.__umd = { ready: boolean, stats(): {...}, sampleFps(ms): Promise<number> }.
+// UMD College Park – walkable true-scale world. Contract used by scripts/eval.mjs:
+// window.__umd = { ready, stats(), sampleFps(ms), extra() }.
 import * as THREE from 'three';
+import { loadWorld } from './world';
+import { Heightfield } from './heightfield';
+import { buildGround } from './ground';
+import { buildBuildings, CollisionGrid } from './buildings';
+import { buildTrees } from './trees';
+import { makeSky } from './sky';
+import { Player } from './player';
+import { UI } from './ui';
 
 declare global {
   interface Window {
@@ -8,58 +16,122 @@ declare global {
       ready: boolean;
       stats: () => { drawCalls: number; triangles: number; geometries: number; textures: number };
       sampleFps: (ms: number) => Promise<number>;
+      extra: () => Record<string, unknown>;
+      error?: string;
     };
   }
 }
 
-const container = document.getElementById('app')!;
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
-container.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9cc3e6);
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 5000);
-camera.position.set(0, 1.7, 0);
-
-scene.add(new THREE.HemisphereLight(0xdfeeff, 0x4a5a3a, 1.0));
-const sun = new THREE.DirectionalLight(0xffffff, 1.5);
-sun.position.set(200, 400, 100);
-scene.add(sun);
-
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshLambertMaterial({ color: 0x6f9a4f }));
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-const placeholder = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 40), new THREE.MeshLambertMaterial({ color: 0xa0442c }));
-placeholder.position.set(0, 6, -60);
-scene.add(placeholder);
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
+const params = new URLSearchParams(location.search);
+const autostart = params.get('autostart') === '1';
+const ui = new UI(params.get('fps') === '1');
 let frames = 0;
-renderer.setAnimationLoop(() => {
-  frames++;
-  renderer.render(scene, camera);
-});
+let renderer: THREE.WebGLRenderer;
+let extra: Record<string, unknown> = {};
 
 window.__umd = {
-  ready: true,
-  stats: () => ({
-    drawCalls: renderer.info.render.calls,
-    triangles: renderer.info.render.triangles,
-    geometries: renderer.info.memory.geometries,
-    textures: renderer.info.memory.textures,
-  }),
-  sampleFps: (ms: number) =>
-    new Promise((resolve) => {
-      const f0 = frames;
-      const t0 = performance.now();
-      setTimeout(() => resolve(((frames - f0) * 1000) / (performance.now() - t0)), ms);
-    }),
+  ready: false,
+  stats: () => ({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
+  sampleFps: (ms: number) => new Promise((resolve) => { const f0 = frames, t0 = performance.now(); setTimeout(() => resolve(((frames - f0) * 1000) / (performance.now() - t0)), ms); }),
+  extra: () => extra,
 };
+
+function wallTexture(): THREE.CanvasTexture {
+  // 64x64 tile = one 3 m x 3.5 m bay: wall tone with a window; the top-left corner stays plain (used for roofs).
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 60, 64, 4); // floor band
+  g.fillStyle = '#4b5f72'; g.fillRect(18, 16, 28, 30);
+  g.fillStyle = '#8fa8bd'; g.fillRect(20, 18, 24, 12);
+  g.fillStyle = '#e9e9e9'; g.fillRect(31, 16, 2, 30); g.fillRect(18, 30, 28, 2);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+async function main() {
+  const container = document.getElementById('app')!;
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  container.appendChild(renderer.domElement);
+
+  const world = await loadWorld();
+  const hf = new Heightfield(world.terrain);
+
+  const fogColour = new THREE.Color(0xc4dcee);
+  const scene = new THREE.Scene();
+  scene.background = fogColour;
+  scene.fog = new THREE.Fog(fogColour, 160, 1150);
+  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 1500);
+  const sunDir = new THREE.Vector3(0.45, 0.75, 0.35);
+  scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.35));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.0); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
+  const sky = makeSky(sunDir, fogColour); scene.add(sky);
+
+  const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const overlayMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: wallTexture() });
+  const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+
+  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat });
+  for (const objs of ground.chunks.values()) for (const o of objs) scene.add(o);
+  const bld = buildBuildings(world, hf, wallMat);
+  bld.meshes.forEach((m) => scene.add(m));
+  const grid = new CollisionGrid(bld.colliders);
+  const trees = buildTrees(world, hf, grid, treeMat);
+  trees.meshes.forEach((m) => scene.add(m));
+
+  // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
+  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
+  player.spawn(0, 0, Math.PI / 2);
+  ui.onStartClick(() => player.lock());
+  renderer.domElement.addEventListener('mousedown', () => { if (!player.locked) player.lock(); else if (!player.moving) inspect(); });
+  addEventListener('keydown', (e) => { if (e.code === 'KeyE') inspect(); });
+
+  // picking: ray against merged building meshes, face -> building via the `bid` vertex attribute
+  const ray = new THREE.Raycaster(); ray.far = 400;
+  const outline = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffd23f, fog: false })); outline.frustumCulled = false; outline.visible = false; scene.add(outline);
+  const selectedOutline = (idx: number) => {
+    const b = world.buildings[idx], g = bld.geom.get(idx); if (!g) return;
+    const pts: number[] = [];
+    for (const p of b.polys) for (const r of [p.outer, ...p.holes]) for (let i = 0; i < r.length; i += 2) {
+      const j = (i + 2) % r.length;
+      pts.push(r[i], g.baseY + 0.1, r[i + 1], r[j], g.baseY + 0.1, r[j + 1], r[i], g.topY, r[i + 1], r[j], g.topY, r[j + 1], r[i], g.baseY + 0.1, r[i + 1], r[i], g.topY, r[i + 1]);
+    }
+    outline.geometry.dispose(); outline.geometry = new THREE.BufferGeometry(); outline.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); outline.visible = true;
+  };
+  function inspect(): number | null {
+    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+    const hits = ray.intersectObjects(bld.meshes, false);
+    const h = hits[0];
+    if (!h || !h.face) { outline.visible = false; ui.showInspect(null); return null; }
+    const idx = (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face.a);
+    selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance });
+    return idx;
+  }
+
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+  let last = performance.now();
+  renderer.setAnimationLoop(() => {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    frames++; player.update(dt); sky.position.copy(camera.position); ui.tick();
+    renderer.render(scene, camera);
+  });
+
+  const lenKm = (pts: number[]) => { let l = 0; for (let i = 2; i < pts.length; i += 2) l += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); return l / 1000; };
+  void lenKm;
+  extra = {
+    buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
+    trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
+    worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
+    spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
+  };
+  ui.ready(autostart);
+  window.__umd!.ready = true;
+  // test hook for headless checks
+  (window as any).__umdDebug = { player, world, inspect, scene, camera };
+}
+
+main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

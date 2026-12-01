@@ -1,0 +1,81 @@
+// Trees: OSM tree nodes + tree rows + deterministic scatter in woods/parks, rendered as chunked InstancedMeshes.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { World } from './world';
+import { Heightfield } from './heightfield';
+import { CollisionGrid } from './buildings';
+import { CHUNK, chunkKey, mulberry32, triangulate } from './geo';
+
+function colorize(g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
+  const ng = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = ng.attributes.position.count;
+  const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  ng.setAttribute('color', new THREE.BufferAttribute(a, 3)); ng.deleteAttribute('uv'); return ng;
+}
+function variant(kind: number): THREE.BufferGeometry {
+  const trunk = colorize(new THREE.CylinderGeometry(0.025, 0.04, 0.4, 5).translate(0, 0.2, 0), 0x6b4f35);
+  let crown: THREE.BufferGeometry;
+  if (kind === 0) crown = colorize(new THREE.IcosahedronGeometry(0.4, 0).scale(1, 0.85, 1).translate(0, 0.62, 0), 0x4d8a3c);
+  else if (kind === 1) crown = colorize(new THREE.IcosahedronGeometry(0.3, 0).scale(1, 1.35, 1).translate(0, 0.65, 0), 0x5a9440);
+  else crown = colorize(new THREE.ConeGeometry(0.3, 0.9, 7).translate(0, 0.55, 0), 0x2f6a3a);
+  return mergeGeometries([trunk, crown])!;
+}
+
+export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, maxScatter = 24000) {
+  const per = new Map<string, number[][]>(); // chunk -> variants -> [x,z,h,variant,tint]
+  const push = (x: number, z: number, h: number, kind: number, rnd: () => number) => {
+    const k = chunkKey(x, z) + '|' + kind; (per.get(k) ?? per.set(k, []).get(k)!).push([x, z, h, rnd()]);
+  };
+  const [rx0, rz0, rx1, rz1] = world.rect;
+  let osmCount = 0, scattered = 0;
+  const r0 = mulberry32(12345);
+  for (const t of world.trees) {
+    if (coll.hit(t.x, t.z, 0.3)) continue;
+    const kind = t.conifer ? 2 : r0() < 0.35 ? 1 : 0;
+    push(t.x, t.z, t.h > 2 ? t.h : 7 + r0() * 9, kind, r0); osmCount++;
+  }
+  for (const row of world.treeRows) {
+    for (let i = 0; i + 3 < row.length; i += 2) {
+      const ax = row[i], az = row[i + 1], bx = row[i + 2], bz = row[i + 3], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.floor(d / 7));
+      for (let k = 0; k < n; k++) { const x = ax + ((bx - ax) * (k + 0.5)) / n, z = az + ((bz - az) * (k + 0.5)) / n; if (!coll.hit(x, z, 0.3)) { push(x, z, 8 + r0() * 6, 0, r0); osmCount++; } }
+    }
+  }
+  const density: Record<string, number> = { wood: 1 / 110, park: 1 / 900, scrub: 1 / 300, wetland: 1 / 400, golf: 1 / 2500 };
+  for (const a of world.areas) {
+    const dn = density[a.kind]; if (!dn) continue;
+    const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
+    const rnd = mulberry32((a.id >>> 0) ^ 0x9e3779b9);
+    for (let t = 0; t < idx.length; t += 3) {
+      const A = verts[idx[t]], B = verts[idx[t + 1]], Cc = verts[idx[t + 2]];
+      const ar = Math.abs((B[0] - A[0]) * (Cc[1] - A[1]) - (Cc[0] - A[0]) * (B[1] - A[1])) / 2;
+      let n = ar * dn; n = Math.floor(n) + (rnd() < n - Math.floor(n) ? 1 : 0);
+      for (let k = 0; k < n && scattered < maxScatter; k++) {
+        let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+        const x = A[0] + u * (B[0] - A[0]) + v * (Cc[0] - A[0]), z = A[1] + u * (B[1] - A[1]) + v * (Cc[1] - A[1]);
+        if (x < rx0 || x > rx1 || z < rz0 || z > rz1 || coll.hit(x, z, 1)) continue;
+        const kind = rnd() < (a.kind === 'wood' ? 0.25 : 0.1) ? 2 : rnd() < 0.3 ? 1 : 0;
+        push(x, z, 8 + rnd() * 10, kind, rnd); scattered++;
+      }
+    }
+  }
+  const geoms = [variant(0), variant(1), variant(2)];
+  const meshes: THREE.InstancedMesh[] = [];
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const e = new THREE.Euler();
+  let instances = 0;
+  for (const [key, list] of per) {
+    const kind = Number(key.split('|')[1]);
+    const im = new THREE.InstancedMesh(geoms[kind], material, list.length);
+    list.forEach(([x, z, h, r], i) => {
+      const w = h * (kind === 2 ? 0.45 : 0.6) * (0.85 + r * 0.3);
+      e.set(0, r * 6.28, 0); q.setFromEuler(e);
+      pos.set(x, hf.heightAt(x, z) - 0.1, z); sc.set(w, h, w);
+      m4.compose(pos, q, sc); im.setMatrixAt(i, m4);
+      const t = 0.8 + r * 0.35; col.setRGB(t, t * (0.95 + r * 0.1), t * 0.9); im.setColorAt(i, col);
+    });
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.computeBoundingSphere(); im.matrixAutoUpdate = false;
+    meshes.push(im); instances += list.length;
+  }
+  void CHUNK;
+  return { meshes, count: instances, osmCount, scattered };
+}
