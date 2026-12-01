@@ -8,8 +8,12 @@ import type { CollisionGrid } from '../buildings';
 import { pip } from '../geo';
 import { distanceToChunkSquared, type Quality } from '../perf/quality';
 import { makeTiles } from '../perf/tiles';
+import { CAR_COLORS, buildParkedCars, type ParkedCar } from './cars';
+import { signFaces, type Sign } from './signs';
+import type { Spot } from '../nav/spots';
 import { MODELS, MODEL_TRIS } from './models';
 import { Soup, rgb, type RGB } from './soup';
+import { COMMON_GLSL } from '../materials/glsl';
 import { NO_STALLS, NearestLine, mulberry32, obb, sportMarkings, stallStripes, trackLines } from './layout';
 
 export interface DetailItem {
@@ -26,7 +30,7 @@ const ENT_NAME = ['entrance', 'main entrance', 'service entrance', 'emergency en
 
 interface Chunk { bounds: THREE.Box3; far: THREE.Object3D[]; mid: THREE.Object3D[]; near: THREE.Object3D[] }
 
-export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality, markers: { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }[] = []) {
+export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality, markers: { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }[] = [], spots: Spot[] = []) {
   const tiles = makeTiles(hf), D = world.detail;
   const root = new THREE.Group(); root.name = 'detail';
   const chunks = new Map<number, Chunk>();
@@ -40,8 +44,34 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     }
     return c;
   };
-  const low = quality.name === 'low';
+  const low = quality.name === 'low' || quality.name === 'mobile';
   const flatMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  flatMat.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute float detailSurface; flat varying float vDetailSurface; varying vec3 vDetailPoint;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vDetailSurface = detailSurface;
+        vDetailPoint = (modelMatrix * vec4(position, 1.0)).xyz;`);
+    shader.fragmentShader = 'flat varying float vDetailSurface; varying vec3 vDetailPoint; uniform vec3 uSkyH, uSkyZ, uGround;\n'
+      + COMMON_GLSL + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        if (vDetailSurface > 2.5) {
+          float leaf = fNoise(vDetailPoint.xz * 16.0 + vDetailPoint.y * 8.0);
+          diffuseColor.rgb *= mix(0.65, 1.36, leaf);
+        } else if (vDetailSurface > 0.5) {
+          vec3 q = vDetailPoint;
+          vec3 n = abs(cross(dFdx(q), dFdy(q)));
+          vec2 uv = n.y > max(n.x, n.z) ? q.xz : vec2(n.x > n.z ? q.z : q.x, q.y);
+          bool brick = vDetailSurface > 1.5;
+          vec2 scale = brick ? vec2(0.23, 0.078) : vec2(0.58, 0.23);
+          uv /= scale;
+          uv.x += mod(floor(uv.y), 2.0) * 0.5;
+          vec2 cell = fract(uv);
+          float seam = min(min(cell.x, 1.0 - cell.x) * scale.x, min(cell.y, 1.0 - cell.y) * scale.y);
+          float mortar = 1.0 - smoothstep(0.008, 0.019 + min(0.025, length(fwidth(q))), seam);
+          float grain = fNoise(q.xz * 18.0 + q.y * 11.0);
+          float variation = mix(0.79, 1.21, fH21(floor(uv)));
+          diffuseColor.rgb *= mix(variation * mix(0.86, 1.09, grain), brick ? 1.28 : 0.62, mortar * 0.78);
+        }`);
+  };
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
 
@@ -59,7 +89,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     const c = chunkAt(x, z), key = `${tiles.key(tiles.colAt(x), tiles.rowAt(z))}|${model}`;
     (inst.get(key) ?? inst.set(key, []).get(key)!).push({ x, z, yaw, item });
     void c;
-    if (model === 'lamp' || model === 'bench' || model === 'bin' || model === 'rack' || model === 'bollard') {
+    if (model === 'lamp' || model === 'bench' || model === 'bin' || model === 'rack' || model === 'bollard' || model === 'recycling' || model === 'sign') {
       contactShadows.push({ x, z, radius: model === 'bench' || model === 'rack' ? 1.55 : 1.05 });
     }
   };
@@ -76,14 +106,43 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   };
   D.lamps.forEach((p) => point('lamp', 'Street lamp', p, 'lamp', 'lamp'));
   D.benches.forEach((p) => point('bench', 'Bench', p, 'bench', 'bench'));
-  D.bins.forEach((p) => point('bin', 'Waste basket', p, 'bin'));
-  D.bikeRacks.forEach((p) => point('bikeRack', 'Bicycle parking', p, 'rack', 'bench'));
+  D.bins.forEach(p => {
+    const recycling = p.tags?.amenity === 'recycling' || p.tags?.recycling === 'yes' || /recycl/i.test(p.tags?.name ?? '');
+    point('bin', recycling ? 'Recycling bin' : 'Waste basket', p, recycling ? 'recycling' : 'bin');
+    if (!recycling && hash(p.id + 19) < 0.27) {
+      const yaw = facePath(p.x, p.z, p.id, 'bench'), x = p.x + 0.63 * Math.cos(yaw), z = p.z - 0.63 * Math.sin(yaw);
+      if (!grid.hit(x, z, 0.30)) {
+        addInst('recycling', x, z, yaw, { kind: 'bin', label: 'Recycling bin', prov: 'inferred:layout', notes: ['Modelled beside a mapped waste basket.'], x, z });
+      }
+    }
+  });
+  D.bikeRacks.forEach(p => {
+    point('bikeRack', 'Bicycle parking', p, 'rack', 'bench');
+    if (low || hash(p.id + 872) > 0.31) return;
+    const yaw = facePath(p.x, p.z, p.id, 'bench'), x = p.x + Math.cos(yaw) * 0.35, z = p.z - Math.sin(yaw) * 0.35;
+    addInst('bike', x, z, yaw, { kind: 'bike', label: 'Parked bicycle', prov: 'inferred:layout', notes: ['Procedural bicycle at a mapped rack.'], x, z });
+  });
   D.flagpoles.forEach((p) => point('flagpole', 'Flagpole', p, 'flagpole', undefined, ['Flag colours are not modelled (neutral cloth).']));
   D.artworks.forEach((p) => point('artwork', 'Artwork', p, 'artwork', undefined, ['Generic plinth marker; the real shape is not modelled.']));
   D.fountains.filter((p) => p.id !== 66574557).forEach((p) => point('fountain', 'Fountain', p, 'fountain', undefined, ['Generic basin; the real size/shape is not modelled.']));
   if (!low) {
     D.picnic.forEach((p) => point('picnic', 'Picnic table', p, 'picnic'));
-    D.bollards.forEach((p) => point('bollard', 'Bollard', p, 'bollard'));
+  }
+  D.bollards.forEach(p => point('bollard', 'Bollard', p, 'bollard'));
+
+  const signs: Sign[] = [];
+  for (const spot of spots) {
+    for (const side of [-1, 1]) {
+      const nx = Math.cos(spot.yaw) * side, nz = -Math.sin(spot.yaw) * side;
+      const x = spot.x + nx * 3.5, z = spot.z + nz * 3.5;
+      if (grid.hit(x, z, 0.7)) continue;
+      // The right-hand arrow points toward the landmark from the face of the sign.
+      const yaw = spot.yaw - Math.PI / 2;
+      signs.push({ x, z, yaw, name: spot.name });
+      addInst('sign', x, z, yaw, { kind: 'wayfinding', label: spot.name, prov: 'inferred:layout', notes: ['Wayfinding sign placed near the computed landmark approach.'], x, z });
+      bump('wayfinding');
+      break;
+    }
   }
 
   // ---- synthetic lamp scatter along Mall paths (labelled inferred:scatter) ----
@@ -166,21 +225,35 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   for (const ln of D.lines) {
     const st = LINE_STYLE[ln.k]; if (!st) continue;
     const hgt = ln.h ?? st.h;
-    const col = ln.k === 'wall' && /brick/i.test(ln.m ?? '') ? rgb(0x9a5b45) : rgb(st.col);
+    const hedge = ln.k === 'hedge', masonry = ln.k === 'wall' || ln.k === 'retaining_wall';
+    const col = masonry && /brick/i.test(ln.m ?? '') ? rgb(0x9a5b45) : rgb(st.col);
     const mx = ln.pts[0], mz = ln.pts[1], m = soupFor(mx, mz, 'fence');
     const item: DetailItem = { kind: ln.k, label: ln.k === 'retaining_wall' ? 'Retaining wall' : ln.k[0].toUpperCase() + ln.k.slice(1), id: ln.id, osm: 'way', tags: { barrier: ln.k, ...(ln.m ? { material: ln.m } : {}), ...(ln.h ? { height: String(ln.h) } : {}) }, prov: 'osm',
       notes: [ln.h ? 'Height from the OSM height tag.' : `Height ${hgt} m is an inferred default for barrier=${ln.k} (not mapped).`, 'Thickness is a generic value.'], x: mx, z: mz };
     const fid = m.items.push(item) - 1; bump(ln.k);
+    m.soup.surfaceKind = hedge ? 3 : masonry ? (/brick/i.test(ln.m ?? '') ? 2 : 1) : 0;
     const P: number[][] = [[ln.pts[0], ln.pts[1]]];
-    for (let i = 2; i < ln.pts.length; i += 2) { const a = P[P.length - 1], d = Math.hypot(ln.pts[i] - a[0], ln.pts[i + 1] - a[1]), k = Math.max(1, Math.ceil(d / 4)); for (let s = 1; s <= k; s++) P.push([a[0] + ((ln.pts[i] - a[0]) * s) / k, a[1] + ((ln.pts[i + 1] - a[1]) * s) / k]); }
+    for (let i = 2; i < ln.pts.length; i += 2) { const a = P[P.length - 1], d = Math.hypot(ln.pts[i] - a[0], ln.pts[i + 1] - a[1]), k = Math.max(1, Math.ceil(d / (hedge ? 1.7 : 4))); for (let s = 1; s <= k; s++) P.push([a[0] + ((ln.pts[i] - a[0]) * s) / k, a[1] + ((ln.pts[i + 1] - a[1]) * s) / k]); }
     const hw = st.w / 2, side: number[][][] = [];
     for (let i = 0; i < P.length; i++) {
       const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(P.length - 1, i + 1)]; const dx = p1[0] - p0[0], dz = p1[1] - p0[1], l = Math.hypot(dx, dz) || 1;
       const nx = (-dz / l) * hw, nz = (dx / l) * hw, y = hf.heightAt(P[i][0], P[i][1]);
+      if (hedge) {
+        const top = hgt * (0.90 + 0.16 * hash(ln.id + i * 79));
+        side.push([[-0.74, -0.15], [-1, top * 0.52], [-0.56, top * 0.91], [0, top],
+          [0.56, top * 0.91], [1, top * 0.52], [0.74, -0.15]]
+          .map(([u, v]) => [P[i][0] + nx * u, y + v, P[i][1] + nz * u]));
+        continue;
+      }
       side.push([[P[i][0] + nx, y - 0.25, P[i][1] + nz], [P[i][0] - nx, y - 0.25, P[i][1] - nz], [P[i][0] + nx, y + hgt, P[i][1] + nz], [P[i][0] - nx, y + hgt, P[i][1] - nz]]);
     }
     for (let i = 0; i + 1 < P.length; i++) {
       const a = side[i], b = side[i + 1];
+      if (hedge) {
+        for (let j = 0; j + 1 < a.length; j++) m.soup.quad(a[j], b[j], b[j + 1], a[j + 1], col, fid);
+        fenceM += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+        continue;
+      }
       m.soup.quad(a[0], b[0], b[2], a[2], col, fid); m.soup.quad(a[1], b[1], b[3], a[3], col, fid); m.soup.quad(a[2], b[2], b[3], a[3], col, fid);
       fenceM += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
     }
@@ -203,6 +276,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     Q(-hw - f, hw + f, 0, e.h + f, o1, frame); Q(-hw, hw, 0, e.h, o2, col);       // frame (2 cm proud of the wall), leaf (4 cm)
     Q(-hw + 0.1, hw - 0.1, e.h * 0.52, e.h - 0.12, o2 + 0.005, rgb(0x2a3942));      // glazed upper panel
     doorMarkers.push({ src: 'marker', bi: e.bi, x: e.x, z: e.z, nx, nz, w: e.w + 2 * f, h: e.h + f, y0: e.y0, protrusion: o2 + 0.005 });
+    m.soup.surfaceKind = 0;
   }
 
   // crossing nodes (highway=crossing): stripes lie parallel to the nearest vehicle road and are laid out across its width.
@@ -274,6 +348,21 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
 
   // pitch / court / track markings and parking stripes (layouts inferred from the OSM outline + tags)
   let stalls = 0, lots = 0, pitchesMarked = 0;
+  const cars: ParkedCar[] = [];
+  const parkingFootprint = (a: (typeof world.areas)[number], x: number, z: number, yaw: number, rng: () => number) => {
+    const keep = rng(), variant = Math.floor(rng() * 6), color = CAR_COLORS[Math.floor(rng() * CAR_COLORS.length)];
+    if (keep >= 0.4) return;
+    const h = Math.sin(yaw), k = Math.cos(yaw);
+    for (const [u, v] of [[-1.0, -2.52], [1.0, -2.52], [-1.0, 2.52], [1.0, 2.52]]) {
+      const px = x + k * u + h * v, pz = z - h * u + k * v;
+      if (!pip(px, pz, a.poly.outer) || a.poly.holes.some(hole => pip(px, pz, hole)) || grid.hit(px, pz, 0.25)) return;
+    }
+    cars.push({
+      x, z, yaw, variant, color,
+      item: { kind: 'parkedCar', label: 'Parked car', prov: 'inferred:layout', notes: ['Placed by a seeded occupancy model using the mapped parking outline.'], x, z },
+    });
+    contactShadows.push({ x, z, radius: 2.0 });
+  };
   for (const a of world.areas) {
     const ring = a.poly.outer; if (ring.length < 6) continue;
     if ((a.kind === 'pitch' || a.kind === 'court' || a.kind === 'track') && (a.lei === 'pitch' || a.lei === 'track')) {
@@ -288,15 +377,27 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
       for (const l of lines) flatRibbon(m, l, 0.14, WHITE, 0.2, fid);
     } else if (a.kind === 'parking' && (a.parking === 'surface' || (!a.parking && a.surface)) && !NO_STALLS.has(a.parking ?? '')) {
       const b = obb(ring); if (b.hw < 5.5 || b.hl * b.hw * 4 < 250) continue;
-      const stripes = stallStripes(ring, a.poly.holes, b, (x, z) => !!grid.hit(x, z, 0.6)); if (stripes.length < 3) continue;
+      const rng = mulberry32(a.id);
+      const stripes = stallStripes(ring, a.poly.holes, b, (x, z) => !!grid.hit(x, z, 0.6),
+        (x, z, yaw) => parkingFootprint(a, x, z, yaw, rng));
+      if (stripes.length < 3) continue;
       const m = soupFor(b.cx, b.cz, 'mid');
       const item: DetailItem = { kind: 'parkingStripes', label: 'Parking lot stall striping', id: a.id, osm: a.o === 'r' ? 'relation' : 'way', tags: { amenity: 'parking', ...(a.parking ? { parking: a.parking } : {}), ...(a.surface ? { surface: a.surface } : {}), ...(a.cap ? { capacity: String(a.cap) } : {}) }, prov: 'inferred:layout',
         notes: [`The lot outline and tags are from OSM; the ${stripes.length} stall lines (2.6 m bays, 5.2 m deep) are a generated layout, not the real striping.${a.cap ? ` OSM capacity ${a.cap}.` : ''}`], x: b.cx, z: b.cz };
       const fid = m.items.push(item) - 1; lots++; stalls += stripes.length; bump('parkingLots');
       for (const s of stripes) flatRibbon(m, s, 0.1, WHITE, 0.2, fid);
+    } else if (a.kind === 'parking' && (a.parking === 'street_side' || a.parking === 'lane')) {
+      const b = obb(ring), rng = mulberry32(a.id);
+      const parallel = b.hw < 2.65, spacing = parallel ? 6.1 : 2.65;
+      const yaw = parallel ? Math.atan2(b.ux, b.uz) : Math.atan2(b.vx, b.vz);
+      for (let u = -b.hl + spacing / 2; u < b.hl - spacing / 2; u += spacing) {
+        parkingFootprint(a, b.cx + b.ux * u, b.cz + b.uz * u, yaw, rng);
+      }
     }
   }
   bump('parkingStallLines', stalls);
+  bump('parkedCar', cars.length);
+  const parked = buildParkedCars(cars, hf, quality);
 
   let mergedTris = 0;
   for (const [key, mg] of merges) {
@@ -309,6 +410,8 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   chunks.forEach((c) => c.far.length && c.far.forEach((o) => root.add(o)));
   chunks.forEach((c) => { c.mid.forEach((o) => root.add(o)); c.near.forEach((o) => root.add(o)); });
   root.traverse((o) => { if (o !== root) o.visible = false; });
+  root.add(...parked.meshes);
+  if (signs.length) root.add(signFaces(signs, hf));
 
   // ---- culling ----
   const R = quality.overlays, ranges = { far: R * 1.0, mid: R * 0.6, near: R * 0.4 };
@@ -317,7 +420,8 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   function update(camera: THREE.PerspectiveCamera) {
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    visibleMeshes = [];
+    parked.update(camera);
+    visibleMeshes = parked.meshes.filter(mesh => mesh.visible);
     chunks.forEach((c) => {
       const d2 = distanceToChunkSquared(c.bounds, camera.position), inView = frustum.intersectsBox(c.bounds);
       for (const g of ['far', 'mid', 'near'] as const) {

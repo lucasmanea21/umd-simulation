@@ -102,7 +102,7 @@ async function main() {
   const nav = new Nav(world, lm, grid, player);
   const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);
   trees.meshes.forEach((m) => scene.add(m));
-  const detail = buildDetail(world, hf, grid, quality, bld.markers); scene.add(detail.root);
+  const detail = buildDetail(world, hf, grid, quality, bld.markers, nav.spots); scene.add(detail.root);
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows);
   setShadows(groundShadows);
   const spawnedBy = nav.applyParams(params);

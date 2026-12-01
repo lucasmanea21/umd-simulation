@@ -5,11 +5,11 @@ export type RGB = [number, number, number];
 export const rgb = (hex: number): RGB => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 
 export class Soup {
-  pos: number[] = []; col: number[] = []; fid: number[] = [];
+  pos: number[] = []; col: number[] = []; fid: number[] = []; surface: number[] = []; surfaceKind = 0;
   get tris() { return this.pos.length / 9; }
   tri(a: number[], b: number[], c: number[], k: RGB, id = 0) {
     this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    for (let i = 0; i < 3; i++) { this.col.push(k[0], k[1], k[2]); this.fid.push(id); }
+    for (let i = 0; i < 3; i++) { this.col.push(k[0], k[1], k[2]); this.fid.push(id); this.surface.push(this.surfaceKind); }
   }
   quad(a: number[], b: number[], c: number[], d: number[], k: RGB, id = 0) { this.tri(a, b, c, k, id); this.tri(a, c, d, k, id); }
   box(cx: number, y0: number, cz: number, sx: number, sy: number, sz: number, k: RGB, id = 0) {
@@ -33,6 +33,7 @@ export class Soup {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('fid', new THREE.Float32BufferAttribute(this.fid, 1));
+    g.setAttribute('detailSurface', new THREE.Float32BufferAttribute(this.surface, 1));
     if (normals) g.computeVertexNormals();
     g.computeBoundingSphere();
     return g;
