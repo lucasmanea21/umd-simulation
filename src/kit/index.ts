@@ -1,7 +1,7 @@
-import { BufferGeometry, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShapeUtils, Vector2 } from 'three';
+import { BufferGeometry, CircleGeometry, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry, ShapeUtils, Vector2 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  balustrade, beltCourse, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, fanlightDoor,
+  balustrade, beltCourse, box, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, entrancePortico, fanlightDoor,
   windowWall, type CupolaOptions, type PorticoOptions,
 } from './components';
 import { masonryVolume, roof, type RoofType } from './massing';
@@ -12,6 +12,7 @@ export {
   balustrade, beltCourse, chimney, columnedFront, cornerQuoins, cupola, dentilCornice, entrancePortico,
   fanlightDoor, windowWall,
 } from './components';
+export type { PorticoOptions };
 export { masonryVolume, roof } from './massing';
 
 export interface FacadeParams extends SurfaceOptions {
@@ -36,6 +37,10 @@ export interface FacadeParams extends SurfaceOptions {
   chimneys?: number;
   balustrade?: boolean;
   quoins?: boolean;
+  /** Raised limestone base (height in metres) around the whole wing; arched openings are drawn below the portico. */
+  base?: number;
+  /** Projecting end pavilions on the front elevation (pilaster/column porticos with optional pediment). */
+  pavilions?: { columns: 2 | 4; width: number; inset: number; depth?: number; pediment?: boolean; order?: PorticoOptions['order'] };
   lod?: 'high' | 'mid' | 'low';
 }
 
@@ -145,6 +150,14 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
   const pieces = new Group();
   pieces.add(new Mesh(masonryVolume(ring, height), m.brick));
   const high = p.lod !== 'low' && p.lod !== 'mid' && convex;
+  if (p.base && p.base > .5 && convex) {
+    // Limestone plinth, outset 6 cm from the brick so it reads as a separate course.
+    const outset = ring.map((pt, i) => {
+      const prev = edges[(i - 1 + edges.length) % edges.length].normal, next = edges[i].normal;
+      return pt.clone().add(prev.clone().add(next).normalize().multiplyScalar(.07));
+    });
+    pieces.add(new Mesh(masonryVolume(outset, p.base), m.stone));
+  }
   const detailed = high || (p.lod === 'mid' && convex);
 
   for (const edge of edges) {
@@ -163,10 +176,25 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
       }
       wall.add(dentilCornice(edge.length, height, m, high));
       if (floors > 1) wall.add(beltCourse(edge.length, height / floors, m));
+      if (edge === front && p.pavilions && edge.length > p.pavilions.width * 2 + p.pavilions.inset * 2) {
+        const pv = p.pavilions, depth = pv.depth ?? .9;
+        for (const side of [-1, 1]) {
+          const pavilion = entrancePortico({ columns: pv.columns, order: pv.order ?? 'corinthian', width: pv.width, height: Math.min(height * .78, 9), depth, pediment: pv.pediment !== false, stepRise: p.base ?? 0 }, m);
+          pavilion.position.set(side * (edge.length / 2 - pv.inset - pv.width / 2), 0, 0);
+          wall.add(pavilion);
+        }
+      }
       if (edge === front && edge.length >= 2.2) {
         const portico = p.portico;
         if (portico) {
           const width = Math.min(portico.width ?? Math.max(3, edge.length * .32), edge.length * .95);
+          if (p.base && p.base > 1) { // arcade under the portico: three dark arched openings in the stone base
+            const aw = Math.min(2.6, width / 4);
+            for (let a = -1; a <= 1; a++) {
+              box(wall, m.glass, aw, p.base * .6, .05, a * aw * 1.5, p.base * .4, .075);
+              const arch = new Mesh(new CircleGeometry(aw / 2, 14, 0, Math.PI), m.glass); arch.position.set(a * aw * 1.5, p.base * .7, .076); wall.add(arch);
+            }
+          }
           wall.add(columnedFront({
             ...portico, width, height: portico.height ?? height * .72,
             depth: portico.depth ?? Math.max(1.8, width * .25),

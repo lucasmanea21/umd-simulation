@@ -78,7 +78,7 @@ async function main() {
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
-  const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world));
+  const bld = buildBuildings(world, hf, wallMat, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, wallMat); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
@@ -122,6 +122,7 @@ async function main() {
     const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
     selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance }, lm.info(world.buildings[idx]));
     showStyleProvenance(world.buildings[idx], lm.styles.assignments.get(idx));
+    ui.showFacadeProvenance(world.buildings[idx], bld.info.get(idx), lm.photoFor(world.buildings[idx]));
     return idx;
   }
 

@@ -1,0 +1,1015 @@
+[
+ {
+  "id": "mckeldin-library",
+  "kind": "kit",
+  "landmarkId": "mckeldin-library",
+  "photos": [
+   {
+    "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   },
+   {
+    "title": "File:UMD McKeldin Library.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:McKeldin Library Jan 2019.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg",
+    "author": "Meihe Chen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "params": {
+   "bays": 11,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 2.2,
+   "dormers": 0,
+   "chimneys": 0,
+   "quoins": false,
+   "lintel": "flat",
+   "base": 3.6,
+   "portico": {
+    "columns": 6,
+    "order": "corinthian",
+    "pediment": true,
+    "oculus": true,
+    "width": 19,
+    "height": 12,
+    "depth": 4.8,
+    "stepRise": 1.08
+   },
+   "cupola": false,
+   "brickColor": "#8e3b2f",
+   "trimColor": "#f4f1ea",
+   "frontBearing": 90
+  },
+  "seen": [
+   "6 colossal Corinthian columns with pediment and oculus",
+   "raised limestone base with 3 arched openings under the portico",
+   "3 brick floors under a heavy white cornice",
+   "low hipped grey roof",
+   "no cupola visible"
+  ],
+  "estimated": [
+   "bay count of the wings (11 total; ends hidden by trees)",
+   "all dimensions"
+  ],
+  "changed": "Removed the earlier design cupola (no cupola in the photos); Corinthian order; limestone base with arches.",
+  "confidence": "medium"
+ },
+ {
+  "id": "main-administration",
+  "kind": "kit",
+  "landmarkId": "main-administration",
+  "photos": [
+   {
+    "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   },
+   {
+    "title": "File:McKeldin Mall sunset University Maryland College Park.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Mall_sunset_University_Maryland_College_Park.jpg",
+    "author": "Blacktupelo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "params": {
+   "bays": 11,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 2.5,
+   "dormers": 0,
+   "chimneys": 0,
+   "quoins": false,
+   "base": 2.4,
+   "portico": {
+    "columns": 4,
+    "order": "corinthian",
+    "pediment": true,
+    "oculus": true,
+    "width": 13,
+    "height": 8.6,
+    "depth": 3.7,
+    "stepRise": 0.9
+   },
+   "cupola": false,
+   "pavilions": {
+    "columns": 2,
+    "width": 6,
+    "inset": 3,
+    "depth": 0.8,
+    "pediment": true,
+    "order": "corinthian"
+   },
+   "brickColor": "#b0593b",
+   "trimColor": "#f1ead8",
+   "frontBearing": 270
+  },
+  "seen": [
+   "central pedimented portico of 4 tall round columns spanning 3 bays",
+   "globe oculus in the pediment",
+   "two pedimented end pavilions",
+   "stone base with broad central stair",
+   "red-orange brick, cream trim"
+  ],
+  "estimated": [
+   "column order (corinthian-like, unconfirmed)",
+   "roof shape (hidden: low hip assumed)",
+   "wing bay count",
+   "all dimensions"
+  ],
+  "changed": "4 columns instead of 6; no cupola; end pavilions; stone base.",
+  "confidence": "medium"
+ },
+ {
+  "id": "memorial-chapel",
+  "kind": "kit",
+  "landmarkId": "memorial-chapel",
+  "photos": [
+   {
+    "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   },
+   {
+    "title": "File:Memorial Chapel - University of Maryland (52853210926).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_-_University_of_Maryland_(52853210926).jpg",
+    "author": "Andrew Parlette from Elkridge,MD, US",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   },
+   {
+    "title": "File:UMD Chapel Steeple.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "bays": 3,
+   "floors": 1,
+   "height": 10.8,
+   "roofType": "gable",
+   "roofRise": 4.8,
+   "dormers": 0,
+   "chimneys": 0,
+   "portico": {
+    "columns": 4,
+    "order": "tuscan",
+    "pediment": true,
+    "oculus": true,
+    "width": 10.5,
+    "height": 6.7,
+    "depth": 3,
+    "stepRise": 1.6
+   },
+   "cupola": {
+    "type": "steeple",
+    "roof": "spire",
+    "finish": "white",
+    "width": 4.8,
+    "height": 17,
+    "offsetTowardFront": 6,
+    "clock": true
+   },
+   "brickColor": "#a8512e",
+   "trimColor": "#ffffff",
+   "frontBearing": 90
+  },
+  "seen": [
+   "4 plain white columns, pediment with oculus",
+   "very wide brick stair",
+   "white clock steeple on a brick tower base with louvred belfry and slate octagonal spire",
+   "red-orange brick"
+  ],
+  "estimated": [
+   "nave roof (gable behind the pediment)",
+   "column order",
+   "steeple proportions and all dimensions"
+  ],
+  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained.",
+  "confidence": "high"
+ },
+ {
+  "id": "rossborough-inn",
+  "kind": "kit",
+  "landmarkId": "rossborough-inn",
+  "photos": [
+   {
+    "title": "File:UMD Rossborough Inn.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:Rossborough Inn in College Park, MD.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg",
+    "author": "Blacktupelo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "params": {
+   "bays": 5,
+   "floors": 2,
+   "roofType": "gable",
+   "dormers": 3,
+   "chimneys": 2,
+   "portico": false,
+   "shutters": "black",
+   "lintel": "flat",
+   "brickColor": "#a4492f",
+   "trimColor": "#f4f1ea",
+   "frontBearing": 90
+  },
+  "seen": [
+   "5 bays, 2 floors",
+   "side-gabled slate roof with 2-3 small dormers",
+   "large chimney at each gable end",
+   "black shutters, fanlight door under a brick arch",
+   "low brick wings both sides"
+  ],
+  "estimated": [
+   "side wings are not modelled as separate volumes",
+   "all dimensions"
+  ],
+  "changed": "Black shutters (were green); flat stone lintels.",
+  "confidence": "high"
+ },
+ {
+  "id": "tydings-hall",
+  "kind": "kit",
+  "landmarkId": "tydings-hall",
+  "photos": [
+   {
+    "title": "File:UMD Tydings North.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:UMD Tydings South.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "bays": 13,
+   "floors": 4,
+   "roofType": "hip",
+   "roofRise": 2,
+   "dormers": 0,
+   "chimneys": 0,
+   "quoins": false,
+   "lintel": "flat",
+   "base": 3.4,
+   "portico": {
+    "columns": 4,
+    "order": "tuscan",
+    "pediment": false,
+    "width": 11,
+    "height": 9,
+    "depth": 3,
+    "stepRise": 1.2
+   },
+   "brickColor": "#9c4636",
+   "trimColor": "#f1efe9"
+  },
+  "seen": [
+   "4 brick floors on a grey stone base",
+   "4 giant white columns under a flat entablature",
+   "low hipped grey roof",
+   "wings angle forward"
+  ],
+  "estimated": [
+   "13 bays",
+   "column order",
+   "forward-angled wings are not modelled",
+   "all dimensions"
+  ],
+  "changed": "4 floors, flat-entablature portico, stone base (was the generic academic preset).",
+  "confidence": "medium"
+ },
+ {
+  "id": "shoemaker-building",
+  "kind": "kit",
+  "landmarkId": "shoemaker-building",
+  "photos": [
+   {
+    "title": "File:UMD Shoemaker.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:Shoemaker building snow University Maryland College Park.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg",
+    "author": "Blacktupelo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "params": {
+   "bays": 5,
+   "floors": 2,
+   "roofType": "flat",
+   "dormers": 0,
+   "chimneys": 0,
+   "quoins": false,
+   "lintel": "flat",
+   "base": 2.2,
+   "portico": {
+    "columns": 6,
+    "order": "ionic",
+    "pediment": true,
+    "oculus": true,
+    "width": 15,
+    "height": 8.6,
+    "depth": 3.4,
+    "stepRise": 1.4
+   },
+   "brickColor": "#a24b38",
+   "trimColor": "#d9cfb8"
+  },
+  "seen": [
+   "buff-stone temple front, 6 Ionic columns, pediment with medallion",
+   "red-brick flanking wings, flat roofs",
+   "2 floors with tall upper windows",
+   "stepped stair"
+  ],
+  "estimated": [
+   "fluting not modelled",
+   "stone centre pavilion is the whole front wing here",
+   "all dimensions"
+  ],
+  "changed": "Ionic 6-column portico, stone-coloured trim, flat roof (was the generic academic preset).",
+  "confidence": "high"
+ },
+ {
+  "id": "jimenez-hall",
+  "kind": "kit",
+  "landmarkId": "jimenez-hall",
+  "photos": [
+   {
+    "title": "File:UMD McKeldin Jiminez.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "bays": 7,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 3,
+   "dormers": 5,
+   "chimneys": 1,
+   "base": 2.6,
+   "portico": {
+    "columns": 2,
+    "order": "tuscan",
+    "pediment": true,
+    "width": 7,
+    "height": 8,
+    "depth": 2.6,
+    "stepRise": 1.0
+   },
+   "brickColor": "#9c4a36",
+   "trimColor": "#f3f1ea",
+   "frontBearing": 90
+  },
+  "seen": [
+   "red brick, hipped slate-grey roof with ~5 dormers",
+   "pedimented central pavilion",
+   "arcaded stone base"
+  ],
+  "estimated": [
+   "bay count",
+   "portico column count (distant photo)",
+   "facing toward the Mall",
+   "all dimensions"
+  ],
+  "changed": "New kit facade (was a plain extrusion).",
+  "confidence": "low"
+ },
+ {
+  "id": "morrill-hall",
+  "kind": "kit",
+  "landmarkId": "morrill-hall",
+  "photos": [
+   {
+    "title": "File:UMD Morrill.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:UMD Morrill Hall.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:Morrill Hall in the Winter.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Morrill_Hall_in_the_Winter.jpg",
+    "author": "Bluesnote",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "params": {
+   "bays": 7,
+   "floors": 3,
+   "roofType": "mansard",
+   "roofRise": 3.4,
+   "dormers": 3,
+   "chimneys": 2,
+   "portico": false,
+   "lintel": "flat",
+   "base": 1.0,
+   "cupola": {
+    "type": "square",
+    "roof": "bell",
+    "finish": "copper",
+    "width": 5.2,
+    "height": 5.5
+   },
+   "brickColor": "#9c4a35",
+   "trimColor": "#e8e8e0"
+  },
+  "seen": [
+   "Second Empire mansard roof in grey slate with dormers",
+   "central tower pavilion one stage taller",
+   "round-arched brick entrance with steps",
+   "3 brick floors, tall 2-over-2 windows"
+  ],
+  "estimated": [
+   "tower cap is approximated by a square cupola",
+   "bay count",
+   "all dimensions"
+  ],
+  "changed": "New kit facade (was a plain extrusion).",
+  "confidence": "medium"
+ },
+ {
+  "id": "hj-patterson-hall",
+  "kind": "kit",
+  "osmWay": 23585339,
+  "name": "H.J. Patterson Hall",
+  "photos": [
+   {
+    "title": "File:HJ Patterson building at UMCP, main entrance, morning, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:HJ_Patterson_building_at_UMCP,_main_entrance,_morning,_August_21,_2006.jpg",
+    "author": "User:Tom",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   }
+  ],
+  "params": {
+   "bays": 15,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 3.2,
+   "dormers": 5,
+   "chimneys": 3,
+   "portico": {
+    "columns": 4,
+    "order": "ionic",
+    "pediment": false,
+    "width": 9,
+    "height": 8,
+    "depth": 2.6,
+    "stepRise": 0.5
+   },
+   "cupola": {
+    "type": "octagonal",
+    "roof": "dome",
+    "finish": "white",
+    "width": 3.2
+   },
+   "brickColor": "#b2573a",
+   "trimColor": "#ffffff"
+  },
+  "seen": [
+   "hipped dark slate roof with ~5 arched dormers",
+   "white octagonal cupola with domed cap",
+   "flat-entablature portico",
+   "large brick chimneys"
+  ],
+  "estimated": [
+   "bay count (oblique photo)",
+   "portico column count and order",
+   "all dimensions"
+  ],
+  "changed": "Photo-matched kit facade (building is not in the landmark dataset).",
+  "confidence": "medium"
+ },
+ {
+  "id": "talbot-hall",
+  "kind": "kit",
+  "osmWay": 23987896,
+  "name": "Talbot Hall",
+  "photos": [
+   {
+    "title": "File:UMD Talbot.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Talbot.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "bays": 7,
+   "floors": 2,
+   "roofType": "hip",
+   "roofRise": 4.2,
+   "dormers": 5,
+   "chimneys": 2,
+   "portico": {
+    "columns": 6,
+    "order": "ionic",
+    "pediment": false,
+    "width": 12,
+    "height": 6.8,
+    "depth": 3,
+    "stepRise": 0.5
+   },
+   "cupola": {
+    "type": "octagonal",
+    "roof": "dome",
+    "finish": "white",
+    "width": 2.8
+   },
+   "brickColor": "#9a4a38",
+   "trimColor": "#f7f4ec"
+  },
+  "seen": [
+   "full-width flat-roofed portico of 6 Ionic columns",
+   "steep hipped slate roof with 5 pedimented dormers and 2 chimneys",
+   "white octagonal cupola"
+  ],
+  "estimated": [
+   "side wings (1.5-storey gabled houses) are not modelled",
+   "all dimensions"
+  ],
+  "changed": "Photo-matched kit facade (building is not in the landmark dataset).",
+  "confidence": "high"
+ },
+ {
+  "id": "washington-hall",
+  "kind": "kit",
+  "osmWay": 23987770,
+  "name": "Washington Hall",
+  "photos": [
+   {
+    "title": "File:University of Maryland, College Park. (5062733121).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:University_of_Maryland,_College_Park._(5062733121).jpg",
+    "author": "carmichaellibrary",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   }
+  ],
+  "params": {
+   "bays": 11,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 3.4,
+   "dormers": 5,
+   "chimneys": 2,
+   "portico": {
+    "columns": 4,
+    "order": "tuscan",
+    "pediment": false,
+    "width": 8,
+    "height": 6.4,
+    "depth": 2.4,
+    "stepRise": 0.8
+   },
+   "brickColor": "#9c4a38",
+   "trimColor": "#f5f2ea"
+  },
+  "seen": [
+   "grey hipped slate roof with 3+ dormers and tall chimneys",
+   "small flat portico of 4 slender columns"
+  ],
+  "estimated": [
+   "bay count",
+   "floor count",
+   "all dimensions"
+  ],
+  "changed": "Photo-matched kit facade (building is not in the landmark dataset).",
+  "confidence": "medium"
+ },
+ {
+  "id": "president-residence",
+  "kind": "kit",
+  "osmWay": 612764322,
+  "name": "President Residence",
+  "photos": [
+   {
+    "title": "File:Presidential Mansion at UMCP, front, SE corner.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Presidential_Mansion_at_UMCP,_front,_SE_corner.JPG",
+    "author": "Tom",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "bays": 5,
+   "floors": 2,
+   "roofType": "hip",
+   "roofRise": 3,
+   "dormers": 0,
+   "chimneys": 2,
+   "shutters": "black",
+   "portico": {
+    "columns": 4,
+    "order": "ionic",
+    "pediment": true,
+    "width": 5.5,
+    "height": 6,
+    "depth": 2.2,
+    "stepRise": 0.5
+   },
+   "brickColor": "#a24a38",
+   "trimColor": "#f5f1e8"
+  },
+  "seen": [
+   "5-bay 2-storey Georgian house",
+   "black shutters, small pedimented portico of 4 columns",
+   "hipped slate roof, 2 tall end chimneys"
+  ],
+  "estimated": [
+   "all dimensions"
+  ],
+  "changed": "Photo-matched kit facade (building is not in the landmark dataset).",
+  "confidence": "high"
+ },
+ {
+  "id": "riggs-alumni-center",
+  "kind": "kit",
+  "osmWay": 23972895,
+  "name": "Samuel Riggs IV Alumni Center",
+  "photos": [
+   {
+    "title": "File:UMD Riggs Alumni fountain.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Riggs_Alumni_fountain.JPG",
+    "author": "Bgervais",
+    "license": "CC BY 3.0 us",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en"
+   }
+  ],
+  "params": {
+   "bays": 8,
+   "floors": 3,
+   "roofType": "hip",
+   "roofRise": 3.4,
+   "dormers": 5,
+   "chimneys": 1,
+   "portico": false,
+   "lintel": "flat",
+   "brickColor": "#cdb594",
+   "trimColor": "#f2efe8"
+  },
+  "seen": [
+   "pale buff brick, ~8 bays, 3 floors",
+   "hipped dark metal roof with 5 pedimented dormers",
+   "dentil cornice"
+  ],
+  "estimated": [
+   "floor count (3-4)",
+   "main entrance not visible",
+   "all dimensions"
+  ],
+  "changed": "Photo-matched kit facade (building is not in the landmark dataset).",
+  "confidence": "medium"
+ },
+ {
+  "id": "stamp-student-union",
+  "kind": "kit",
+  "landmarkId": "stamp-student-union",
+  "photos": [
+   {
+    "title": "File:UMD Stamp.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "params": {
+   "portico": {
+    "columns": 4,
+    "order": "tuscan",
+    "pediment": false,
+    "width": 13,
+    "height": 8.6,
+    "depth": 3,
+    "stepRise": 1.1
+   },
+   "dormers": 2,
+   "brickColor": "#b5533c",
+   "trimColor": "#f2efe8"
+  },
+  "seen": [
+   "3-storey red-orange brick with white trim and slate roof",
+   "4 round columns two storeys high under a flat entablature (no pediment)",
+   "2 gabled dormers on the visible face",
+   "6-8 step stair"
+  ],
+  "estimated": [
+   "wing lengths follow the OSM footprint",
+   "all dimensions"
+  ],
+  "changed": "Flat entablature + Tuscan columns (was pediment), 2 dormers.",
+  "confidence": "medium"
+ },
+ {
+  "id": "hornbake-library",
+  "kind": "shader",
+  "landmarkId": "hornbake-library",
+  "osmWay": 23580263,
+  "photos": [
+   {
+    "title": "File:UMD Hornbake Library.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:Hornbake Library, main entrance, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#b86a4b",
+   "floors": 4,
+   "flat": true
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 6,
+    "order": "tuscan",
+    "width": 22,
+    "height": 11,
+    "depth": 4.5,
+    "pediment": false,
+    "balustrade": true,
+    "stepRise": 1.2
+   }
+  ],
+  "seen": [
+   "4-storey red-orange brick with limestone trim and floor string courses",
+   "monumental 6-column portico with entablature and balustrade",
+   "flat roof with stone cornice",
+   "regular punched 6/6 windows"
+  ],
+  "estimated": [
+   "which face is the front (assumed to face the Mall)",
+   "portico dimensions",
+   "all dimensions"
+  ],
+  "changed": "Photo-matched fa\u00e7ade parameters + portico (was a plain extrusion).",
+  "confidence": "high"
+ },
+ {
+  "id": "brendan-iribe-center",
+  "kind": "shader",
+  "landmarkId": "brendan-iribe-center",
+  "osmWays": [
+   697900164,
+   697900167,
+   684949095
+  ],
+  "photos": [
+   {
+    "title": "File:Iribe Center UMD College Park MD.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg",
+    "author": "Blacktupelo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "shader": {
+   "style": 11,
+   "wallHex": "#6f8fb0",
+   "floors": null,
+   "bayTarget": 2.4
+  },
+  "seen": [
+   "tall glass curtain-wall slab (~8 floors)",
+   "continuous projecting rust/copper spandrel bands at each floor",
+   "flat roof with a pale metal mechanical screen"
+  ],
+  "estimated": [
+   "floor height 4.3 m",
+   "footprint split into OSM building parts is used as mapped",
+   "end-wall fins not modelled",
+   "all dimensions"
+  ],
+  "changed": "Glass curtain wall with copper bands (was a plain extrusion).",
+  "confidence": "medium"
+ },
+ {
+  "id": "a-james-clark-hall",
+  "kind": "shader",
+  "landmarkId": "a-james-clark-hall",
+  "photos": [
+   {
+    "title": "File:A. James Clark Hall at street level.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg",
+    "author": "WrenFalcon",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+   }
+  ],
+  "shader": {
+   "style": 11,
+   "wallHex": "#5d7ea0",
+   "floors": null,
+   "bayTarget": 2.6
+  },
+  "seen": [
+   "6-storey block, glass curtain wall with horizontal copper-brown louver screens",
+   "brick spine at one end"
+  ],
+  "estimated": [
+   "louvers drawn as copper bands",
+   "brick end wing not modelled separately",
+   "all dimensions"
+  ],
+  "changed": "Glass + copper louver bands.",
+  "confidence": "medium"
+ },
+ {
+  "id": "thurgood-marshall-hall",
+  "kind": "shader",
+  "landmarkId": "thurgood-marshall-hall",
+  "photos": [
+   {
+    "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
+    "author": "UMDCommsSpecialistSPP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "title": "File:TMH West Entrance.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg",
+    "author": "UMDCommsSpecialistSPP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "shader": {
+   "style": 3,
+   "wallHex": "#3d5b4a",
+   "floors": null,
+   "bayTarget": 3.0
+  },
+  "seen": [
+   "3-storey white-framed volume with dark-green tinted glass curtain wall",
+   "pilotis ground floor, roof pergola"
+  ],
+  "estimated": [
+   "old Georgian hall at one end is not separately modelled",
+   "pergola not modelled",
+   "all dimensions"
+  ],
+  "changed": "Tinted curtain wall (was a plain extrusion).",
+  "confidence": "medium"
+ },
+ {
+  "id": "eppley-recreation-center",
+  "kind": "shader",
+  "landmarkId": "eppley-recreation-center",
+  "photos": [
+   {
+    "title": "File:Eppley.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Eppley.jpg",
+    "author": "Bknyterp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "title": "File:ERC Natatorium.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:ERC_Natatorium.jpg",
+    "author": "Bknyterp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "shader": {
+   "style": 3,
+   "wallHex": "#35527a",
+   "floors": null,
+   "bayTarget": 2.4
+  },
+  "seen": [
+   "dark-blue mirrored glass curtain wall in a grid of ~14 bays x 3 rows",
+   "brick piers, flat roof"
+  ],
+  "estimated": [
+   "natatorium wing windows not modelled",
+   "all dimensions"
+  ],
+  "changed": "Mirrored blue curtain wall.",
+  "confidence": "medium"
+ },
+ {
+  "id": "jeong-h-kim-engineering-building",
+  "kind": "shader",
+  "landmarkId": "kim-engineering-building",
+  "photos": [
+   {
+    "title": "File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg",
+    "author": "thisisbossi from Washington, DC, USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+   }
+  ],
+  "shader": {
+   "style": 1,
+   "wallHex": "#a45240",
+   "floors": null,
+   "bayTarget": 3.2
+  },
+  "seen": [
+   "red brick wings with white precast trim and large glazed bays",
+   "white drum atrium at the centre"
+  ],
+  "estimated": [
+   "drum atrium not modelled",
+   "all dimensions"
+  ],
+  "changed": "Brick with ribbon glazing (was a plain extrusion).",
+  "confidence": "medium"
+ },
+ {
+  "id": "clarice-smith-performing-arts-center",
+  "kind": "shader",
+  "landmarkId": "clarice-smith-performing-arts-center",
+  "photos": [
+   {
+    "title": "File:Clarice Smith Performing Arts Center.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+    "author": "Bpaulh (talk)",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "title": "File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg",
+    "author": "Ser Amantio di Nicolao",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   }
+  ],
+  "shader": {
+   "style": 12,
+   "wallHex": "#8d4a38",
+   "floors": null,
+   "bayTarget": 3.6
+  },
+  "seen": [
+   "red-brown brick with cream brick bands",
+   "mostly windowless stepped volumes, flat parapets"
+  ],
+  "estimated": [
+   "volume heights follow the OSM footprint and inferred height",
+   "all dimensions"
+  ],
+  "changed": "Brick with cream bands (was a plain extrusion).",
+  "confidence": "low"
+ }
+]

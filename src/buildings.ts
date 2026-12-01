@@ -43,7 +43,7 @@ export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
 
 /** Facade style ids understood by src/materials/facade.ts. */
-const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10 } as const;
+const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12 } as const;
 const BRICK_PALETTE: [number, number][] = [[0x8e3b2f, 4], [0x9b4637, 3], [0x80352a, 2], [0xa1503b, 3], [0x8a4033, 2], [0xa85a45, 1.5], [0x6d3a30, 1.2], [0xb87a55, 1], [0xc2a27a, 0.7], [0x7b4a3a, 1]];
 function pickBrick(rnd: () => number) { let t = rnd() * BRICK_PALETTE.reduce((a, [, w]) => a + w, 0); for (const [c, w] of BRICK_PALETTE) { if ((t -= w) <= 0) return c; } return BRICK_PALETTE[0][0]; }
 const SMALL = /^(shed|hut|service|kiosk|roof|carport|greenhouse|garage|garages|barn|cabin|toilets|transformer_tower)$/;
@@ -81,7 +81,7 @@ function addBox(s: TriSoup, cx: number, y0: number, cz: number, sx: number, sy: 
 }
 
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false) {
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, { style: number; wallHex: number; floors: number | null; bayTarget: number }> = new Map()) {
   const soups = new Map<string, TriSoup>();
   const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup(true)).get(k)!; };
   const colliders: Collider[] = [];
@@ -89,7 +89,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
   const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
-  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, pitchedInferred: 0 };
+  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, pitchedInferred: 0 };
   const entrancesByBuilding = new Map<number, { x: number; z: number }[]>();
   for (const e of world.detail?.entrances ?? []) (entrancesByBuilding.get(e.building) ?? entrancesByBuilding.set(e.building, []).get(e.building)!).push(e);
 
@@ -99,10 +99,11 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const rnd = mulberry32(b.id >>> 0);
     const col = buildingColour(b, rnd);
     const bigArea = b.polys.reduce((a, p) => a + ringArea(p.outer), 0);
-    const style = skip.has(b.idx) ? S.plain : genericStyle(b, bigArea, rnd);
+    const ov = overrides.get(b.id);
+    const style = skip.has(b.idx) ? S.plain : ov ? ov.style : genericStyle(b, bigArea, rnd);
     // Brick palette applies where no explicit colour/material tag exists; concrete/glass styles use their own light/tinted base.
-    const tagged = parseColour(b.colour) != null || (b.material && MATERIAL_COL[b.material] != null) || LIGHT_TYPES[b.type] != null;
-    let wallHex = col.wall;
+    const tagged = !!ov || parseColour(b.colour) != null || (b.material && MATERIAL_COL[b.material] != null) || LIGHT_TYPES[b.type] != null;
+    let wallHex = ov ? ov.wallHex : col.wall;
     if (!tagged) {
       if (style === S.glass) wallHex = [0x6f8fa3, 0x7d97a0, 0x5d7c93, 0x8aa4a8][Math.floor(rnd() * 4)];
       else if (style === S.precast) wallHex = [0xb9b4a6, 0xc2baa6, 0xaaa89f, 0xcdc6b4][Math.floor(rnd() * 4)];
@@ -151,11 +152,11 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const parapet = !sloped && style !== S.plain && polyArea >= 120 && wallH0 >= 4.5 ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
       if (parapet) stats.parapets++;
       const wallH = wallH0 + parapet;
-      const floorTarget = style === S.trad ? 3.6 : style === S.garage ? 3.0 : HOUSE.test(b.type) ? 2.8 : 4.0;
+      const floorTarget = ov?.floors ? wallH0 / ov.floors : ov ? 4.3 : style === S.trad ? 3.6 : style === S.garage ? 3.0 : HOUSE.test(b.type) ? 2.8 : 4.0;
       const levelsOk = b.levels && wallH0 / b.levels >= 2.6 && wallH0 / b.levels <= 5.5;
       const floors = Math.max(1, levelsOk ? b.levels! : Math.round(wallH0 / floorTarget));
       const floorH = wallH0 / floors;
-      const baySize = style === S.glass ? 1.6 : style === S.trad ? 3.4 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
+      const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.4 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
       const outerLen = poly.outer.length;
       let longest = -1, longestLen = 0;

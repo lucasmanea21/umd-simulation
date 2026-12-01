@@ -4,7 +4,7 @@ import {
 import { box } from './components';
 import { kitMaterials, type KitMaterials } from './materials';
 
-export type RoofType = 'gable' | 'hip' | 'flat';
+export type RoofType = 'gable' | 'hip' | 'flat' | 'mansard';
 
 export interface RoofOptions {
   type: RoofType;
@@ -101,6 +101,25 @@ export function roof(ring: Vector2[], options: RoofOptions, m = kitMaterials()):
         infill.wall(a, b, 0, height(a), height(b), clockwise);
       }
     });
+  } else if (options.type === 'mansard' && ring.length === 4) {
+    // Second Empire roof: steep lower slopes up to a flat deck inset by ~40% of the half-depth.
+    const inset = Math.min(halfDepth * .42, (xMax - xMin) / 4);
+    const O = [[xMin, zMin], [xMax, zMin], [xMax, zMax], [xMin, zMax]].map(([x, z]) => new Vector3(x, 0, z));
+    const I = [[xMin + inset, zMin + inset], [xMax - inset, zMin + inset], [xMax - inset, zMax - inset], [xMin + inset, zMax - inset]].map(([x, z]) => new Vector3(x, rise, z));
+    const c = new Vector3((xMin + xMax) / 2, 0, mid);
+    for (let k = 0; k < 4; k++) {
+      const a = O[k], b = O[(k + 1) % 4], d = I[k], e = I[(k + 1) % 4], out = a.clone().add(b).multiplyScalar(.5).sub(c).setY(.6);
+      const u = (p: Vector3) => new Vector2(p.x, p.z);
+      slopes.triangle(a, b, e, u(a), u(b), u(e), out); slopes.triangle(a, e, d, u(a), u(e), u(d), out);
+    }
+    slopes.surface([new Vector2(I[0].x, I[0].z), new Vector2(I[1].x, I[1].z), new Vector2(I[2].x, I[2].z), new Vector2(I[3].x, I[3].z)], () => rise);
+    const lowRise = rise;
+    // dormers sit on the steep slope
+    const count = Math.min(options.dormers ?? 0, Math.floor((xMax - xMin - 4) / 3.4));
+    for (let i = 0; i < count; i++) {
+      const x = (xMin + xMax) / 2 + ((i + .5) / count - .5) * (xMax - xMin - 4);
+      for (const side of [-1, 1]) group.add(roofDormer(x, lowRise * .46, mid + side * (halfDepth - inset * .46), side, m));
+    }
   } else {
     const rectangular = ring.length === 4 && ring.every(p =>
       (Math.abs(p.x - xMin) < 1e-5 || Math.abs(p.x - xMax) < 1e-5) &&
@@ -125,7 +144,7 @@ export function roof(ring: Vector2[], options: RoofOptions, m = kitMaterials()):
 
   const dormers = options.dormers ?? 0;
   // Keep dormers on the central rectangular slope, clear of the hips and eaves.
-  if (options.type !== 'flat' && ring.length === 4 && halfDepth > 2.5 && rise > 1) {
+  if (options.type !== 'flat' && options.type !== 'mansard' && ring.length === 4 && halfDepth > 2.5 && rise > 1) {
     const usable = xMax - xMin - (options.type === 'hip' ? halfDepth * 2 : 2);
     const count = Math.min(dormers, Math.floor(usable / 2.5));
     const rectangular = ring.every(p =>

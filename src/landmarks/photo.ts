@@ -1,0 +1,40 @@
+// Photo-matched models: data/landmarks/photo-match.json records, per building, which openly licensed Wikimedia Commons photos
+// the façade parameters were read from, what was seen, what is still an estimate, and the model parameters derived from them.
+// Dimensions inferred from photos are estimates (no scale references); nothing here is surveyed.
+import photoJson from '../../data/landmarks/photo-match.json';
+import type { FacadeParams } from '../kit';
+import type { Building, World } from '../world';
+import type { LandmarkMatch } from './match';
+
+export interface PhotoRef { title: string; pageUrl: string; author: string; license: string; licenseUrl: string }
+export interface ShaderOverride { style: number; wallHex: string; floors: number | null; bayTarget: number; flat?: boolean }
+export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; balustrade?: boolean; stepRise?: number }
+export interface PhotoEntry {
+  id: string; kind: 'kit' | 'shader'; landmarkId?: string; osmWay?: number; osmWays?: number[]; name?: string;
+  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: PhotoExtra[];
+  seen: string[]; estimated: string[]; changed: string; confidence: 'high' | 'medium' | 'low';
+}
+export const PHOTO_ENTRIES = photoJson as unknown as PhotoEntry[];
+
+export function photoIndex(world: World, matches: LandmarkMatch[]) {
+  const byBuilding = new Map<number, PhotoEntry>(); // building idx -> entry (kit and shader)
+  const kit = new Map<number, PhotoEntry>();
+  const shader = new Map<number, ShaderOverride>(); // OSM building id -> shader override
+  const photoOnly = new Set<number>(); // kit buildings without a landmark record
+  const landmarkBuildings = new Set(matches.map((m) => m.building?.idx).filter((i): i is number => i != null));
+  const byWay = new Map<number, Building>(); for (const b of world.buildings) if (b.osm === 'way') byWay.set(b.id, b);
+  for (const e of PHOTO_ENTRIES) {
+    const targets = new Map<number, Building>();
+    for (const m of matches) if (e.landmarkId && m.landmark.id === e.landmarkId && m.building) targets.set(m.building.idx, m.building);
+    for (const w of [e.osmWay, ...(e.osmWays ?? [])]) { const b = w != null ? byWay.get(w) : undefined; if (b) targets.set(b.idx, b); }
+    for (const [idx, b] of targets) {
+      byBuilding.set(idx, e);
+      if (e.kind === 'kit') { if (!b.hidden) { kit.set(idx, e); if (!landmarkBuildings.has(idx)) photoOnly.add(idx); } }
+      else if (e.shader) shader.set(b.id, e.shader);
+    }
+    // parts of a hidden outline share its photo entry
+    if (e.kind === 'shader') for (const b of world.buildings) if (b.parent != null && byWay.get(b.parent) && targets.has(byWay.get(b.parent)!.idx)) { shader.set(b.id, e.shader!); byBuilding.set(b.idx, e); }
+  }
+  return { byBuilding, kit, shader, photoOnly };
+}
+export type PhotoIndex = ReturnType<typeof photoIndex>;

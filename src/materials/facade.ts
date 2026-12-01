@@ -27,6 +27,8 @@ const FRAG_COLOR = /* glsl */ `
   {
     vec3 tint = vColor;
     float style = floor(vFacA.w + 0.5);
+    float variant = 0.0;                                   // 11 = glass with copper spandrels, 12 = brick with cream courses
+    if (style > 10.5 && style < 11.5) { style = 3.0; variant = 1.0; } else if (style > 11.5) { style = 1.0; variant = 2.0; }
     float seed = vFacB.y;
     vec2 q = vFUv;
     vec3 col = tint;
@@ -139,7 +141,7 @@ const FRAG_COLOR = /* glsl */ `
         float spandrel = fCov(fv - spand + 0.02, fw) * 0. + step(fv, spand);
         glassMask = (1. - spandrel) * (1. - max(mv, mh)); frameMask = max(mv, mh) * (1. - spandrel);
         concMask = spandrel; // tinted opaque spandrel
-        wallCol = tint * 0.45; wallBump = 0.;
+        wallCol = variant > 0.5 && variant < 1.5 ? vec3(0.42, 0.17, 0.09) * (0.85 + 0.3 * st.r) : tint * 0.45; wallBump = variant > 0.5 && variant < 1.5 ? 0.04 * spandrel : 0.;
         if (q.y > wallH - 0.35 || q.y < 0.45) { glassMask = 0.; frameMask = 1.; }
         if (isDoorBay) { glassMask = max(glassMask, step(0.5, 1. - concMask)); }
       } else { // parking structure: open decks with slabs and columns
@@ -166,7 +168,8 @@ const FRAG_COLOR = /* glsl */ `
         glassMask *= 1. - transom;
         recess = max(recess, doorM);
       }
-      vec3 concCol = vec3(0.60, 0.59, 0.56) * (0.85 + st.r * 0.35);
+      vec3 concCol = (variant > 1.5 ? vec3(0.72, 0.63, 0.42) : vec3(0.60, 0.59, 0.56)) * (0.85 + st.r * 0.35);
+      if (variant > 1.5 && style < 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
       col = wallCol;
       col = mix(col, limestone * (0.9 + 0.2 * wea), trimMask);
       col = mix(col, concCol, concMask);

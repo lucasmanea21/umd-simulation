@@ -128,7 +128,7 @@ export interface PorticoOptions {
   height: number;
   depth: number;
   columns: 2 | 4 | 6;
-  order?: 'doric' | 'ionic';
+  order?: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square';
   pediment?: boolean;
   oculus?: boolean;
   stepRise?: number;
@@ -143,9 +143,20 @@ export function entrancePortico(o: PorticoOptions, m = kitMaterials()): Group {
   for (let i = 0; i < o.columns; i++) {
     const x = (i / (o.columns - 1) - .5) * (o.width - 3.8 * r);
     box(group, m.stone, r * 2.8, r * .45, r * 2.8, x, riser + r * .23, z);
+    if (o.order === 'square') {
+      // square limestone piers (Cole Field House type)
+      box(group, m.stone, r * 2.2, shaft - .3 * r, r * 2.2, x, riser + shaft / 2, z);
+      box(group, m.trim, r * 2.7, .3 * r, r * 2.7, x, riser + shaft - .15 * r, z);
+      continue;
+    }
     round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z).userData.repeat = 'column shaft';
     round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z).userData.repeat = 'column capital';
-    box(group, m.trim, 2.8 * r, .38 * r, 2.6 * r, x, riser + shaft + .18 * r, z);
+    if (o.order === 'corinthian') {
+      // bell-shaped capital with two acanthus tiers and a wider abacus
+      round(group, m.trim, r * 1.30, r * .86, r * .62, x, riser + shaft - r * .30, z, 12);
+      round(group, m.trim, r * 1.12, r * 1.06, r * .30, x, riser + shaft - r * .72, z, 10);
+    }
+    box(group, m.trim, (o.order === 'corinthian' ? 3.3 : 2.8) * r, .38 * r, (o.order === 'corinthian' ? 3.1 : 2.6) * r, x, riser + shaft + .18 * r, z);
     if (o.order === 'ionic') {
       for (const side of [-1, 1]) {
         round(group, m.trim, .43 * r, .43 * r, .24 * r, x + side * .98 * r, riser + shaft - .28 * r, z + .85 * r)

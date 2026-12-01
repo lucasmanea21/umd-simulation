@@ -10,6 +10,7 @@ import { facadePresets } from '../kit/presets';
 import type { Poly } from '../world';
 import type { LandmarkMatch } from './match';
 import { pip } from '../geo';
+import type { PhotoEntry, PhotoIndex } from './photo';
 
 /** Mall-side academic buildings without their own facade record: the generic academic preset (an estimate). */
 export const GENERIC_ACADEMIC = new Set(['francis-scott-key-hall', 'marie-mount-hall', 'tydings-hall', 'taliaferro-hall', 'shoemaker-building', 'lefrak-hall']);
@@ -18,8 +19,8 @@ const PRESET_BY_ID: Record<string, { params: FacadeParams }> = {
   'mckeldin-library': facadePresets.mckeldinLibrary, 'main-administration': facadePresets.mainAdministration, 'memorial-chapel': facadePresets.memorialChapel,
 };
 
-export type FacadeKind = 'landmark-hints' | 'generic-academic';
-export interface FacadeInfo { idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; midTris: number }
+export type FacadeKind = 'landmark-hints' | 'generic-academic' | 'photo-only';
+export interface FacadeInfo { photo?: string; idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; midTris: number }
 
 type P2 = [number, number];
 const area2 = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return a / 2; };
@@ -113,31 +114,40 @@ function triangles(group: THREE.Group) {
   return total;
 }
 
-export function facadeKind(m: LandmarkMatch): FacadeKind | null {
+export function facadeKind(m: LandmarkMatch, photo?: PhotoIndex): FacadeKind | null {
   const l = m.landmark;
   if (!m.building || !m.primary || m.building.hidden || l.kind !== 'building') return null;
+  if (photo?.kit.has(m.building.idx)) return 'landmark-hints';
   if (l.facadeHints && (l.facadeHints.bays || PRESET_BY_ID[l.id])) return 'landmark-hints';
   if (GENERIC_ACADEMIC.has(l.id)) return 'generic-academic';
   return null;
 }
 
-export function buildFacades(geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[], quality: Quality) {
+export function buildFacades(geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[], quality: Quality, photo?: PhotoIndex, buildingsByIdx?: (idx: number) => import('../world').Building) {
   const root = new THREE.Group(); root.name = 'landmark-facades';
   const pickables: THREE.Object3D[] = [], infos: FacadeInfo[] = [];
   const instances = facadeInstances();
   const facades: { high: THREE.Group; mid: THREE.Group; bounds: THREE.Box3; near?: boolean; within?: boolean }[] = [];
-  for (const m of matches) {
-    const kind = facadeKind(m); if (!kind) continue;
-    const b = m.building!, g = geom.get(b.idx); if (!g) continue;
-    const l = m.landmark, hints: FacadeParams = kind === 'landmark-hints' ? l.facadeHints! : { ...facadePresets.academic.params };
+  type Item = { m?: LandmarkMatch; b: import('../world').Building; kind: FacadeKind; photo?: PhotoEntry };
+  const items: Item[] = [];
+  for (const m of matches) { const kind = facadeKind(m, photo); if (kind) items.push({ m, b: m.building!, kind, photo: photo?.kit.get(m.building!.idx) }); }
+  for (const idx of photo?.photoOnly ?? []) if (buildingsByIdx) items.push({ b: buildingsByIdx(idx), kind: 'photo-only', photo: photo!.kit.get(idx) });
+  for (const { m, b, kind, photo: pe } of items) {
+    const g = geom.get(b.idx); if (!g) continue;
+    const l = m?.landmark;
+    const baseHints: FacadeParams = kind === 'photo-only' ? {} : kind === 'landmark-hints' ? (l!.facadeHints ?? {}) : { ...facadePresets.academic.params };
+    // Photo-matched parameters (data/landmarks/photo-match.json) override the landmark hints / generic preset.
+    const hints: FacadeParams = { ...baseHints, ...(pe?.params ?? {}) };
+    if (pe?.params && 'cupola' in pe.params && pe.params.cupola === false) hints.cupola = false;
+    const lid = l?.id ?? pe?.id ?? '';
     // McKeldin's OSM height (7 levels) covers the whole complex; the Mall elevation uses the preset's eave height. Other buildings follow their own heights.
-    const preset = l.id === 'mckeldin-library' ? PRESET_BY_ID[l.id] : undefined;
+    const preset = lid === 'mckeldin-library' ? PRESET_BY_ID[lid] : undefined;
     const poly = b.polys.slice().sort((p, q) => Math.abs(area2(q.outer)) - Math.abs(area2(p.outer)))[0];
     const wings = splitWings(poly);
-    const entranceWing = l.id === 'stamp-student-union'
+    const entranceWing = lid === 'stamp-student-union'
       ? wings.reduce((best, wing) => wing.area > 280 && wing.cz > best.cz ? wing : best)
       : wings[0];
-    const ggroup = new THREE.Group(); ggroup.name = `facade:${l.id}`;
+    const ggroup = new THREE.Group(); ggroup.name = `facade:${lid}`;
     const highWings = new THREE.Group(), midWings = new THREE.Group();
     let eave = 0, fallback = false;
     wings.forEach(w => {
@@ -145,11 +155,12 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       const rise = Math.min(5, span * 0.23);
       // OSM `height` includes the roof; `levels`/inferred heights describe the walls. Named presets carry their own documented eave height.
       const totalTagged = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
-      const wall = hints.height ?? preset?.params.height ?? (totalTagged ? b.height - rise : b.height);
+      const photoFloors = pe?.params?.floors && !pe.params.height && !totalTagged ? pe.params.floors * (hints.floorHeight ?? 3.6) : undefined;
+      const wall = hints.height ?? preset?.params.height ?? photoFloors ?? (totalTagged ? b.height - rise : b.height);
       const h = Math.max(4, wall);
       const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= 4.6 ? hints.floors : Math.max(1, Math.round(h / 3.5));
       const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
-      if (kind === 'generic-academic') params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
+      if ((kind === 'generic-academic' && !pe) || (kind === 'photo-only' && params.frontBearing === undefined)) params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
       if (w !== entranceWing) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
       const ring: THREE.Vector2[] = [];
       for (let i = 0; i < w.ring.length; i += 2) ring.push(new THREE.Vector2(w.ring[i], w.ring[i + 1]));
@@ -162,7 +173,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       fallback ||= Boolean(highWing.userData.kitFallback);
       eave = Math.max(eave, h);
     });
-    if (l.id === 'stamp-student-union') {
+    if (lid === 'stamp-student-union') {
       // The rectangular roof fit leaves portions of the mapped ground-level wings exposed.
       for (const pieces of [highWings, midWings]) {
         prism(pieces, poly, g.baseY, g.baseY + eave * .58, 0x984d3b);
@@ -181,7 +192,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
     root.add(ggroup);
     facades.push({ high, mid, bounds });
     g.topY = bounds.max.y;
-    infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris, midTris });
+    infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris, midTris, photo: pe?.id });
   }
   const updateInstances = instances.build(root);
   function update(position: THREE.Vector3, frustum: THREE.Frustum) {
