@@ -200,6 +200,26 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     doorMarkers.push({ src: 'marker', bi: e.bi, x: e.x, z: e.z, nx, nz, w: e.w + 2 * f, h: e.h + f, y0: e.y0, protrusion: o2 + 0.005 });
   }
 
+  // crossing nodes (highway=crossing): stripes lie parallel to the nearest vehicle road and are laid out across its width.
+  // Nodes within 3 m of a mapped crossing way are skipped (that way already carries the stripes).
+  const vroad = new NearestLine();
+  const roadAt = new Map<string, (typeof world.roads)[number]>();
+  for (const r of world.roads) {
+    if (PATHS.has(r.hw) || r.hw === 'steps' || r.hw === 'service' && r.w < 4 || r.hw === 'track') continue;
+    for (let i = 0; i + 3 < r.pts.length; i += 2) { vroad.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]); roadAt.set(`${r.pts[i]},${r.pts[i + 1]}`, r); }
+  }
+  const stopBars = (m: Merge, x: number, z: number, crossingHalfWidth: number, fid: number) => {
+    const road = vroad.query(x, z, 3.5);
+    if (!road) return;
+    const source = roadAt.get(`${road.ax},${road.az}`);
+    if (!source || source.bridge || source.w < 5.5 || !/^(primary|secondary|tertiary)$/.test(source.hw)) return;
+    for (const sign of [-1, 1]) {
+      const px = road.px + road.tx * (crossingHalfWidth + 0.9) * sign;
+      const pz = road.pz + road.tz * (crossingHalfWidth + 0.9) * sign;
+      flatRibbon(m, [px, pz, px + road.tz * sign * (source.w / 2 - 0.4), pz - road.tx * sign * (source.w / 2 - 0.4)], 0.32, WHITE, 0.22, fid);
+    }
+  };
+
   // crossings: zebra stripes along OSM crossing ways
   for (const c of D.crossings) {
     if (c.c === 'unmarked' || c.mk === 'no') continue;
@@ -214,17 +234,14 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
         m.soup.quad(q4(-0.22, -1.2), q4(0.22, -1.2), q4(0.22, 1.2), q4(-0.22, 1.2), WHITE, fid); any = true;
       }
     }
-    if (any) bump('crossing'); else m.items.pop();
+    if (any) {
+      bump('crossing');
+      const i = (Math.floor(c.pts.length / 4) - 1) * 2;
+      stopBars(m, (c.pts[i] + c.pts[i + 2]) / 2, (c.pts[i + 1] + c.pts[i + 3]) / 2, 1.2, fid);
+    } else m.items.pop();
   }
 
-  // crossing nodes (highway=crossing): stripes lie parallel to the nearest vehicle road and are laid out across its width.
-  // Nodes within 3 m of a mapped crossing way are skipped (that way already carries the stripes).
-  const vroad = new NearestLine();
-  const roadW = new Map<string, number>();
-  for (const r of world.roads) {
-    if (PATHS.has(r.hw) || r.hw === 'steps' || r.hw === 'service' && r.w < 4 || r.hw === 'track') continue;
-    for (let i = 0; i + 3 < r.pts.length; i += 2) { vroad.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]); roadW.set(`${r.pts[i]},${r.pts[i + 1]}`, r.w); }
-  }
+  // Skip nodes already represented by a mapped crossing way.
   const cway = new NearestLine();
   for (const c of D.crossings) for (let i = 0; i + 3 < c.pts.length; i += 2) cway.add(c.pts[i], c.pts[i + 1], c.pts[i + 2], c.pts[i + 3]);
   let nodeMarked = 0, nodeCovered = 0, nodeNoRoad = 0, nodeUnmarked = 0;
@@ -234,7 +251,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     if (cway.query(n.x, n.z, 3)) { nodeCovered++; continue; }
     const q = vroad.query(n.x, n.z, 12);
     if (!q) { nodeNoRoad++; continue; }
-    const rw = Math.max(3, Math.min(14, roadW.get(`${q.ax},${q.az}`) ?? 6));
+    const rw = Math.max(3, Math.min(14, roadAt.get(`${q.ax},${q.az}`)?.w ?? 6));
     const m = soupFor(n.x, n.z, 'mid');
     const item: DetailItem = { kind: 'crossing', label: 'Pedestrian crossing (node)', id: n.id, osm: 'node', tags: { highway: 'crossing', ...(tg.crossing ? { crossing: tg.crossing } : {}), ...(tg.markings ? { 'crossing:markings': tg.markings } : {}) }, prov: 'osm',
       notes: ['Position is the mapped OSM node. Stripe direction follows the nearest road centreline and the crossing length is that road\'s width, both inferred; real markings are not surveyed.'], x: n.x, z: n.z };
@@ -244,6 +261,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
       const q4 = (u: number, v: number) => { const x = n.x + tx * u + nx * v, z = n.z + tz * u + nz * v; return [x, hf.heightAt(x, z) + 0.2, z]; };
       m.soup.quad(q4(-1.2, s - 0.22), q4(1.2, s - 0.22), q4(1.2, s + 0.22), q4(-1.2, s + 0.22), WHITE, fid);
     }
+    stopBars(m, q.px, q.pz, 1.2, fid);
     bump('crossingNode'); nodeMarked++;
   }
   bump('crossingNodeCovered', nodeCovered); bump('crossingNodeNoRoad', nodeNoRoad); bump('crossingNodeUnmarked', nodeUnmarked);

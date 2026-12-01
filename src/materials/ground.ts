@@ -6,13 +6,14 @@
 // use fragment distance and interpolated vertex tint, respectively.
 import * as THREE from 'three';
 import { COMMON_GLSL } from './glsl';
-import { asphaltTexture, concreteTexture, grassTexture, paverTexture } from './textures';
+import { concreteTexture, grassTexture, paverTexture } from './textures';
+import { asphaltAggregate } from './groundTextures';
 
-export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10 } as const;
-/** flags: 1 centre line, 2 edge lines, 4 curb, 8 solid (double) centre line */
-export const GROUND_FLAG = { center: 1, edge: 2, curb: 4, solidCenter: 8 } as const;
+export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10, curb: 11 } as const;
+/** Marking flags carried by road triangles. */
+export const GROUND_FLAG = { center: 1, edge: 2, solidCenter: 8, lanes: 16 } as const;
 /** Kinds drawn by the ribbon shader (the rest go to the terrain-like area shader). */
-export const isRibbonKind = (k: number) => k === GROUND_KIND.paver || k === GROUND_KIND.concrete || k === GROUND_KIND.asphalt;
+export const isRibbonKind = (k: number) => k === GROUND_KIND.paver || k === GROUND_KIND.concrete || k === GROUND_KIND.asphalt || k === GROUND_KIND.curb;
 
 const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;\n`;
 const VERT_NEAR = `#include <project_vertex>
@@ -53,23 +54,28 @@ const FRAG_RIBBON = `
     vec3 base = vColor; float kind = vGA.x, near = vNear;
     float hw = vGA.w, edge = abs(vGA.y), fw = max(fwidth(vGA.y), 1e-4);
     vec3 col = base * 0.95;
-    if (kind < 3.5) {                                           // brick paver path: soldier-course border
-      if (near > 0.0) { vec4 t = texture2D(tPaver, vec2(vGA.z, vGA.y) / 1.6); col = mix(col, mix(base * (0.62 + t.r * 0.8), vec3(0.45, 0.42, 0.38), t.g * 0.9), near); gBump = t.a * 0.012 * near; }
-      col = mix(col, col * vec3(0.78, 0.74, 0.72), fCov(edge - (hw - 0.22), fw));
+    if (kind > 10.5) {
+      col = base;
+    } else if (kind < 3.5) {                                           // brick paver path: soldier-course border
+      if (near > 0.0) { vec4 t = texture2D(tPaver, vec2(vGA.z, vGA.y) / 0.8); col = mix(col, mix(base * (0.62 + t.r * 0.8), vec3(0.45, 0.42, 0.38), t.g * 0.9), near); gBump = t.a * 0.012 * near; }
+      col = mix(col, col * vec3(0.78, 0.74, 0.72), fCov((hw - 0.14) - edge, fw));
     } else if (kind < 4.5) {                                    // concrete walk with joints and a darker edge
       if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.76 + t.r * 0.5), base * 0.6, t.g * 0.8), near); gBump = t.a * 0.008 * near; }
-      col *= 1.0 - 0.12 * fCov(edge - (hw - 0.12), fw);
+      col *= 1.0 - 0.12 * fCov((hw - 0.08) - edge, fw);
     } else {                                                    // asphalt road: aggregate, curb, edge lines, centre line
-      if (near > 0.0) { vec4 t = texture2D(tAsph, vec2(vGA.z, vGA.y) / 3.0); col = mix(base, base * (0.55 + t.r * 0.95), near); gBump = t.a * 0.006 * near; }
+      col = base * 0.58;
+      if (near > 0.0) { float t = texture2D(tAsph, vWP.xz / 3.0).r; col *= 1.0 + (t - 0.5) * 0.50 * near; }
       int flags = int(vGB.x + 0.5);
       if (flags != 0) {
-        float curb = ((flags & 4) != 0) ? fCov(edge - (hw - 0.2), fw) : 0.0;
-        col = mix(col, vec3(0.62, 0.61, 0.58), curb); gBump += curb * 0.1;
         if ((flags & 2) != 0) col = mix(col, vec3(0.82, 0.82, 0.78), fCov(abs(edge - (hw - 0.55)) - 0.075, fw) * 0.9);
         if ((flags & 1) != 0) {
           bool solid = (flags & 8) != 0;
-          float dash = solid ? 1.0 : step(fract(vGA.z / 12.0), 0.33);
+          float dash = solid ? 1.0 : fCov(fract(vGA.z / 12.0) - 0.30, max(fwidth(vGA.z / 12.0), 0.005));
           col = mix(col, vec3(0.86, 0.68, 0.14), (solid ? fCov(abs(edge - 0.1) - 0.05, fw) : fCov(edge - 0.07, fw)) * dash * 0.92);
+        }
+        if ((flags & 16) != 0) {
+          float lane = fCov(abs(edge - hw * 0.50) - 0.055, fw);
+          col = mix(col, vec3(0.76, 0.76, 0.72), lane * step(fract(vGA.z / 10.0), 0.32));
         }
       }
     }
@@ -78,7 +84,7 @@ const FRAG_RIBBON = `
 `;
 
 export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false, near: [number, number] = [60, 115]) {
-  const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltTexture() };
+  const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
   // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
   for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }
   const make = (variant: 'terrain' | 'area' | 'ribbon', params: THREE.MeshLambertMaterialParameters) => {

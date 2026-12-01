@@ -24,6 +24,42 @@ const ROAD_STYLE: Record<string, { col: number; lift: number }> = {
 };
 export const PATH_CLASSES = new Set(['pedestrian', 'footway', 'path', 'steps', 'cycleway', 'track', 'bridleway']);
 
+interface RoadSegment {
+  road: Road;
+  ax: number;
+  az: number;
+  dx: number;
+  dz: number;
+  length: number;
+}
+
+function indexRoadSurfaces(roads: Road[]) {
+  const size = 16, buckets = new Map<number, RoadSegment[]>();
+  const key = (x: number, z: number) => x + z * 4096;
+  for (const road of roads) {
+    if (PATH_CLASSES.has(road.hw) || road.bridge) continue;
+    const pad = road.w / 2 + 1;
+    for (let i = 0; i + 3 < road.pts.length; i += 2) {
+      const [ax, az, bx, bz] = road.pts.slice(i, i + 4);
+      const dx = bx - ax, dz = bz - az, length = Math.hypot(dx, dz);
+      if (length < 0.01) continue;
+      const segment = { road, ax, az, dx: dx / length, dz: dz / length, length };
+      for (let z = Math.floor((Math.min(az, bz) - pad) / size); z <= Math.floor((Math.max(az, bz) + pad) / size); z++) {
+        for (let x = Math.floor((Math.min(ax, bx) - pad) / size); x <= Math.floor((Math.max(ax, bx) + pad) / size); x++) {
+          const k = key(x, z);
+          (buckets.get(k) ?? buckets.set(k, []).get(k)!).push(segment);
+        }
+      }
+    }
+  }
+  return (x: number, z: number, dx: number, dz: number, except?: Road, pad = 0) =>
+    buckets.get(key(Math.floor(x / size), Math.floor(z / size)))?.some(s => {
+      if (s.road === except || Math.abs(dx * s.dx + dz * s.dz) > 0.88) return false;
+      const rx = x - s.ax, rz = z - s.az, along = rx * s.dx + rz * s.dz;
+      return along >= -pad && along <= s.length + pad && Math.abs(rx * s.dz - rz * s.dx) < s.road.w / 2 + pad;
+    }) ?? false;
+}
+
 /** Subdivide triangle until all edges <= maxEdge, calling emit for leaves. */
 function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit: (a: number[], b: number[], c: number[]) => void) {
   const d = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -38,6 +74,8 @@ function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit:
 
 export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material; ribbon: THREE.Material }, quality: Quality) {
   const tiles = makeTiles(hf);
+  const crossesRoad = indexRoadSurfaces(world.roads);
+  const curbColor = C(0x9c988e);
   const chunks = Array.from({ length: tiles.columns * tiles.rows }, (_, key) => {
     const col = key % tiles.columns, row = Math.floor(key / tiles.columns);
     const tile = terrainTile(hf, col * tiles.cells, row * tiles.cells, tiles.cells, material.terrain);
@@ -62,8 +100,13 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       const sk = key * 2 + (isRibbonKind(kind) ? 1 : 0);
       const soup = soups.get(sk) ?? soups.set(sk, new TriSoup(true)).get(sk)!;
       for (let i = 1; i + 1 < vertices.length; i++) {
-        const v0 = vertices[0], v1 = vertices[i], v2 = vertices[i + 1];
-        soup.tri(v0, v1, v2, r, g, blue, -1, undefined, true, [kind, v0[3], v0[4], v0[5], flags, 0, 0, kind, v1[3], v1[4], v1[5], flags, 0, 0, kind, v2[3], v2[4], v2[5], flags, 0, 0]);
+        const v0 = vertices[0];
+        let v1 = vertices[i], v2 = vertices[i + 1];
+        // Orient positions and their marking coordinates together, before passing them to TriSoup.
+        const area = (v1[2] - v0[2]) * (v2[0] - v0[0]) - (v1[0] - v0[0]) * (v2[2] - v0[2]);
+        if (kind !== K.curb && Math.abs(area) < 1e-8) continue;
+        if (area < 0) [v1, v2] = [v2, v1];
+        soup.tri(v0, v1, v2, r, g, blue, -1, undefined, false, [kind, v0[3], v0[4], v0[5], flags, 0, 0, kind, v1[3], v1[4], v1[5], flags, 0, 0, kind, v2[3], v2[4], v2[5], flags, 0, 0]);
       }
     }
   }
@@ -80,7 +123,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     }
   }
 
-  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false, kind = 0, flags = 0) => {
+  const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false, kind = 0, flags = 0, road?: Road, curbs = false) => {
     // resample to <= 2.5 m steps (terrain cells are 5 m; this keeps the ribbon within a few cm of the mesh between samples)
     const P: number[][] = [[pts[0], pts[1]]];
     for (let i = 2; i < pts.length; i += 2) {
@@ -93,6 +136,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const Y = P.map((p) => hf.heightAt(p[0], p[1]));
     if (bridge) { const y0 = Y[0], y1 = Y[Y.length - 1]; for (let i = 0; i < Y.length; i++) Y[i] = y0 + ((y1 - y0) * i) / (Y.length - 1); }
     const L: number[][] = [], R: number[][] = [];
+    const curbL: number[][] = [], curbR: number[][] = [];
     const along: number[] = [0]; for (let i = 1; i < P.length; i++) along.push(along[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     for (let i = 0; i < P.length; i++) {
       const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(P.length - 1, i + 1)];
@@ -100,15 +144,34 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       const h = width / 2, lx = P[i][0] + dz * h, lz = P[i][1] - dx * h, rx = P[i][0] - dz * h, rz = P[i][1] + dx * h;
       const yl = bridge ? Y[i] + lift + 0.3 : hf.heightAt(lx, lz) + lift, yr = bridge ? Y[i] + lift + 0.3 : hf.heightAt(rx, rz) + lift;
       L.push([lx, yl, lz, h, along[i], h, bridge ? -1 : lift]); R.push([rx, yr, rz, -h, along[i], h, bridge ? -1 : lift]);
+      if (curbs) {
+        const x1 = lx + dz * 0.11, z1 = lz - dx * 0.11, x2 = rx - dz * 0.11, z2 = rz + dx * 0.11;
+        curbL.push([x1, hf.heightAt(x1, z1) + lift + 0.15, z1, h, along[i], h, lift + 0.15]);
+        curbR.push([x2, hf.heightAt(x2, z2) + lift + 0.15, z2, -h, along[i], h, lift + 0.15]);
+      }
     }
     const [r, g, b] = C(col);
     let len = 0;
     if (brick) brickPaths++;
     for (let i = 0; i + 1 < P.length; i++) {
       const f = brick ? 0.94 + ((i * 7) % 5) * 0.03 : 1; // faint course-to-course tone variation for brick
-      emit(L[i], R[i], L[i + 1], r * f, g * f, b * f, kind, flags);
-      emit(R[i], R[i + 1], L[i + 1], r * f, g * f, b * f, kind, flags);
-      len += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+      const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1];
+      const length = Math.hypot(dx, dz);
+      if (length < 1e-6) continue;
+      len += length;
+      const mx = (P[i][0] + P[i + 1][0]) / 2, mz = (P[i][1] + P[i + 1][1]) / 2;
+      if (road && !bridge && kind !== K.asphalt && crossesRoad(mx, mz, dx / length, dz / length)) continue;
+      const paint = flags && crossesRoad(mx, mz, dx / length, dz / length, road, 0.8) ? 0 : flags;
+      emit(L[i], R[i], L[i + 1], r * f, g * f, b * f, kind, paint);
+      emit(R[i], R[i + 1], L[i + 1], r * f, g * f, b * f, kind, paint);
+      if (!curbs) continue;
+      for (const [edge, rim] of [[L, curbL], [R, curbR]]) {
+        const x = (edge[i][0] + edge[i + 1][0]) / 2, z = (edge[i][2] + edge[i + 1][2]) / 2;
+        if (crossesRoad(x, z, dx / length, dz / length, road, 0.65)) continue;
+        const [cr, cg, cb] = curbColor;
+        emit(edge[i], rim[i], edge[i + 1], cr, cg, cb, K.curb);
+        emit(rim[i], rim[i + 1], edge[i + 1], cr, cg, cb, K.curb);
+      }
     }
     return len;
   };
@@ -135,9 +198,15 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const st = ROAD_STYLE[r.hw]; if (!st) continue;
     const brickPath = isBrick(r), isPath = PATH_CLASSES.has(r.hw), car = !isPath;
     const kind = isPath ? (brickPath ? K.paver : K.concrete) : K.asphalt;
-    const named = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)$/.test(r.hw);
-    const flags = car ? (r.w >= 4.5 ? GROUND_FLAG.curb : 0) | (named && r.w >= 5.5 ? GROUND_FLAG.edge | GROUND_FLAG.center : 0) | (named && r.w >= 8 ? GROUND_FLAG.solidCenter : 0) : 0;
-    const l = ribbon(r.pts, r.w, brickPath ? 0xa4604a : st.col, st.lift, !!r.bridge, brickPath, kind, flags);
+    const arterial = /^(motorway|trunk|primary|secondary|tertiary)$/.test(r.hw);
+    const divided = r.hw === 'motorway' || r.hw === 'trunk';
+    const flags = (arterial && r.w >= 5.5 ? GROUND_FLAG.edge : 0)
+      | (arterial && !divided && r.w >= 5.5 ? GROUND_FLAG.center : 0)
+      | (arterial && r.w >= 7 ? GROUND_FLAG.solidCenter : 0)
+      | (arterial && (r.lanes ?? 0) >= 3 && r.w >= 9 ? GROUND_FLAG.lanes : 0);
+    const curbs = car && !divided && !r.bridge && r.w >= 5 && (arterial || quality.name === 'high');
+    const lift = st.lift + (arterial ? 0.018 : 0);
+    const l = ribbon(r.pts, r.w, brickPath ? 0xa4604a : st.col, lift, !!r.bridge, brickPath, kind, flags, r, curbs);
     if (PATH_CLASSES.has(r.hw)) pathsM += l; else roadsM += l;
   }
   for (const w of world.waterways) ribbon(w.pts, w.w, 0x3f7fb5, 0.09, false, false, K.water);
