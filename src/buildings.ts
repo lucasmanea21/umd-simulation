@@ -198,7 +198,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             const cf = [1, 3, 3, S.plain, -1, 0, 0];
             const k = C(0xa8a49c);
             s.tri(D, Cc, Qi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf); s.tri(D, Qi, Pi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf);
-            s.tri(Pi, Qi, Qb, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Qb, Pb, k[0], k[1], k[2], bid, undefined, false, cf);
+            s.tri(Pi, Qb, Qi, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Pb, Qb, k[0], k[1], k[2], bid, undefined, false, cf);
           }
         }
       }
@@ -221,7 +221,15 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
             const y0 = Math.min(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) - 0.15, y1 = Math.max(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) + hh;
             const k = [hedgeCol[0], hedgeCol[1], hedgeCol[2]], fac = [1, 3, 1, S.hedge, -1, 0, 0];
             const V = (P: number[], s2: number, y: number) => [P[0] + nx * hw * s2, y, P[2] + nz * hw * s2];
-            const q = (a: number[], b2: number[], c2: number[], d: number[]) => { s.tri(a, b2, c2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, c2, d, k[0], k[1], k[2], bid, undefined, false, fac); };
+            const mid = [(a2: number[], b2: number[], c2: number[], d: number[]) => [(a2[0] + b2[0] + c2[0] + d[0]) / 4, (a2[1] + b2[1] + c2[1] + d[1]) / 4, (a2[2] + b2[2] + c2[2] + d[2]) / 4]][0];
+            // faces are emitted facing away from the hedge centre line
+            const cx0 = (P0[0] + P1[0]) / 2, cz0 = (P0[2] + P1[2]) / 2, cy0 = (y0 + y1) / 2;
+            const q = (a: number[], b2: number[], c2: number[], d: number[]) => {
+              const m = mid(a, b2, c2, d), ox = m[0] - cx0, oy = m[1] - cy0, oz = m[2] - cz0;
+              const nrm = [(b2[1] - a[1]) * (c2[2] - a[2]) - (b2[2] - a[2]) * (c2[1] - a[1]), (b2[2] - a[2]) * (c2[0] - a[0]) - (b2[0] - a[0]) * (c2[2] - a[2]), (b2[0] - a[0]) * (c2[1] - a[1]) - (b2[1] - a[1]) * (c2[0] - a[0])];
+              if (nrm[0] * ox + nrm[1] * oy + nrm[2] * oz < 0) { s.tri(a, c2, b2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, d, c2, k[0], k[1], k[2], bid, undefined, false, fac); }
+              else { s.tri(a, b2, c2, k[0], k[1], k[2], bid, undefined, false, fac); s.tri(a, c2, d, k[0], k[1], k[2], bid, undefined, false, fac); }
+            };
             // outer face (away from wall), inner face, top, end caps; faces tilt in slightly toward the top
             q(V(P0, 1.15, y0), V(P1, 1.15, y0), V(P1, 0.8, y1), V(P0, 0.8, y1));
             q(V(P1, -1.15, y0), V(P0, -1.15, y0), V(P0, -0.8, y1), V(P1, -0.8, y1));

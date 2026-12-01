@@ -231,3 +231,202 @@ and footprint and height cues. The loader does not currently carry construction 
 in the committed snapshot. The classifier accepts a `start_date` tag when present.
 Heuristic style labels describe procedural models. Landmark style claims retain
 the inventory's field-level source links. No datasets or assets were added.
+
+## Photo-matched models (detail pass, 2026-12-01)
+
+Façade parameters (bay counts, floors, portico/column order, roof shape, dormers, chimneys, cupolas, colours) of the buildings below were read from the openly licensed Wikimedia Commons photos listed with each. **No photo is stored in this repository or shipped with the app**; only titles, URLs, authors and licences are recorded (also in `data/landmarks/photo-match.json`, which drives the in-app inspect panel). Provenance tag in the app: `photo-matched`. Dimensions taken from photos are estimates (no scale references); items that could not be seen are listed as *still estimated* in the data file and in the panel. Photos were found through the Commons API (`list=search`, `prop=imageinfo&iiprop=extmetadata`); author and licence strings are copied from `extmetadata`.
+
+Buildings with no usable open photo (Marie Mount, Francis Scott Key, Anne Arundel, Symons, Skinner, Holzapfel, Taliaferro, Van Munching, LeFrak, Edward St. John, Mitchell) keep the generic procedural model and are *not* tagged photo-matched. `File:Francis Scott Key Hall.jpg` shows the George Washington University building and was rejected; `File:Mitchell building.jpg` is GPL and was not used.
+
+### mckeldin-library (`mckeldin-library`, kit, confidence medium)
+
+- Seen: 6 colossal Corinthian columns with pediment and oculus; raised limestone base with 3 arched openings under the portico; 3 brick floors under a heavy white cornice; low hipped grey roof; no cupola visible
+- Still estimated: bay count of the wings (11 total; ends hidden by trees); all dimensions
+
+- [File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg>) — User:Tomf688 — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+- [File:UMD McKeldin Library.JPG](<https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:McKeldin Library Jan 2019.jpg](<https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg>) — Meihe Chen — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### main-administration (`main-administration`, kit, confidence medium)
+
+- Seen: central pedimented portico of 4 tall round columns spanning 3 bays; globe oculus in the pediment; two pedimented end pavilions; stone base with broad central stair; red-orange brick, cream trim
+- Still estimated: column order (corinthian-like, unconfirmed); roof shape (hidden: low hip assumed); wing bay count; all dimensions
+
+- [File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg>) — User:Tomf688 — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+- [File:McKeldin Mall sunset University Maryland College Park.jpg](<https://commons.wikimedia.org/wiki/File:McKeldin_Mall_sunset_University_Maryland_College_Park.jpg>) — Blacktupelo — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### memorial-chapel (`memorial-chapel`, kit, confidence high)
+
+- Seen: 4 plain white columns, pediment with oculus; very wide brick stair; white clock steeple on a brick tower base with louvred belfry and slate octagonal spire; red-orange brick
+- Still estimated: nave roof (gable behind the pediment); column order; steeple proportions and all dimensions
+
+- [File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg>) — User:Tomf688 — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+- [File:Memorial Chapel - University of Maryland (52853210926).jpg](<https://commons.wikimedia.org/wiki/File:Memorial_Chapel_-_University_of_Maryland_(52853210926).jpg>) — Andrew Parlette from Elkridge,MD, US — [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>)
+- [File:UMD Chapel Steeple.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### rossborough-inn (`rossborough-inn`, kit, confidence high)
+
+- Seen: 5 bays, 2 floors; side-gabled slate roof with 2-3 small dormers; large chimney at each gable end; black shutters, fanlight door under a brick arch; low brick wings both sides
+- Still estimated: side wings are not modelled as separate volumes; all dimensions
+
+- [File:UMD Rossborough Inn.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:Rossborough Inn in College Park, MD.jpg](<https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg>) — Blacktupelo — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### tydings-hall (`tydings-hall`, kit, confidence medium)
+
+- Seen: 4 brick floors on a grey stone base; 4 giant white columns under a flat entablature; low hipped grey roof; wings angle forward
+- Still estimated: 13 bays; column order; forward-angled wings are not modelled; all dimensions
+
+- [File:UMD Tydings North.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:UMD Tydings South.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### shoemaker-building (`shoemaker-building`, kit, confidence high)
+
+- Seen: buff-stone temple front, 6 Ionic columns, pediment with medallion; red-brick flanking wings, flat roofs; 2 floors with tall upper windows; stepped stair
+- Still estimated: fluting not modelled; stone centre pavilion is the whole front wing here; all dimensions
+
+- [File:UMD Shoemaker.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:Shoemaker building snow University Maryland College Park.jpg](<https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg>) — Blacktupelo — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### jimenez-hall (`jimenez-hall`, kit, confidence low)
+
+- Seen: red brick, hipped slate-grey roof with ~5 dormers; pedimented central pavilion; arcaded stone base
+- Still estimated: bay count; portico column count (distant photo); facing toward the Mall; all dimensions
+
+- [File:UMD McKeldin Jiminez.JPG](<https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### morrill-hall (`morrill-hall`, kit, confidence medium)
+
+- Seen: Second Empire mansard roof in grey slate with dormers; central tower pavilion one stage taller; round-arched brick entrance with steps; 3 brick floors, tall 2-over-2 windows
+- Still estimated: tower cap is approximated by a square cupola; bay count; all dimensions
+
+- [File:UMD Morrill.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:UMD Morrill Hall.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:Morrill Hall in the Winter.jpg](<https://commons.wikimedia.org/wiki/File:Morrill_Hall_in_the_Winter.jpg>) — Bluesnote — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### H.J. Patterson Hall (`hj-patterson-hall`, kit, confidence medium)
+
+- Seen: hipped dark slate roof with ~5 arched dormers; white octagonal cupola with domed cap; flat-entablature portico; large brick chimneys
+- Still estimated: bay count (oblique photo); portico column count and order; all dimensions
+
+- [File:HJ Patterson building at UMCP, main entrance, morning, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:HJ_Patterson_building_at_UMCP,_main_entrance,_morning,_August_21,_2006.jpg>) — User:Tom — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+
+### Talbot Hall (`talbot-hall`, kit, confidence high)
+
+- Seen: full-width flat-roofed portico of 6 Ionic columns; steep hipped slate roof with 5 pedimented dormers and 2 chimneys; white octagonal cupola
+- Still estimated: side wings (1.5-storey gabled houses) are not modelled; all dimensions
+
+- [File:UMD Talbot.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Talbot.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### Washington Hall (`washington-hall`, kit, confidence medium)
+
+- Seen: grey hipped slate roof with 3+ dormers and tall chimneys; small flat portico of 4 slender columns
+- Still estimated: bay count; floor count; all dimensions
+
+- [File:University of Maryland, College Park. (5062733121).jpg](<https://commons.wikimedia.org/wiki/File:University_of_Maryland,_College_Park._(5062733121).jpg>) — carmichaellibrary — [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>)
+
+### President Residence (`president-residence`, kit, confidence high)
+
+- Seen: 5-bay 2-storey Georgian house; black shutters, small pedimented portico of 4 columns; hipped slate roof, 2 tall end chimneys
+- Still estimated: all dimensions
+
+- [File:Presidential Mansion at UMCP, front, SE corner.JPG](<https://commons.wikimedia.org/wiki/File:Presidential_Mansion_at_UMCP,_front,_SE_corner.JPG>) — Tom — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### Samuel Riggs IV Alumni Center (`riggs-alumni-center`, kit, confidence medium)
+
+- Seen: pale buff brick, ~8 bays, 3 floors; hipped dark metal roof with 5 pedimented dormers; dentil cornice
+- Still estimated: floor count (3-4); main entrance not visible; all dimensions
+
+- [File:UMD Riggs Alumni fountain.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Riggs_Alumni_fountain.JPG>) — Bgervais — [CC BY 3.0 us](<https://creativecommons.org/licenses/by/3.0/us/deed.en>)
+
+### stamp-student-union (`stamp-student-union`, kit, confidence medium)
+
+- Seen: 3-storey red-orange brick with white trim and slate roof; 4 round columns two storeys high under a flat entablature (no pediment); 2 gabled dormers on the visible face; 6-8 step stair
+- Still estimated: wing lengths follow the OSM footprint; all dimensions
+
+- [File:UMD Stamp.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+### hornbake-library (`hornbake-library`, shader, confidence high)
+
+- Seen: 4-storey red-orange brick with limestone trim and floor string courses; monumental 6-column portico with entablature and balustrade; flat roof with stone cornice; regular punched 6/6 windows
+- Still estimated: which face is the front (assumed to face the Mall); portico dimensions; all dimensions
+
+- [File:UMD Hornbake Library.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:Hornbake Library, main entrance, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg>) — User:Tomf688 — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+
+### brendan-iribe-center (`brendan-iribe-center`, shader, confidence medium)
+
+- Seen: tall glass curtain-wall slab (~8 floors); continuous projecting rust/copper spandrel bands at each floor; flat roof with a pale metal mechanical screen
+- Still estimated: floor height 4.3 m; footprint split into OSM building parts is used as mapped; end-wall fins not modelled; all dimensions
+
+- [File:Iribe Center UMD College Park MD.jpg](<https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg>) — Blacktupelo — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### a-james-clark-hall (`a-james-clark-hall`, shader, confidence medium)
+
+- Seen: 6-storey block, glass curtain wall with horizontal copper-brown louver screens; brick spine at one end
+- Still estimated: louvers drawn as copper bands; brick end wing not modelled separately; all dimensions
+
+- [File:A. James Clark Hall at street level.jpg](<https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg>) — WrenFalcon — [CC BY 4.0](<https://creativecommons.org/licenses/by/4.0>)
+
+### thurgood-marshall-hall (`thurgood-marshall-hall`, shader, confidence medium)
+
+- Seen: 3-storey white-framed volume with dark-green tinted glass curtain wall; pilotis ground floor, roof pergola
+- Still estimated: old Georgian hall at one end is not separately modelled; pergola not modelled; all dimensions
+
+- [File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg](<https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg>) — UMDCommsSpecialistSPP — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+- [File:TMH West Entrance.jpg](<https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg>) — UMDCommsSpecialistSPP — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### eppley-recreation-center (`eppley-recreation-center`, shader, confidence medium)
+
+- Seen: dark-blue mirrored glass curtain wall in a grid of ~14 bays x 3 rows; brick piers, flat roof
+- Still estimated: natatorium wing windows not modelled; all dimensions
+
+- [File:Eppley.jpg](<https://commons.wikimedia.org/wiki/File:Eppley.jpg>) — Bknyterp — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+- [File:ERC Natatorium.jpg](<https://commons.wikimedia.org/wiki/File:ERC_Natatorium.jpg>) — Bknyterp — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### jeong-h-kim-engineering-building (`jeong-h-kim-engineering-building`, shader, confidence medium)
+
+- Seen: red brick wings with white precast trim and large glazed bays; white drum atrium at the centre
+- Still estimated: drum atrium not modelled; all dimensions
+
+- [File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg](<https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg>) — thisisbossi from Washington, DC, USA — [CC BY-SA 2.0](<https://creativecommons.org/licenses/by-sa/2.0>)
+
+### clarice-smith-performing-arts-center (`clarice-smith-performing-arts-center`, shader, confidence low)
+
+- Seen: red-brown brick with cream brick bands; mostly windowless stepped volumes, flat parapets
+- Still estimated: volume heights follow the OSM footprint and inferred height; all dimensions
+
+- [File:Clarice Smith Performing Arts Center.jpg](<https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg>) — Bpaulh (talk) — [Public domain](<>)
+- [File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg](<https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg>) — Ser Amantio di Nicolao — [CC0](<http://creativecommons.org/publicdomain/zero/1.0/deed.en>)
+
+### xfinity-center (`xfinity-center`, bespoke, confidence medium)
+
+- Seen: red-brown brick body with cream/buff precast piers and dark tall glass slots; curved grey louvered metal roof over the arena hall; 4 round cream columns forming a deep canopied entrance; broad white concrete stair up the hillside
+- Still estimated: roof span, rise and eave height; column and stair dimensions; which side is the front (assumed to face the nearest road toward the Mall); drum stair tower seen in one photo is not modelled
+
+- [File:Comcast Center OUTSIDE.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg>) — Greenstrat at English Wikipedia — [Public domain](<>)
+- [File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg>) — User:Tomf688 — [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>)
+
+### secu-stadium (`secu-stadium`, bespoke, confidence medium)
+
+- Seen: open-ended bowl of red seats on two decks; black corrugated-metal west end wall with a large red M; home-side brick tower with white precast bays and suites; four corner light towers
+- Still estimated: bowl size and deck heights; M logo size and position; tower length and height; light tower positions (not drawn)
+
+- [File:Westgate entrance, SECU Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg>) — Ser Amantio di Nicolao — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+- [File:Pano of Maryland Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg>) — Bluesnote — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+- [File:Byrd Stadium outside.jpg](<https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg>) — Greenstrat at English Wikipedia — [Public domain](<>)
+- [File:UMD Byrd luxury.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+- [File:Tyser Tower.JPG](<https://commons.wikimedia.org/wiki/File:Tyser_Tower.JPG>) — NT1952 — [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>)
+
+### testudo-mckeldin (`testudo-mckeldin`, prop, confidence medium)
+
+- Seen: low domed bronze shell with concentric-ring scutes (5 vertebral, 4 costal pairs, marginals); raised forward-thrust head with blunt snout; splayed scaled forelegs with claws; stepped sandstone-coloured plinth at McKeldin; polished dark granite block with a circular inset M at other sites
+- Still estimated: all dimensions (no scale reference in photos); tail (not visible); plinth proportions
+
+- [File:UMD Testudo Statue.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG>) — Bgervais — [Public domain](<>)
+- [File:Testudo 2.jpg](<https://commons.wikimedia.org/wiki/File:Testudo_2.jpg>) — Mark Zimmermann — [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>)
+- [File:UMD Testudo McKeldin.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg>) — Bgervais — [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>)
+
+
+## Procedural materials and hedges (detail pass)
+All surface textures (running-bond brick with mortar, ashlar/precast, slate/shingle, membrane roof, turf, brick pavers, concrete walk, asphalt) are generated at start-up by `src/materials/textures.ts` (value noise + analytic patterns). No external texture, normal map or model files are used; bump normals are derived in the fragment shader from the height channel. Foundation hedges, rooftop equipment, chimneys on inferred pitched roofs, inferred roof shapes, tree species placement and parapets are procedural estimates (provenance `procedural`), not OSM data.
