@@ -405,7 +405,8 @@
     "confidence": "low",
     "notes": [
       "Dedicated in 1952 according to the chapel history. The Facilities Report uses 1953. Hint floors represent one tall nave storey. Steeple geometry and height are estimates.",
-      "Facade hints are approximate modelling inputs for the visible elevation."
+      "Facade hints are approximate modelling inputs for the visible elevation.",
+      "The steeple stage proportions, belfry details, clock treatment and finial dimensions are modelling estimates."
     ],
     "sources": [
       {
@@ -540,11 +541,32 @@
     "heightM": null,
     "whatsInside": "Student union with the Stamp Gallery, bookstore, food court, Hoff Theater and TerpZone.",
     "notableFeatures": [
-      "Multi-storey interior atrium"
+      "Multi-storey interior atrium",
+      "Brick facade with a four-column white portico"
     ],
-    "facadeHints": null,
-    "confidence": null,
-    "notes": [],
+    "facadeHints": {
+      "floors": 3,
+      "bays": 11,
+      "windowSpacing": 3.5,
+      "frontBearing": 180,
+      "brickColor": "#984d3b",
+      "trimColor": "#f7f3e7",
+      "roofType": "hip",
+      "roofRise": 3.1,
+      "dormers": 3,
+      "portico": {
+        "columns": 4,
+        "width": 12,
+        "height": 8.6,
+        "depth": 3,
+        "stepRise": 0.65,
+        "pediment": true
+      }
+    },
+    "confidence": "low",
+    "notes": [
+      "Georgian Revival is a model interpretation of the brick and classical entrance. Facade dimensions, bearing, bay layout and roof rise are modelling estimates."
+    ],
     "sources": [
       {
         "url": "https://www.openstreetmap.org/way/23543832",
@@ -601,6 +623,15 @@
           "referencePhotos",
           "notableFeatures"
         ]
+      },
+      {
+        "url": "https://ceee.umd.edu/sites/default/files/GL2024_Program_Updated2024Aug8.pdf#page=45",
+        "title": "UMD CEEE • Stamp main entrance",
+        "accessed": "2026-12-01",
+        "fields": [
+          "notableFeatures",
+          "facadeHints"
+        ]
       }
     ],
     "referencePhotos": [
@@ -653,7 +684,9 @@
     ],
     "facadeHints": null,
     "confidence": null,
-    "notes": [],
+    "notes": [
+      "Model estimates include the raised entry, stair and canopy dimensions, wall colours and window layout."
+    ],
     "sources": [
       {
         "url": "https://www.openstreetmap.org/way/23580263",
@@ -760,12 +793,14 @@
     "heightM": null,
     "whatsInside": "School of Music, School of Theatre, Dance, and Performance Studies, performance venues, rehearsal studios and the Michelle Smith Performing Arts Library.",
     "notableFeatures": [
-      "Multiple performance venues and a tall atrium"
+      "Multiple performance venues and a tall atrium",
+      "Grand Pavilion main entrance"
     ],
     "facadeHints": null,
     "confidence": null,
     "notes": [
-      "The Facilities Report uses 2000. The venue records a September 2001 dedication and opening."
+      "The Facilities Report uses 2000. The venue records a September 2001 dedication and opening.",
+      "Model estimates include the Grand Pavilion glazing, entrance placement, roof forms and venue block dimensions."
     ],
     "sources": [
       {
@@ -846,6 +881,14 @@
         "accessed": "2026-11-30",
         "fields": [
           "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://theclarice.umd.edu/visit-us/venues",
+        "title": "The Clarice • Venues and Grand Pavilion",
+        "accessed": "2026-12-01",
+        "fields": [
           "notableFeatures"
         ]
       }
@@ -1041,7 +1084,8 @@
     "facadeHints": null,
     "confidence": null,
     "notes": [
-      "1933 is the dedication date."
+      "1933 is the dedication date.",
+      "Stylised terrapin, plinth and plaque. All statue and plinth dimensions are estimates."
     ],
     "sources": [
       {
@@ -2107,7 +2151,8 @@
     "facadeHints": null,
     "confidence": null,
     "notes": [
-      "Facilities lists construction in 2018, and UMD announced the opening in 2019."
+      "Facilities lists construction in 2018, and UMD announced the opening in 2019.",
+      "The model follows the mapped building parts. Pane spacing, rooftop terrace layout and material colours are estimates. Mapped levels are converted to estimated model heights."
     ],
     "sources": [
       {
@@ -2577,7 +2622,9 @@
     ],
     "facadeHints": null,
     "confidence": null,
-    "notes": [],
+    "notes": [
+      "Arena roof profile, entrance glazing layout and model dimensions are estimates."
+    ],
     "sources": [
       {
         "url": "https://www.openstreetmap.org/way/23544340",
@@ -2696,7 +2743,8 @@
     "facadeHints": null,
     "confidence": null,
     "notes": [
-      "Facilities has separate numbers for the upper deck and support structures. The record represents the whole stadium."
+      "Facilities has separate numbers for the upper deck and support structures. The record represents the whole stadium.",
+      "Stands, press box and scoreboard placement and dimensions are modelling estimates. The OSM stand height tag is retained as source metadata. Field outline follows Capital One Field, OSM way 143300298, with schematic markings."
     ],
     "sources": [
       {
@@ -2735,6 +2783,14 @@
         "accessed": "2026-11-30",
         "fields": [
           "referencePhotos",
+          "notableFeatures"
+        ]
+      },
+      {
+        "url": "https://www.openstreetmap.org/way/143300298",
+        "title": "OpenStreetMap • Capital One Field outline",
+        "accessed": "2026-12-01",
+        "fields": [
           "notableFeatures"
         ]
       }
@@ -3312,7 +3368,8 @@
     "facadeHints": null,
     "confidence": null,
     "notes": [
-      "1997 is the documented dedication. The university also cites earlier Mall and fountain work."
+      "1997 is the documented dedication. The university also cites earlier Mall and fountain work.",
+      "The OSM water outline sets the basin length and orientation. Tier spacing, rim and spillway dimensions are estimates."
     ],
     "sources": [
       {
