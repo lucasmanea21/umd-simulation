@@ -3239,9 +3239,48 @@
         "fields": [
           "whatsInside"
         ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Blackhawk_UMD.jpg",
+        "title": "File:Blackhawk UMD.jpg",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos"
+        ]
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Maryland_Agricultural_College_Cadet_Band_(circa_1910).png",
+        "title": "File:Maryland Agricultural College Cadet Band (circa 1910).png",
+        "accessed": "2026-11-30",
+        "fields": [
+          "referencePhotos"
+        ]
       }
     ],
-    "referencePhotos": []
+    "referencePhotos": [
+      {
+        "title": "File:Blackhawk UMD.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Blackhawk_UMD.jpg",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/a/af/Blackhawk_UMD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "Ravens freak0624",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      },
+      {
+        "title": "File:Maryland Agricultural College Cadet Band (circa 1910).png",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Maryland_Agricultural_College_Cadet_Band_(circa_1910).png",
+        "fileUrl": "https://upload.wikimedia.org/wikipedia/commons/6/65/Maryland_Agricultural_College_Cadet_Band_%28circa_1910%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "author": "University of Maryland,, Mighty Sound of Maryland formerly Maryland Agricultural College Cadet Band and The Big Red and White Marching Band",
+        "license": {
+          "shortName": "CC BY-SA 4.0",
+          "url": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        "attributionRequired": true
+      }
+    ]
   },
   {
     "id": "odk-fountain",
