@@ -65,3 +65,36 @@ Overpass from this box is flaky (TLS resets / 406 without a User-Agent). The pip
   0 console errors, 2 draw calls, 14 triangles, 60.3 fps.
 - 2026-11-30 22:03 ET: Worktrees created and both agents launched (see Running now). Both CLIs are authenticated
   (Claude Code via the OAuth token file, Codex logged in with ChatGPT), and both were making tool calls within the first minute.
+
+- 2026-11-30 23:23 ET (Codex, landmark slice complete).
+  - Added 32 landmarks with 33 OSM objects and 46 licensed photo references across 44 unique Commons files.
+    The schema and per-field provenance validator passed. The Commons API confirmed CC0 for the Clarice files
+    that carried HTTP license URLs, which are stored as HTTPS. Eight landmarks have no verified relevant Commons photo.
+  - Added a procedural Georgian facade builder with cached materials, reusable components, instanced sash windows,
+    material batches, high and low LODs, and five presets. Files changed are `data/landmarks/{landmarks.json,validate.mjs}`,
+    `src/kit/{components,index,landmarkTypes,massing,materials,presets}.ts`, `src/kit/README.md`,
+    `docs/kit/check-presets.mjs`, and appended entries in `SOURCES.md` and this log.
+  - The Node geometry test passed for every preset in both LODs, either winding on a convex polygon,
+    and concave and degenerate fallbacks. Vertex counts include instances. Bounds are local metres, minimum
+    and maximum XYZ. A separate Chrome SwiftShader run confirmed the high-detail draw calls and triangle counts
+    below with zero console or page errors.
+
+  | Preset | High vertices / triangles / calls | High bounds | Low vertices / triangles / meshes | Low bounds |
+  |---|---:|---|---:|---|
+  | McKeldin Library | 35,498 / 17,290 / 8 | (-29.25, 0, -23.25) to (35.90, 23.92, 23.25) | 60 / 20 / 2 | (-29, 0, -23) to (29, 19.4, 23) |
+  | Main Administration | 31,380 / 16,108 / 8 | (-35.20, 0, -12.26) to (30.25, 21.03, 12.26) | 54 / 18 / 2 | (-30, 0, -12) to (30, 17.3, 12) |
+  | Memorial Chapel | 11,459 / 5,966 / 8 | (-20.25, 0, -9.26) to (24.20, 28.25, 9.26) | 60 / 20 / 2 | (-20, 0, -9) to (20, 15.6, 9) |
+  | Generic academic | 22,410 / 10,696 / 7 | (-22.25, 0, -10.26) to (22.25, 16.74, 14.72) | 54 / 18 / 2 | (-22, 0, -10) to (22, 15.4, 10) |
+  | Generic residence hall | 17,852 / 8,894 / 7 | (-25.25, 0, -8.26) to (25.25, 17.82, 8.26) | 60 / 20 / 2 | (-25, 0, -8) to (25, 16.48, 8) |
+
+  - Rebased on local `main` and reran `npm run build && npm run eval`. The campus scaffold eval passed with
+    325 ms load, 60.0 fps, 2 draw calls, 14 triangles, and zero console or page errors. The eval report was
+    redirected to a temporary file to respect worktree file ownership.
+  - Named presets model representative facades with estimated dimensions, including a design cupola on McKeldin.
+    Concave rings get a flat-roofed brick fallback. Many records have only the documented metadata, with null
+    values for unavailable facts or inapplicable facade hints. Dedicated geometry for modern venues and
+    nonbuilding landmarks is a separate integration task.
+  - Suggested integration for the lead. Match by typed OSM ID first, then normalized name or alias. Replace the
+    rendered footprint mass for McKeldin, Administration and Memorial Chapel, retain the feature ID and grade
+    for inspection and collisions, and split complex rings into convex wings as needed. Apply low LOD with distance.
+    Use the per-field citations and confidence notes in the inspect panel.
