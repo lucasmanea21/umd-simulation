@@ -10,11 +10,12 @@ import { CollisionGrid } from './buildings';
 import { mulberry32, pip } from './geo';
 import { roadMask, waterMask } from './masks';
 import { NearestLine } from './detail/layout';
-import { distanceToChunkSquared, withinDistance, type Quality } from './perf/quality';
+import type { Spot } from './nav/spots';
+import { distanceToChunkSquared, type Quality } from './perf/quality';
 
 // Species. Each is one merged geometry (trunk + blobs), unit height 1 and crown radius ≈0.5, scaled per instance.
 export const SPECIES = ['white oak', 'red maple', 'willow oak', 'southern magnolia', 'loblolly pine', 'weeping willow'] as const;
-const CROWN = [0x4b7b37, 0x5f9a3c, 0x78a448, 0x2d5a36, 0x2b5a3b, 0x88aa54];
+const CROWN = [0x597c46, 0x608352, 0x728a4b, 0x496a47, 0x4c7053, 0x73934d];
 const FAR = { crown: [0.4, 0.4, 0.3, 0.36, 0.3, 0.4], tall: [0.9, 1.0, 1.35, 0.9, 1.5, 0.8] };
 
 /** Deterministic vertex wobble so low-poly blobs read as foliage clumps (same offset for duplicated vertices). */
@@ -33,38 +34,79 @@ function paint(g: THREE.BufferGeometry, hex: number, shade: [number, number], y0
   ng.setAttribute('color', new THREE.BufferAttribute(a, 3)); ng.deleteAttribute('uv'); return ng;
 }
 function blob(r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, hex: number, seed: number, detail = 0) {
-  const g = wobble(new THREE.IcosahedronGeometry(r, detail), 0.35, seed).scale(sx, sy, sz).translate(x, y, z);
-  return paint(g, hex, [0.62, 1.12], y - r * sy, y + r * sy);
+  const g = wobble(new THREE.IcosahedronGeometry(r, detail), 0.19, seed).scale(sx, sy, sz);
+  const p = g.attributes.position, normals = g.attributes.normal;
+  const n = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    // Bias the local lobe's smooth normal toward the overall crown envelope.
+    n.set(p.getX(i) / sx + x * 0.45, p.getY(i) / sy + (y - 0.68) * 0.40, p.getZ(i) / sz + z * 0.45).normalize();
+    normals.setXYZ(i, n.x, n.y, n.z);
+  }
+  g.translate(x, y, z);
+  return paint(g, hex, [0.64, 1.13], 0.22, 1.10);
 }
-function trunk(h: number, r0: number, r1: number, hex = 0x5b4632, sides = 5, y = 0) {
-  return paint(new THREE.CylinderGeometry(r1, r0, h, sides, 1, true).translate(0, y + h / 2, 0), hex, [0.8, 1.0], y, y + h);
+function trunk(h: number, r0: number, r1: number, hex = 0x65523d, sides = 5, y = 0) {
+  return paint(new THREE.CylinderGeometry(r1, r0, h, sides, 1, true).translate(0, y + h / 2, 0), hex, [0.68, 1.0], y, y + h);
 }
 function variant(kind: number): THREE.BufferGeometry {
   const c = CROWN[kind];
   const parts: THREE.BufferGeometry[] = [];
-  if (kind === 0) parts.push(trunk(0.42, 0.05, 0.035, 0x514232, 6), blob(0.36, 0, 0.62, 0, 1.15, 0.8, 1.15, c, 1), blob(0.24, -0.24, 0.55, 0.1, 1, 0.9, 1, c, 2), blob(0.25, 0.23, 0.58, -0.1, 1, 0.9, 1, c, 3), blob(0.22, 0, 0.84, 0.02, 1, 0.8, 1, c, 4));
-  else if (kind === 1) parts.push(trunk(0.4, 0.04, 0.03, 0x6a5440), blob(0.36, 0, 0.62, 0, 1, 1, 1, c, 5), blob(0.24, 0, 0.84, 0, 1, 0.9, 1, c, 6), blob(0.2, 0.2, 0.5, 0.12, 1, 0.9, 1, c, 7));
-  else if (kind === 2) parts.push(trunk(0.45, 0.04, 0.025, 0x5d4c3a), blob(0.3, 0, 0.55, 0, 0.85, 1.25, 0.85, c, 8), blob(0.2, 0, 0.84, 0, 0.9, 1.1, 0.9, c, 9));
-  else if (kind === 3) parts.push(trunk(0.25, 0.05, 0.04, 0x4a3b2d), blob(0.4, 0, 0.4, 0, 1.05, 0.95, 1.05, c, 10), blob(0.28, 0, 0.68, 0, 1, 1, 1, c, 11));
-  else if (kind === 4) {
-    parts.push(trunk(0.5, 0.035, 0.025, 0x5a4636, 5));
-    for (const [y, r, h] of [[0.22, 0.4, 0.5], [0.46, 0.32, 0.46], [0.7, 0.22, 0.4]]) parts.push(paint(wobble(new THREE.ConeGeometry(r, h, 7), 0.25, y * 10).translate(0, y + h / 2 - 0.02, 0), c, [0.6, 1.1], y, y + h));
-  } else parts.push(trunk(0.42, 0.045, 0.03, 0x5f5240, 5), paint(wobble(new THREE.SphereGeometry(0.42, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), 0.2, 13).scale(1, 0.7, 1).translate(0, 0.7, 0), c, [0.8, 1.15], 0.7, 1.0),
-    paint(new THREE.CylinderGeometry(0.43, 0.5, 0.5, 9, 1, true).translate(0, 0.45, 0), c, [0.55, 0.85], 0.2, 0.7));
+  if (kind === 0) {
+    parts.push(trunk(0.61, 0.043, 0.028), blob(0.44, 0, 0.72, 0, 1.09, 0.64, 1.04, c, 1, 1),
+      blob(0.27, -0.29, 0.62, 0.11, 0.98, 0.77, 1.03, c, 2), blob(0.28, 0.28, 0.67, -0.15, 1.06, 0.84, 0.88, c, 3));
+  } else if (kind === 1) {
+    parts.push(trunk(0.56, 0.039, 0.024), blob(0.36, 0, 0.72, 0, 1.07, 0.93, 1, c, 5, 1),
+      blob(0.24, -0.2, 0.60, 0.14, 1, 0.91, 1.12, c, 6), blob(0.22, 0.21, 0.81, -0.1, 1, 0.90, 0.91, c, 7));
+  } else if (kind === 2) {
+    parts.push(trunk(0.57, 0.044, 0.027), blob(0.35, 0, 0.72, 0, 1.06, 0.93, 1.08, c, 8, 1),
+      blob(0.27, 0.20, 0.61, 0.04, 1, 0.91, 1.03, c, 9), blob(0.26, -0.22, 0.69, -0.09, 1, 0.93, 1, c, 12));
+  } else if (kind === 3) {
+    parts.push(trunk(0.42, 0.041, 0.034), blob(0.43, 0, 0.55, 0, 1.04, 0.69, 1, c, 10, 1),
+      blob(0.29, 0.05, 0.76, 0, 1, 0.89, 0.94, c, 11));
+  } else if (kind === 4) {
+    parts.push(trunk(0.61, 0.048, 0.028), blob(0.31, 0, 0.77, 0, 0.85, 0.96, 0.88, c, 14, 1),
+      blob(0.29, 0.19, 0.65, 0.06, 1, 0.62, 0.89, c, 15), blob(0.29, -0.19, 0.72, -0.08, 1, 0.72, 0.95, c, 16));
+  } else {
+    parts.push(trunk(0.47, 0.047, 0.029), blob(0.41, 0, 0.68, 0, 1.04, 0.69, 1.01, c, 17, 1));
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2;
+      parts.push(blob(0.23, Math.sin(a) * 0.25, 0.48 + i * 0.02, Math.cos(a) * 0.25, 0.76, 1.32, 0.80, c, 19 + i));
+    }
+  }
   return mergeGeometries(parts)!;
 }
 function farVariant(kind: number): THREE.BufferGeometry {
-  const crown = paint(new THREE.OctahedronGeometry(FAR.crown[kind]).scale(1, FAR.tall[kind], 1).translate(0, 0.64, 0), CROWN[kind], [0.9, 1.1], 0.2, 1.1);
+  const crown = blob(FAR.crown[kind], 0, 0.66, 0, 1, FAR.tall[kind], 1, CROWN[kind], kind + 30);
   // An open trunk reaches below grade to keep distant trees rooted on the coarser terrain.
-  const trunkG = paint(new THREE.CylinderGeometry(0.03, 0.055, 0.65, 3, 1, true).translate(0, 0.075, 0), 0x6b4f35, [1, 1], 0, 1);
+  const trunkG = trunk(0.93, 0.052, 0.035, 0x695a44, 3, -0.33);
   return mergeGeometries([trunkG, crown])!;
+}
+
+export function treeMaterial() {
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute float treeFade; flat varying float vTreeFade;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n vTreeFade = treeFade;',
+    );
+    shader.fragmentShader = 'flat varying float vTreeFade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+      #include <clipping_planes_fragment>
+      if (abs(vTreeFade) < 0.999) {
+        ivec2 pixel = ivec2(gl_FragCoord.xy) & 3;
+        int a = (pixel.x & 1) ^ (pixel.y & 1);
+        int b = ((pixel.x >> 1) & 1) ^ ((pixel.y >> 1) & 1);
+        float threshold = (float(8 * a + 4 * (pixel.y & 1) + 2 * b + (pixel.y >> 1)) + 0.5) / 16.0;
+        if (vTreeFade > 0.0 ? threshold >= vTreeFade : threshold < 1.0 + vTreeFade) discard;
+      }
+    `);
+  };
+  return material;
 }
 
 
 export type TreeProv = 'osm' | 'inferred' | 'procedural';
 export const PROV_NAME: Record<number, TreeProv> = { 0: 'osm', 1: 'inferred', 2: 'procedural' };
-const CONTEXT = ['OSM natural=tree node', 'OSM natural=tree_row way', 'wood/forest/scrub area', 'lawn/park/golf area', 'street verge', 'path-side lawn'];
-const HEIGHT_K = [1, 0.95, 1.15, 0.7, 1.05, 0.9], WIDTH_K = [0.72, 0.62, 0.42, 0.62, 0.38, 0.7];
+const CONTEXT = ['OSM natural=tree node', 'OSM natural=tree_row way', 'wood/forest/scrub area', 'lawn/park/golf area', 'street verge', 'path-side lawn', 'McKeldin Mall oak allée'];
+const HEIGHT_K = [1, 0.95, 1.15, 0.7, 1.05, 0.9], WIDTH_K = [0.92, 0.76, 0.70, 0.68, 0.62, 0.85];
 const TILE = 128;
 
 const ringOf = (poly: { outer: number[]; holes: number[][] }) => [poly.outer, ...poly.holes];
@@ -79,7 +121,7 @@ function vnoise(x: number, z: number, s: number) {
 export interface TreeRec { x: number; z: number; h: number; sp: number; prov: 0 | 1 | 2; ctx: number; r: number }
 
 /** All tree positions (pure data): surveyed, row-inferred and procedural, kept off roads, paths, buildings, water, pitches, tracks, courts and parking. */
-export function generateTrees(world: World, coll: CollisionGrid, maxProcedural = 60000) {
+export function generateTrees(world: World, coll: CollisionGrid, maxProcedural = 60000, spots: Spot[] = []) {
   const [rx0, rz0, rx1, rz1] = world.rect;
   const onRoad = roadMask(world), nearWater = waterMask(world);
   // 2 m raster of surfaces trees never stand on (non-road ground uses: pitches, courts, tracks, playgrounds, parking, water bodies, streams)
@@ -94,10 +136,20 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
     const ax = w.pts[i], az = w.pts[i + 1], bx = w.pts[i + 2], bz = w.pts[i + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5)), rad = w.w / 2 + 2;
     for (let k = 0; k <= n; k++) for (let dx = -rad; dx <= rad; dx += C) for (let dz = -rad; dz <= rad; dz += C) blocked.add(key(ax + ((bx - ax) * k) / n + dx, az + ((bz - az) * k) / n + dz));
   }
+  const clearSightLine = (x: number, z: number) => {
+    if (x * x + z * z < 36 || (x < 0 && x > -48 && Math.abs(z) < 6)) return false;
+    return spots.every(spot => {
+      const dx = x - spot.x, dz = z - spot.z;
+      if (dx * dx + dz * dz < 36) return false;
+      const along = -dx * Math.sin(spot.yaw) - dz * Math.cos(spot.yaw);
+      return along < 0 || along > Math.min(20, Math.hypot(spot.cx - spot.x, spot.cz - spot.z))
+        || Math.abs(dx * Math.cos(spot.yaw) - dz * Math.sin(spot.yaw)) > 3.5;
+    });
+  };
   const free = (x: number, z: number) => {
     if (x < rx0 + 3 || x > rx1 - 3 || z < rz0 + 3 || z > rz1 - 3) return false;
     for (const [dx, dz] of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) if (onRoad(x + dx, z + dz) || blocked.has(key(x + dx, z + dz))) return false; // crown clearance
-    return !coll.hit(x, z, 2.5);
+    return !coll.hit(x, z, 2.5) && clearSightLine(x, z);
   };
   const out: TreeRec[] = [];
   const hash = new Map<number, number[]>(); // spatial hash for minimum spacing
@@ -113,7 +165,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
   // 1. surveyed OSM trees (kept unless inside a building)
   const r0 = mulberry32(12345);
   for (const t of world.trees) {
-    if (coll.hit(t.x, t.z, 0.3)) continue;
+    if (coll.hit(t.x, t.z, 0.3) || !clearSightLine(t.x, t.z)) continue;
     add({ x: t.x, z: t.z, h: t.h > 2 ? t.h : 7 + r0() * 9, sp: t.conifer ? 4 : pick(t.x, t.z, 3, r0()), prov: 0, ctx: 0, r: r0() });
   }
   // 2. natural=tree_row ways: one tree every 6-10 m along the line, 'inferred' (the way is surveyed, the individual positions are not)
@@ -121,7 +173,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
     const rr = mulberry32(row.length * 2654435761 >>> 0);
     for (let i = 0; i + 3 < row.length; i += 2) {
       const ax = row[i], az = row[i + 1], bx = row[i + 2], bz = row[i + 3], d = Math.hypot(bx - ax, bz - az);
-      for (let s = 3 + rr() * 3; s < d; s += 6 + rr() * 4) { const x = ax + ((bx - ax) * s) / d, z = az + ((bz - az) * s) / d; if (!coll.hit(x, z, 0.5)) add({ x, z, h: 9 + rr() * 6, sp: pick(x, z, 4, rr()), prov: 1, ctx: 1, r: rr() }); }
+      for (let s = 3 + rr() * 3; s < d; s += 6 + rr() * 4) { const x = ax + ((bx - ax) * s) / d, z = az + ((bz - az) * s) / d; if (free(x, z)) add({ x, z, h: 9 + rr() * 6, sp: pick(x, z, 4, rr()), prov: 1, ctx: 1, r: rr() }); }
     }
   }
   // 3. procedural: jittered grid per area (spacing s, minimum separation 0.6 s), woods with noise-driven clearings
@@ -130,8 +182,28 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
     park: { s: 14, ctx: 3, keep: 0.5 }, grass: { s: 17, ctx: 3, keep: 0.45, big: 120000 }, golf: { s: 30, ctx: 3, keep: 0.4 },
   };
   let proc = 0;
+  const mall = world.areas.find(a => a.id === 27643847)?.poly;
+  if (mall) {
+    const rng = mulberry32(27643847), [x0, , x1] = bboxOf(mall.outer);
+    for (let x = x0 + 24; x < x1 - 17 && proc < maxProcedural; x += 15.5) {
+      const edges: number[] = [];
+      const ring = mall.outer;
+      for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+        if ((ring[i] > x) === (ring[j] > x)) continue;
+        const t = (x - ring[i]) / (ring[j] - ring[i]);
+        edges.push(ring[i + 1] + t * (ring[j + 1] - ring[i + 1]));
+      }
+      if (edges.length < 2) continue;
+      for (const z of [Math.min(...edges) + 10, Math.max(...edges) - 10]) {
+        const h = 16.5 + rng() * 4.5;
+        if (!inPoly(x, z, mall) || !free(x, z) || near(x, z, 11)) continue;
+        add({ x, z, h, sp: rng() < 0.7 ? 0 : 2, prov: 2, ctx: 6, r: rng() });
+        proc++;
+      }
+    }
+  }
   for (const a of world.areas) {
-    const cfg = AREA[a.kind]; if (!cfg) continue;
+    const cfg = AREA[a.kind]; if (!cfg || a.poly === mall) continue;
     const rnd = mulberry32((a.id >>> 0) ^ 0x9e3779b9), [x0, z0, x1, z1] = bboxOf(a.poly.outer), s = cfg.s;
     const seed = (a.id % 997) * 3.1;
     for (let gx = x0; gx < x1 && proc < maxProcedural; gx += s) for (let gz = z0; gz < z1 && proc < maxProcedural; gz += s) {
@@ -175,7 +247,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
       const nx = -(bz - az) / d, nz = (bx - ax) / d;
       for (const side of [-1, 1]) for (let q = 3 + rnd() * 12; q < d - 2; q += 11 + rnd() * 12) {
         const x = ax + ((bx - ax) * q) / d + nx * off * side, z = az + ((bz - az) * q) / d + nz * off * side, keep = rnd(), u = rnd(), hv = rnd(), rv = rnd();
-        if (keep > 0.75 || !lawn.has(lk(x, z)) || !free(x, z) || near(x, z, 8)) continue;
+        if (keep > 0.75 || (mall && inPoly(x, z, mall)) || !lawn.has(lk(x, z)) || !free(x, z) || near(x, z, 8)) continue;
         add({ x, z, h: 9 + hv * 8, sp: pick(x, z, 3, u), prov: 2, ctx: 5, r: rv }); proc++;
       }
     }
@@ -183,8 +255,8 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
   return out;
 }
 
-export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, quality: Quality, maxScatter = 60000) {
-  const recs = generateTrees(world, coll, maxScatter);
+export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, quality: Quality, spots: Spot[] = [], maxScatter = 60000) {
+  const recs = generateTrees(world, coll, maxScatter, spots);
   const counts = { osm: 0, inferred: 0, procedural: 0 };
   const speciesCount = new Array<number>(SPECIES.length).fill(0);
   for (const t of recs) { counts[PROV_NAME[t.prov]]++; speciesCount[t.sp]++; }
@@ -197,6 +269,7 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     tile.lists[t.sp].push(i);
   });
   const tileList = [...tiles.values()];
+  const elevations = recs.map(t => hf.heightAt(t.x, t.z));
   const geoms = SPECIES.map((_, k) => variant(k)), farGeoms = SPECIES.map((_, k) => farVariant(k));
   // one InstancedMesh per species and LOD
   const pool = SPECIES.flatMap((_, sp) => [0, 1].map((lod) => {
@@ -205,47 +278,65 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     mesh.count = 0; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.name = 'trees'; mesh.visible = false;
+    mesh.geometry.setAttribute('treeFade', new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage));
     mesh.userData = { sp, lod, ids: new Int32Array(cap) };
     return mesh;
   }));
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), e = new THREE.Euler();
-  const place = (mesh: THREE.InstancedMesh, n: number, t: TreeRec, id: number, grow = 1) => {
+  const place = (mesh: THREE.InstancedMesh, n: number, t: TreeRec, id: number, fade: number, grow = 1) => {
     const r = t.r, hh = t.h * HEIGHT_K[t.sp] * (0.8 + r * 0.45), w = hh * WIDTH_K[t.sp] * (0.85 + ((r * 7.31) % 1) * 0.3) * grow;
-    e.set(0, r * 6.28, 0); q.setFromEuler(e); pos.set(t.x, hf.heightAt(t.x, t.z) - 0.1, t.z); sc.set(w, hh, w);
+    e.set(0, r * 6.28, 0); q.setFromEuler(e); pos.set(t.x, elevations[id] - 0.1, t.z); sc.set(w, hh, w);
     m4.compose(pos, q, sc); mesh.setMatrixAt(n, m4);
-    const tt = 0.8 + r * 0.35, q2 = (r * 13.7) % 1;
-    if (t.sp === 1 && q2 < 0.14) col.setRGB(tt * 1.7, tt * 0.72, tt * 0.45); else if (t.sp === 2 && q2 > 0.9) col.setRGB(tt * 1.1, tt * 1.1, tt * 0.7); else col.setRGB(tt, tt * (0.95 + q2 * 0.1), tt * 0.9);
-    mesh.setColorAt(n, col); (mesh.userData.ids as Int32Array)[n] = id;
+    const tt = 0.85 + r * 0.24, q2 = (r * 13.7) % 1;
+    if (t.sp === 1 && q2 < 0.14) col.setRGB(tt * 1.36, tt * 0.80, tt * 0.57); else if (t.sp === 2 && q2 > 0.9) col.setRGB(tt * 1.1, tt * 1.1, tt * 0.7); else col.setRGB(tt, tt * (0.95 + q2 * 0.1), tt * 0.9);
+    mesh.setColorAt(n, col); mesh.geometry.attributes.treeFade.setX(n, fade); (mesh.userData.ids as Int32Array)[n] = id;
   };
   const last = new THREE.Vector3(1e9, 0, 1e9); let lastYaw = 1e9, instances = 0, rebuilds = 0, visibleTiles = 0;
-  const dir = new THREE.Vector3();
+  const dir = new THREE.Vector3(), frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+  const bounds = new THREE.Sphere(new THREE.Vector3());
   function update(camera: THREE.PerspectiveCamera) {
-    camera.getWorldDirection(dir); const yaw = Math.atan2(dir.x, dir.z);
-    const moved = camera.position.distanceTo(last);
-    if (moved < 14 && Math.abs(Math.atan2(Math.sin(yaw - lastYaw), Math.cos(yaw - lastYaw))) < 10) return;   // refill only after real movement
+    camera.getWorldDirection(dir);
+    const yaw = Math.atan2(dir.x, dir.z), moved = camera.position.distanceTo(last);
+    if (moved < 3 && Math.abs(Math.atan2(Math.sin(yaw - lastYaw), Math.cos(yaw - lastYaw))) < 0.12) return;
     last.copy(camera.position); lastYaw = yaw; rebuilds++;
+    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const nearD = quality.nearTrees, farD = quality.trees, counts2 = new Array(pool.length).fill(0);
-    // Full-crown budget (triangles stay flat in dense woods): the nearest tiles get the detailed crown until the budget is spent, the rest get the cheap one;
-    // beyond 55 % of the draw distance every second tree is skipped (stable per tree) and the others are widened 25 % to keep the canopy look.
-    const budget = quality.name === 'high' ? 700 : quality.name === 'med' ? 300 : 150;
-    const order: { tile: typeof tileList[number]; d2: number }[] = [];
-    for (const tile of tileList) { const d2 = distanceToChunkSquared(tile.box, camera.position); if (d2 <= farD * farD) order.push({ tile, d2 }); }
-    order.sort((a, b2) => a.d2 - b2.d2);
-    visibleTiles = order.length; let nearUsed = 0;
-    const thin = (0.55 * farD) ** 2;
-    for (const { tile, d2 } of order) {
-      let lod = 1;
-      if (d2 <= nearD * nearD) { const n = tile.lists.reduce((a, l) => a + l.length, 0); if (nearUsed + n <= budget) { lod = 0; nearUsed += n; } }
-      const far2 = lod === 1 && d2 > thin;
-      for (let sp = 0; sp < SPECIES.length; sp++) {
-        const l = tile.lists[sp]; if (!l.length) continue; const pi = sp * 2 + lod, mesh = pool[pi];
-        for (const id of l) { const t = recs[id]; if (far2 && t.r > 0.5) continue; place(mesh, counts2[pi]++, t, id, far2 ? 1.25 : 1); }
+    const budget = quality.name === 'high' ? 360 : quality.name === 'med' ? 180 : 85;
+    const blend = 12, candidates: { id: number; d: number; fade: number; widen: number }[] = [];
+    visibleTiles = 0;
+    for (const tile of tileList) {
+      if (distanceToChunkSquared(tile.box, camera.position) > (farD + 18) ** 2) continue;
+      visibleTiles++;
+      for (const ids of tile.lists) for (const id of ids) {
+        const t = recs[id], dx = t.x - camera.position.x, dz = t.z - camera.position.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > farD * farD) continue;
+        bounds.center.set(t.x, elevations[id] + t.h * 0.52, t.z);
+        bounds.radius = t.h * 0.66 + 9;
+        if (!frustum.intersectsSphere(bounds) && !(quality.shadows && d2 < 48 ** 2)) continue;
+        const d = Math.sqrt(d2);
+        // Thin stable instances over a band and dissolve the distant edge.
+        const thin = THREE.MathUtils.smoothstep(d, farD * 0.60, farD * 0.79);
+        const fade = (t.r < 0.54 || t.ctx === 6 ? 1 : 1 - thin) * (1 - THREE.MathUtils.smoothstep(d, farD - 30, farD));
+        if (fade > 0.001) candidates.push({ id, d, fade, widen: 1 + thin * 0.18 });
+      }
+    }
+    const nearest = candidates.filter(t => t.d < nearD + blend).sort((a, b) => a.d - b.d).slice(0, budget);
+    const nearIds = new Set(nearest.map(t => t.id));
+    for (const { id, d, fade, widen } of candidates) {
+      const t = recs[id], index = t.sp * 2;
+      if (nearIds.has(id)) {
+        const mix = THREE.MathUtils.smoothstep(d, nearD - blend, nearD + blend);
+        if (mix < 0.999) place(pool[index], counts2[index]++, t, id, 1 - mix);
+        if (mix > 0.001) place(pool[index + 1], counts2[index + 1]++, t, id, -mix);
+      } else {
+        place(pool[index + 1], counts2[index + 1]++, t, id, fade, widen);
       }
     }
     instances = 0;
     pool.forEach((mesh, i) => {
       mesh.count = counts2[i]; mesh.visible = counts2[i] > 0; instances += counts2[i];
-      mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.instanceMatrix.needsUpdate = true; mesh.geometry.attributes.treeFade.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.castShadow = quality.shadows && (mesh.userData.lod === 0); mesh.boundingSphere = null;
     });
   }

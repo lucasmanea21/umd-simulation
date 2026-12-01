@@ -24,10 +24,11 @@ export async function checkTrees(page) {
     const inBadArea = (x, z) => (sgrid.get(K(Math.floor(x / 32) + 1000, Math.floor(z / 32) + 1000)) ?? []).find((a) => inPoly(x, z, a.poly));
     const streams = []; for (const w of world.waterways) for (let i = 0; i + 3 < w.pts.length; i += 2) streams.push([w.pts[i], w.pts[i + 1], w.pts[i + 2], w.pts[i + 3], w.w / 2]);
     const onStream = (x, z) => streams.some(([ax, az, bx, bz, hw]) => { if (Math.abs(x - ax) > 60 && Math.abs(x - bx) > 60) return false; const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)); return Math.hypot(x - ax - t * dx, z - az - t * dz) < hw + 0.5; });
-    const fails = { road: 0, building: 0, water: 0, surface: 0, outside: 0 }, prov = { osm: 0, inferred: 0, procedural: 0 }, names = ['osm', 'inferred', 'procedural'];
+    const fails = { road: 0, building: 0, water: 0, surface: 0, outside: 0, standingPoint: 0 }, prov = { osm: 0, inferred: 0, procedural: 0 }, names = ['osm', 'inferred', 'procedural'];
     const [rx0, rz0, rx1, rz1] = world.rect;
     for (const t of recs) {
       prov[names[t.prov]]++;
+      if (Math.hypot(t.x, t.z) < 6 || d.nav.spots.some(s => Math.hypot(s.x - t.x, s.z - t.z) < 6)) fails.standingPoint++;
       if (t.prov === 0) { if (nearBuilding(t.x, t.z, 0) ) fails.building++; continue; }     // surveyed trees are only checked against building interiors
       if (roadDist(t.x, t.z) < 0.5) fails.road++;
       if (nearBuilding(t.x, t.z, 1.5)) fails.building++;

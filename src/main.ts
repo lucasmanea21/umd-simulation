@@ -5,7 +5,7 @@ import { loadWorld } from './world';
 import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
 import { buildBuildings, CollisionGrid } from './buildings';
-import { buildTrees } from './trees';
+import { buildTrees, treeMaterial } from './trees';
 import { roadMask } from './masks';
 import { buildDetail } from './detail';
 import { makeDaylight, SKY_COLORS } from './sky';
@@ -86,7 +86,7 @@ async function main() {
 
   const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat, setShadows } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30]);
   const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'high' ? 140 : quality.name === 'med' ? 70 : 45, quality.name !== 'high');
-  const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const treeMat = treeMaterial();
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);
   const updateGround = stabilizeTerrain(ground, quality);
@@ -96,16 +96,15 @@ async function main() {
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, wallMat); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
-  const trees = buildTrees(world, hf, grid, treeMat, quality);
+  // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
+  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
+  player.spawn(0, 0, Math.PI / 2);
+  const nav = new Nav(world, lm, grid, player);
+  const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);
   trees.meshes.forEach((m) => scene.add(m));
   const detail = buildDetail(world, hf, grid, quality, bld.markers); scene.add(detail.root);
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows);
   setShadows(groundShadows);
-
-  // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
-  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
-  player.spawn(0, 0, Math.PI / 2);
-  const nav = new Nav(world, lm, grid, player);
   const spawnedBy = nav.applyParams(params);
   renderer.domElement.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || coarsePointer() || nav.open) return;
