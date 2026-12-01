@@ -181,3 +181,12 @@ Credits reproduce the Commons image metadata. File and author names are retained
 | [File:UMD Tydings South.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Yes |
 | [File:University of Maryland, McKeldin Library (5063343578).jpg](<https://commons.wikimedia.org/wiki/File:University_of_Maryland,_McKeldin_Library_(5063343578).jpg>) | carmichaellibrary | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Yes |
 | [File:Westgate entrance, SECU Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg>) | Ser Amantio di Nicolao | [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0>) | Yes |
+
+## Slice 4: landmark integration (Claude)
+- No new external data. The app reads `data/landmarks/landmarks.json` (sources and Commons licences are listed above) and shows each record's
+  per-field source URLs and photo credits (title, author, licence link) in the inspect panel. Photos are credited, not displayed or downloaded.
+- Landmark height overrides (7 records with a `heightM` sourced to the OSM `height` tag) set `heightSource` to `landmark:<source url>`.
+- Testudo and the Mall fountain are stylised placeholders written for this project (no scans, no third-party models); positions come from the
+  landmark record's OSM node lat/lon and the OSM fountain water outline (way 66574557). SECU Stadium bowl and Xfinity Center are stylised massing
+  on OSM footprints; their rim/roof heights are modelling estimates and are labelled as such in the panel.
+- No copied code. Facades come from the in-repo procedural kit (`src/kit`).

@@ -53,7 +53,7 @@ Unnamed buildings inside a named `leisure=stadium` outline inherit its name (mar
 `buildings.ts` extrusions on `min(terrain under footprint)`, flat roofs (gabled/hipped/pyramidal when tagged and the footprint is ≥ 82 % of its oriented rectangle),
 one merged mesh per chunk with a per-vertex `bid` attribute (face → building index for picking), plus the 2D `CollisionGrid` ·
 `trees.ts` chunked `InstancedMesh` (3 variants; OSM nodes/rows + deterministic scatter in woods, parks, small lawns, never on roads/buildings) ·
-`sky.ts` gradient dome · `player.ts` pointer lock, WASD, ground following, collision · `ui.ts` panel/help/FPS · `main.ts` wiring and `window.__umd`.
+`landmarks/` (match.ts: landmarks.json ↔ world by typed OSM id → wikidata → normalized name/alias, height overrides; facades.ts: kit facades fitted to footprints; props.ts: Testudo + fountain; venues.ts: stadium bowl + arena roof; index.ts: wiring/pick resolution) · `sky.ts` gradient dome · `player.ts` pointer lock, WASD, ground following, collision · `ui.ts` panel/help/FPS · `main.ts` wiring and `window.__umd`.
 
 ## Provenance
 Every building carries provenance in the world file: the OSM id; `height` and its source (`osm:height`,
@@ -63,3 +63,11 @@ Every building carries provenance in the world file: the OSM id; `height` and it
 ## Eval contract
 The app sets `window.__umd = { ready, stats(), sampleFps(ms), extra?() }`. `scripts/eval.mjs` waits for `ready`,
 then samples FPS and reads renderer stats. `extra()` can return world counts (buildings, road length, trees…).
+
+## Landmark integration (`src/landmarks/`)
+`createLandmarks(world, hf, wallMat)` matches, applies height overrides (`heightSource = landmark:<url>`, previous value kept in `heightBeforeLandmark`) and
+returns the set of building indices drawn elsewhere (`skip`). `buildBuildings(..., skip)` still builds their collider, ground and top heights, so collision,
+the selection outline and the `bid` picking id keep working. `finish(geom)` then adds: kit facades (one `THREE.LOD` per footprint wing: high detail, kit low LOD beyond 170 m; each carries `userData.bid`),
+props and venue meshes. Concave footprints are split into up to six rectangular wings (greedy maximal rectangles in the footprint's oriented frame); convex rings of ≤ 14 vertices are used as is.
+Only the largest wing gets the portico/cupola/dormers/chimneys. Eave height: the landmark's own hint, the McKeldin preset, `height − roof rise` when the height is a total (`osm:height`, `landmark:`), or the height itself for levels/inferred values.
+Generic-academic buildings (an explicit id list) use the kit's academic preset facing the Mall; the panel marks the style as an estimate.
