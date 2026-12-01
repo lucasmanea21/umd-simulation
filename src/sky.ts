@@ -4,8 +4,8 @@ export const SKY_COLORS = { horizon: new THREE.Color(0xc9dced), zenith: new THRE
 
 export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, fogRange: readonly [number, number]) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
 
   // Art-directed clear afternoon. Azimuth runs clockwise from north, with +X east and +Z south.
   const azimuth = THREE.MathUtils.degToRad(230), elevation = THREE.MathUtils.degToRad(37);
@@ -14,7 +14,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   );
   const sun = new THREE.DirectionalLight(0xffe6c6, 2.15);
   sun.position.copy(sunDir).multiplyScalar(300);
-  const hemisphere = new THREE.HemisphereLight(0xdce9ff, 0x84806b, 1.65);
+  const hemisphere = new THREE.HemisphereLight(0xdce9ff, 0x7d7a62, 1.35);
 
   const horizon = new THREE.Color(0xc9dced);
   scene.background = horizon;
@@ -40,6 +40,10 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     fragmentShader: `
       varying vec3 vDir;
       uniform vec3 zenith, blue, horizon, sun;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+        return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + 17.; a *= .5; } return s; }
       void main() {
         vec3 dir = normalize(vDir);
         float h = max(0.0, dir.y);
@@ -49,6 +53,15 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
         float halo = exp(-angle * 18.0) * smoothstep(0.0, 0.15, h);
         float disk = 1.0 - smoothstep(0.000011, 0.000016, angle);
         color = mix(color, vec3(1.0, 0.83, 0.59), halo * 0.38 + disk * 0.60);
+        // cumulus layer projected onto a plane, thinning toward the horizon; lit from the sun side
+        if (dir.y > 0.02) {
+          vec2 cp = dir.xz / (dir.y + 0.12) * 0.9;
+          float c = smoothstep(0.52, 0.78, fbm(cp * 1.3) * 0.75 + fbm(cp * 4.0) * 0.25);
+          c *= smoothstep(0.02, 0.22, dir.y);
+          float lit = 0.8 + 0.2 * clamp(dot(normalize(vec3(cp.x, 0.4, cp.y)), sun) * 0.5 + 0.5, 0., 1.);
+          vec3 cc = mix(vec3(0.78, 0.82, 0.88), vec3(1.0, 0.99, 0.96), lit);
+          color = mix(color, cc, c * 0.85);
+        }
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -57,5 +70,13 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   sky.frustumCulled = false;
   sky.renderOrder = 10;
   scene.add(sky, hemisphere, sun);
+  // Image-based light and reflections from the sky dome itself (kit glass, copper, trim).
+  try {
+    const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(sky.geometry, mat));
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(envScene, 0, 0.1, 2000).texture;
+    scene.environmentIntensity = 0.38;
+    pmrem.dispose();
+  } catch (e) { console.warn('environment map unavailable', e); }
   return { sky, sun, sunDir };
 }

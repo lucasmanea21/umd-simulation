@@ -28,16 +28,17 @@ export function withinDistance(distanceSquared: number, threshold: number, previ
 
 export function configureShadows(renderer: THREE.WebGLRenderer, sun: THREE.DirectionalLight, direction: THREE.Vector3) {
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(2048, 2048);
   const camera = sun.shadow.camera;
-  camera.left = camera.bottom = -65;
-  camera.right = camera.top = 65;
+  camera.left = camera.bottom = -85;
+  camera.right = camera.top = 85;
   camera.near = 150;
   camera.far = 390;
   camera.updateProjectionMatrix();
   sun.shadow.normalBias = 0.13;
+  sun.shadow.radius = 2.2;
   sun.shadow.bias = -0.0002;
   const offset = direction.clone().multiplyScalar(300);
   return (position: THREE.Vector3) => {
