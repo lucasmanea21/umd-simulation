@@ -13,7 +13,7 @@ const MODERN = /iribe|idea factory|physical sciences complex|biomolecular scienc
 const SPECIAL = /stadium|team ?house|recreation|coliseum|field ?house|sports |power plant|wind tunnel/;
 const HOME = /^(house|detached|semidetached_house|terrace|bungalow)$/;
 const RESIDENCE = /^(dormitory|residential|apartments)$/;
-const CAMPUS_RESIDENCES = /^(hagerstown|elkton|ellicott|laplata|cumberland|cambridge|centreville|chestertown|bel air|easton|anne arundel|carroll|wicomico|caroline|dorchester|st\. mary.s|queen anne.s|somerset|washington|baltimore|frederick|harford|prince george.s|cecil|kent|calvert|garrett|talbot|annapolis) hall$/;
+const CAMPUS_RESIDENCES = /^(hagerstown|elkton|ellicott|denton|oakland|la ?plata|cumberland|cambridge|centreville|chestertown|bel air|easton|anne arundel|carroll|wicomico|caroline|dorchester|st\. mary.s|queen anne.s|somerset|washington|baltimore|frederick|harford|prince george.s|cecil|kent|calvert|garrett|talbot|annapolis) hall$/;
 
 export type Style = {
   preset: 'academic' | 'residence';
@@ -39,6 +39,7 @@ export function classifyStyle(b: Building & { start_date?: string }, landmark?: 
   if (landmark) return 'landmark treatment';
   if (SPECIAL.test(label)) return 'special-use building';
   if (b.part || b.polys.length !== 1 || (b.minHeight ?? 0) > 0) return 'building part or complex geometry';
+  const campusResidence = CAMPUS_RESIDENCES.test(name) || b.type === 'dormitory';
   const poly = b.polys[0];
   const ring = poly.outer;
   let x = 0, z = 0;
@@ -47,7 +48,7 @@ export function classifyStyle(b: Building & { start_date?: string }, landmark?: 
     z += ring[i + 1];
   }
   const vertices = ring.length / 2;
-  if (!pip(x / vertices, z / vertices, CORE)) return 'outside core';
+  if (!campusResidence && !pip(x / vertices, z / vertices, CORE)) return 'outside core';
   const year = Number(/^(\d{4})/.exec(b.start_date ?? '')?.[1]);
   const material = b.material?.toLowerCase();
   if (MODERN.test(name) || year >= 2000 || /^(glass|metal|steel|concrete)$/.test(material ?? '')) {
@@ -57,7 +58,6 @@ export function classifyStyle(b: Building & { start_date?: string }, landmark?: 
   if (area < 150 || area > 7800 || b.height < 6 || b.height > 36) return 'footprint or height';
   const pitched = /^(gabled|hipped|pyramidal)$/.test(b.roof?.shape ?? '');
   const brick = material === 'brick' || /^(red|brown|maroon|brick)$/.test(b.colour?.toLowerCase() ?? '');
-  const campusResidence = CAMPUS_RESIDENCES.test(name) || b.type === 'dormitory';
   const residential = RESIDENCE.test(b.type);
   if (residential && !campusResidence && !(brick && pitched && b.ref)) return 'uncertain residential use';
   const academic = b.type === 'university' || b.type === 'college' || Boolean(b.ref);

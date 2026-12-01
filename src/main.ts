@@ -78,7 +78,7 @@ async function main() {
   if (updateShadows) scene.add(sun.target);
 
   const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'low' ? [12, 30] : quality.name === 'med' ? [18, 45] : [40, 100]);
-  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'low' ? 45 : quality.name === 'med' ? 70 : 140, quality.name !== 'high');
+  const wallMat = createFacadeMaterial(SKY_COLORS, quality.name);
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);

@@ -1,34 +1,30 @@
-# Converts the CC0 ambientCG source maps (downloaded outside the repo) into the WebP files in public/textures/buildings/.
-#   python3 -I scripts/building-textures.py <download dir> <repo>/public/textures/buildings
-# Sources and licences: SOURCES.md ("Building textures"). Each output is a straight resize + WebP encode; the *_h maps pack
-# displacement (R), ambient occlusion (G, 1 if the source has none) and roughness (B) as linear data.
-import sys, json
+# Convert ambientCG's 1K JPG sets to the runtime WebP maps. See SOURCES.md.
+# python3 -I scripts/building-textures.py <download-dir> public/textures/buildings
+import sys
 from pathlib import Path
 from PIL import Image
 
-src, out = Path(sys.argv[1]), Path(sys.argv[2])
-out.mkdir(parents=True, exist_ok=True)
-SETS = {  # output name: (ambientCG id, colour size, data size)
-    'brick': ('Bricks101', 1024, 512),
-    'slate': ('RoofingTiles003', 512, 256),
-    'stone': ('Concrete034', 512, 256),
-}
-def srgb_to_lin(c):
-    c /= 255.0
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-meta = {}
-for name, (aid, cs, ds) in SETS.items():
-    d = src / aid
-    col = Image.open(d / f'{aid}_1K-JPG_Color.jpg').convert('RGB')
-    col.resize((cs, cs), Image.LANCZOS).save(out / f'{name}.webp', 'WEBP', quality=82, method=6)
-    disp = Image.open(d / f'{aid}_1K-JPG_Displacement.jpg').convert('L').resize((ds, ds), Image.LANCZOS)
-    aop = d / f'{aid}_1K-JPG_AmbientOcclusion.jpg'
-    ao = Image.open(aop).convert('L').resize((ds, ds), Image.LANCZOS) if aop.exists() else Image.new('L', (ds, ds), 255)
-    rough = Image.open(d / f'{aid}_1K-JPG_Roughness.jpg').convert('L').resize((ds, ds), Image.LANCZOS)
-    Image.merge('RGB', (disp, ao, rough)).save(out / f'{name}_h.webp', 'WEBP', quality=90, method=6)
-    # mean linear colour of the albedo: the shaders divide by it so a per-building tint can recolour the photo texture
-    small = col.resize((128, 128), Image.BOX); raw = small.tobytes(); px = [raw[i:i + 3] for i in range(0, len(raw), 3)]
-    if name == 'brick':  # brick faces only: the shader keeps the mortar (displacement < 0.66) in its photo colour
-        hraw = disp.resize((128, 128), Image.BOX).tobytes(); px = [p for p, h in zip(px, hraw) if h / 255 > 0.72]
-    meta[name] = [round(sum(srgb_to_lin(p[i]) for p in px) / len(px), 4) for i in range(3)]
-print(json.dumps(meta))
+source, output = map(Path, sys.argv[1:])
+output.mkdir(parents=True, exist_ok=True)
+
+
+def read(asset, channel, mode, size):
+    return Image.open(source / asset / f'{asset}_1K-JPG_{channel}.jpg').convert(mode).resize(
+        (size, size), Image.Resampling.LANCZOS)
+
+
+def save(image, file, quality=86):
+    image.save(output / file, 'WEBP', quality=quality, method=6)
+
+
+brick = read('Bricks101', 'Color', 'RGBA', 1024)
+# Keep mortar and brick independently tintable in a single filtered lookup.
+height = read('Bricks101', 'Displacement', 'L', 1024)
+brick.putalpha(height.point([round(255 * (0.32 + 0.68 * min(1, max(0, (h / 255 - .60) / .13)))) for h in range(256)]))
+save(brick, 'brick.webp')
+# Tangent-space OpenGL normal XY and roughness, stored as linear RGB.
+normal = read('Bricks101', 'NormalGL', 'RGB', 512)
+roughness = read('Bricks101', 'Roughness', 'L', 512)
+save(Image.merge('RGB', (*normal.split()[:2], roughness)), 'brick_n.webp', 94)
+save(read('RoofingTiles003', 'Color', 'RGB', 512), 'slate.webp')
+save(read('Concrete034', 'Color', 'RGB', 512), 'stone.webp')
