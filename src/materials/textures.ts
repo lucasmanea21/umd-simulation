@@ -3,6 +3,7 @@
 // The surface shaders (facade.ts, ground.ts) read them with metre-based UVs and derive a bump normal from A.
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat } from 'three';
 
+const ANISO = 4; // 8x costs ~15% frame time on the software renderer for little gain
 export const hash2 = (x: number, y: number, s = 0) => {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
   h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
@@ -33,7 +34,7 @@ export function makeTexture(w: number, h: number, paint: (x: number, y: number) 
   }
   const t = new DataTexture(px, w, h, RGBAFormat);
   t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = RepeatWrapping;
-  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
+  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = ANISO;
   t.needsUpdate = true;
   return t;
 }

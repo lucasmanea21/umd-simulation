@@ -14,9 +14,9 @@ const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP;
 uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround; uniform float uTerrain;
 ${COMMON_GLSL}
 vec3 grassTone(vec2 w, vec3 base, out float bump) {
-  vec4 a = texture2D(tGrass, w / 8.0), b = texture2D(tGrass, w.yx / 2.3 + 0.37);
+  vec4 a = texture2D(tGrass, w / 8.0), b = texture2D(tGrass, w.yx / 2.3 + 0.37), lo = texture2D(tGrass, w / 190.0);
   float tone = 0.5 + (a.r - 0.5) * 1.0 + (b.r - 0.5) * 0.6;
-  float big = fNoise(w * 0.018) * 0.65 + fNoise(w * 0.07) * 0.35;           // large-scale health variation
+  float big = lo.b;                                                           // large-scale health variation (low-frequency channel, 190 m period)
   vec3 dry = vec3(1.16, 1.03, 0.72), lush = vec3(0.86, 1.04, 0.88);
   bump = (a.a - 0.5) * 0.05 + (b.a - 0.5) * 0.03;
   vec3 c = base * mix(lush, dry, smoothstep(0.35, 0.75, big)) * (0.62 + tone * 0.78);
@@ -35,8 +35,9 @@ const FRAG_COLOR = `
       float st = step(0.5, fract(dot(w, vec2(0.94, 0.34)) / 3.8));
       col *= 1.0 + (st - 0.5) * 0.07 * (1.0 - smoothstep(50.0, 130.0, dist)) * (uTerrain > 0.5 ? 0.0 : 1.0);
     } else if (kind < 2.5) {                                    // forest floor / scrub
-      float n = fNoise(w * 0.8) * 0.5 + fNoise(w * 3.1) * 0.35 + fNoise(w * 11.0) * 0.15;
-      col = base * (0.55 + n * 0.8) * mix(vec3(1.0), vec3(1.25, 1.0, 0.7), fNoise(w * 0.05));
+      vec4 f1 = texture2D(tGrass, w / 5.0 + 0.3), f2 = texture2D(tGrass, w.yx / 1.7), f3 = texture2D(tGrass, w / 120.0);
+      float n = f1.r * 0.55 + f2.r * 0.45;
+      col = base * (0.45 + n * 0.9) * mix(vec3(1.0), vec3(1.25, 1.0, 0.7), f3.b);
     } else if (kind < 3.5) {                                    // brick paver path
       vec2 pu = vec2(vGA.z, vGA.y) / 1.6; vec4 t = texture2D(tPaver, pu);
       float hw = vGA.w, edge = abs(vGA.y);
@@ -83,7 +84,7 @@ const FRAG_COLOR = `
     } else if (kind < 9.5) {                                    // running track
       vec4 t = texture2D(tAsph, w / 2.0); col = base * (0.75 + t.r * 0.5);
     } else {                                                    // bare ground / sand
-      float n = fNoise(w * 1.5) * 0.5 + fNoise(w * 6.0) * 0.5; col = base * (0.7 + n * 0.6);
+      vec4 t = texture2D(tGrass, w / 3.0); col = base * (0.6 + t.r * 0.8);
     }
     diffuseColor.rgb = col;
   }
@@ -105,7 +106,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', FRAG_PARS + '\nvoid main() {')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);');
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (uTerrain < 0.5) normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);');
     };
     m.customProgramCacheKey = () => 'ground-' + (terrain ? 't' : 'o') + '-v1';
     return m;
