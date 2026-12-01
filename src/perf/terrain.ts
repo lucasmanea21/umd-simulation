@@ -1,5 +1,42 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../heightfield';
+import { distanceToChunkSquared, withinDistance, type Quality } from './quality';
+
+interface TerrainLevels {
+  bounds: THREE.Box3;
+  size: number;
+  strides: Map<THREE.BufferGeometry, number>;
+}
+
+const terrainLevels = new WeakMap<THREE.Mesh, TerrainLevels>();
+
+export function stabilizeTerrain(
+  ground: { meshes: THREE.Mesh[]; update: (camera: THREE.PerspectiveCamera) => void },
+  quality: Quality,
+) {
+  const tiles = ground.meshes.flatMap(mesh => {
+    const levels = terrainLevels.get(mesh);
+    return levels ? [{ mesh, levels, previous: undefined as THREE.BufferGeometry | undefined }] : [];
+  });
+  return (camera: THREE.PerspectiveCamera) => {
+    ground.update(camera);
+    for (const tile of tiles) {
+      const { mesh, levels, previous } = tile;
+      if (!mesh.visible) continue;
+      if (previous && mesh.geometry !== previous) {
+        const oldStride = levels.strides.get(previous)!;
+        const newStride = levels.strides.get(mesh.geometry)!;
+        // Hold the finer mesh at the outward boundary. Upgrades stay immediate
+        // so an overlay never appears over a coarse surface.
+        const threshold = oldStride === 1 ? Math.max(quality.fine, quality.overlays) : quality.fine + levels.size;
+        if (newStride > oldStride && withinDistance(distanceToChunkSquared(levels.bounds, camera.position), threshold, true)) {
+          mesh.geometry = previous;
+        }
+      }
+      tile.previous = mesh.geometry;
+    }
+  };
+}
 
 function noise(x: number, z: number) {
   const hash = (a: number, b: number) => {
@@ -31,6 +68,7 @@ export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: numb
   );
 
   const levels = new Map<number, THREE.BufferGeometry>();
+  const strides = new Map<THREE.BufferGeometry, number>();
   function geometry(stride: number) {
     const cached = levels.get(stride);
     if (cached) return cached;
@@ -75,10 +113,12 @@ export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: numb
     g.setIndex(idx);
     g.computeBoundingSphere();
     levels.set(stride, g);
+    strides.set(g, stride);
     return g;
   }
 
   const mesh = new THREE.Mesh(geometry(8), material);
+  terrainLevels.set(mesh, { bounds, size: cells * res, strides });
   mesh.name = 'terrain';
   mesh.matrixAutoUpdate = false;
   return { mesh, bounds, geometry };

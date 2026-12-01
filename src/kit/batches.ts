@@ -87,6 +87,7 @@ export function facadeInstances() {
       const mesh = new THREE.InstancedMesh(geometry, material, instances.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.count = 0;
+      mesh.visible = false;
       // The active facade bounds already passed the camera frustum test.
       mesh.frustumCulled = false;
       root.add(mesh);

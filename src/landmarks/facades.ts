@@ -18,7 +18,7 @@ const PRESET_BY_ID: Record<string, { params: FacadeParams }> = {
 };
 
 export type FacadeKind = 'landmark-hints' | 'generic-academic';
-export interface FacadeInfo { idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; lowTris: number }
+export interface FacadeInfo { idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; midTris: number }
 
 type P2 = [number, number];
 const area2 = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return a / 2; };
@@ -159,8 +159,9 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       eave = Math.max(eave, h);
     });
     const bounds = new THREE.Box3().setFromObject(highWings);
-    const hi = triangles(highWings), lo = triangles(midWings);
+    const highTris = triangles(highWings), midTris = triangles(midWings);
     const high = new THREE.Group();
+    high.visible = false;
     high.add(batchFacade(highWings, true, piece => instances.add(piece, high)));
     const mid = batchFacade(midWings, false);
     mid.traverse(object => { object.userData.bid = b.idx; });
@@ -170,19 +171,22 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
     root.add(ggroup);
     facades.push({ high, mid, bounds });
     g.topY = bounds.max.y;
-    infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris: hi, lowTris: lo });
+    infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris, midTris });
   }
   const updateInstances = instances.build(root);
   function update(position: THREE.Vector3, frustum: THREE.Frustum) {
+    let instancesChanged = false;
     for (const facade of facades) {
       const d2 = distanceToChunkSquared(facade.bounds, position);
       facade.near = withinDistance(d2, quality.facadeDetail, facade.near);
       facade.within = withinDistance(d2, quality.far, facade.within);
       const visible = facade.within && frustum.intersectsBox(facade.bounds);
-      facade.high.visible = visible && facade.near;
+      const showHigh = visible && facade.near;
+      instancesChanged ||= facade.high.visible !== showHigh;
+      facade.high.visible = showHigh;
       facade.mid.visible = visible && !facade.near;
     }
-    updateInstances();
+    if (instancesChanged) updateInstances();
   }
   return { root, pickables, infos, update };
 }

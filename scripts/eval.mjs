@@ -7,10 +7,11 @@
 // Writes docs/eval.json and prints a summary. Exits non-zero if a hard check fails.
 //   npm run eval                 full run
 //   UMD_URL=http://... npm run eval   evaluate an already-running server
+//   UMD_EVAL_BASELINE=/path/to/baseline.json   save a prior run alongside the current measurements
 //   CHROME=/path/to/chrome       override browser binary
 import { chromium } from 'playwright-core';
 import { build, preview } from 'vite';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,12 +33,17 @@ async function startServer() {
   return { url: server.resolvedUrls.local[0], close: () => new Promise((r) => server.httpServer.close(r)) };
 }
 
+const output = join(ROOT, 'docs/eval.json');
+const readReport = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const baselinePath = process.env.UMD_EVAL_BASELINE;
+const baseline = baselinePath ? readReport(baselinePath) : existsSync(output) ? readReport(output).baseline : undefined;
+
 const viewport = { width: 1280, height: 720 };
 const settleMs = 1500, sampleMs = 3000;
 const result = {
   date: new Date().toISOString(),
   environment: { renderer: 'Chrome headless / SwiftShader', viewport, deviceScaleFactor: 1, settleMs, sampleMs },
-  checks: {}, metrics: {}, errors: [], pass: false,
+  baseline, checks: {}, metrics: {}, errors: [], pass: false,
 };
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
@@ -89,6 +95,7 @@ try {
   result.checks.rendersSomething = tiers.every(([, { viewpoints }]) =>
     Object.values(viewpoints).every(({ drawCalls, triangles, fps }) => drawCalls > 0 && triangles > 0 && fps > 0));
   result.checks.spawnDrawCalls = tiers.every(([, { viewpoints }]) => viewpoints.spawn.drawCalls <= 300);
+  result.checks.mediumSpawnDrawCalls = result.metrics.med.viewpoints.spawn.drawCalls <= 70;
 } catch (e) {
   result.checks.loaded = false;
   result.errors.push(String(e?.message ?? e));
@@ -99,7 +106,7 @@ try {
 result.checks.zeroConsoleErrors = result.errors.length === 0;
 result.pass = Object.values(result.checks).every(Boolean) && result.checks.loaded === true;
 mkdirSync(join(ROOT, 'docs'), { recursive: true });
-writeFileSync(join(ROOT, 'docs/eval.json'), JSON.stringify(result, null, 2) + '\n');
+writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
 log('checks', JSON.stringify(result.checks));
 if (result.errors.length) log('errors', result.errors.slice(0, 20));
 log(result.pass ? 'PASS' : 'FAIL');

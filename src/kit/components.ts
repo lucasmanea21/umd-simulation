@@ -143,8 +143,8 @@ export function entrancePortico(o: PorticoOptions, m = kitMaterials()): Group {
   for (let i = 0; i < o.columns; i++) {
     const x = (i / (o.columns - 1) - .5) * (o.width - 3.8 * r);
     box(group, m.stone, r * 2.8, r * .45, r * 2.8, x, riser + r * .23, z);
-    round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z).userData.repeat = "column shaft";
-    round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z).userData.repeat = "column capital";
+    round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z).userData.repeat = 'column shaft';
+    round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z).userData.repeat = 'column capital';
     box(group, m.trim, 2.8 * r, .38 * r, 2.6 * r, x, riser + shaft + .18 * r, z);
     if (o.order === 'ionic') {
       for (const side of [-1, 1]) {

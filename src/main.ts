@@ -6,7 +6,8 @@ import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
 import { buildBuildings, CollisionGrid } from './buildings';
 import { buildTrees } from './trees';
-import { makeSky } from './sky';
+import { makeDaylight } from './sky';
+import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
 import { UI } from './ui';
 import { createLandmarks } from './landmarks';
@@ -62,17 +63,11 @@ async function main() {
   const world = await loadWorld();
   const hf = new Heightfield(world.terrain);
 
-  const fogColour = new THREE.Color(0xc4dcee);
   const scene = new THREE.Scene();
-  scene.background = fogColour;
-  scene.fog = new THREE.Fog(fogColour, ...quality.fog);
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
-  const sunDir = new THREE.Vector3(0.45, 0.75, 0.35);
-  scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.9));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
+  const { sky, sun, sunDir } = makeDaylight(renderer, scene, quality.fog);
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
-  const sky = makeSky(sunDir, fogColour); scene.add(sky);
 
   const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const overlayMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -80,6 +75,7 @@ async function main() {
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat }, quality);
+  const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, wallMat, quality); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip);
@@ -122,7 +118,7 @@ async function main() {
 
   const renderFrame = () => {
     sky.position.copy(camera.position);
-    ground.update(camera);
+    updateGround(camera);
     lm.update(camera);
     trees.update(camera.position);
     updateShadows?.(camera.position);

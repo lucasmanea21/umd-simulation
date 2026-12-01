@@ -5,7 +5,7 @@ import type { World } from './world';
 import { Heightfield } from './heightfield';
 import { CollisionGrid } from './buildings';
 import { chunkKey, mulberry32, triangulate } from './geo';
-import { distanceToChunkSquared, type Quality } from './perf/quality';
+import { distanceToChunkSquared, withinDistance, type Quality } from './perf/quality';
 
 function colorize(g: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
   const ng = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), n = ng.attributes.position.count;
@@ -85,7 +85,7 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
   }
   const geoms = [variant(0), variant(1), variant(2)];
   const farGeoms = [farVariant(0), farVariant(1), farVariant(2)];
-  const chunks: { mesh: THREE.InstancedMesh; bounds: THREE.Box3; kind: number }[] = [];
+  const chunks: { mesh: THREE.InstancedMesh; bounds: THREE.Box3; kind: number; near?: boolean; within?: boolean }[] = [];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
   const e = new THREE.Euler();
   let instances = 0;
@@ -114,10 +114,11 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     instances += list.length;
   }
   function update(position: THREE.Vector3) {
-    for (const { mesh, bounds, kind } of chunks) {
+    for (const chunk of chunks) {
+      const { mesh, bounds, kind } = chunk;
       const d2 = distanceToChunkSquared(bounds, position);
-      const near = d2 <= quality.nearTrees ** 2;
-      mesh.visible = d2 <= quality.trees ** 2;
+      const near = chunk.near = withinDistance(d2, quality.nearTrees, chunk.near);
+      mesh.visible = chunk.within = withinDistance(d2, quality.trees, chunk.within);
       mesh.geometry = near ? geoms[kind] : farGeoms[kind];
       mesh.castShadow = quality.shadows && near;
     }
