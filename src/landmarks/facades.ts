@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { georgianPieces, type FacadeParams } from '../kit';
 import { batchFacade, facadeInstances } from '../kit/batches';
+import { prism } from '../kit/bespoke';
 import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
 import { facadePresets } from '../kit/presets';
 import type { Poly } from '../world';
@@ -133,10 +134,13 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
     const preset = l.id === 'mckeldin-library' ? PRESET_BY_ID[l.id] : undefined;
     const poly = b.polys.slice().sort((p, q) => Math.abs(area2(q.outer)) - Math.abs(area2(p.outer)))[0];
     const wings = splitWings(poly);
+    const entranceWing = l.id === 'stamp-student-union'
+      ? wings.reduce((best, wing) => wing.area > 280 && wing.cz > best.cz ? wing : best)
+      : wings[0];
     const ggroup = new THREE.Group(); ggroup.name = `facade:${l.id}`;
     const highWings = new THREE.Group(), midWings = new THREE.Group();
     let eave = 0, fallback = false;
-    wings.forEach((w, wi) => {
+    wings.forEach(w => {
       const span = Math.min(...[0, 1].map((k) => { let a = Infinity, z = -Infinity; for (let i = 0; i < w.ring.length; i += 2) { a = Math.min(a, w.ring[i + k]); z = Math.max(z, w.ring[i + k]); } return z - a; }));
       const rise = Math.min(5, span * 0.23);
       // OSM `height` includes the roof; `levels`/inferred heights describe the walls. Named presets carry their own documented eave height.
@@ -146,7 +150,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= 4.6 ? hints.floors : Math.max(1, Math.round(h / 3.5));
       const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
       if (kind === 'generic-academic') params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
-      if (wi > 0) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
+      if (w !== entranceWing) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
       const ring: THREE.Vector2[] = [];
       for (let i = 0; i < w.ring.length; i += 2) ring.push(new THREE.Vector2(w.ring[i], w.ring[i + 1]));
       const highWing = georgianPieces(ring, { ...params, lod: 'high' });
@@ -158,6 +162,12 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       fallback ||= Boolean(highWing.userData.kitFallback);
       eave = Math.max(eave, h);
     });
+    if (l.id === 'stamp-student-union') {
+      // The rectangular roof fit leaves portions of the mapped ground-level wings exposed.
+      for (const pieces of [highWings, midWings]) {
+        prism(pieces, poly, g.baseY, g.baseY + eave * .58, 0x984d3b);
+      }
+    }
     const bounds = new THREE.Box3().setFromObject(highWings);
     const highTris = triangles(highWings), midTris = triangles(midWings);
     const high = new THREE.Group();

@@ -39,9 +39,11 @@ export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (
       if (material.name.startsWith('brick:')) color.multiply(brick);
       else if (material.name.startsWith('sash:')) color.copy(sash);
       else if (material.name === 'slate') color.copy(slate);
-      const colors = new Float32Array(geometry.getAttribute('position').count * 3);
-      for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
-      geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      if (!geometry.hasAttribute('color')) {
+        const colors = new Float32Array(geometry.getAttribute('position').count * 3);
+        for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      }
     }
     const surface = detailed ? material : distantSurface;
     const bin = bins.get(surface) ?? [];

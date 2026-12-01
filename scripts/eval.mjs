@@ -52,6 +52,7 @@ const viewpoints = {
   spawn: null,
   stamp: [-150, -240, Math.PI / 2],
   stadium: [-350, -450, Math.PI / 3],
+  iribe: [575, -337, .46],
 };
 
 try {
