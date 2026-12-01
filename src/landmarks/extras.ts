@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { balustrade, columnedFront, cupola, kitMaterials, type CupolaOptions } from '../kit';
 import { batchFacade } from '../kit/batches';
 import type { Building } from '../world';
-import type { PhotoExtra } from './photo';
+import type { BandsExtra, PhotoExtra } from './photo';
+import { piece } from '../kit/bespoke';
 
-export type Extra = PhotoExtra | { type: 'cupola'; options: CupolaOptions };
+export type Extra = PhotoExtra | BandsExtra | { type: 'cupola'; options: CupolaOptions };
 export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
 /** Longest outer edge whose outward normal points at (tx, tz); returns midpoint + normal. */
@@ -29,7 +30,37 @@ export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: numb
   for (const { id, building, baseY, extras, crown } of entries) {
     for (const x of extras) {
       const group = new THREE.Group();
-      if (x.type === 'cupola') {
+      if (x.type === 'bands') {
+        if (x.ways && !x.ways.includes(building.id)) continue;
+        // one slab per outline edge (top, soffit, front), projecting `depth` outward; robust to spiky or self-touching outlines
+        const r = building.polys[0].outer;
+        let area = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; area += r[i] * r[j + 1] - r[j] * r[i + 1]; }
+        const sg = area > 0 ? 1 : -1;
+        const base = baseY + (building.minHeight ?? 0), levels = building.levels ?? Math.max(1, Math.round((building.height - (building.minHeight ?? 0)) / 3.5));
+        const fh = (building.height - (building.minHeight ?? 0)) / levels;
+        const pos: number[] = [];
+        const quad = (a: number[], b: number[], c: number[], d: number[], n: number[]) => {
+          const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          const flip = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] < 0;
+          pos.push(...(flip ? [...a, ...c, ...b, ...a, ...d, ...c] : [...a, ...b, ...c, ...a, ...c, ...d]));
+        };
+        for (let k = x.fromFloor; k <= levels; k++) {
+          const y0 = base + k * fh - x.thickness, y1 = base + k * fh;
+          for (let i = 0; i < r.length; i += 2) {
+            const j = (i + 2) % r.length, dx = r[j] - r[i], dz = r[j + 1] - r[i + 1], len = Math.hypot(dx, dz); if (len < .3) continue;
+            const nx = sg * dz / len * x.depth, nz = -sg * dx / len * x.depth, ex = dx / len * x.depth * .5, ez = dz / len * x.depth * .5;
+            const P = [r[i] - ex, r[i + 1] - ez], Q = [r[j] + ex, r[j + 1] + ez];
+            const p0 = [P[0], y1, P[1]], q0 = [Q[0], y1, Q[1]], q1 = [Q[0] + nx, y1, Q[1] + nz], p1 = [P[0] + nx, y1, P[1] + nz];
+            quad(p0, q0, q1, p1, [0, 1, 0]);
+            quad([p0[0], y0, p0[2]], [q0[0], y0, q0[2]], [q1[0], y0, q1[2]], [p1[0], y0, p1[2]], [0, -1, 0]);
+            quad([p1[0], y0, p1[2]], [q1[0], y0, q1[2]], q1, p1, [nx, 0, nz]);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.computeVertexNormals();
+        piece(group, g, parseInt(x.color.slice(1), 16));
+      } else if (x.type === 'cupola') {
         if (!crown) continue;
         // on the ridge of the main roof wing, its base sunk a little into the slopes (position and size are estimates)
         const tower = cupola(x.options, m);
@@ -44,7 +75,7 @@ export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: numb
         if (x.balustrade) { const rail = balustrade(width + 0.6, 0.95, m); rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2); group.add(rail); }
         // stand on the terrain in front of the wall (the building base is its lowest ground point)
         const gy = ground ? Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d))) : baseY;
-        group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 2.5)), e.mz);
+        group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 8)), e.mz);
         group.rotation.y = Math.atan2(e.nx, e.nz);
       }
       const batch = batchFacade(group, true);

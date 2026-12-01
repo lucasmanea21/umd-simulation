@@ -836,7 +836,8 @@
   "seen": [
    "tall glass curtain-wall slab (~8 floors)",
    "continuous projecting rust/copper spandrel bands at each floor",
-   "flat roof with a pale metal mechanical screen"
+   "flat roof with a pale metal mechanical screen",
+   "Iribe Center UMD College Park MD.jpg: projecting copper/terracotta-coloured slab edges at every floor wrap the glass curtain wall of the tall wing; vertical fins on the glazed end"
   ],
   "estimated": [
    "floor height 4.3 m",
@@ -844,8 +845,20 @@
    "end-wall fins not modelled",
    "all dimensions"
   ],
-  "changed": "Glass curtain wall with copper bands (was a plain extrusion).",
-  "confidence": "medium"
+  "changed": "Glass curtain wall with copper bands (was a plain extrusion). Quality pass (2026-12-01): projecting copper floor bands from the second floor up (depth and colour estimated from the photo).",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "bands",
+    "color": "#a8532c",
+    "depth": 0.7,
+    "thickness": 0.32,
+    "fromFloor": 2,
+    "ways": [
+     697900167
+    ]
+   }
+  ]
  },
  {
   "id": "a-james-clark-hall",

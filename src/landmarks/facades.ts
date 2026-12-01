@@ -155,6 +155,13 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       const dx = Math.sin(fb * Math.PI / 180), dz = -Math.cos(fb * Math.PI / 180);
       return w.cx * dx + w.cz * dz > best.cx * dx + best.cz * dz ? w : best;
     });
+    // One window rhythm for the whole building: the entrance wing's front divided into the photo/hint bays (otherwise a short
+    // wing divides its own short front into the same number of bays and packs its windows).
+    if (!hints.windowSpacing && hints.bays) {
+      let longest = 0; const r = entranceWing.ring;
+      for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; longest = Math.max(longest, Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1])); }
+      hints.windowSpacing = Math.min(3.8, Math.max(2.6, longest / hints.bays));
+    }
     const ggroup = new THREE.Group(); ggroup.name = `facade:${lid}`;
     const highWings = new THREE.Group(), midWings = new THREE.Group();
     let eave = 0, fallback = false;

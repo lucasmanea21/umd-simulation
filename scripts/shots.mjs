@@ -89,6 +89,7 @@ const VIEWS = [
   { name: 'close-chapel-front', pos: [190, 194], look: [150, 194] },
   { name: 'close-stamp-portico', pos: [-205, -165], look: [-205, -215] },
   { name: 'close-xfinity-entrance', pos: [-48, -1072], look: [0, -1072] },
+  { name: 'close-testudo-statue', pos: [-190, -3], look: [-196.4, -7.9], pitch: -0.14 },
   { name: 'fly-secu-stadium', fly: 70, pos: [-480, -420], look: [-700, -560], pitch: -0.3 },
   // phone (390x844 @3x, mobile defaults)
   { name: 'phone-mall-west', phone: true, pos: [0, 0], look: [-244, 0] },

@@ -8,10 +8,12 @@ import type { LandmarkMatch } from './match';
 
 export interface PhotoRef { title: string; pageUrl: string; author: string; license: string; licenseUrl: string }
 export interface ShaderOverride { style: number; wallHex: string; floors: number | null; bayTarget: number; flat?: boolean }
+/** Projecting horizontal slabs at every floor line (curtain-wall buildings such as Iribe). */
+export interface BandsExtra { type: 'bands'; color: string; depth: number; thickness: number; fromFloor: number; /** Only these OSM ways (parts) get bands. */ ways?: number[] }
 export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; balustrade?: boolean; stepRise?: number }
 export interface PhotoEntry {
   id: string; kind: 'kit' | 'shader' | 'bespoke' | 'prop'; landmarkId?: string; osmWay?: number; osmWays?: number[]; name?: string;
-  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: PhotoExtra[];
+  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra)[];
   seen: string[]; estimated: string[]; changed: string; confidence: 'high' | 'medium' | 'low';
 }
 export const PHOTO_ENTRIES = photoJson as unknown as PhotoEntry[];

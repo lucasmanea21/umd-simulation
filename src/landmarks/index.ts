@@ -41,7 +41,7 @@ function harmonised(world: World, kit: number[], skip: Set<number>, landmarkOf: 
     const lb = world.buildings[k], ring = lb.polys[0].outer, box = bbox(ring);
     const m = landmarkOf.get(k), e = photo.byBuilding.get(k);
     const p = { ...(m?.landmark.facadeHints ?? {}), ...(e?.params ?? {}) } as import('../kit').FacadeParams;
-    const c = new THREE.Color(p.brickColor ?? '#984d3b').multiplyScalar(1.22);
+    const c = new THREE.Color(p.brickColor ?? '#984d3b').multiplyScalar(1.4);
     for (const b of candidates) {
       const r = b.polys[0].outer, bb = bbox(r);
       if (bb.x0 > box.x1 + 1.2 || bb.x1 < box.x0 - 1.2 || bb.z0 > box.z1 + 1.2 || bb.z1 < box.z0 - 1.2) continue;
@@ -65,7 +65,7 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
   const claimed = new Map(match.byBuilding); for (const idx of photo.photoOnly) claimed.set(idx, {} as LandmarkMatch);
   const styles = campusStyles(world, hf, claimed, skip, quality);
   const facadeOverrides = new Map<number, BuildingOverride>();
-  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, roof: o.flat ? 'flat' : undefined, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.length }); // a photo-matched portico attachment carries its own door between its columns
+  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, roof: o.flat ? 'flat' : undefined, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.some((x) => x.type === 'portico') }); // a photo-matched portico attachment carries its own door between its columns
   // Landmarks on the generic building path (GENERIC_PATH): photo-matched brick, floors and roof, plus kit attachments
   // (portico, cupola) added in finish(). No generic door within the portico's reach.
   const genericExtras: { idx: number; id: string; extras: Extra[] }[] = [];

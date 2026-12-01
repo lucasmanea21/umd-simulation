@@ -53,7 +53,7 @@ function facadePiece(piece: Piece, o: FacadeShaderOptions, bid = -1) {
   if (!geometry.hasAttribute('uv')) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.04), 2));
   const color = material.color.clone();
   // Kit brick is lifted a little: under ACES the photo-matched hexes read darker than the brick in the Commons photos.
-  if (isBrick(material)) color.multiply(brick).multiplyScalar(1.22);
+  if (isBrick(material)) color.multiply(brick).multiplyScalar(1.4);
   else if (material.name.startsWith('sash:')) color.copy(sash);
   else if (isSlate(material)) color.copy(slate);
   const colors = new Float32Array(count * 3);
