@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-01T04:31:19.184Z",
+  "date": "2026-12-01T04:31:36.984Z",
   "checks": {
     "loaded": true,
     "zeroConsoleErrors": true,
     "rendersSomething": true
   },
   "metrics": {
-    "loadMs": 1621,
-    "fps": 5,
+    "loadMs": 1384,
+    "fps": 6.7,
     "drawCalls": 188,
     "triangles": 413963,
     "geometries": 115,
