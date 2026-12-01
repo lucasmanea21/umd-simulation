@@ -22,7 +22,7 @@ export interface DCrossing { id: number; c?: string; mk?: string; pts: Ring }
 export interface DLine { id: number; k: string; h?: number; m?: string; pts: Ring }
 export interface Detail {
   lamps: DPoint[]; benches: DPoint[]; bins: DPoint[]; bikeRacks: DPoint[]; fountains: DPoint[]; artworks: DPoint[]; flagpoles: DPoint[]; picnic: DPoint[]; bollards: DPoint[];
-  entrances: DEntrance[]; crossings: DCrossing[]; lines: DLine[];
+  entrances: DEntrance[]; crossings: DCrossing[]; crossingNodes: DPoint[]; lines: DLine[];
 }
 export interface Waterway { id: number; type: string; name?: string; w: number; pts: Ring }
 export interface World {
@@ -57,6 +57,7 @@ function decodeDetail(d: any): Detail {
     lamps: dpts(d.lamps), benches: dpts(d.benches), bins: dpts(d.bins), bikeRacks: dpts(d.bikeRacks), fountains: dpts(d.fountains), artworks: dpts(d.artworks),
     flagpoles: dpts(d.flagpoles), picnic: dpts(d.picnic), bollards: dpts(d.bollards),
     entrances: (d.entrances ?? []).map((r: number[]): DEntrance => ({ id: r[0], x: r[1] / 10, z: r[2] / 10, angle: r[3], kind: r[4], building: r[5] })),
+    crossingNodes: dpts(d.crossingNodes),
     crossings: (d.crossings ?? []).map((c: any): DCrossing => ({ id: c.id, c: c.c, mk: c.mk, pts: ring(c.pts) })),
     lines: (d.lines ?? []).map((l: any): DLine => ({ id: l.id, k: l.k, h: l.h, m: l.m, pts: ring(l.pts) })),
   };

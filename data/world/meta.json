@@ -34,8 +34,8 @@
   },
   "files": {
     "world.json.gz": {
-      "bytes": 406747,
-      "uncompressedBytes": 1905808
+      "bytes": 412532,
+      "uncompressedBytes": 1934953
     }
   },
   "counts": {
@@ -74,7 +74,8 @@
       "crossingNodes": 503,
       "pitchAreas": 53,
       "parkingAreas": 196,
-      "parkingWithSurfaceTag": 66
+      "parkingWithSurfaceTag": 66,
+      "crossingNodesSeen": 503
     },
     "terrainGrid": "574x425 @ 5 m"
   },
@@ -100,7 +101,8 @@
     "campus": "2026-12-01T04:21:03.060Z",
     "landmarks": "2026-12-01T04:21:39.948Z",
     "detailNodes": "2026-12-01T05:53:33.503Z",
-    "detailWays": "2026-12-01T05:54:13.727Z"
+    "detailWays": "2026-12-01T05:54:13.727Z",
+    "crossingNodes": "2026-12-01T07:50:50.981Z"
   },
   "overpassMirrors": [
     "https://overpass-api.de/api/interpreter",

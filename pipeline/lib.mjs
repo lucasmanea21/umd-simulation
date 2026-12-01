@@ -67,3 +67,20 @@ export async function overpass(name, query, { force = false } = {}) {
   }
   throw new Error(`overpass ${name} failed: ${lastErr?.message}`);
 }
+
+/** highway=crossing nodes -> DPoint-style records [id, x_dm, z_dm, 0, {crossing?, markings?}] inside `inRect`. Shared by build.mjs and patch-crossing-nodes.mjs. */
+export function crossingNodeRecords(elements, inRect) {
+  const out = [];
+  for (const el of elements) {
+    const t = el.tags ?? {};
+    if (el.type !== 'node' || t.highway !== 'crossing') continue;
+    const p = project(el.lon, el.lat); if (!inRect(p)) continue;
+    const tg = {};
+    if (t.crossing) tg.crossing = String(t.crossing).slice(0, 30);
+    if (t['crossing:markings']) tg.markings = String(t['crossing:markings']).slice(0, 30);
+    const rec = [el.id, Math.round(p[0] * 10), Math.round(p[1] * 10), 0];
+    if (Object.keys(tg).length) rec.push(tg);
+    out.push(rec);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}

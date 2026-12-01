@@ -210,6 +210,38 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     if (any) bump('crossing'); else m.items.pop();
   }
 
+  // crossing nodes (highway=crossing): stripes lie parallel to the nearest vehicle road and are laid out across its width.
+  // Nodes within 3 m of a mapped crossing way are skipped (that way already carries the stripes).
+  const vroad = new NearestLine();
+  const roadW = new Map<string, number>();
+  for (const r of world.roads) {
+    if (PATHS.has(r.hw) || r.hw === 'steps' || r.hw === 'service' && r.w < 4 || r.hw === 'track') continue;
+    for (let i = 0; i + 3 < r.pts.length; i += 2) { vroad.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]); roadW.set(`${r.pts[i]},${r.pts[i + 1]}`, r.w); }
+  }
+  const cway = new NearestLine();
+  for (const c of D.crossings) for (let i = 0; i + 3 < c.pts.length; i += 2) cway.add(c.pts[i], c.pts[i + 1], c.pts[i + 2], c.pts[i + 3]);
+  let nodeMarked = 0, nodeCovered = 0, nodeNoRoad = 0, nodeUnmarked = 0;
+  for (const n of D.crossingNodes) {
+    const tg = n.tags ?? {};
+    if (tg.crossing === 'unmarked' || tg.markings === 'no') { nodeUnmarked++; continue; }
+    if (cway.query(n.x, n.z, 3)) { nodeCovered++; continue; }
+    const q = vroad.query(n.x, n.z, 12);
+    if (!q) { nodeNoRoad++; continue; }
+    const rw = Math.max(3, Math.min(14, roadW.get(`${q.ax},${q.az}`) ?? 6));
+    const m = soupFor(n.x, n.z, 'mid');
+    const item: DetailItem = { kind: 'crossing', label: 'Pedestrian crossing (node)', id: n.id, osm: 'node', tags: { highway: 'crossing', ...(tg.crossing ? { crossing: tg.crossing } : {}), ...(tg.markings ? { 'crossing:markings': tg.markings } : {}) }, prov: 'osm',
+      notes: ['Position is the mapped OSM node. Stripe direction follows the nearest road centreline and the crossing length is that road\'s width, both inferred; real markings are not surveyed.'], x: n.x, z: n.z };
+    const fid = m.items.push(item) - 1;
+    const tx = q.tx, tz = q.tz, nx = -tz, nz = tx; // t = along the road, n = across it (walking direction)
+    for (let s = -rw / 2 + 0.5; s <= rw / 2 - 0.3; s += 0.9) {
+      const q4 = (u: number, v: number) => { const x = n.x + tx * u + nx * v, z = n.z + tz * u + nz * v; return [x, hf.heightAt(x, z) + 0.2, z]; };
+      m.soup.quad(q4(-1.2, s - 0.22), q4(1.2, s - 0.22), q4(1.2, s + 0.22), q4(-1.2, s + 0.22), WHITE, fid);
+    }
+    bump('crossingNode'); nodeMarked++;
+  }
+  bump('crossingNodeCovered', nodeCovered); bump('crossingNodeNoRoad', nodeNoRoad); bump('crossingNodeUnmarked', nodeUnmarked);
+  void nodeMarked;
+
   // pitch / court / track markings and parking stripes (layouts inferred from the OSM outline + tags)
   let stalls = 0, lots = 0, pitchesMarked = 0;
   for (const a of world.areas) {

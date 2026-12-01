@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project } from './lib.mjs';
+import { BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project, crossingNodeRecords } from './lib.mjs';
 import { area, area2, assembleRings, centroid, clipLine, clipRing, pip } from './geom.mjs';
 import { readTiff } from './tiff.mjs';
 
@@ -264,7 +264,7 @@ function nearestEdge(pt, rings) {
 }
 const ENT_CODE = { main: 1, yes: 0, service: 2, emergency: 3, exit: 4, staircase: 5 };
 function buildDetail(nodes, ways, bld) {
-  const out = { lamps: [], benches: [], bins: [], bikeRacks: [], fountains: [], artworks: [], flagpoles: [], picnic: [], bollards: [], entrances: [], crossings: [], lines: [] };
+  const out = { lamps: [], benches: [], bins: [], bikeRacks: [], fountains: [], artworks: [], flagpoles: [], picnic: [], bollards: [], entrances: [], crossings: [], crossingNodes: [], lines: [] };
   const stats = { entrancesSeen: 0, entrancesOnBuildings: 0, crossingNodes: 0 };
   // building rings for entrance snapping (all building outlines + parts, local metres)
   const rings = bld.map((b) => ({ b, rs: b.polys.map((p) => p.outer), bb: (() => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of b.polys) for (const q of p.outer) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); } return [x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5]; })() }));
@@ -293,7 +293,7 @@ function buildDetail(nodes, ways, bld) {
       stats.entrancesOnBuildings++;
       out.entrances.push([el.id, dm(e.q[0]), dm(e.q[1]), Math.round((Math.atan2(nz, nx) * 180) / Math.PI), ENT_CODE[t.entrance] ?? 0, q.b.id]);
     }
-    else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodes++;
+    else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodes++; // records come from crossingNodeRecords() below
     else if (el.type === 'way' && (t.footway === 'crossing' || t.highway === 'crossing')) {
       const pts = lineOf(el); if (pts.length < 2) continue;
       for (const seg of clipLine(pts, RECT)) out.crossings.push({ id: el.id, c: t.crossing ?? undefined, mk: t['crossing:markings'] ?? undefined, pts: encLine(seg) });
@@ -303,6 +303,7 @@ function buildDetail(nodes, ways, bld) {
       for (const seg of clipLine(pts, RECT)) out.lines.push({ id: el.id, k: t.barrier, h: hh ? r1(hh) : undefined, m: t.material ?? t['fence_type'] ?? undefined, pts: encLine(seg) });
     }
   }
+  out.crossingNodes = crossingNodeRecords(nodes.elements, inRect);
   const byId = (a, b) => a[0] - b[0];
   for (const k of ['lamps', 'benches', 'bins', 'bikeRacks', 'fountains', 'artworks', 'flagpoles', 'picnic', 'bollards', 'entrances']) out[k].sort(byId);
   out.crossings.sort((a, b) => a.id - b.id); out.lines.sort((a, b) => a.id - b.id);

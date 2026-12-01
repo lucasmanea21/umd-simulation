@@ -89,12 +89,12 @@ export class NearestLine {
   }
   /** nearest point on any segment within maxD, plus the unit tangent there */
   query(x: number, z: number, maxD: number) {
-    let best: { d: number; px: number; pz: number; tx: number; tz: number } | null = null;
+    let best: { d: number; px: number; pz: number; tx: number; tz: number; ax: number; az: number } | null = null;
     const gx = Math.floor(x / this.cell), gz = Math.floor(z / this.cell), g = Math.ceil(maxD / this.cell);
     for (let i = -g; i <= g; i++) for (let j = -g; j <= g; j++) for (const s of this.map.get(this.k(gx + i, gz + j)) ?? []) {
       const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - s.ax) * dx + (z - s.az) * dz) / l2));
       const px = s.ax + t * dx, pz = s.az + t * dz, d = Math.hypot(x - px, z - pz);
-      if (d <= maxD && (!best || d < best.d)) { const l = Math.sqrt(l2); best = { d, px, pz, tx: dx / l, tz: dz / l }; }
+      if (d <= maxD && (!best || d < best.d)) { const l = Math.sqrt(l2); best = { d, px, pz, tx: dx / l, tz: dz / l, ax: s.ax, az: s.az }; }
     }
     return best;
   }
