@@ -111,7 +111,8 @@ try {
     const photos = new Set(entries.flatMap(([, e]) => e.photos.map((p) => p.title)));
     const badPhoto = [...new Set(entries.map(([, e]) => e))].flatMap((e) => e.photos).filter((p) => !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.pageUrl) || !p.license || !p.author);
     return { entries: entries.length, photos: photos.size, badPhoto: badPhoto.length, panelText, links: links.length, genText, species: x.species, stats: x.facadeStats, textures: x.textures, texMem: window.__umd.stats().textures, tex: d.scene.children.length,
-      extras: d.lm.root.children.some((c) => c.name === 'photo-extras' && c.children.length > 0), hornbakePhoto: !!d.lm.photoFor(hornbake) };
+      extras: d.lm.root.children.some((c) => c.name === 'photo-extras' && c.children.length > 0), hornbakePhoto: !!d.lm.photoFor(hornbake),
+      porticoOutside: (() => { const ex = d.lm.root.children.find((c) => c.name === 'photo-extras')?.children.find((c) => c.name === 'extra:hornbake-library'); if (!ex) return false; ex.updateMatrixWorld(true); const g = ex.children[0]?.geometry ?? ex.geometry; g.computeBoundingBox(); const b = g.boundingBox, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; return !d.grid.hit(cx, cz, 0.5) && Math.hypot(cx, cz) < 700; })() };
   });
   check('photo-matched provenance on landmarks (>= 18 buildings, >= 30 distinct Commons photos, each with author + licence)', dp.entries >= 18 && dp.photos >= 30 && dp.badPhoto === 0, `buildings=${dp.entries} photos=${dp.photos} bad=${dp.badPhoto}`);
   check('inspect panel shows photo-matched chip, estimated items and Commons links', /photo-matched/.test(dp.panelText) && /Still estimated/.test(dp.panelText) && dp.links >= 2, `links=${dp.links}`);
@@ -119,7 +120,7 @@ try {
   check('procedural textures loaded (>= 8) and bound to materials', dp.textures.length >= 8 && dp.texMem >= 8, `${dp.textures.length} textures, ${dp.texMem} on GPU`);
   check('tree species >= 6, each present', Object.keys(dp.species).length >= 6 && Object.values(dp.species).every((n) => n > 50), JSON.stringify(dp.species));
   check('generic facades: parapets, rooftop units, chimneys, doors, hedges generated', dp.stats.parapets > 100 && dp.stats.rooftopUnits > 100 && dp.stats.chimneys > 50 && dp.stats.doors > 300 && dp.stats.hedges > 300, JSON.stringify(dp.stats));
-  check('Hornbake photo-matched with portico attachment', dp.hornbakePhoto && dp.extras, '');
+  check('Hornbake photo-matched with portico attachment placed outside the footprint', dp.hornbakePhoto && dp.extras && dp.porticoOutside, '');
   // slice 6: street furniture / detail
   const dx = await page.evaluate(() => {
     const d = window.__umdDebug, x = window.__umd.extra(), s = x.detail;
