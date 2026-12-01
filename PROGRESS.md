@@ -60,6 +60,30 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
   - **Files.** New `src/landmarks/{match,facades,props,venues,index}.ts`; edited `src/buildings.ts` (skip set), `src/ui.ts` (panel), `src/world.ts` (types), `src/main.ts` (wiring ~10 lines + `extra()` fields), `scripts/smoke.mjs`, `ARCHITECTURE.md`, `SOURCES.md`.
   - **Known gaps.** (1) McKeldin's OSM height (24.5 m, 7 levels) covers the whole complex; the Mall elevation is modelled at the preset's 14.4 m eave, so the tall rear block is not drawn. (2) The Cole Field House record points at OSM way 23502754, which the world names "Jones-Hill House"; metadata is applied by id and the panel shows the mismatch. (3) Only 7 landmarks have a sourced height, and those are OSM tag values, so most heights are unchanged. (4) Adjacent wings overlap or leave small gaps (1 m raster), interior wall faces can z-fight. (5) Kit high LOD is heavy (up to 57k triangles each, no frustum LOD for individual wings beyond the 170 m switch). (6) Facade style for the six generic academic buildings is an assumption. (7) Stamp, Hornbake, Clarice Smith and the other modern buildings still use the generic extrusion; only metadata is added. (8) Visuals were checked numerically only (no screenshots).
   - **Next steps.** Perf pass on the kit LOD (merge wings, shorter LOD distance, instancing for the repeated academic buildings); researched heights for Stamp/Chapel/Xfinity; dedicated models for Stamp, Hornbake, Clarice Smith; add `wikidata` ids to landmarks.json; teleport list for landmarks.
+- 2026-12-01 00:28 ET (Codex, slice 5, branch `codex/slice5-perf-lod`). Rebased on local main. `npm run build`,
+  `npm run eval`, and `npm run smoke` passed. Eval measured zero console or page errors.
+  - Terrain uses 240 m tiles with 5 m, 20 m and 40 m sample spacing, perimeter skirts, and distance and frustum culling.
+    Roads, paths, areas, waterways and rails are split at the same tile boundaries. Visible overlay tiles retain
+    full-resolution terrain and the existing depth offset. Walking and collision still sample the full heightfield.
+    Tree chunks use distance culling and a 14-triangle far tree in place of the 34–40 triangle near variants.
+  - `?q=low|med|high` controls view distances, fog, pixel ratio caps and antialiasing. Medium is the default.
+    High adds local sun shadows. The walk view opens directly, and a canvas click still locks the pointer.
+  - Measured in headless Chrome with SwiftShader, 1280 × 720, DPR 1, using a 3 s sample after 1.5 s of settling
+    at each pose. Cells show **FPS / draw calls / triangles**. The baseline was measured on `47b024c` with
+    the same poses. That build had one quality setting. High-tier totals include shadow-pass submissions.
+    Full results are in [docs/eval.json](docs/eval.json).
+
+  | Viewpoint | Before | Low | Medium | High |
+  |---|---:|---:|---:|---:|
+  | McKeldin Mall spawn | 6.0 / 188 / 413,963 | 43.7 / 38 / 45,190 | 17.7 / 65 / 50,770 | 11.0 / 119 / 104,100 |
+  | Near Stamp | 6.0 / 182 / 363,594 | 37.7 / 33 / 25,456 | 17.7 / 59 / 57,093 | 11.3 / 110 / 90,084 |
+  | Near SECU Stadium | 6.7 / 140 / 304,010 | 40.7 / 29 / 29,149 | 20.0 / 60 / 45,099 | 10.0 / 95 / 100,152 |
+
+  - Files touched: `src/ground.ts`, `src/trees.ts`, `src/sky.ts`, `src/main.ts`, `src/perf/{quality,terrain,tiles}.ts`,
+    `scripts/{eval,smoke}.mjs`, `docs/eval.json`, `SOURCES.md`, and `PROGRESS.md`.
+  - Known gaps: LOD, overlay and tree visibility switch by tile and may pop as you walk.
+    Overlay draping retains the existing triangle approximation. High-tier shadows cover a local region.
+    FPS varies under software rendering and these runs provide no hardware-GPU measurements.
 - 2026-11-30 23:35 ET (Claude, slices 1+2, branch `claude/slice1-2-pipeline-base`): **both slices done, rebased on local main.**
   - **Slice 1 (pipeline).** `npm run pipeline` = fetch (cached in `pipeline/cache/`, offline on rerun) → build → validate, all Node, no deps.
     Overpass via maps.mail.ru (overpass-api.de resets TLS, kumi hangs) with mirror fallback/backoff; 3DEP via `exportImage` (30 tiles of 128×128 px, tiled float32 GeoTIFF; the service 504s on larger requests). Rebuild is byte-identical (checked by sha256).

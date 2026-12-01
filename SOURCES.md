@@ -190,3 +190,8 @@ Credits reproduce the Commons image metadata. File and author names are retained
   landmark record's OSM node lat/lon and the OSM fountain water outline (way 66574557). SECU Stadium bowl and Xfinity Center are stylised massing
   on OSM footprints; their rim/roof heights are modelling estimates and are labelled as such in the panel.
 - No copied code. Facades come from the in-repo procedural kit (`src/kit`).
+## Performance and LOD
+
+Terrain render levels sample the existing USGS 3DEP-derived heightfield (public domain).
+Overlay tiles use the same OpenStreetMap geometry (ODbL 1.0, © OpenStreetMap contributors).
+Tree render levels are procedural and reuse existing OSM placements and synthetic scatter.

@@ -1,36 +1,219 @@
 {
-  "date": "2026-12-01T04:31:36.984Z",
+  "date": "2026-12-01T05:28:19.779Z",
+  "environment": {
+    "renderer": "Chrome headless / SwiftShader",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "deviceScaleFactor": 1,
+    "settleMs": 1500,
+    "sampleMs": 3000
+  },
   "checks": {
     "loaded": true,
-    "zeroConsoleErrors": true,
-    "rendersSomething": true
+    "qualityTiers": true,
+    "rendersSomething": true,
+    "spawnDrawCalls": true,
+    "zeroConsoleErrors": true
   },
   "metrics": {
-    "loadMs": 1384,
-    "fps": 6.7,
-    "drawCalls": 188,
-    "triangles": 413963,
-    "geometries": 115,
-    "textures": 1,
-    "extra": {
-      "buildings": 2054,
-      "inferredHeights": 196,
-      "roadsKm": 99.5,
-      "pathsKm": 139.15,
-      "trees": 9298,
-      "osmTrees": 23,
-      "scatteredTrees": 9275,
-      "terrainRes": 5,
-      "terrainGrid": "574x425",
-      "worldBytes": 367593,
-      "worldBytesUncompressed": 1757175,
-      "terrainTris": 485904,
-      "overlayTris": 265403,
-      "buildingTris": 54830,
-      "spawn": {
-        "x": 0,
-        "y": 1.7,
-        "z": 0
+    "low": {
+      "loadMs": 1890,
+      "extra": {
+        "quality": "low",
+        "buildings": 2054,
+        "inferredHeights": 196,
+        "roadsKm": 99.5,
+        "pathsKm": 139.15,
+        "trees": 9298,
+        "osmTrees": 23,
+        "scatteredTrees": 9275,
+        "terrainRes": 5,
+        "terrainGrid": "574x425",
+        "worldBytes": 367593,
+        "worldBytesUncompressed": 1757175,
+        "terrainTris": 485904,
+        "overlayTris": 292241,
+        "buildingTris": 54830,
+        "spawn": {
+          "x": 0,
+          "y": 1.7,
+          "z": 0
+        }
+      },
+      "viewpoints": {
+        "spawn": {
+          "position": {
+            "x": 0,
+            "y": 1.7,
+            "z": 0,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 43.7,
+          "drawCalls": 38,
+          "triangles": 45190,
+          "geometries": 37,
+          "textures": 1
+        },
+        "stamp": {
+          "position": {
+            "x": -158.05770669481882,
+            "y": 8.418207520713503,
+            "z": -228.5512724366298,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 37.7,
+          "drawCalls": 33,
+          "triangles": 25456,
+          "geometries": 50,
+          "textures": 1
+        },
+        "stadium": {
+          "position": {
+            "x": -362.802886789384,
+            "y": -1.107301827291152,
+            "z": -465.36509322647333,
+            "yaw": 1.0471975511965976
+          },
+          "fps": 40.7,
+          "drawCalls": 29,
+          "triangles": 29149,
+          "geometries": 70,
+          "textures": 1
+        }
+      }
+    },
+    "med": {
+      "loadMs": 1360,
+      "extra": {
+        "quality": "med",
+        "buildings": 2054,
+        "inferredHeights": 196,
+        "roadsKm": 99.5,
+        "pathsKm": 139.15,
+        "trees": 9298,
+        "osmTrees": 23,
+        "scatteredTrees": 9275,
+        "terrainRes": 5,
+        "terrainGrid": "574x425",
+        "worldBytes": 367593,
+        "worldBytesUncompressed": 1757175,
+        "terrainTris": 485904,
+        "overlayTris": 292241,
+        "buildingTris": 54830,
+        "spawn": {
+          "x": 0,
+          "y": 1.7,
+          "z": 0
+        }
+      },
+      "viewpoints": {
+        "spawn": {
+          "position": {
+            "x": 0,
+            "y": 1.7,
+            "z": 0,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 17.7,
+          "drawCalls": 65,
+          "triangles": 50770,
+          "geometries": 60,
+          "textures": 1
+        },
+        "stamp": {
+          "position": {
+            "x": -158.05770669481882,
+            "y": 8.418207520713503,
+            "z": -228.5512724366298,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 17.7,
+          "drawCalls": 59,
+          "triangles": 57093,
+          "geometries": 79,
+          "textures": 1
+        },
+        "stadium": {
+          "position": {
+            "x": -362.802886789384,
+            "y": -1.107301827291152,
+            "z": -465.36509322647333,
+            "yaw": 1.0471975511965976
+          },
+          "fps": 20,
+          "drawCalls": 60,
+          "triangles": 45099,
+          "geometries": 100,
+          "textures": 1
+        }
+      }
+    },
+    "high": {
+      "loadMs": 1449,
+      "extra": {
+        "quality": "high",
+        "buildings": 2054,
+        "inferredHeights": 196,
+        "roadsKm": 99.5,
+        "pathsKm": 139.15,
+        "trees": 9298,
+        "osmTrees": 23,
+        "scatteredTrees": 9275,
+        "terrainRes": 5,
+        "terrainGrid": "574x425",
+        "worldBytes": 367593,
+        "worldBytesUncompressed": 1757175,
+        "terrainTris": 485904,
+        "overlayTris": 292241,
+        "buildingTris": 54830,
+        "spawn": {
+          "x": 0,
+          "y": 1.7,
+          "z": 0
+        }
+      },
+      "viewpoints": {
+        "spawn": {
+          "position": {
+            "x": 0,
+            "y": 1.7,
+            "z": 0,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 11,
+          "drawCalls": 119,
+          "triangles": 104100,
+          "geometries": 91,
+          "textures": 2
+        },
+        "stamp": {
+          "position": {
+            "x": -158.05770669481882,
+            "y": 8.418207520713503,
+            "z": -228.5512724366298,
+            "yaw": 1.5707963267948966
+          },
+          "fps": 11.3,
+          "drawCalls": 110,
+          "triangles": 90084,
+          "geometries": 102,
+          "textures": 2
+        },
+        "stadium": {
+          "position": {
+            "x": -362.802886789384,
+            "y": -1.107301827291152,
+            "z": -465.36509322647333,
+            "yaw": 1.0471975511965976
+          },
+          "fps": 10,
+          "drawCalls": 95,
+          "triangles": 100152,
+          "geometries": 123,
+          "textures": 2
+        }
       }
     }
   },

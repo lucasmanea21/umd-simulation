@@ -10,6 +10,7 @@ import { makeSky } from './sky';
 import { Player } from './player';
 import { UI } from './ui';
 import { createLandmarks } from './landmarks';
+import { configureShadows, readQuality } from './perf/quality';
 
 declare global {
   interface Window {
@@ -24,7 +25,7 @@ declare global {
 }
 
 const params = new URLSearchParams(location.search);
-const autostart = params.get('autostart') === '1';
+const quality = readQuality(params.get('q'));
 const ui = new UI(params.get('fps') === '1');
 let frames = 0;
 let renderer: THREE.WebGLRenderer;
@@ -52,8 +53,9 @@ function wallTexture(): THREE.CanvasTexture {
 
 async function main() {
   const container = document.getElementById('app')!;
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer = new THREE.WebGLRenderer({ antialias: quality.antialias });
+  renderer.info.autoReset = false; // Include shadow-pass submissions in the frame counters.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pixelRatio));
   renderer.setSize(innerWidth, innerHeight);
   container.appendChild(renderer.domElement);
 
@@ -63,11 +65,13 @@ async function main() {
   const fogColour = new THREE.Color(0xc4dcee);
   const scene = new THREE.Scene();
   scene.background = fogColour;
-  scene.fog = new THREE.Fog(fogColour, 140, 1000);
-  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 1200);
+  scene.fog = new THREE.Fog(fogColour, ...quality.fog);
+  const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
   const sunDir = new THREE.Vector3(0.45, 0.75, 0.35);
   scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.9));
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
+  const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
+  if (updateShadows) scene.add(sun.target);
   const sky = makeSky(sunDir, fogColour); scene.add(sky);
 
   const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -75,20 +79,19 @@ async function main() {
   const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: wallTexture() });
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
-  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat });
-  for (const objs of ground.chunks.values()) for (const o of objs) scene.add(o);
+  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat }, quality);
+  ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, wallMat); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip);
-  bld.meshes.forEach((m) => scene.add(m));
+  bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders);
-  const trees = buildTrees(world, hf, grid, treeMat);
+  const trees = buildTrees(world, hf, grid, treeMat, quality);
   trees.meshes.forEach((m) => scene.add(m));
 
   // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
   player.spawn(0, 0, Math.PI / 2);
-  ui.onStartClick(() => player.lock());
   renderer.domElement.addEventListener('mousedown', () => { if (!player.locked) player.lock(); else if (!player.moving) inspect(); });
   addEventListener('keydown', (e) => { if (e.code === 'KeyE') inspect(); });
 
@@ -117,28 +120,36 @@ async function main() {
 
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
+  const renderFrame = () => {
+    sky.position.copy(camera.position);
+    ground.update(camera);
+    trees.update(camera.position);
+    updateShadows?.(camera.position);
+    renderer.info.reset();
+    renderer.render(scene, camera);
+  };
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    frames++; player.update(dt); sky.position.copy(camera.position); ui.tick();
-    renderer.render(scene, camera);
+    frames++; player.update(dt); ui.tick();
+    renderFrame();
   });
 
   const lenKm = (pts: number[]) => { let l = 0; for (let i = 2; i < pts.length; i += 2) l += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]); return l / 1000; };
   void lenKm;
   extra = {
-    buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
+    quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
-  ui.ready(autostart);
+  ui.ready(true);
   window.__umd!.ready = true;
   // test hook for headless checks
   // coarse numeric look at the framebuffer (no screenshots): renders and returns a cols x rows grid of average RGB
   const sampleGrid = (cols: number, rows: number) => {
-    renderer.render(scene, camera);
+    renderFrame();
     const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, buf = new Uint8Array(w * h * 4);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
     const out: number[][][] = [];

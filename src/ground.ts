@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import type { World, Road } from './world';
 import { Heightfield } from './heightfield';
-import { CHUNK, TriSoup, chunkKey, mulberry32, triangulate } from './geo';
+import { TriSoup, triangulate } from './geo';
+import { distanceToChunkSquared, type Quality } from './perf/quality';
+import { terrainTile } from './perf/terrain';
+import { clipEdge, makeTiles } from './perf/tiles';
 
 const C = (hex: number) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 const AREA_STYLE: Record<string, { col: number; lift: number }> = {
@@ -19,8 +22,6 @@ const ROAD_STYLE: Record<string, { col: number; lift: number }> = {
 };
 export const PATH_CLASSES = new Set(['pedestrian', 'footway', 'path', 'steps', 'cycleway', 'track', 'bridleway']);
 
-export interface GroundResult { chunks: Map<string, THREE.Object3D[]>; terrainTris: number; overlayTris: number; roadsKm: number; pathsKm: number }
-
 /** Subdivide triangle until all edges <= maxEdge, calling emit for leaves. */
 function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit: (a: number[], b: number[], c: number[]) => void, depth = 0) {
   const d = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -33,56 +34,32 @@ function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit:
   else { const k = mid(c, a); subdivide(a, b, k, maxEdge, emit, depth + 1); subdivide(k, b, c, maxEdge, emit, depth + 1); }
 }
 
-export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material }): GroundResult {
-  const chunks = new Map<string, THREE.Object3D[]>();
-  const add = (key: string, o: THREE.Object3D) => { (chunks.get(key) ?? chunks.set(key, []).get(key)!).push(o); };
-  let terrainTris = 0, overlayTris = 0;
-
-  // ---- terrain: one indexed grid mesh per chunk ----
-  const T = world.terrain, res = T.res;
-  const cellsPer = Math.round(CHUNK / res); // chunk edges align with grid when 256 % res == 0 (5 doesn't divide: align on x0)
-  const step = Math.max(1, cellsPer);
-  const rand = mulberry32(7);
-  const noise = (x: number, z: number) => { // cheap smooth value noise for grass tint
-    const f = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-    const xi = Math.floor(x / 18), zi = Math.floor(z / 18), fx = x / 18 - xi, fz = z / 18 - zi;
-    const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
-    return (f(xi, zi) * (1 - sx) + f(xi + 1, zi) * sx) * (1 - sz) + (f(xi, zi + 1) * (1 - sx) + f(xi + 1, zi + 1) * sx) * sz;
-  };
-  void rand;
-  const base = new THREE.Color(0x7aa456), dry = new THREE.Color(0x9ab063);
-  const tmp = new THREE.Color();
-  for (let j0 = 0; j0 < T.nz - 1; j0 += step) {
-    for (let i0 = 0; i0 < T.nx - 1; i0 += step) {
-      const i1 = Math.min(T.nx - 1, i0 + step), j1 = Math.min(T.nz - 1, j0 + step);
-      const w = i1 - i0 + 1, hgt = j1 - j0 + 1;
-      const pos = new Float32Array(w * hgt * 3), nor = new Float32Array(w * hgt * 3), col = new Float32Array(w * hgt * 3);
-      for (let j = 0; j < hgt; j++) for (let i = 0; i < w; i++) {
-        const gi = i0 + i, gj = j0 + j, x = T.x0 + gi * res, z = T.z0 + gj * res, y = hf.at(gi, gj), k = (j * w + i) * 3;
-        pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
-        const nx = hf.at(gi - 1, gj) - hf.at(gi + 1, gj), nz = hf.at(gi, gj - 1) - hf.at(gi, gj + 1), l = Math.hypot(nx, 2 * res, nz);
-        nor[k] = nx / l; nor[k + 1] = (2 * res) / l; nor[k + 2] = nz / l;
-        tmp.copy(base).lerp(dry, noise(x, z) * 0.9);
-        const s = 0.93 + noise(x * 3.1 + 50, z * 3.1) * 0.14;
-        col[k] = tmp.r * s; col[k + 1] = tmp.g * s; col[k + 2] = tmp.b * s;
+export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material }, quality: Quality) {
+  const tiles = makeTiles(hf);
+  const chunks = Array.from({ length: tiles.columns * tiles.rows }, (_, key) => {
+    const col = key % tiles.columns, row = Math.floor(key / tiles.columns);
+    const tile = terrainTile(hf, col * tiles.cells, row * tiles.cells, tiles.cells, material.terrain);
+    tile.mesh.receiveShadow = quality.shadows;
+    return tile;
+  });
+  const soups = new Map<number, TriSoup>();
+  function emit(a: number[], b: number[], c: number[], r: number, g: number, blue: number) {
+    const c0 = tiles.colAt(Math.min(a[0], b[0], c[0])), c1 = tiles.colAt(Math.max(a[0], b[0], c[0]));
+    const r0 = tiles.rowAt(Math.min(a[2], b[2], c[2])), r1 = tiles.rowAt(Math.max(a[2], b[2], c[2]));
+    for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
+      let vertices = [a, b, c];
+      if (col > c0) vertices = clipEdge(vertices, 0, hf.x0 + col * tiles.size, 1);
+      if (col < c1) vertices = clipEdge(vertices, 0, hf.x0 + (col + 1) * tiles.size, -1);
+      if (row > r0) vertices = clipEdge(vertices, 2, hf.z0 + row * tiles.size, 1);
+      if (row < r1) vertices = clipEdge(vertices, 2, hf.z0 + (row + 1) * tiles.size, -1);
+      if (vertices.length < 3) continue;
+      const key = tiles.key(col, row);
+      const soup = soups.get(key) ?? soups.set(key, new TriSoup()).get(key)!;
+      for (let i = 1; i + 1 < vertices.length; i++) {
+        soup.tri(vertices[0], vertices[i], vertices[i + 1], r, g, blue, -1, undefined, true);
       }
-      const idx: number[] = [];
-      for (let j = 0; j < hgt - 1; j++) for (let i = 0; i < w - 1; i++) {
-        const a = j * w + i, b = a + 1, c = a + w, d = c + 1;
-        idx.push(a, c, b, b, c, d);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      g.setIndex(idx); g.computeBoundingSphere(); g.computeBoundingBox();
-      terrainTris += idx.length / 3;
-      const m = new THREE.Mesh(g, material.terrain); m.matrixAutoUpdate = false;
-      add(chunkKey(T.x0 + i0 * res + 1, T.z0 + j0 * res + 1) + '#t' + i0 + ',' + j0, m);
     }
   }
-
-  // ---- overlays: soups per chunk ----
-  const soups = new Map<string, TriSoup>();
-  const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup()).get(k)!; };
 
   for (const a of world.areas) {
     const st = AREA_STYLE[a.kind]; if (!st) continue;
@@ -90,9 +67,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
       subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 12, (p, q, s) => {
-        const cx = (p[0] + q[0] + s[0]) / 3, cz = (p[1] + q[1] + s[1]) / 3;
         const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1]];
-        soup(cx, cz).tri(v(p), v(q), v(s), r, g, b, -1, undefined, true);
+        emit(v(p), v(q), v(s), r, g, b);
       });
     }
   }
@@ -117,8 +93,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const [r, g, b] = C(col);
     let len = 0;
     for (let i = 0; i + 1 < P.length; i++) {
-      const s = soup(P[i][0], P[i][1]);
-      s.tri(L[i], R[i], L[i + 1], r, g, b, -1, undefined, true); s.tri(R[i], R[i + 1], L[i + 1], r, g, b, -1, undefined, true);
+      emit(L[i], R[i], L[i + 1], r, g, b);
+      emit(R[i], R[i + 1], L[i + 1], r, g, b);
       len += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
     }
     return len;
@@ -134,11 +110,37 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   for (const w of world.waterways) ribbon(w.pts, w.w, 0x3f7fb5, 0.09, false);
   for (const rl of world.rails) ribbon(rl.pts, 2.2, 0x6b625a, 0.16, false);
 
-  for (const [k, s] of soups) {
-    const g = s.build(); if (!g) continue;
-    overlayTris += s.tris;
-    const m = new THREE.Mesh(g, material.overlay); m.matrixAutoUpdate = false;
-    add(k + '#o', m);
+  let overlayTris = 0;
+  const overlays = chunks.map((_, key) => {
+    const soup = soups.get(key);
+    const geometry = soup?.build();
+    if (!soup || !geometry) return null;
+    overlayTris += soup.tris;
+    const mesh = new THREE.Mesh(geometry, material.overlay);
+    mesh.name = 'ground overlay';
+    mesh.matrixAutoUpdate = false;
+    mesh.receiveShadow = quality.shadows;
+    return mesh;
+  });
+  const meshes = [...chunks.map(({ mesh }) => mesh), ...overlays.filter(mesh => mesh !== null)];
+  const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
+  function update(camera: THREE.PerspectiveCamera) {
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    chunks.forEach(({ mesh, bounds, geometry }, key) => {
+      const d2 = distanceToChunkSquared(bounds, camera.position);
+      const overlay = overlays[key];
+      const showOverlay = d2 <= quality.overlays ** 2;
+      if (overlay) overlay.visible = showOverlay;
+      mesh.visible = d2 <= quality.terrain ** 2 && frustum.intersectsBox(bounds);
+      if (mesh.visible) {
+        // Terrain under visible overlays always uses the original samples and diagonals.
+        const stride = d2 <= quality.fine ** 2 || (overlay && showOverlay) ? 1
+          : d2 <= (quality.fine + tiles.size) ** 2 ? 4 : 8;
+        mesh.geometry = geometry(stride);
+      }
+    });
   }
-  return { chunks, terrainTris, overlayTris, roadsKm: roadsM / 1000, pathsKm: pathsM / 1000 };
+  const terrainTris = (hf.nx - 1) * (hf.nz - 1) * 2; // Full-resolution source surface, excluding skirts.
+  return { meshes, update, terrainTris, overlayTris, roadsKm: roadsM / 1000, pathsKm: pathsM / 1000 };
 }
