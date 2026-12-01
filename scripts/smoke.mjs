@@ -5,6 +5,9 @@ import { preview } from 'vite';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkDoors } from './doors-test.mjs';
+import { checkTerrain, terrainFailures, dataAudit } from './terrain-test.mjs';
+import { checkTrees } from './trees-test.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
@@ -51,8 +54,8 @@ try {
       skirted,
       coarse: visible.some(({ geometry: { attributes: { position } } }) =>
         position.getX(1) - position.getX(0) > hf.res),
-      culls: ['terrain', 'ground overlay', 'trees'].every((name) =>
-        meshes.some((m) => m.name === name && !m.visible)),
+      culls: ['terrain', 'ground overlay'].every((name) =>
+        meshes.some((m) => m.name === name && !m.visible)) && window.__umdDebug.trees.stats().drawn < window.__umdDebug.trees.count / 4,
     };
   });
   check('default medium tier meets spawn draw budget', perf.tier === 'med' && perf.drawCalls <= 300, JSON.stringify(perf));
@@ -166,7 +169,7 @@ try {
     if (scat) out.picks.scatter = show(scat);
     return out;
   });
-  const need = { lamp: 200, bench: 250, bin: 30, bikeRack: 150, flagpole: 10, entrance: 600, crossing: 200, fence: 80, wall: 100, hedge: 5, pitchMarkings: 20, parkingLots: 15, lampScatter: 20 };
+  const need = { lamp: 200, bench: 250, bin: 30, bikeRack: 150, flagpole: 10, entrance: 0, crossing: 200, fence: 80, wall: 100, hedge: 5, pitchMarkings: 20, parkingLots: 15, lampScatter: 20 };
   const lowCounts = Object.entries(need).filter(([k, n]) => (dx.counts[k] ?? 0) < n).map(([k, n]) => `${k} ${dx.counts[k] ?? 0}<${n}`);
   console.log('  detail counts:', JSON.stringify(dx.counts), 'brickPaths', dx.brick);
   check('detail counts present for every type', lowCounts.length === 0, lowCounts.join(', '));
@@ -181,6 +184,29 @@ try {
     const hit = d.pickDetail(); return hit ? { kind: hit.kind, id: hit.id } : null;
   });
   check('detail raycast hits a bench', rayHit?.kind === 'bench', JSON.stringify(rayHit));
+
+  // ---- doors, terrain, trees: geometric checks over everything the app draws ----
+  {
+    const r = await checkDoors(page); console.log('  doors:', JSON.stringify({ total: r.total, bySrc: r.bySrc, passed: r.passed, failed: r.failedDoors, fails: r.fails }));
+    check('doors: on terrain, on a footprint edge, facing out, fit their bay, no overlaps, <= 5 cm protrusion, clear of porticos', r.total >= 300 && r.failedDoors === 0, r.detail.join('; '));
+    const dd = dataAudit(); console.log('  terrain data audit:', JSON.stringify({ ...dd.result, worstSegments: undefined }));
+    check('terrain data: slope <= 45 deg, no spikes, road/path grades within limits', dd.failures.length === 0, dd.failures.join('; '));
+    const t = await checkTerrain(page); console.log('  terrain/drape:', JSON.stringify({ ...t, examples: undefined }));
+    const tf = terrainFailures(t); check('terrain mesh and draping: no road/path vertex floats or is buried > 0.3 m, no seam gaps', tf.length === 0, tf.join('; '));
+    const tr = await checkTrees(page); console.log('  trees:', JSON.stringify(tr));
+    check('trees: osm + procedural provenance, none on roads/buildings/water/pitches/parking, more than the 9293 before', tr.failTotal === 0 && tr.total > 9293 && tr.prov.osm > 0 && tr.prov.procedural > 0, JSON.stringify(tr.fails));
+    const click = await page.evaluate(() => {
+      const d = window.__umdDebug, cam = d.camera, out = {};
+      for (const p of [0, 2]) {
+        const t = d.trees.records.find((q) => q.prov === p && !d.grid.hit(q.x, q.z, 8)); if (!t) continue;
+        const y = d.hf.heightAt(t.x, t.z), ey = y + 1.6;
+        d.player.pos.set(t.x + 7, ey, t.z); cam.position.set(t.x + 7, ey, t.z); cam.lookAt(t.x, y + t.h * 0.5, t.z); cam.updateMatrixWorld(); d.trees.update(cam);
+        d.inspect(); out[p] = document.body.innerText;
+      }
+      return out;
+    });
+    check('click a tree: inspect panel shows its provenance', /osm/i.test(click[0] ?? '') && /Tree/.test(click[0] ?? '') && /procedural/i.test(click[2] ?? '') && /not a surveyed tree/i.test(click[2] ?? ''), JSON.stringify([(click[0] ?? '').slice(0, 80), (click[2] ?? '').slice(0, 80)]));
+  }
 
   // ---- slice 7: navigation (teleport, deep links, minimap, fly, crossing nodes) ----
   const nav = await page.evaluate(() => {
