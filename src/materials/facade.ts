@@ -114,6 +114,11 @@ const FRAG_COLOR = /* glsl */ `
       if (style < 5.5) {
         vec4 t = texture2D(tFlat, w / 3.2 + seed);
         col = mix(tint * (0.65 + t.r * 0.8), tint * 0.5, t.g * 0.7); fRough = 0.95;
+        // Membrane sheets about 3 m wide with lapped seams, and weathering that varies per sheet (estimate).
+        float fwR = max(fwidth(w.x) + fwidth(w.y), 1e-3);
+        float sheet = floor(w.x / 3.05);
+        float seam = fCov(1.47 - abs(fract(w.x / 3.05) - 0.5) * 3.05, fwR) * (1.0 - smoothstep(0.08, 0.4, fwR));
+        col *= (0.93 + 0.12 * fH21(vec2(sheet, seed))) * (1.0 - 0.18 * seam);
       } else if (style < 6.5) {
         vec2 sq = q.x == 0.04 && q.y == 0.04 ? w : q;          // slate rows run along the eave when the roof has uvs
         vec3 a = texture2D(tSlateA, sq / ${BUILDING_TEXTURE_METRES.slate} + vec2(seed * 0.13, 0.0)).rgb;

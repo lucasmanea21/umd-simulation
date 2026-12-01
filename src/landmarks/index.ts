@@ -79,7 +79,7 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       const pe = frontEdge(b, 0, 0);
       const width = p.portico.width ?? 12;
       extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, stepRise: p.portico.stepRise ?? 0.8, balustrade: !!(p.portico as { balustrade?: boolean }).balustrade });
-      if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 2]);
+      if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 4]); // the stair flares past the columns
     }
     if (p.cupola) extras.push({ type: 'cupola', options: p.cupola });
     facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
