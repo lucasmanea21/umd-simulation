@@ -15,6 +15,9 @@ const Q = {
   trees: `(node["natural"="tree"](${b});way["natural"="tree_row"](${b}););out geom;`,
   railways: `(way["railway"](${b}););out geom;`,
   campus: `(relation(14718558);way(24942028););out tags bb;`,
+  // slice 6: street furniture / campus detail (points + lines). Pitches/tracks/parking come with `out geom` + tags.
+  detailNodes: `(node["highway"~"^(street_lamp|crossing)$"](${b});node["amenity"~"^(bench|waste_basket|bicycle_parking|fountain|drinking_water)$"](${b});node["tourism"="artwork"](${b});node["man_made"="flagpole"](${b});node["entrance"](${b});node["barrier"~"^(bollard|gate)$"](${b});node["leisure"="picnic_table"](${b}););out;`,
+  detailWays: `(way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});way["leisure"~"^(pitch|track)$"](${b});way["amenity"~"^(bicycle_parking|fountain|bench)$"](${b});way["tourism"="artwork"](${b});way["highway"="crossing"](${b});way["footway"="crossing"](${b}););out geom;`,
   landmarks: `(nwr["name"~"McKeldin|Main Administration|Stamp Student Union|Memorial Chapel|Xfinity|SECU Stadium|Testudo|Hornbake|Clarice"](${b}););out center tags;`,
 };
 

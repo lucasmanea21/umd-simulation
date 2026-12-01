@@ -194,7 +194,11 @@ function buildAreas(...sets) {
     const k = el.type + el.id + kind; if (seen.has(k)) continue; seen.add(k);
     for (const p of polysOf(el)) {
       const c = clipPoly(normalise(p)); if (!c) continue;
-      out.push({ id: el.id, kind, name: t.name, poly: encPoly(c), _a: area(c.outer) });
+      const ex = {};
+      if (el.type === 'relation') ex.o = 'r';
+      if (kind === 'pitch' || kind === 'court' || kind === 'track') { if (t.sport) ex.sport = t.sport; if (t.surface) ex.surface = t.surface; }
+      if (kind === 'parking') { if (t.parking) ex.parking = t.parking; if (t.surface) ex.surface = t.surface; if (t.capacity) ex.cap = num(t.capacity) ?? undefined; if (t.access) ex.access = t.access; }
+      out.push({ id: el.id, kind, name: t.name, ...ex, poly: encPoly(c), _a: area(c.outer) });
     }
   }
   out.sort((a, b) => b._a - a._a || a.id - b.id); // large first = painter's order
@@ -231,6 +235,78 @@ function buildTrees(osm) {
   }
   trees.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return { trees: trees.flat(), rows, count: trees.length };
+}
+
+
+// ---------- slice 6: street furniture / campus detail ----------
+const KEEP_TAGS = ['name', 'artwork_type', 'material', 'colour', 'capacity', 'bicycle_parking', 'covered', 'backrest', 'seats', 'height', 'access', 'subject', 'artist_name', 'flag:name', 'barrier', 'operator'];
+function pointRecord(el) {
+  const t = el.tags ?? {};
+  let p;
+  if (el.type === 'node') p = project(el.lon, el.lat);
+  else if (el.geometry?.length) { const r = el.geometry.map(P); p = r.length >= 3 ? centroid(r) : r[Math.floor(r.length / 2)]; }
+  if (!p || !inRect(p)) return null;
+  const tg = {};
+  for (const k of KEEP_TAGS) if (t[k] != null && t[k] !== '') tg[k] = String(t[k]).slice(0, 60);
+  const rec = [el.id, dm(p[0]), dm(p[1]), el.type === 'node' ? 0 : 1];
+  if (Object.keys(tg).length) rec.push(tg);
+  return rec;
+}
+function nearestEdge(pt, rings) {
+  let best = null;
+  for (const r of rings) for (let i = 0; i < r.length; i++) {
+    const a = r[i], b = r[(i + 1) % r.length], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9;
+    let u = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dz) / l2; u = Math.max(0, Math.min(1, u));
+    const qx = a[0] + u * dx, qz = a[1] + u * dz, d = Math.hypot(pt[0] - qx, pt[1] - qz);
+    if (!best || d < best.d) best = { d, dx, dz, q: [qx, qz] };
+  }
+  return best;
+}
+const ENT_CODE = { main: 1, yes: 0, service: 2, emergency: 3, exit: 4, staircase: 5 };
+function buildDetail(nodes, ways, bld) {
+  const out = { lamps: [], benches: [], bins: [], bikeRacks: [], fountains: [], artworks: [], flagpoles: [], picnic: [], bollards: [], entrances: [], crossings: [], lines: [] };
+  const stats = { entrancesSeen: 0, entrancesOnBuildings: 0, crossingNodes: 0 };
+  // building rings for entrance snapping (all building outlines + parts, local metres)
+  const rings = bld.map((b) => ({ b, rs: b.polys.map((p) => p.outer), bb: (() => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of b.polys) for (const q of p.outer) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); } return [x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5]; })() }));
+  const crossNodes = [];
+  for (const el of [...nodes.elements, ...ways.elements]) {
+    const t = el.tags ?? {};
+    const rec = () => pointRecord(el);
+    if (t.highway === 'street_lamp') { const r = rec(); r && out.lamps.push(r); }
+    else if (t.amenity === 'bench') { const r = rec(); r && out.benches.push(r); }
+    else if (t.leisure === 'picnic_table') { const r = rec(); r && out.picnic.push(r); }
+    else if (t.amenity === 'waste_basket') { const r = rec(); r && out.bins.push(r); }
+    else if (t.amenity === 'bicycle_parking') { const r = rec(); r && out.bikeRacks.push(r); }
+    else if (t.amenity === 'fountain' || t.amenity === 'drinking_water') { if (t.amenity === 'fountain') { const r = rec(); r && out.fountains.push(r); } }
+    else if (t.tourism === 'artwork') { const r = rec(); r && out.artworks.push(r); }
+    else if (t.man_made === 'flagpole') { const r = rec(); r && out.flagpoles.push(r); }
+    else if (t.barrier === 'bollard' && el.type === 'node') { const r = rec(); r && out.bollards.push(r); }
+    else if (t.entrance && el.type === 'node') {
+      stats.entrancesSeen++;
+      const p = project(el.lon, el.lat); if (!inRect(p)) continue;
+      let best = null;
+      for (const q of rings) { if (p[0] < q.bb[0] || p[0] > q.bb[2] || p[1] < q.bb[1] || p[1] > q.bb[3]) continue; const e = nearestEdge(p, q.rs); if (e && (!best || e.d < best.e.d)) best = { e, q }; }
+      if (!best || best.e.d > 1.2) continue;
+      const { e, q } = best; const l = Math.hypot(e.dx, e.dz) || 1;
+      let nx = e.dz / l, nz = -e.dx / l;
+      if (q.rs.some((r) => pip([e.q[0] + nx * 0.6, e.q[1] + nz * 0.6], r))) { nx = -nx; nz = -nz; }
+      stats.entrancesOnBuildings++;
+      out.entrances.push([el.id, dm(e.q[0]), dm(e.q[1]), Math.round((Math.atan2(nz, nx) * 180) / Math.PI), ENT_CODE[t.entrance] ?? 0, q.b.id]);
+    }
+    else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodes++;
+    else if (el.type === 'way' && (t.footway === 'crossing' || t.highway === 'crossing')) {
+      const pts = lineOf(el); if (pts.length < 2) continue;
+      for (const seg of clipLine(pts, RECT)) out.crossings.push({ id: el.id, mk: t['crossing:markings'] ?? t.crossing_ref ?? undefined, pts: encLine(seg) });
+    }
+    else if (el.type === 'way' && t.barrier && ['fence', 'wall', 'hedge', 'retaining_wall'].includes(t.barrier)) {
+      const pts = lineOf(el); const hh = num(t.height);
+      for (const seg of clipLine(pts, RECT)) out.lines.push({ id: el.id, k: t.barrier, h: hh ? r1(hh) : undefined, m: t.material ?? t['fence_type'] ?? undefined, pts: encLine(seg) });
+    }
+  }
+  const byId = (a, b) => a[0] - b[0];
+  for (const k of ['lamps', 'benches', 'bins', 'bikeRacks', 'fountains', 'artworks', 'flagpoles', 'picnic', 'bollards', 'entrances']) out[k].sort(byId);
+  out.crossings.sort((a, b) => a.id - b.id); out.lines.sort((a, b) => a.id - b.id);
+  return { out, stats };
 }
 
 // ---------- terrain ----------
@@ -281,7 +357,7 @@ function originCheck(areasOsm) {
 }
 // ---------- run ----------
 export function build() {
-  const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks') };
+  const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks'), detailNodes: rd('detailNodes'), detailWays: rd('detailWays') };
   const b = buildBuildings(osm.buildings, osm.areas);
   const buildings = b.map((x) => {
     const o = {
@@ -299,11 +375,12 @@ export function build() {
   const rails = [];
   for (const el of osm.railways.elements) { if (el.type !== 'way' || !['rail', 'light_rail', 'subway', 'tram'].includes(el.tags?.railway)) continue; if (el.tags.tunnel && el.tags.tunnel !== 'no') continue; for (const seg of clipLine(lineOf(el), RECT)) rails.push({ id: el.id, type: el.tags.railway, pts: encLine(seg) }); }
   const terrain = buildTerrain();
+  const { out: detail, stats: detailStats } = buildDetail(osm.detailNodes, osm.detailWays, b);
   const world = {
     version: 1, unit: 'decimetres (coordinates are integers; ring/line coordinates are delta-encoded in x,z pairs)',
     origin: ORIGIN, bbox: BBOX, localRect: RECT.map((v) => Math.round(v * 10) / 10),
     terrain: { res: terrain.res, nx: terrain.nx, nz: terrain.nz, x0: terrain.x0, z0: terrain.z0, originElev: terrain.originElev, h: terrain.h },
-    buildings, roads, areas, waterways, rails, treeRows: tr.rows, trees: tr.trees,
+    buildings, roads, areas, waterways, rails, treeRows: tr.rows, trees: tr.trees, detail,
   };
   const json = JSON.stringify(world);
   const gz = gzipSync(Buffer.from(json), { level: 9 });
@@ -325,6 +402,7 @@ export function build() {
       buildingsWithName: buildings.filter((x) => x.name).length, buildingsWithRef: buildings.filter((x) => x.ref).length,
       heightSources: Object.fromEntries(['osm:height', 'osm:levels', 'inferred:default'].map((s) => [s, buildings.filter((x) => x.heightSource === s).length])),
       roads: roads.length, roadsKm: +roadsKm.toFixed(2), areas: areas.length, waterways: waterways.length, rails: rails.length, trees: tr.count, treeRows: tr.rows.length,
+      detail: { ...Object.fromEntries(Object.entries(detail).map(([k, v]) => [k, v.length])), ...detailStats, pitchAreas: areas.filter((a) => a.sport).length, parkingAreas: areas.filter((a) => a.kind === 'parking').length, parkingWithSurfaceTag: areas.filter((a) => a.kind === 'parking' && a.surface).length },
       terrainGrid: `${terrain.nx}x${terrain.nz} @ ${terrain.res} m`,
     },
     terrain: { source: 'USGS 3DEP ImageServer exportImage (float32 GeoTIFF)', resolutionM: terrain.res, originElevationM_NAVD88: terrain.originElev, ...terrain.stats, endpoint: demMeta.endpoint, fetched: demMeta.fetched },

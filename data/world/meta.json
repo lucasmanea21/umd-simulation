@@ -34,8 +34,8 @@
   },
   "files": {
     "world.json.gz": {
-      "bytes": 367593,
-      "uncompressedBytes": 1757175
+      "bytes": 406472,
+      "uncompressedBytes": 1901110
     }
   },
   "counts": {
@@ -56,6 +56,26 @@
     "rails": 23,
     "trees": 23,
     "treeRows": 0,
+    "detail": {
+      "lamps": 262,
+      "benches": 306,
+      "bins": 38,
+      "bikeRacks": 236,
+      "fountains": 8,
+      "artworks": 16,
+      "flagpoles": 14,
+      "picnic": 68,
+      "bollards": 180,
+      "entrances": 798,
+      "crossings": 418,
+      "lines": 367,
+      "entrancesSeen": 830,
+      "entrancesOnBuildings": 798,
+      "crossingNodes": 503,
+      "pitchAreas": 53,
+      "parkingAreas": 196,
+      "parkingWithSurfaceTag": 66
+    },
     "terrainGrid": "574x425 @ 5 m"
   },
   "terrain": {
@@ -78,7 +98,9 @@
     "trees": "2026-12-01T04:19:33.767Z",
     "railways": "2026-12-01T04:20:26.277Z",
     "campus": "2026-12-01T04:21:03.060Z",
-    "landmarks": "2026-12-01T04:21:39.948Z"
+    "landmarks": "2026-12-01T04:21:39.948Z",
+    "detailNodes": "2026-12-01T05:53:33.503Z",
+    "detailWays": "2026-12-01T05:54:13.727Z"
   },
   "overpassMirrors": [
     "https://overpass-api.de/api/interpreter",

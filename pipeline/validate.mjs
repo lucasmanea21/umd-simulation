@@ -50,6 +50,14 @@ for (const r of world.roads) { const p = dec(r.pts); if (!finite(r.pts) || p.len
 for (const a of world.areas) for (const ring of a.poly) { const p = dec(ring); if (p.length < 3 || !finite(ring)) err(`area ${a.id} invalid`); if (p.some(([x, z]) => !inside(x, z))) err(`area ${a.id} outside bbox`); }
 for (let i = 0; i < world.trees.length; i += 4) if (!inside(world.trees[i] / 10, world.trees[i + 1] / 10)) err('tree outside bbox');
 
+// detail (slice 6)
+const D = world.detail;
+if (!D) err('no detail section');
+else {
+  for (const k of ['lamps', 'benches', 'bins', 'bikeRacks', 'fountains', 'artworks', 'flagpoles', 'picnic', 'bollards', 'entrances']) for (const r of D[k]) { if (!finite(r.slice(0, 3)) || !inside(r[1] / 10, r[2] / 10)) err(`detail ${k} ${r[0]} invalid/outside`); }
+  for (const k of ['crossings', 'lines']) for (const l of D[k]) { const p = dec(l.pts); if (!finite(l.pts) || p.length < 2 || p.some(([x, z]) => !inside(x, z))) err(`detail ${k} ${l.id} invalid/outside`); }
+  for (const [k, min] of [['lamps', 100], ['benches', 100], ['bikeRacks', 100], ['entrances', 300], ['lines', 100], ['crossings', 100]]) if (D[k].length < min) err(`detail ${k} count ${D[k].length} < ${min}`);
+}
 // summary
 const c = meta.counts;
 console.log('--- validate ---');
@@ -58,6 +66,7 @@ console.log(`bbox: S${BBOX.south} W${BBOX.west} N${BBOX.north} E${BBOX.east}   l
 console.log(`terrain: ${T.nx}x${T.nz} @ ${T.res} m, origin elev ${T.originElev} m, range ${elevMin.toFixed(1)}..${elevMax.toFixed(1)} m, Paint Branch valley (east edge) ~${paint.toFixed(1)} m`);
 console.log(`buildings: ${nb} (parts ${c.buildingParts}, hidden outlines ${c.hiddenOutlines}, named ${c.buildingsWithName}, ref ${c.buildingsWithRef}) heights ${JSON.stringify(c.heightSources)}`);
 console.log(`roads: ${c.roads} segs, ${c.roadsKm} km; areas ${c.areas}; waterways ${c.waterways}; rails ${c.rails}; trees ${c.trees} + ${c.treeRows} rows`);
+if (D) console.log('detail: ' + Object.entries(D).map(([k, v]) => `${k} ${v.length}`).join(', '));
 const CHECK = [
   ['McKeldin Library', /mckeldin library/i, 12, 40], ['Main Administration', /administration building|main administration/i, 8, 35], ['Stamp Student Union', /stamp student union|adele h\. stamp/i, 8, 45],
   ['Memorial Chapel', /memorial chapel/i, 8, 40], ['Xfinity Center', /xfinity/i, 10, 40], ['SECU Stadium', /^secu stadium/i, 8, 60, true, 8, 60],
