@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T07:16:43.188Z",
+  "date": "2026-12-01T07:54:49.729Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -20,7 +20,7 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 3694,
+      "loadMs": 1872,
       "extra": {
         "quality": "low",
         "buildings": 2054,
@@ -32,11 +32,11 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 406747,
-        "worldBytesUncompressed": 1905808,
+        "worldBytes": 412532,
+        "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53897,
+        "buildingTris": 53210,
         "detail": {
           "counts": {
             "lamp": 262,
@@ -54,16 +54,20 @@
             "fenceMetres": 18364,
             "entrance": 798,
             "crossing": 393,
+            "crossingNode": 110,
+            "crossingNodeCovered": 342,
+            "crossingNodeNoRoad": 0,
+            "crossingNodeUnmarked": 51,
             "parkingLots": 110,
             "pitchMarkings": 44,
             "parkingStallLines": 12232,
             "scatterLamps": 57,
             "instances": 936
           },
-          "meshes": 155,
+          "meshes": 158,
           "visibleMeshes": 0,
-          "chunks": 88,
-          "mergedTris": 151054,
+          "chunks": 90,
+          "mergedTris": 152478,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -80,10 +84,11 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 10,
-        "kitWings": 25,
-        "venues": 2,
+        "kitFacades": 11,
+        "kitWings": 26,
+        "venues": 8,
         "props": 2,
+        "spawnedBy": null,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -98,9 +103,9 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 22,
+          "fps": 1.8,
           "drawCalls": 41,
-          "triangles": 59673,
+          "triangles": 63056,
           "geometries": 40,
           "textures": 1
         },
@@ -111,11 +116,11 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 26.7,
-          "drawCalls": 33,
-          "triangles": 27865,
-          "geometries": 57,
-          "textures": 1
+          "fps": 14.3,
+          "drawCalls": 43,
+          "triangles": 49744,
+          "geometries": 67,
+          "textures": 4
         },
         "stadium": {
           "position": {
@@ -124,16 +129,29 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 26.3,
-          "drawCalls": 32,
-          "triangles": 34619,
-          "geometries": 81,
-          "textures": 1
+          "fps": 28,
+          "drawCalls": 33,
+          "triangles": 41524,
+          "geometries": 93,
+          "textures": 4
+        },
+        "iribe": {
+          "position": {
+            "x": 575,
+            "y": -13.53999996185303,
+            "z": -337,
+            "yaw": 0.46
+          },
+          "fps": 24,
+          "drawCalls": 40,
+          "triangles": 85896,
+          "geometries": 126,
+          "textures": 4
         }
       }
     },
     "med": {
-      "loadMs": 2313,
+      "loadMs": 2198,
       "extra": {
         "quality": "med",
         "buildings": 2054,
@@ -145,11 +163,11 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 406747,
-        "worldBytesUncompressed": 1905808,
+        "worldBytes": 412532,
+        "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53897,
+        "buildingTris": 53210,
         "detail": {
           "counts": {
             "lamp": 262,
@@ -169,16 +187,20 @@
             "fenceMetres": 18364,
             "entrance": 798,
             "crossing": 393,
+            "crossingNode": 110,
+            "crossingNodeCovered": 342,
+            "crossingNodeNoRoad": 0,
+            "crossingNodeUnmarked": 51,
             "parkingLots": 110,
             "pitchMarkings": 44,
             "parkingStallLines": 12232,
             "scatterLamps": 75,
             "instances": 1202
           },
-          "meshes": 156,
+          "meshes": 158,
           "visibleMeshes": 0,
-          "chunks": 88,
-          "mergedTris": 158378,
+          "chunks": 90,
+          "mergedTris": 159802,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -195,10 +217,11 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 10,
-        "kitWings": 25,
-        "venues": 2,
+        "kitFacades": 11,
+        "kitWings": 26,
+        "venues": 8,
         "props": 2,
+        "spawnedBy": null,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -215,7 +238,7 @@
           },
           "fps": 10.7,
           "drawCalls": 69,
-          "triangles": 69081,
+          "triangles": 72247,
           "geometries": 64,
           "textures": 1
         },
@@ -226,11 +249,11 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 11.3,
-          "drawCalls": 59,
-          "triangles": 59507,
-          "geometries": 88,
-          "textures": 1
+          "fps": 8.3,
+          "drawCalls": 70,
+          "triangles": 81882,
+          "geometries": 99,
+          "textures": 4
         },
         "stadium": {
           "position": {
@@ -239,16 +262,29 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 15.3,
-          "drawCalls": 62,
-          "triangles": 51358,
-          "geometries": 110,
-          "textures": 1
+          "fps": 12,
+          "drawCalls": 63,
+          "triangles": 58263,
+          "geometries": 122,
+          "textures": 4
+        },
+        "iribe": {
+          "position": {
+            "x": 575,
+            "y": -13.53999996185303,
+            "z": -337,
+            "yaw": 0.46
+          },
+          "fps": 8.3,
+          "drawCalls": 74,
+          "triangles": 111616,
+          "geometries": 176,
+          "textures": 4
         }
       }
     },
     "high": {
-      "loadMs": 2734,
+      "loadMs": 2504,
       "extra": {
         "quality": "high",
         "buildings": 2054,
@@ -260,11 +296,11 @@
         "scatteredTrees": 9275,
         "terrainRes": 5,
         "terrainGrid": "574x425",
-        "worldBytes": 406747,
-        "worldBytesUncompressed": 1905808,
+        "worldBytes": 412532,
+        "worldBytesUncompressed": 1934953,
         "terrainTris": 485904,
         "overlayTris": 292241,
-        "buildingTris": 53897,
+        "buildingTris": 53210,
         "detail": {
           "counts": {
             "lamp": 262,
@@ -284,16 +320,20 @@
             "fenceMetres": 18364,
             "entrance": 798,
             "crossing": 393,
+            "crossingNode": 110,
+            "crossingNodeCovered": 342,
+            "crossingNodeNoRoad": 0,
+            "crossingNodeUnmarked": 51,
             "parkingLots": 110,
             "pitchMarkings": 44,
             "parkingStallLines": 12232,
             "scatterLamps": 75,
             "instances": 1202
           },
-          "meshes": 156,
+          "meshes": 158,
           "visibleMeshes": 0,
-          "chunks": 88,
-          "mergedTris": 158378,
+          "chunks": 90,
+          "mergedTris": 159802,
           "parkingLots": 110,
           "pitchesMarked": 44,
           "templateTris": 403
@@ -310,10 +350,11 @@
           "points": 2
         },
         "landmarkHeightOverrides": 7,
-        "kitFacades": 10,
-        "kitWings": 25,
-        "venues": 2,
+        "kitFacades": 11,
+        "kitWings": 26,
+        "venues": 8,
         "props": 2,
+        "spawnedBy": null,
         "spawn": {
           "x": 0,
           "y": 1.7,
@@ -328,10 +369,10 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 6,
-          "drawCalls": 140,
-          "triangles": 146917,
-          "geometries": 111,
+          "fps": 10.3,
+          "drawCalls": 136,
+          "triangles": 153514,
+          "geometries": 107,
           "textures": 5
         },
         "stamp": {
@@ -341,11 +382,11 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 6.7,
-          "drawCalls": 117,
-          "triangles": 100769,
-          "geometries": 134,
-          "textures": 5
+          "fps": 8.3,
+          "drawCalls": 128,
+          "triangles": 123105,
+          "geometries": 138,
+          "textures": 7
         },
         "stadium": {
           "position": {
@@ -354,11 +395,24 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 6,
-          "drawCalls": 108,
-          "triangles": 112304,
-          "geometries": 163,
-          "textures": 5
+          "fps": 10,
+          "drawCalls": 109,
+          "triangles": 118966,
+          "geometries": 168,
+          "textures": 7
+        },
+        "iribe": {
+          "position": {
+            "x": 575,
+            "y": -13.53999996185303,
+            "z": -337,
+            "yaw": 0.46
+          },
+          "fps": 7.7,
+          "drawCalls": 126,
+          "triangles": 172980,
+          "geometries": 238,
+          "textures": 7
         }
       }
     }
