@@ -10,6 +10,8 @@ import { roadMask } from './masks';
 import { buildDetail } from './detail';
 import { makeDaylight, SKY_COLORS } from './sky';
 import { createFacadeMaterial } from './materials/facade';
+import { setSurfaceLite } from './materials/lite';
+import { createAdaptiveScale } from './perf/adaptive';
 import { createGroundMaterials } from './materials/ground';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
@@ -35,6 +37,7 @@ declare global {
 
 const params = new URLSearchParams(location.search);
 const quality = readQuality(params.get('q'));
+setSurfaceLite(quality.name !== 'high');
 const ui = new UI(params.get('fps') === '1');
 let frames = 0;
 let renderer: THREE.WebGLRenderer;
@@ -56,7 +59,9 @@ async function main() {
   }
   (window.__umd as any).webgl = true;
   renderer.info.autoReset = false; // Include shadow-pass submissions in the frame counters.
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pixelRatio));
+  const baseRatio = Math.min(window.devicePixelRatio, quality.pixelRatio);
+  renderer.setPixelRatio(baseRatio);
+  const adapt = createAdaptiveScale(renderer, baseRatio, Math.min(baseRatio, quality.name === 'low' ? 0.5 : quality.name === 'med' ? 0.7 : 0.8), params.get('drs') !== '0');
   renderer.setSize(innerWidth, innerHeight);
   container.appendChild(renderer.domElement);
 
@@ -66,15 +71,15 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
-  const { sky, sun, sunDir } = makeDaylight(renderer, scene, quality.fog);
+  const { sky, sun, sunDir } = makeDaylight(renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0);
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const { terrain: terrainMat, overlay: overlayMat } = createGroundMaterials(SKY_COLORS, quality.name === 'low');
-  const wallMat = createFacadeMaterial(SKY_COLORS);
+  const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'low' ? [12, 30] : quality.name === 'med' ? [18, 45] : [40, 100]);
+  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'low' ? 70 : quality.name === 'med' ? 110 : 170, quality.name === 'low');
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
-  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat }, quality);
+  const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);
   const updateGround = stabilizeTerrain(ground, quality);
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
@@ -144,7 +149,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    frames++; player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
+    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
     renderFrame();
   });
 
@@ -177,7 +182,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { adapt, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

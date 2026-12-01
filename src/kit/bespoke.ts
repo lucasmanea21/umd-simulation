@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TriSoup } from '../geo';
+import { surfaceMaterial } from '../materials/lite';
 import type { Poly } from '../world';
 
 export type Detail = 'near' | 'far';
@@ -9,7 +10,7 @@ const palette = new Map<number, THREE.MeshStandardMaterial>();
 function material(color: number) {
   let surface = palette.get(color);
   if (!surface) {
-    surface = new THREE.MeshStandardMaterial({ color, roughness: .84 });
+    surface = surfaceMaterial({ color, roughness: .84 });
     palette.set(color, surface);
   }
   return surface;

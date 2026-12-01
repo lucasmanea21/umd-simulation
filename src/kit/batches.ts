@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { surfaceMaterial } from '../materials/lite';
 
 type Surface = THREE.MeshStandardMaterial;
 type Piece = THREE.Mesh<THREE.BufferGeometry, Surface>;
@@ -20,7 +21,8 @@ function bake(geometry: THREE.BufferGeometry, matrix: THREE.Matrix4) {
   return geometry.applyMatrix4(matrix);
 }
 
-const distantSurface = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 });
+let distantSurfaceCache: Surface | undefined;
+const distant = () => distantSurfaceCache ??= surfaceMaterial({ vertexColors: true, roughness: .88 });
 const brick = new THREE.Color(0x984d3b);
 const slate = new THREE.Color(0x434b53);
 const sash = new THREE.Color(0x4a5863);
@@ -45,7 +47,7 @@ export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       }
     }
-    const surface = detailed ? material : distantSurface;
+    const surface = detailed ? material : distant();
     const bin = bins.get(surface) ?? [];
     bin.push(geometry);
     bins.set(surface, bin);

@@ -6,7 +6,7 @@ import { TriSoup, triangulate } from './geo';
 import { distanceToChunkSquared, type Quality } from './perf/quality';
 import { terrainTile } from './perf/terrain';
 import { clipEdge, makeTiles } from './perf/tiles';
-import { GROUND_FLAG, GROUND_KIND as K } from './materials/ground';
+import { GROUND_FLAG, GROUND_KIND as K, isRibbonKind } from './materials/ground';
 
 const C = (hex: number) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 const AREA_KIND: Record<string, number> = { grass: K.grass, park: K.grass, wood: K.forest, scrub: K.forest, wetland: K.forest, farm: K.bare, bare: K.bare, golf: K.grass, pitch: K.pitch, track: K.track, court: K.concrete, playground: K.bare, parking: K.parking, water: K.water, pool: K.water };
@@ -36,7 +36,7 @@ function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit:
   else { const k = mid(c, a); subdivide(a, b, k, maxEdge, emit, depth + 1); subdivide(k, b, c, maxEdge, emit, depth + 1); }
 }
 
-export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material }, quality: Quality) {
+export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material; ribbon: THREE.Material }, quality: Quality) {
   const tiles = makeTiles(hf);
   const chunks = Array.from({ length: tiles.columns * tiles.rows }, (_, key) => {
     const col = key % tiles.columns, row = Math.floor(key / tiles.columns);
@@ -57,7 +57,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       if (row < r1) vertices = clipEdge(vertices, 2, hf.z0 + (row + 1) * tiles.size, -1);
       if (vertices.length < 3) continue;
       const key = tiles.key(col, row);
-      const soup = soups.get(key) ?? soups.set(key, new TriSoup(true)).get(key)!;
+      const sk = key * 2 + (isRibbonKind(kind) ? 1 : 0);
+      const soup = soups.get(sk) ?? soups.set(sk, new TriSoup(true)).get(sk)!;
       for (let i = 1; i + 1 < vertices.length; i++) {
         const v0 = vertices[0], v1 = vertices[i], v2 = vertices[i + 1];
         soup.tri(v0, v1, v2, r, g, blue, -1, undefined, true, [kind, v0[3], v0[4], v0[5], flags, 0, 0, kind, v1[3], v1[4], v1[5], flags, 0, 0, kind, v2[3], v2[4], v2[5], flags, 0, 0]);
@@ -138,18 +139,19 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   for (const rl of world.rails) ribbon(rl.pts, 2.2, 0x6b625a, 0.16, false);
 
   let overlayTris = 0;
-  const overlays = chunks.map((_, key) => {
-    const soup = soups.get(key);
+  const overlays = chunks.map((_, key) => [0, 1].flatMap((ribbonSoup) => {
+    const soup = soups.get(key * 2 + ribbonSoup);
     const geometry = soup?.build();
-    if (!soup || !geometry) return null;
+    if (!soup || !geometry) return [];
     overlayTris += soup.tris;
-    const mesh = new THREE.Mesh(geometry, material.overlay);
+    const mesh = new THREE.Mesh(geometry, ribbonSoup ? material.ribbon : material.overlay);
     mesh.name = 'ground overlay';
+    mesh.renderOrder = -1; // drawn before the terrain so early depth rejects the terrain pixels under lawns, roads and paths
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = quality.shadows;
-    return mesh;
-  });
-  const meshes = [...chunks.map(({ mesh }) => mesh), ...overlays.filter(mesh => mesh !== null)];
+    return [mesh];
+  }));
+  const meshes = [...chunks.map(({ mesh }) => mesh), ...overlays.flat()];
   const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
   function update(camera: THREE.PerspectiveCamera) {
     camera.updateMatrixWorld();
@@ -158,11 +160,11 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       const d2 = distanceToChunkSquared(bounds, camera.position);
       const overlay = overlays[key];
       const showOverlay = d2 <= quality.overlays ** 2;
-      if (overlay) overlay.visible = showOverlay;
+      for (const o of overlay) o.visible = showOverlay;
       mesh.visible = d2 <= quality.terrain ** 2 && frustum.intersectsBox(bounds);
       if (mesh.visible) {
         // Terrain under visible overlays always uses the original samples and diagonals.
-        const stride = d2 <= quality.fine ** 2 || (overlay && showOverlay) ? 1
+        const stride = d2 <= quality.fine ** 2 || (overlay.length > 0 && showOverlay) ? 1
           : d2 <= (quality.fine + tiles.size) ** 2 ? 4 : 8;
         mesh.geometry = geometry(stride);
       }

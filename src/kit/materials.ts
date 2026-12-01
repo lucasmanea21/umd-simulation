@@ -1,3 +1,4 @@
+import { surfaceMaterial } from '../materials/lite';
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace } from 'three';
 
 export interface SurfaceOptions {
@@ -100,7 +101,7 @@ function sharedTexture(key: string, create: () => DataTexture) {
 function surface(key: string, settings: ConstructorParameters<typeof MeshStandardMaterial>[0]) {
   let result = materials.get(key);
   if (!result) {
-    result = new MeshStandardMaterial(settings);
+    result = surfaceMaterial(settings ?? {});
     result.name = key;
     materials.set(key, result);
   }

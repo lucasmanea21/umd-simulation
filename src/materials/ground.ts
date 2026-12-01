@@ -1,121 +1,106 @@
-// Ground materials: terrain and the draped overlay (areas, roads, paths) share one patched Lambert shader.
-// Overlay triangles carry aFacA = (kind, across, along, halfWidth) and aFacB = (flags, 0, 0): kinds select grass / forest floor / paver /
-// concrete / asphalt / water ..., `across` and `along` are metres in the ribbon frame (for areas: world x, z).
+// Ground materials. Three patched Lambert shaders, split so the cheap, screen-filling ones stay cheap:
+//   terrain  - turf: vertex colour x per-vertex lawn tint x one detail fetch, only within `near` metres
+//   area     - draped areas (lawns, woods, pitches, water, parking): same as terrain plus a water branch
+//   ribbon   - roads and paths (paver / concrete / asphalt): detail fetch near, curbs, edge lines and centre lines drawn analytically
+// Triangles carry aFacA = (kind, across, along, halfWidth) and aFacB = (flags, 0, 0). Distance fade (`vNear`) and large-scale lawn tint
+// are computed per vertex, so far-away pixels run no texture fetch and almost no maths.
 import * as THREE from 'three';
 import { COMMON_GLSL } from './glsl';
 import { asphaltTexture, concreteTexture, grassTexture, paverTexture } from './textures';
 
 export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10 } as const;
-/** flags: 1 centre line, 2 edge lines, 4 curb, 8 crosswalk-free */
+/** flags: 1 centre line, 2 edge lines, 4 curb, 8 solid (double) centre line */
 export const GROUND_FLAG = { center: 1, edge: 2, curb: 4, solidCenter: 8 } as const;
+/** Kinds drawn by the ribbon shader (the rest go to the terrain-like area shader). */
+export const isRibbonKind = (k: number) => k === GROUND_KIND.paver || k === GROUND_KIND.concrete || k === GROUND_KIND.asphalt;
 
-const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP;\n`;
-const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP;
-uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround; uniform float uTerrain;
+const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; varying float vNear; uniform vec2 uNear;\n`;
+const VERT_NEAR = `#include <project_vertex>
+ vNear = 1.0 - smoothstep(uNear.x, uNear.y, length(mvPosition.xyz));
+ { vec2 q = vWP.xz; float big = 0.5 + 0.3 * sin(q.x * 0.037 + 1.7 * sin(q.y * 0.021)) + 0.2 * sin(q.y * 0.049 + q.x * 0.013);
+   vTint = mix(vec3(0.86, 1.04, 0.88), vec3(1.16, 1.03, 0.72), smoothstep(0.3, 0.7, big)); }`;
+const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; varying float vNear;
+uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround;
 ${COMMON_GLSL}
-vec3 grassTone(vec2 w, vec3 base, out float bump) {
-  vec4 a = texture2D(tGrass, w / 8.0), lo = texture2D(tGrass, w / 190.0);
-#ifdef LOW_DETAIL
-  vec4 b = a;
-  float tone = 0.5 + (a.r - 0.5) * 1.3;
-#else
-  vec4 b = texture2D(tGrass, w.yx / 2.3 + 0.37);
-  float tone = 0.5 + (a.r - 0.5) * 1.0 + (b.r - 0.5) * 0.6;
-#endif
-  float big = lo.b;                                                           // large-scale health variation (low-frequency channel, 190 m period)
-  vec3 dry = vec3(1.16, 1.03, 0.72), lush = vec3(0.86, 1.04, 0.88);
-  bump = (a.a - 0.5) * 0.05 + (b.a - 0.5) * 0.03;
-  vec3 c = base * mix(lush, dry, smoothstep(0.35, 0.75, big)) * (0.62 + tone * 0.78);
-  return mix(c, base * vec3(1.22, 1.2, 0.95), a.g * 0.35);               // clover / pale patches
-}
 `;
-const FRAG_COLOR = `
+const FRAG_AREA = `
   float gBump = 0.0;
   {
-    vec3 base = vColor; vec2 w = vWP.xz; float kind = floor(vGA.x + 0.5);
-    float dist = length(vViewPosition);
-    float fw = max(fwidth(vGA.y), 1e-4);
-    vec3 col = base;
-    if (uTerrain > 0.5 || (kind > 0.5 && kind < 1.5)) {
-      col = grassTone(w, base, gBump);
-      float st = step(0.5, fract(dot(w, vec2(0.94, 0.34)) / 3.8));
-      col *= 1.0 + (st - 0.5) * 0.07 * (1.0 - smoothstep(50.0, 130.0, dist)) * (uTerrain > 0.5 ? 0.0 : 1.0);
-    } else if (kind < 2.5) {                                    // forest floor / scrub
-      vec4 f1 = texture2D(tGrass, w / 5.0 + 0.3), f2 = texture2D(tGrass, w.yx / 1.7), f3 = texture2D(tGrass, w / 120.0);
-      float n = f1.r * 0.55 + f2.r * 0.45;
-      col = base * (0.45 + n * 0.9) * mix(vec3(1.0), vec3(1.25, 1.0, 0.7), f3.b);
-    } else if (kind < 3.5) {                                    // brick paver path
-      vec2 pu = vec2(vGA.z, vGA.y) / 1.6; vec4 t = texture2D(tPaver, pu);
-      float hw = vGA.w, edge = abs(vGA.y);
-      float border = fCov(edge - (hw - 0.22), fw);             // soldier course along both edges
-      vec3 paver = mix(base * (0.62 + t.r * 0.8), vec3(0.45, 0.42, 0.38), t.g * 0.9);
-      col = mix(paver, paver * vec3(0.78, 0.74, 0.72), border);
-      gBump = t.a * 0.012 + border * 0.01;
-    } else if (kind < 4.5) {                                    // concrete walk with curb edge
-      vec2 cu = vec2(vGA.z, vGA.y) / 3.2; vec4 t = texture2D(tConc, cu);
-      col = mix(base * (0.76 + t.r * 0.5), base * 0.6, t.g * 0.8);
-      float edge = abs(vGA.y), hw = vGA.w;
-      col *= 1.0 - 0.12 * fCov(edge - (hw - 0.12), fw);
-      gBump = t.a * 0.008;
-    } else if (kind < 6.5) {                                    // asphalt road or parking lot
-      vec2 au = (kind < 5.5 ? vec2(vGA.z, vGA.y) : w) / 3.0; vec4 t = texture2D(tAsph, au);
-      col = base * (0.55 + t.r * 0.95);
-      gBump = t.a * 0.006;
-      if (kind < 5.5) {
-        float edge = abs(vGA.y), hw = vGA.w; int flags = int(vGB.x + 0.5);
-        float curb = ((flags & 4) != 0) ? fCov(edge - (hw - 0.2), fw) : 0.0;
-        col = mix(col, vec3(0.62, 0.61, 0.58) * (0.9 + t.r * 0.2), curb); gBump += curb * 0.1;
-        if ((flags & 2) != 0) {                                 // white edge lines
-          float el = fCov(abs(edge - (hw - 0.55)) - 0.075, fw);
-          col = mix(col, vec3(0.82, 0.82, 0.78), el * 0.9);
-        }
-        if ((flags & 1) != 0) {                                 // centre line: dashed or double solid
-          bool solid = (flags & 8) != 0;
-          float dash = solid ? 1.0 : step(fract(vGA.z / 12.0), 0.33);
-          float cl = solid ? max(fCov(abs(edge - 0.1) - 0.05, fw), 0.0) : fCov(edge - 0.07, fw);
-          col = mix(col, vec3(0.86, 0.68, 0.14), cl * dash * 0.92);
-        }
-      } else {                                                  // parking bays are drawn as detail geometry; add oil stains
-        col *= 0.92 + 0.12 * fNoise(w * 0.4);
-      }
-    } else if (kind < 7.5) {                                    // water: ripple + sky reflection
-      float rip = fNoise(w * 0.9 + 3.0) * 0.5 + fNoise(w * 3.5) * 0.5;
+    vec3 base = vColor; float kind = vGA.x; vec3 col = base * vTint; float tone = 0.5;
+    if (vNear > 0.0) {
+      vec4 a = texture2D(tGrass, vWP.xz / 8.0);
+      float t = (a.r - 0.5) * 1.3;
+#ifndef LOW_DETAIL
+      if (vNear > 0.95) t += (texture2D(tGrass, vWP.zx / 2.3 + 0.37).r - 0.5) * 0.6;
+#endif
+      tone = 0.5 + t * vNear; col += base * a.g * 0.07 * vNear;
+    }
+    col *= 0.62 + tone * 0.78;
+    if (kind > 6.5 && kind < 7.5) {                             // water: sky reflection with a cheap ripple
       vec3 N0 = normalize(vNormal), Vv = normalize(vViewPosition);
       float fres = 0.1 + 0.75 * pow(1.0 - clamp(dot(N0, Vv), 0., 1.), 4.0);
-      col = mix(base * (0.7 + rip * 0.4), fSky(inverseTransformDirection(reflect(-Vv, N0), viewMatrix)), fres);
-    } else if (kind < 8.5) {                                    // sports pitch turf with strong mowing stripes
-      col = grassTone(w, base, gBump);
-      float st = step(0.5, fract(w.x / 5.0));
-      col *= 1.0 + (st - 0.5) * 0.16 * (1.0 - smoothstep(60.0, 160.0, dist));
-    } else if (kind < 9.5) {                                    // running track
-      vec4 t = texture2D(tAsph, w / 2.0); col = base * (0.75 + t.r * 0.5);
-    } else {                                                    // bare ground / sand
-      vec4 t = texture2D(tGrass, w / 3.0); col = base * (0.6 + t.r * 0.8);
+      col = mix(base * (0.85 + 0.3 * sin(vWP.x * 1.7 + sin(vWP.z * 1.3) * 2.0)), fSky(inverseTransformDirection(reflect(-Vv, N0), viewMatrix)), fres);
+    } else if (kind > 7.5 && kind < 8.5) {                      // pitch: mowing stripes
+      col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.16 * (0.4 + 0.6 * vNear);
+    }
+    diffuseColor.rgb = col;
+  }
+`;
+const FRAG_RIBBON = `
+  float gBump = 0.0;
+  {
+    vec3 base = vColor; float kind = vGA.x, near = vNear;
+    float hw = vGA.w, edge = abs(vGA.y), fw = max(fwidth(vGA.y), 1e-4);
+    vec3 col = base * 0.95;
+    if (kind < 3.5) {                                           // brick paver path: soldier-course border
+      if (near > 0.0) { vec4 t = texture2D(tPaver, vec2(vGA.z, vGA.y) / 1.6); col = mix(col, mix(base * (0.62 + t.r * 0.8), vec3(0.45, 0.42, 0.38), t.g * 0.9), near); gBump = t.a * 0.012 * near; }
+      col = mix(col, col * vec3(0.78, 0.74, 0.72), fCov(edge - (hw - 0.22), fw));
+    } else if (kind < 4.5) {                                    // concrete walk with joints and a darker edge
+      if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.76 + t.r * 0.5), base * 0.6, t.g * 0.8), near); gBump = t.a * 0.008 * near; }
+      col *= 1.0 - 0.12 * fCov(edge - (hw - 0.12), fw);
+    } else {                                                    // asphalt road: aggregate, curb, edge lines, centre line
+      if (near > 0.0) { vec4 t = texture2D(tAsph, vec2(vGA.z, vGA.y) / 3.0); col = mix(base, base * (0.55 + t.r * 0.95), near); gBump = t.a * 0.006 * near; }
+      int flags = int(vGB.x + 0.5);
+      if (flags != 0) {
+        float curb = ((flags & 4) != 0) ? fCov(edge - (hw - 0.2), fw) : 0.0;
+        col = mix(col, vec3(0.62, 0.61, 0.58), curb); gBump += curb * 0.1;
+        if ((flags & 2) != 0) col = mix(col, vec3(0.82, 0.82, 0.78), fCov(abs(edge - (hw - 0.55)) - 0.075, fw) * 0.9);
+        if ((flags & 1) != 0) {
+          bool solid = (flags & 8) != 0;
+          float dash = solid ? 1.0 : step(fract(vGA.z / 12.0), 0.33);
+          col = mix(col, vec3(0.86, 0.68, 0.14), (solid ? fCov(abs(edge - 0.1) - 0.05, fw) : fCov(edge - 0.07, fw)) * dash * 0.92);
+        }
+      }
     }
     diffuseColor.rgb = col;
   }
 `;
 
-export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false) {
+export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false, near: [number, number] = [60, 115]) {
   const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltTexture() };
-  const make = (terrain: boolean, params: THREE.MeshLambertMaterialParameters) => {
+  // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
+  for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; t.needsUpdate = true; }
+  const make = (variant: 'terrain' | 'area' | 'ribbon', params: THREE.MeshLambertMaterialParameters) => {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
-    m.name = terrain ? 'terrain' : 'overlay';
+    m.name = variant;
+    const terrain = variant === 'terrain';
     m.onBeforeCompile = (shader) => {
       Object.entries(tex).forEach(([k, v]) => { shader.uniforms[k] = { value: v }; });
       shader.uniforms.uSkyH = { value: sky.horizon }; shader.uniforms.uSkyZ = { value: sky.zenith }; shader.uniforms.uGround = { value: sky.ground };
-      shader.uniforms.uTerrain = { value: terrain ? 1 : 0 };
+      shader.uniforms.uNear = { value: new THREE.Vector2(near[0], near[1]) };
       shader.vertexShader = shader.vertexShader
-        .replace('void main() {', VERT_PARS + (terrain ? '' : '') + 'void main() {')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n vGA = ' + (terrain ? 'vec4(1.0, 0.0, 0.0, 0.0)' : 'aFacA') + '; vGB = ' + (terrain ? 'vec3(0.0)' : 'aFacB') + '; vWP = (modelMatrix * vec4(position, 1.0)).xyz;');
-      if (terrain) shader.vertexShader = shader.vertexShader.replace('attribute vec4 aFacA; attribute vec3 aFacB;', '');
+        .replace('void main() {', VERT_PARS + 'void main() {')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n vGA = ' + (terrain ? 'vec4(1.0, 0.0, 0.0, 0.0)' : 'aFacA') + '; vGB = ' + (terrain ? 'vec3(0.0)' : 'aFacB') + '; vWP = (modelMatrix * vec4(position, 1.0)).xyz;')
+        .replace('#include <project_vertex>', VERT_NEAR);
       shader.fragmentShader = shader.fragmentShader
         .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + FRAG_PARS + '\nvoid main() {')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (lowDetail ? '' : ' if (uTerrain < 0.5) normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);'));
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + (variant === 'ribbon' ? FRAG_RIBBON : FRAG_AREA))
+        // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (variant === 'ribbon' && !lowDetail ? ' normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);' : ''));
     };
-    m.customProgramCacheKey = () => 'ground-' + (terrain ? 't' : 'o') + (lowDetail ? 'L' : '') + '-v1';
+    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + '-v2';
     return m;
   };
-  return { terrain: make(true, {}), overlay: make(false, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) };
+  const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  return { terrain: make('terrain', {}), overlay: make('area', offset), ribbon: make('ribbon', { ...offset, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
 }

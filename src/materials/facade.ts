@@ -17,7 +17,7 @@ varying vec4 vFacA; varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
 const FRAG_PARS = /* glsl */ `
 varying vec4 vFacA; varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
 uniform sampler2D tBrick, tStone, tShingle, tFlat;
-uniform vec3 uSkyH, uSkyZ, uGround;
+uniform vec3 uSkyH, uSkyZ, uGround; uniform float uFar;
 ${COMMON_GLSL}
 `;
 
@@ -32,7 +32,17 @@ const FRAG_COLOR = /* glsl */ `
     float seed = vFacB.y;
     vec2 q = vFUv;
     vec3 col = tint;
-    if (style > 4.5 && style < 7.5) {
+    float fdist = length(vViewPosition);
+    if (fdist > uFar) {
+      // beyond the detail range: flat tint with a cheap window-band hint (no texture fetches, no bump)
+      col = tint * 0.9;
+      if (style < 4.5) {
+        float bw = max(vFacA.x, 0.5), fh = max(vFacA.y, 1.5);
+        vec2 f = vec2(fract(q.x / bw), fract(q.y / fh));
+        float win = step(0.3, f.x) * step(f.x, 0.7) * step(0.3, f.y) * step(f.y, 0.72) * step(2.6, vFacA.z) * step(1.6, bw);
+        col *= 1.0 - (style > 2.5 ? 0.35 : 0.5) * win;
+      }
+    } else if (style > 4.5 && style < 7.5) {
       // roofs and equipment: world-projected
       vec2 w = vWPos.xz;
       if (style < 5.5) {
@@ -198,14 +208,14 @@ const FRAG_COLOR = /* glsl */ `
 
 export interface FacadeMaterial extends THREE.MeshStandardMaterial { userData: { facade: true } }
 
-export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }) {
+export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lite = false, farDetail = 110, lowBump = false) {
   const brick = brickTexture(), stone = stoneTexture(), shingle = shingleTexture(), flat = flatRoofTexture();
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  const mat = (lite ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 })) as THREE.MeshStandardMaterial;
   mat.name = 'facade';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.tBrick = { value: brick }; shader.uniforms.tStone = { value: stone };
     shader.uniforms.tShingle = { value: shingle }; shader.uniforms.tFlat = { value: flat };
-    shader.uniforms.uSkyH = { value: sky.horizon }; shader.uniforms.uSkyZ = { value: sky.zenith }; shader.uniforms.uGround = { value: sky.ground };
+    shader.uniforms.uFar = { value: farDetail }; shader.uniforms.uSkyH = { value: sky.horizon }; shader.uniforms.uSkyZ = { value: sky.zenith }; shader.uniforms.uGround = { value: sky.ground };
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', FACADE_GLSL_VERT + '\nvoid main() {')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vFacA = aFacA; vFacB = aFacB; vFUv = uv; vWPos = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -214,8 +224,8 @@ export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = perturbBump(-vViewPosition, normal, fBump, faceDirection, 1.0);');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (lowBump ? '' : ' if (length(vViewPosition) < uFar) normal = perturbBump(-vViewPosition, normal, fBump, faceDirection, 1.0);'));
   };
-  mat.customProgramCacheKey = () => 'facade-v1';
+  mat.customProgramCacheKey = () => 'facade-v2' + (lite ? 'L' : '');
   return mat;
 }

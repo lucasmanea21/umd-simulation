@@ -33,7 +33,7 @@ async function startServer() {
   return { url: server.resolvedUrls.local[0], close: () => new Promise((r) => server.httpServer.close(r)) };
 }
 
-const output = join(ROOT, 'docs/eval.json');
+const output = process.env.UMD_EVAL_OUT ? resolve(process.env.UMD_EVAL_OUT) : join(ROOT, 'docs/eval.json');
 const readReport = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const baselinePath = process.env.UMD_EVAL_BASELINE;
 const baseline = baselinePath ? readReport(baselinePath) : existsSync(output) ? readReport(output).baseline : undefined;
@@ -113,7 +113,7 @@ try {
         }, pose);
         await page.waitForTimeout(settleMs);
         const fps = Math.round((await page.evaluate((ms) => window.__umd.sampleFps(ms), sampleMs)) * 10) / 10;
-        views[name] = { position, fps, ...await page.evaluate(() => window.__umd.stats()) };
+        views[name] = { position, fps, renderScale: Math.round((await page.evaluate(() => window.__umdDebug.adapt.ratio)) * 100) / 100, ...await page.evaluate(() => window.__umd.stats()) };
         log(tier, name, JSON.stringify(views[name]));
       }
       result.metrics[tier].campusFacadeInspect = await inspectCampusFacade(page);
