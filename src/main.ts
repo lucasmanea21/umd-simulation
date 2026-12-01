@@ -14,6 +14,8 @@ import { UI } from './ui';
 import { showStyleProvenance } from './style';
 import { createLandmarks } from './landmarks';
 import { Nav } from './nav';
+import { installTouch } from './input/touch';
+import { coarsePointer, mobileLayout } from './input/touch-device';
 import { configureShadows, readQuality } from './perf/quality';
 
 declare global {
@@ -98,10 +100,14 @@ async function main() {
   // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
   player.spawn(0, 0, Math.PI / 2);
-  const nav = new Nav(world, lm, grid, player, renderer.domElement);
+  const nav = new Nav(world, lm, grid, player);
   const spawnedBy = nav.applyParams(params);
-  renderer.domElement.addEventListener('mousedown', () => { if (!player.locked) player.lock(); else if (!player.moving) inspect(); });
-  addEventListener('keydown', (e) => { if (e.code === 'KeyE' && !nav.open) inspect(); });
+  renderer.domElement.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || coarsePointer() || nav.open) return;
+    if (!player.locked) player.lock(); else if (!player.moving) inspect();
+  });
+  installTouch(player, renderer.domElement, nav, (x, y) => inspect(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight));
+  addEventListener('keydown', (e) => { if (e.code === 'KeyE' && !nav.open && !(e.target instanceof HTMLInputElement)) inspect(); });
 
   // picking: ray against merged building meshes, face -> building via the `bid` vertex attribute
   const ray = new THREE.Raycaster(); ray.far = 400;
@@ -115,12 +121,13 @@ async function main() {
     }
     outline.geometry.dispose(); outline.geometry = new THREE.BufferGeometry(); outline.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); outline.visible = true;
   };
-  function inspect(): number | null {
-    camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+  ui.onInspectClose = () => { outline.visible = false; };
+  function inspect(x = 0, y = 0): number | null {
+    camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(x, y), camera);
     const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
     const dh = detail.raycast(ray);
     if (dh && (!h || (dh.distance < h.distance && dh.item.kind !== 'entrance'))) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
-    if (!h) { outline.visible = false; ui.showInspect(null); return null; }
+    if (!h) { outline.visible = false; if (mobileLayout()) ui.hideInspect(); else ui.showInspect(null); return null; }
     const r = lm.resolve(h);
     if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
     const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
@@ -143,10 +150,11 @@ async function main() {
     renderer.info.reset();
     renderer.render(scene, camera);
   };
+  let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    frames++; player.update(dt); nav.update(); ui.tick();
+    frames++; player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
     renderFrame();
   });
 
@@ -163,6 +171,9 @@ async function main() {
   };
   ui.ready(true);
   window.__umd!.ready = true;
+  if (params.get('mp') !== 'off') requestAnimationFrame(() => {
+    void import('./net').then(({ initNet }) => { updateNet = initNet(params, scene, player); }).catch(() => {});
+  });
   // test hook for headless checks
   // coarse numeric look at the framebuffer (no screenshots): renders and returns a cols x rows grid of average RGB
   const sampleGrid = (cols: number, rows: number) => {

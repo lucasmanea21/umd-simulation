@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { coarsePointer } from '../input/touch-device';
 
 const tiers = {
   low:  { pixelRatio: 0.8, antialias: false, far: 520, fog: [95, 350], terrain: 550, fine: 125, overlays: 145, trees: 230, nearTrees: 65, facadeDetail: 32, props: 95, shadows: false },
@@ -7,8 +8,9 @@ const tiers = {
 } as const;
 
 export function readQuality(value: string | null) {
-  const name = value === 'low' || value === 'high' ? value : 'med';
-  return { name, ...tiers[name] };
+  const mobile = coarsePointer();
+  const name = value === 'low' || value === 'med' || value === 'high' ? value : mobile ? 'low' : 'med';
+  return { name, ...tiers[name], pixelRatio: Math.min(tiers[name].pixelRatio, mobile ? 1.5 : Infinity) };
 }
 export type Quality = ReturnType<typeof readQuality>;
 
