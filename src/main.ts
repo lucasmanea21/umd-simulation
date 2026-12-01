@@ -81,7 +81,7 @@ async function main() {
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat }, quality);
   ground.meshes.forEach((m) => scene.add(m));
-  const lm = createLandmarks(world, hf, wallMat); // matching + height overrides before meshing
+  const lm = createLandmarks(world, hf, wallMat, quality); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom); scene.add(lm.root);
@@ -123,6 +123,7 @@ async function main() {
   const renderFrame = () => {
     sky.position.copy(camera.position);
     ground.update(camera);
+    lm.update(camera);
     trees.update(camera.position);
     updateShadows?.(camera.position);
     renderer.info.reset();

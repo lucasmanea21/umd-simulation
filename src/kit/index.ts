@@ -36,7 +36,7 @@ export interface FacadeParams extends SurfaceOptions {
   chimneys?: number;
   balustrade?: boolean;
   quoins?: boolean;
-  lod?: 'high' | 'low';
+  lod?: 'high' | 'mid' | 'low';
 }
 
 export type Footprint = Vector2[] | { width: number; depth: number };
@@ -110,6 +110,14 @@ function batch(pieces: Group) {
 
 /** Builds a local y-up assembly with y = 0 as grade. Vector2 points are (x, z) in metres. */
 export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}): Group {
+  const pieces = georgianPieces(footprint, p);
+  const group = batch(pieces);
+  group.userData = pieces.userData;
+  return group;
+}
+
+/** Unbatched pieces for callers assembling several wings into one facade. */
+export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Group {
   const ring = ringFor(footprint);
   if (ring.length < 3 || Math.abs(ShapeUtils.area(ring)) < 1e-6) {
     const group = new Group();
@@ -136,23 +144,24 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
   const convex = edges.every((edge, i) => edge.delta.cross(edges[(i + 1) % edges.length].delta) * winding >= -1e-7);
   const pieces = new Group();
   pieces.add(new Mesh(masonryVolume(ring, height), m.brick));
-  const high = p.lod !== 'low' && convex;
+  const high = p.lod !== 'low' && p.lod !== 'mid' && convex;
+  const detailed = high || (p.lod === 'mid' && convex);
 
   for (const edge of edges) {
     const wall = new Group();
     // Local x points along the edge with local +z facing out.
     wall.rotation.y = Math.atan2(edge.normal.x, edge.normal.y);
     wall.position.set(edge.center.x, 0, edge.center.y);
-    if (high) {
+    if (detailed) {
       const spacing = positive(p.windowSpacing, front.length / positive(p.bays, Math.max(1, Math.round(front.length / 3.4))));
       if (edge.length >= 2.2) {
         wall.add(windowWall({
           width: edge.length, height, floors, bays: Math.max(1, Math.round(edge.length / spacing)),
           windowSpacing: spacing, windowWidth: p.windowWidth, windowHeight: p.windowHeight,
-          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front, masonry: false,
+          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front, masonry: false, flatTrim: !high,
         }, m));
       }
-      wall.add(dentilCornice(edge.length, height, m));
+      wall.add(dentilCornice(edge.length, height, m, high));
       if (floors > 1) wall.add(beltCourse(edge.length, height / floors, m));
       if (edge === front && edge.length >= 2.2) {
         const portico = p.portico;
@@ -167,7 +176,7 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
           wall.add(fanlightDoor(Math.min(1.6, edge.length * .57, doorHeight), doorHeight, m));
         }
       }
-      if (p.quoins && edge.length > 2) {
+      if (high && p.quoins && edge.length > 2) {
         const i = edges.indexOf(edge);
         const previous = edges[(i - 1 + edges.length) % edges.length];
         const next = edges[(i + 1) % edges.length];
@@ -179,7 +188,7 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
           wall.add(quoins);
         }
       }
-      if (p.balustrade) {
+      if (high && p.balustrade) {
         const railing = balustrade(edge.length, .9, m);
         railing.position.set(0, height, -.20);
         wall.add(railing);
@@ -203,7 +212,7 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
   const cover = roof(roofRing, { type, rise, dormers: high ? p.dormers : 0 }, m);
   cover.position.set(center.x, height, center.y);
   cover.rotation.y = Math.atan2(-axis.y, axis.x);
-  if (high) {
+  if (detailed) {
     const min = Math.min(...roofRing.map(point => point.x));
     const max = Math.max(...roofRing.map(point => point.x));
     const baseY = type === 'flat' ? .045 : rise;
@@ -228,7 +237,6 @@ export function buildGeorgianBuilding(footprint: Footprint, p: FacadeParams = {}
     }
   }
   pieces.add(cover);
-  const group = batch(pieces);
-  if (!convex) group.userData.kitFallback = 'concave footprint';
-  return group;
+  if (!convex) pieces.userData.kitFallback = 'concave footprint';
+  return pieces;
 }

@@ -2,9 +2,11 @@
 // Concave rings are split into rectangular wings (greedy maximal rectangles in the footprint's oriented frame) so each
 // wing gets the detailed (convex) facade; convex rings with few vertices are used as they are.
 import * as THREE from 'three';
-import { buildGeorgianBuilding, type FacadeParams } from '../kit';
+import { georgianPieces, type FacadeParams } from '../kit';
+import { batchFacade, facadeInstances } from '../kit/batches';
+import { distanceToChunkSquared, withinDistance, type Quality } from '../perf/quality';
 import { facadePresets } from '../kit/presets';
-import type { Building, Poly, World } from '../world';
+import type { Poly } from '../world';
 import type { LandmarkMatch } from './match';
 import { pip } from '../geo';
 
@@ -14,7 +16,6 @@ export const GENERIC_ACADEMIC = new Set(['francis-scott-key-hall', 'marie-mount-
 const PRESET_BY_ID: Record<string, { params: FacadeParams }> = {
   'mckeldin-library': facadePresets.mckeldinLibrary, 'main-administration': facadePresets.mainAdministration, 'memorial-chapel': facadePresets.memorialChapel,
 };
-export const LOD_DISTANCE = 170;
 
 export type FacadeKind = 'landmark-hints' | 'generic-academic';
 export interface FacadeInfo { idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; lowTris: number }
@@ -102,7 +103,14 @@ export function splitWings(poly: Poly): Wing[] {
 }
 
 const bearingTo = (fromX: number, fromZ: number, toX: number, toZ: number) => ((Math.atan2(toX - fromX, -(toZ - fromZ)) * 180) / Math.PI + 360) % 360;
-const tris = (g: THREE.Object3D) => { let n = 0; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const geo = m.geometry, c = (geo.index ? geo.index.count : geo.getAttribute('position').count) / 3; n += c * ((o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1); }); return n; };
+function triangles(group: THREE.Group) {
+  let total = 0;
+  group.traverse(object => {
+    if (!(object instanceof THREE.Mesh)) return;
+    total += (object.geometry.index?.count ?? object.geometry.getAttribute('position').count) / 3;
+  });
+  return total;
+}
 
 export function facadeKind(m: LandmarkMatch): FacadeKind | null {
   const l = m.landmark;
@@ -112,9 +120,11 @@ export function facadeKind(m: LandmarkMatch): FacadeKind | null {
   return null;
 }
 
-export function buildFacades(world: World, geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[]) {
+export function buildFacades(geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[], quality: Quality) {
   const root = new THREE.Group(); root.name = 'landmark-facades';
   const pickables: THREE.Object3D[] = [], infos: FacadeInfo[] = [];
+  const instances = facadeInstances();
+  const facades: { high: THREE.Group; mid: THREE.Group; bounds: THREE.Box3; near?: boolean; within?: boolean }[] = [];
   for (const m of matches) {
     const kind = facadeKind(m); if (!kind) continue;
     const b = m.building!, g = geom.get(b.idx); if (!g) continue;
@@ -124,7 +134,8 @@ export function buildFacades(world: World, geom: Map<number, { baseY: number; to
     const poly = b.polys.slice().sort((p, q) => Math.abs(area2(q.outer)) - Math.abs(area2(p.outer)))[0];
     const wings = splitWings(poly);
     const ggroup = new THREE.Group(); ggroup.name = `facade:${l.id}`;
-    let top = 0, eave = 0, hi = 0, lo = 0, fallback = false;
+    const highWings = new THREE.Group(), midWings = new THREE.Group();
+    let eave = 0, fallback = false;
     wings.forEach((w, wi) => {
       const span = Math.min(...[0, 1].map((k) => { let a = Infinity, z = -Infinity; for (let i = 0; i < w.ring.length; i += 2) { a = Math.min(a, w.ring[i + k]); z = Math.max(z, w.ring[i + k]); } return z - a; }));
       const rise = Math.min(5, span * 0.23);
@@ -136,19 +147,42 @@ export function buildFacades(world: World, geom: Map<number, { baseY: number; to
       const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
       if (kind === 'generic-academic') params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
       if (wi > 0) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
-      const hiG = buildGeorgianBuilding(w.ring.reduce<THREE.Vector2[]>((a, v, i) => (i % 2 ? a : (a.push(new THREE.Vector2(v, w.ring[i + 1])), a)), []), { ...params, lod: 'high' });
-      const loG = buildGeorgianBuilding(w.ring.reduce<THREE.Vector2[]>((a, v, i) => (i % 2 ? a : (a.push(new THREE.Vector2(v, w.ring[i + 1])), a)), []), { ...params, lod: 'low' });
-      if (hiG.userData.kitFallback) fallback = true;
-      const lod = new THREE.LOD(); lod.addLevel(hiG, 0); lod.addLevel(loG, LOD_DISTANCE);
-      lod.position.set(w.cx, g.baseY, w.cz);
-      const box = new THREE.Box3().setFromObject(hiG); top = Math.max(top, box.max.y); eave = Math.max(eave, h);
-      hi += tris(hiG); lo += tris(loG);
-      lod.traverse((o) => { o.userData.bid = b.idx; });
-      ggroup.add(lod); pickables.push(lod);
+      const ring: THREE.Vector2[] = [];
+      for (let i = 0; i < w.ring.length; i += 2) ring.push(new THREE.Vector2(w.ring[i], w.ring[i + 1]));
+      const highWing = georgianPieces(ring, { ...params, lod: 'high' });
+      const midWing = georgianPieces(ring, { ...params, lod: 'mid' });
+      highWing.position.set(w.cx, g.baseY, w.cz);
+      midWing.position.copy(highWing.position);
+      highWings.add(highWing);
+      midWings.add(midWing);
+      fallback ||= Boolean(highWing.userData.kitFallback);
+      eave = Math.max(eave, h);
     });
+    const bounds = new THREE.Box3().setFromObject(highWings);
+    const hi = triangles(highWings), lo = triangles(midWings);
+    const high = new THREE.Group();
+    high.add(batchFacade(highWings, true, piece => instances.add(piece, high)));
+    const mid = batchFacade(midWings, false);
+    mid.traverse(object => { object.userData.bid = b.idx; });
+    // The simplified shell stays raycastable at every LOD, including between render frames.
+    pickables.push(mid);
+    ggroup.add(high, mid);
     root.add(ggroup);
-    g.topY = g.baseY + top; // picking outline / collider top follow the modelled facade
+    facades.push({ high, mid, bounds });
+    g.topY = bounds.max.y;
     infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris: hi, lowTris: lo });
   }
-  return { root, pickables, infos };
+  const updateInstances = instances.build(root);
+  function update(position: THREE.Vector3, frustum: THREE.Frustum) {
+    for (const facade of facades) {
+      const d2 = distanceToChunkSquared(facade.bounds, position);
+      facade.near = withinDistance(d2, quality.facadeDetail, facade.near);
+      facade.within = withinDistance(d2, quality.far, facade.within);
+      const visible = facade.within && frustum.intersectsBox(facade.bounds);
+      facade.high.visible = visible && facade.near;
+      facade.mid.visible = visible && !facade.near;
+    }
+    updateInstances();
+  }
+  return { root, pickables, infos, update };
 }

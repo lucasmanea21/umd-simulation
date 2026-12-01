@@ -39,6 +39,7 @@ export interface WallOptions {
   shutters?: boolean;
   masonry?: boolean;
   thickness?: number;
+  flatTrim?: boolean;
 }
 
 /** Trim and openings for a masonry wall on z = 0, facing +z. */
@@ -59,6 +60,7 @@ export function windowWall(o: WallOptions, m = kitMaterials({ shutters: o.shutte
       if (floor === 0 && o.entry && Math.abs(x) < (o.bays % 2 ? .1 : pitch * .6)) continue;
       const y = (floor + .54) * storey;
       piece(group, new PlaneGeometry(1, 1), m.sash, x, y, .018).scale.set(openingWidth, height, 1);
+      if (o.flatTrim) continue;
       box(group, m.stone, width + .22, .12, .24, x, y - height / 2, .04);
       box(group, m.stone, width + .16, .11, .14, x, y + height / 2, .035);
       if (o.lintel === 'keystone') {
@@ -76,11 +78,11 @@ export function beltCourse(width: number, y: number, m = kitMaterials()): Group 
   return group;
 }
 
-export function dentilCornice(width: number, y: number, m = kitMaterials()): Group {
+export function dentilCornice(width: number, y: number, m = kitMaterials(), dentils = true): Group {
   const group = new Group();
   box(group, m.trim, width + .28, .22, .35, 0, y - .08, .08);
   box(group, m.trim, width + .16, .10, .27, 0, y - .30, .055);
-  for (let x = -width / 2 + .22; x < width / 2 - .12; x += .42) {
+  for (let x = -width / 2 + .22; dentils && x < width / 2 - .12; x += .42) {
     box(group, m.trim, .17, .16, .19, x, y - .20, .14);
   }
   return group;
@@ -141,8 +143,8 @@ export function entrancePortico(o: PorticoOptions, m = kitMaterials()): Group {
   for (let i = 0; i < o.columns; i++) {
     const x = (i / (o.columns - 1) - .5) * (o.width - 3.8 * r);
     box(group, m.stone, r * 2.8, r * .45, r * 2.8, x, riser + r * .23, z);
-    round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z);
-    round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z);
+    round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z).userData.repeat = "column shaft";
+    round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z).userData.repeat = "column capital";
     box(group, m.trim, 2.8 * r, .38 * r, 2.6 * r, x, riser + shaft + .18 * r, z);
     if (o.order === 'ionic') {
       for (const side of [-1, 1]) {
