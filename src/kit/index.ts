@@ -200,13 +200,13 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
             depth: portico.depth ?? Math.max(1.8, width * .25),
           }, m));
         } else {
-          const doorHeight = Math.min(2.9, height * .9);
+          const doorHeight = Math.min(2.6, height * .9);
           const doorWidth = Math.min(1.6, edge.length * .57, doorHeight);
           if (high) {
             wall.add(fanlightDoor(doorWidth, doorHeight, m));
           } else {
             const door = new Mesh(new PlaneGeometry(doorWidth, doorHeight), m.wood);
-            door.position.set(0, doorHeight / 2, .035);
+            door.position.set(0, doorHeight / 2, .02);
             wall.add(door);
           }
         }

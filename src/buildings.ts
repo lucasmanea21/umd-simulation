@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Building, Poly, World } from './world';
 import { Heightfield } from './heightfield';
+import { NearestLine } from './detail/layout';
 import { TriSoup, chunkKey, mulberry32, pip, triangulate } from './geo';
 
 const BRICKS = [0x8e3b2f, 0x9b4637, 0x80352a, 0xa1503b, 0x8a4033];
@@ -57,7 +58,10 @@ export function genericStyle(b: Building, area: number, rnd: () => number): numb
   if (b.material === 'concrete' || b.material === 'stone' || b.material === 'plaster') return S.precast;
   if (HOUSE.test(b.type)) return S.trad;
   const r = rnd();
-  if (area > 1500 && b.height >= 12 && r < 0.22) return S.glass;
+  // A curtain-wall (glass) look needs a reason: an explicit glass material, or an office/commercial type of tower scale. Untagged `building=yes`/
+  // `university` outlines (e.g. Cole Field House, a 41 m, 23,700 m2 arena outline) used to get it from a coin flip and read as a phantom glass tower.
+  if (/^(office|commercial|hotel|retail)$/.test(b.type) && area > 1500 && area < 9000 && b.height >= 12 && r < 0.5) return S.glass;
+  if (area > 9000 || /arena|field ?house|stadium|coliseum|gym/i.test(b.name ?? '')) return S.precast;
   if (r < 0.42) return S.trad;
   if (r < 0.78) return S.modern;
   return S.precast;
@@ -80,8 +84,108 @@ function addBox(s: TriSoup, cx: number, y0: number, cz: number, sx: number, sy: 
   s.tri(t[0], t[1], t[2], rgb[0], rgb[1], rgb[2], bid, undefined, true, fac); s.tri(t[0], t[2], t[3], rgb[0], rgb[1], rgb[2], bid, undefined, true, fac);
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------------------------
+// Doors. One door per wall at most, centred in a window bay of the ground floor (so windows stay clear), sitting on the terrain at that wall
+// (not at the lowest ground under the building), on a footprint edge, facing out. Positions come from OSM entrance nodes snapped to the nearest
+// wall; a building without any mapped entrance gets one inferred door on its street/path-facing wall. Doors are real geometry: the wall is cut
+// around the opening and reveals + a framed leaf sit DOOR_DEPTH behind the facade plane, so nothing protrudes and nothing z-fights.
+const DOOR_DEPTH = 0.28;
+interface Wall { ri: number; i: number; px: number; pz: number; qx: number; qz: number; len: number; ux: number; uz: number; nx: number; nz: number; nBays: number; bayW: number }
+interface Door { u: number; w: number; h: number; y0: number; bay: number; double: boolean; kind: 'osm' | 'inferred'; osmId?: number; rank: number }
+export interface DoorRecord { src: 'shader'; bi: number; x: number; z: number; nx: number; nz: number; w: number; h: number; y0: number; bayW: number; wallTop: number; protrusion: number; recess: number; kind: string; osmId: number | null; double: boolean; ground: number }
+export interface DoorMarker { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }
+const REJ = { sameWall: 0, fit: 0, short: 0, narrow: 0, corner: 0, lowFloor: 0, ground: 0, top: 0 };
+export const doorRejects = REJ;
+const KIND_RANK = [3, 5, 2, 1, 1.5, 0]; // entrance kinds: yes, main, service, emergency, exit, staircase
+
+function snapEntrance(walls: Wall[][], e: { x: number; z: number }) {
+  let best: { wl: Wall; u: number; d: number; x: number; z: number } | null = null;
+  for (const r of walls) for (const wl of r) {
+    const t = (e.x - wl.px) * wl.ux + (e.z - wl.pz) * wl.uz, u = Math.max(0, Math.min(wl.len, t)), x = wl.px + wl.ux * u, z = wl.pz + wl.uz * u, d = Math.hypot(e.x - x, e.z - z);
+    if (!best || d < best.d) best = { wl, u, d, x, z };
+  }
+  return best && best.d <= 1.6 ? best : null;
+}
+
+function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; kind: number }[], o: { hf: Heightfield; bottom: number; wallH0: number; floorH: number; polyArea: number; big: boolean; house: boolean; roads: NearestLine; isPart: boolean; rnd: () => number }) {
+  const doors = new Map<Wall, Door>(), handled: number[] = []; let rejected = 0;
+  const make = (wl: Wall, u: number, kind: number, osmId?: number): Door | null => {
+    if (wl.len < 3.2) { REJ.short++; return null; }
+    const bay = Math.max(0, Math.min(wl.nBays - 1, Math.floor(u / wl.bayW))), uc = (bay + 0.5) * wl.bayW;
+    const wantDouble = (o.big || kind === 1) && !o.house && wl.bayW - 0.4 >= 2.0;
+    let w = Math.min(wantDouble ? 2.2 : o.house ? 1.0 : 1.2, wl.bayW - 0.4); if (w < 1.0) { REJ.narrow++; return null; }
+    if (uc - w / 2 < 0.3 || uc + w / 2 > wl.len - 0.3) { REJ.corner++; return null; }
+    const g = o.hf.heightAt(wl.px + wl.ux * uc, wl.pz + wl.uz * uc), vo = g - o.bottom;
+    const h = Math.min(wantDouble && w > 1.5 ? 2.6 : 2.5, Math.max(0, o.floorH - 0.45));
+    if (h < 2.2) { REJ.lowFloor++; return null; } if (vo < -0.14 || vo > Math.min(1.6, o.floorH * 0.5)) { REJ.ground++; return null; } if (Math.max(vo, 0) + h > o.wallH0 - 0.4) { REJ.top++; return null; }
+    return { u: uc, w, h, y0: o.bottom + Math.max(0, vo), bay, double: w > 1.5, kind: osmId != null ? 'osm' : 'inferred', osmId, rank: osmId != null ? KIND_RANK[kind] ?? 1 : 0 };
+  };
+  for (const e of ents) {
+    if (e.kind === 5) continue; // stairs are not doors
+    const m = snapEntrance(walls, e); if (!m) continue;
+    handled.push(e.id);
+    const d = make(m.wl, m.u, e.kind, e.id); if (!d) { rejected++; REJ.fit++; continue; }
+    const cur = doors.get(m.wl); if (!cur || d.rank > cur.rank) { doors.set(m.wl, d); if (cur) { rejected++; REJ.sameWall++; } } else { rejected++; REJ.sameWall++; }
+  }
+  if (!doors.size && !o.isPart && o.polyArea >= 150) {
+    // no mapped entrance: one door on the outer wall that faces the nearest street or path (within 30 m of its edge)
+    const cands: { wl: Wall; score: number }[] = [];
+    for (const wl of walls[0] ?? []) {
+      if (wl.len < 6) continue;
+      const q = o.roads.query(wl.px + wl.ux * wl.len / 2 + wl.nx * 4, wl.pz + wl.uz * wl.len / 2 + wl.nz * 4, 30); if (!q) continue;
+      cands.push({ wl, score: q.d - Math.min(wl.len, 30) * 0.05 });
+    }
+    cands.sort((a, b) => a.score - b.score);
+    let placed = false;
+    for (const { wl } of cands.slice(0, 3)) { const d = make(wl, wl.len / 2, 1); if (d) { doors.set(wl, d); placed = true; break; } }
+    if (!placed && cands.length) rejected++;
+  }
+  return { doors, handled, rejected };
+}
+
+type V3 = [number, number, number];
+const DOOR_COLOURS = [0x2f4a3b, 0x33395a, 0x6a2c2c, 0x3d3a36, 0x6f5233, 0x24404f];
+/** Reveals (jambs, head, sill) and a framed leaf (painted wood with panels, or dark-framed glass with a transom) behind the facade plane. */
+function addDoor(s: TriSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number, wallRgb: number[]) {
+  const fac = [1, 3, 3, S.plain, -1, 0, 0];
+  const at = (u: number, v: number, depth: number): V3 => [wl.px + wl.ux * u - wl.nx * depth, bottom + v, wl.pz + wl.uz * u - wl.nz * depth];
+  // quad with a guaranteed facing direction (dx,dy,dz)
+  const quad = (a: V3, b: V3, c: V3, e: V3, rgb: number[], fx: number, fy: number, fz: number) => {
+    const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (nx * fx + ny * fy + nz * fz < 0) { [b, e] = [e, b]; }
+    s.tri(a, b, c, rgb[0], rgb[1], rgb[2], bid, undefined, false, fac); s.tri(a, c, e, rgb[0], rgb[1], rgb[2], bid, undefined, false, fac);
+  };
+  const uL = d.u - d.w / 2, uR = d.u + d.w / 2, v0 = vo, v1 = vo + d.h, D = DOOR_DEPTH;
+  const stone = style === S.trad ? [0.78, 0.74, 0.66] : [0.62, 0.61, 0.58];
+  const ux = wl.ux, uz = wl.uz, nx = wl.nx, nz = wl.nz;
+  quad(at(uL, v0, 0), at(uL, v0, D), at(uL, v1, D), at(uL, v1, 0), stone, ux, 0, uz);       // left reveal faces into the opening (+u)
+  quad(at(uR, v0, 0), at(uR, v0, D), at(uR, v1, D), at(uR, v1, 0), stone, -ux, 0, -uz);      // right reveal
+  quad(at(uL, v1, 0), at(uR, v1, 0), at(uR, v1, D), at(uL, v1, D), stone, 0, -1, 0);         // head
+  quad(at(uL, v0, 0), at(uR, v0, 0), at(uR, v0, D), at(uL, v0, D), [0.5, 0.49, 0.47], 0, 1, 0); // threshold / sill
+  // leaf plane sits at depth D; every layer faces outward
+  const L = (u0: number, u1: number, w0: number, w1: number, depth: number, rgb: number[]) => quad(at(u0, v0 + w0, depth), at(u1, v0 + w0, depth), at(u1, v0 + w1, depth), at(u0, v0 + w1, depth), rgb, nx, 0, nz);
+  const glassy = style !== S.trad;
+  const hex = glassy ? 0x2b2f33 : DOOR_COLOURS[Math.floor((((seed * 2654435761) >>> 0) % 997) / 997 * DOOR_COLOURS.length)];
+  const frame = [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+  const light = frame.map((c) => Math.min(1, c * 1.45 + 0.05)), glass = [0.16, 0.22, 0.27], sky = [0.34, 0.45, 0.53];
+  const dep = D - 0.02, th = d.h * 0.2;                       // transom height
+  L(uL, uR, 0, d.h, D, frame);                                // whole leaf in the frame colour
+  const m = 0.09, bar = 0.05, leaves = d.double ? 2 : 1, lw = d.w / leaves;
+  L(uL + m, uR - m, d.h - th + bar, d.h - m, dep, glass);      // transom glass
+  L(uL + m, uR - m, d.h - th - 0.005, d.h - th + bar * 0.8, dep, light); // transom bar
+  for (let k = 0; k < leaves; k++) {
+    const a = uL + k * lw + m, b2 = uL + (k + 1) * lw - m, top = d.h - th - m;
+    if (glassy) { L(a, b2, 0.95, top, dep, glass); L(a + 0.05, b2 - 0.05, top - 0.1, top - 0.02, dep, sky); L(a, b2, 0.12, 0.8, dep, light); }
+    else { const mid = 0.9 + (top - 0.9) * 0.5; L(a + 0.05, b2 - 0.05, 0.14, 0.78, dep, light); L(a + 0.05, b2 - 0.05, 0.92, mid - 0.03, dep, light); L(a + 0.05, b2 - 0.05, mid + 0.03, top - 0.06, dep, light); }
+    const hx = k === 0 && leaves === 2 ? uL + lw - 0.14 : uL + (k + 1) * lw - 0.14 - (leaves === 1 ? 0 : 0); L(hx - 0.02, hx + 0.02, 1.0, 1.12, dep - 0.015, [0.8, 0.72, 0.4]);
+  }
+  if (leaves === 2) L(d.u - 0.02, d.u + 0.02, 0.0, d.h - th, dep - 0.005, frame);
+  void wallRgb;
+}
+
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, { style: number; wallHex: number; floors: number | null; bayTarget: number }> = new Map()) {
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set(), avoid: (x: number, z: number) => boolean = () => false, overrides: ReadonlyMap<number, { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean }> = new Map()) {
   const soups = new Map<string, TriSoup>();
   const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup(true)).get(k)!; };
   const colliders: Collider[] = [];
@@ -89,8 +193,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
   const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
-  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, pitchedInferred: 0 };
-  const entrancesByBuilding = new Map<number, { x: number; z: number }[]>();
+  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
+  const doorsOut: DoorRecord[] = [], doorsHandled = new Set<number>(), markers: DoorMarker[] = [];
+  const roads = new NearestLine(); for (const r of world.roads) if (r.hw !== 'steps') for (let i = 0; i + 3 < r.pts.length; i += 2) roads.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]);
+  const entrancesByBuilding = new Map<number, { id: number; x: number; z: number; kind: number }[]>();
   for (const e of world.detail?.entrances ?? []) (entrancesByBuilding.get(e.building) ?? entrancesByBuilding.set(e.building, []).get(e.building)!).push(e);
 
   for (const b of world.buildings) {
@@ -116,7 +222,17 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const seed = Math.floor(rnd() * 997);
     for (const poly of b.polys) {
       const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
-      const ground = hf.minUnder(poly.outer, inside);
+      let ground = hf.minUnder(poly.outer, inside);
+      {
+        // Also look 1.2 m outside every wall vertex/midpoint: on a slope the ground beside the downhill wall is lower than any point under the
+        // footprint, which left the wall base floating above it (and doors above the street). The base follows the lowest ground touching the walls.
+        const r = poly.outer; let low = ground;
+        for (let i = 0; i < r.length; i += 2) {
+          const j = (i + 2) % r.length;
+          for (const [x, z] of [[r[i], r[i + 1]], [(r[i] + r[j]) / 2, (r[i + 1] + r[j + 1]) / 2]]) for (const [dx, dz] of [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (!inside(x + dx, z + dz)) low = Math.min(low, hf.heightAt(x + dx, z + dz));
+        }
+        if (ground - low <= 2.5) ground = low;
+      }
       const bottom = ground + (b.minHeight ?? 0);
       let top = ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5);
       const s = soup(poly.outer[0], poly.outer[1]);
@@ -158,49 +274,63 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const floorH = wallH0 / floors;
       const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.4 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
-      const outerLen = poly.outer.length;
-      let longest = -1, longestLen = 0;
-      for (let i = 0; i < outerLen; i += 2) { const j = (i + 2) % outerLen, l = Math.hypot(poly.outer[j] - poly.outer[i], poly.outer[j + 1] - poly.outer[i + 1]); if (l > longestLen) { longestLen = l; longest = i; } }
-      // walls
+      // ---- walls, with doors planned per wall first (see planDoors) ----
       const rings = [poly.outer, ...poly.holes];
-      for (const r of rings) {
-        let run = 0;
+      const doorStyle = style !== S.plain && style !== S.garage && style !== S.hedge && !ov?.noDoors && polyArea >= 40;
+      const wallsOf = rings.map((r, ri) => {
+        const out: Wall[] = [];
         for (let i = 0; i < r.length; i += 2) {
-          const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1];
-          const len = Math.hypot(qx - px, qz - pz); if (len < 0.05) continue;
-          void run; run += len;
-          const nBays = Math.max(1, Math.round(len / baySize)), bayW = len / nBays;
-          let doorBay = -1;
-          if (style !== S.plain && style !== S.garage && len > 5) {
-            let bestD = 2.2;
-            for (const e of ents) {
-              const t = ((e.x - px) * (qx - px) + (e.z - pz) * (qz - pz)) / (len * len);
-              if (t < 0.05 || t > 0.95) continue;
-              const d = Math.hypot(e.x - (px + t * (qx - px)), e.z - (pz + t * (qz - pz)));
-              if (d < bestD) { bestD = d; doorBay = Math.min(nBays - 1, Math.floor(t * nBays)); }
-            }
-            if (doorBay < 0 && !ents.length && r === poly.outer && i === longest && len > 9) doorBay = Math.floor(nBays / 2);
-            if (doorBay >= 0) stats.doors++;
-          }
-          const fac = [bayW, floorH, wallH, style, doorBay, seed, len];
-          const A = [px, bottom, pz], B = [qx, bottom, qz], Cc = [qx, wallTop + parapet, qz], D = [px, wallTop + parapet, pz];
-          const vTop = wallH;
-          s.tri(A, D, Cc, wr, wg, wb, bid, [0, 0, 0, vTop, len, vTop], false, fac);
-          s.tri(A, Cc, B, wr, wg, wb, bid, [0, 0, len, vTop, len, 0], false, fac);
-          if (parapet) {
-            // inner face, coping and the roof-side return, offset 0.3 m inward
-            let nx = (qz - pz) / len, nz = -(qx - px) / len;
-            const mx = (px + qx) / 2, mz = (pz + qz) / 2;
-            if (!inside(mx + nx * 0.3, mz + nz * 0.3)) { nx = -nx; nz = -nz; }
-            const t = 0.3, cap = [0.66, 0.65, 0.62];
-            const Pi = [px + nx * t, wallTop + parapet, pz + nz * t], Qi = [qx + nx * t, wallTop + parapet, qz + nz * t];
-            const Pb = [px + nx * t, wallTop, pz + nz * t], Qb = [qx + nx * t, wallTop, qz + nz * t];
-            const cf = [1, 3, 3, S.plain, -1, 0, 0];
-            const k = C(0xa8a49c);
-            s.tri(D, Cc, Qi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf); s.tri(D, Qi, Pi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf);
-            s.tri(Pi, Qb, Qi, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Pb, Qb, k[0], k[1], k[2], bid, undefined, false, cf);
-          }
+          const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1], len = Math.hypot(qx - px, qz - pz); if (len < 0.05) continue;
+          const ux = (qx - px) / len, uz = (qz - pz) / len; let nx = uz, nz = -ux;
+          if (inside(px + ux * len / 2 + nx * 0.3, pz + uz * len / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
+          const nBays = Math.max(1, Math.round(len / baySize));
+          out.push({ ri, i, px, pz, qx, qz, len, ux, uz, nx, nz, nBays, bayW: len / nBays });
         }
+        return out;
+      });
+      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house: HOUSE.test(b.type), roads, isPart: !!b.part, rnd }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
+      for (const id of planned.handled) doorsHandled.add(id);
+      stats.doorsRejected += planned.rejected; stats.doorsRejectedSameWall = doorRejects.sameWall; stats.doorsRejectedFit = doorRejects.fit; (stats as any).rej = { ...doorRejects };
+      for (const r of wallsOf) for (const wl of r) {
+        const { px, pz, qx, qz, len, bayW } = wl;
+        const dr = planned.doors.get(wl);
+        const fac = [bayW, floorH, wallH, style, dr ? dr.bay : -1, seed, len];
+        const vTop = wallH;
+        const P = (u: number, v: number) => [px + wl.ux * u, bottom + v, pz + wl.uz * u];
+        const piece = (u0: number, u1: number, v0: number, v1: number) => {
+          if (u1 - u0 < 1e-3 || v1 - v0 < 1e-3) return;
+          const A = P(u0, v0), B = P(u1, v0), Cc = P(u1, v1), D = P(u0, v1);
+          s.tri(A, D, Cc, wr, wg, wb, bid, [u0, v0, u0, v1, u1, v1], false, fac);
+          s.tri(A, Cc, B, wr, wg, wb, bid, [u0, v0, u1, v1, u1, v0], false, fac);
+        };
+        if (dr) {
+          // The wall is cut around the opening, so the door really is recessed behind the facade plane (reveals + leaf).
+          const uL = dr.u - dr.w / 2, uR = dr.u + dr.w / 2, vo = dr.y0 - bottom;
+          piece(0, uL, 0, vTop); piece(uR, len, 0, vTop); piece(uL, uR, vo + dr.h, vTop); piece(uL, uR, 0, vo);
+          addDoor(s, wl, dr, vo, bottom, bid, style, seed, [wr, wg, wb]);
+          doorsOut.push({ src: 'shader', bi: b.idx, x: px + wl.ux * dr.u, z: pz + wl.uz * dr.u, nx: wl.nx, nz: wl.nz, w: dr.w, h: dr.h, y0: dr.y0, bayW, wallTop, protrusion: 0, recess: DOOR_DEPTH, kind: dr.kind, osmId: dr.osmId ?? null, double: dr.double, ground: hf.heightAt(px + wl.ux * dr.u, pz + wl.uz * dr.u) });
+          if (dr.osmId != null) stats.doorsOsm++; else stats.doorsInferred++;
+          stats.doors++;
+        } else piece(0, len, 0, vTop);
+        if (parapet) {
+          // inner face, coping and the roof-side return, offset 0.3 m inward
+          const nx = -wl.nx, nz = -wl.nz;
+          const D = [px, wallTop + parapet, pz], Cc = [qx, wallTop + parapet, qz];
+          const t = 0.3, cap = [0.66, 0.65, 0.62];
+          const Pi = [px + nx * t, wallTop + parapet, pz + nz * t], Qi = [qx + nx * t, wallTop + parapet, qz + nz * t];
+          const Pb = [px + nx * t, wallTop, pz + nz * t], Qb = [qx + nx * t, wallTop, qz + nz * t];
+          const cf = [1, 3, 3, S.plain, -1, 0, 0];
+          const k = C(0xa8a49c);
+          s.tri(D, Cc, Qi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf); s.tri(D, Qi, Pi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf);
+          s.tri(Pi, Qb, Qi, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Pb, Qb, k[0], k[1], k[2], bid, undefined, false, cf);
+        }
+      }
+      const placedDoors = doorsOut.filter((d) => d.bi === b.idx);
+      // entrances of plain-style buildings (sheds, small utility buildings, garages) carry a framed door marker instead of a facade door
+      if (!doorStyle) for (const e of ents) {
+        if (planned.handled.includes(e.id) || e.kind === 5) continue;
+        const m = snapEntrance(wallsOf, e); if (!m || m.u < 0.7 || m.u > m.wl.len - 0.7) continue;
+        const g = hf.heightAt(m.x, m.z); markers.push({ id: e.id, kind: e.kind, bi: b.idx, x: m.x, z: m.z, nx: m.wl.nx, nz: m.wl.nz, y0: g, w: 1.0, h: 2.2 });
       }
       // foundation hedge along long street-side walls of traditional/modern brick buildings (procedural estimate, not mapped)
       let hedged = false;
@@ -216,7 +346,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           for (let a0 = 1.8; a0 < len - 1.8; a0 += 3.2) {
             const a1 = Math.min(len - 1.8, a0 + 3.2), mx = px + ux * (a0 + a1) / 2 + nx * off, mz = pz + uz * (a0 + a1) / 2 + nz * off;
             if (avoid(mx, mz) || avoid(mx + nx * 1.2, mz + nz * 1.2)) continue;
-            if (ents.some((e) => Math.hypot(e.x - mx, e.z - mz) < 3.2)) continue;
+            if (ents.some((e) => Math.hypot(e.x - mx, e.z - mz) < 3.2) || placedDoors.some((d) => Math.hypot(d.x - mx, d.z - mz) < 3.2)) continue;
             const P0 = [px + ux * a0 + nx * off, 0, pz + uz * a0 + nz * off], P1 = [px + ux * a1 + nx * off, 0, pz + uz * a1 + nz * off];
             const y0 = Math.min(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) - 0.15, y1 = Math.max(hf.heightAt(P0[0], P0[2]), hf.heightAt(P1[0], P1[2])) + hh;
             const k = [hedgeCol[0], hedgeCol[1], hedgeCol[2]], fac = [1, 3, 1, S.hedge, -1, 0, 0];
@@ -319,7 +449,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
     const p = camera.position, r2 = (fogFar + 2) ** 2;
     meshes.forEach((m, i) => { const b = boxes[i], dx = Math.max(b.min.x - p.x, p.x - b.max.x, 0), dz = Math.max(b.min.z - p.z, p.z - b.max.z, 0); m.visible = dx * dx + dz * dz <= r2; });
   }
-  return { meshes, colliders, geom, rendered, inferred, tris, update, stats, info };
+  return { doors: doorsOut, doorsHandled, markers, meshes, colliders, geom, rendered, inferred, tris, update, stats, info };
 }
 
 /** 2D collision grid over building footprints. */

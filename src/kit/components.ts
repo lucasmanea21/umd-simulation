@@ -101,23 +101,24 @@ export function cornerQuoins(height: number, angle = Math.PI / 2, m = kitMateria
   return group;
 }
 
+/** Flat framed door: nothing sits more than 5 cm off the wall plane (casing 3 cm, leaf 4 cm, panels and bars 5 cm). Painted leaf, light trim, glazed fanlight. */
 export function fanlightDoor(width: number, height: number, m = kitMaterials()): Group {
   const group = new Group();
   const radius = width / 2;
-  const spring = height - radius;
-  box(group, m.trim, width + .22, spring + .06, .18, 0, (spring + .06) / 2, .06);
-  box(group, m.wood, width, spring * .94, .08, 0, spring / 2, .17);
+  const spring = Math.max(0.5, height - radius);
+  box(group, m.trim, width + .22, spring + .06, .03, 0, (spring + .06) / 2, .015);
+  box(group, m.wood, width, spring * .94, .02, 0, spring / 2, .03);
   for (const x of [-width * .25, width * .25]) {
     for (const y of [spring * .25, spring * .70]) {
-      box(group, m.trim, width * .34, spring * .33, .035, x, y, .22);
-      box(group, m.wood, width * .30, spring * .29, .04, x, y, .24);
+      box(group, m.trim, width * .34, spring * .33, .01, x, y, .04);
+      box(group, m.wood, width * .30, spring * .29, .01, x, y, .045);
     }
   }
-  piece(group, new CircleGeometry(radius + .11, 20, 0, Math.PI), m.trim, 0, spring, .18);
-  piece(group, new CircleGeometry(radius, 20, 0, Math.PI), m.glass, 0, spring, .19);
+  piece(group, new CircleGeometry(radius + .11, 20, 0, Math.PI), m.trim, 0, spring, .031);
+  piece(group, new CircleGeometry(radius, 20, 0, Math.PI), m.glass, 0, spring, .036);
   for (let i = -2; i <= 2; i++) {
     const angle = Math.PI * i / 6;
-    box(group, m.trim, .035, radius, .045, -Math.sin(angle) * radius / 2, spring + Math.cos(angle) * radius / 2, .21)
+    box(group, m.trim, .035, radius, .01, -Math.sin(angle) * radius / 2, spring + Math.cos(angle) * radius / 2, .045)
       .rotation.z = angle;
   }
   return group;
@@ -195,7 +196,11 @@ export function columnedFront(o: PorticoOptions, m = kitMaterials()): Group {
       box(group, m.stone, o.width + .6, rise / steps, depth, 0, rise / steps * (i - .5), depth / 2);
     }
   }
-  const door = fanlightDoor(Math.min(2.1, o.width * .29, o.height * .82), Math.min(3.25, o.height * .82), m);
+  // The door stands on the wall behind the portico, centred between the two middle columns (even column counts leave a gap on the axis);
+  // its width is clamped so the leaf and casing never reach a column base.
+  const shaft = o.height * .80, cr = Math.min(shaft * .066, o.width / o.columns * .22), pitch = (o.width - 3.8 * cr) / (o.columns - 1);
+  const clear = Math.max(1.0, pitch - 2.8 * cr - .5);
+  const door = fanlightDoor(Math.min(2.1, o.width * .29, o.height * .82, clear), Math.min(2.6, o.height * .82), m);
   door.position.y = rise;
   group.add(door);
   return group;

@@ -1,6 +1,6 @@
 // Generic-building wall/roof material: one shared MeshStandardMaterial whose fragment shader draws the facade from per-vertex
 // parameters (bay width, floor height, wall height, style, door bay) in metre coordinates. No extra geometry per window.
-//   aFacA = (bayWidth, floorHeight, wallHeight, style)   aFacB = (doorBay, seed, edgeLength)   uv = (metres along edge, metres above base)
+//   aFacA = (bayWidth, floorHeight, wallHeight, style)   aFacB = (doorBay [window suppressed on the ground floor; the door itself is geometry], seed, edgeLength)   uv = (metres along edge, metres above base)
 // Styles: 0 brick + stone trim (traditional) · 1 brick + concrete bands (modern) · 2 precast panels · 3 glass curtain wall ·
 //         4 parking structure · 5 low-slope roof · 6 slate/shingle roof · 7 rooftop equipment · 8 plain brick (uv in metres) · 9 plain/flat colour · 10 hedge.
 import * as THREE from 'three';
@@ -163,21 +163,7 @@ const FRAG_COLOR = /* glsl */ `
         shade = mix(0.28 + 0.1 * fH21(vec2(bay, fl) + seed), 1., concMask);
         if (q.y < 0.3) concMask = 1.;
       }
-      // door bay (ground floor): recessed opening with stone surround and glazing
-      if (isDoorBay && hasWin && style < 3.5 && style > -0.5) {
-        float dw = 0.95, dh = 2.55;
-        vec2 dc = vec2(bu, q.y - dh * .5);
-        float dD = fSdBox(dc, vec2(dw, dh * .5));
-        float sur = fCov(fSdBox(dc, vec2(dw + 0.22, dh * .5 + 0.22)), fw);
-        float doorM = fCov(dD, fw);
-        trimMask = max(trimMask, sur * (style < 0.5 ? 1. : 0.));
-        concMask = max(concMask, sur * (style < 0.5 ? 0. : 1.));
-        glassMask = max(glassMask, doorM * step(0.0, abs(bu) - 0.02));
-        frameMask = max(frameMask, doorM * (1. - fCov(abs(bu) - 0.03, fw)) * 0. + doorM * fCov(abs(bu) - 0.03, fw) * 0.);
-        float transom = fCov(abs(q.y - 2.05) - 0.03, fw) * doorM; frameMask = max(frameMask, transom);
-        glassMask *= 1. - transom;
-        recess = max(recess, doorM);
-      }
+      // Doors are real geometry (src/buildings.ts: cut opening, reveals, framed leaf). The door bay only keeps its ground-floor window clear.
       vec3 concCol = (variant > 1.5 ? vec3(0.72, 0.63, 0.42) : vec3(0.60, 0.59, 0.56)) * (0.85 + st.r * 0.35);
       if (variant > 1.5 && style < 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
       col = wallCol;
@@ -226,6 +212,6 @@ export function createFacadeMaterial(sky: { horizon: THREE.Color; zenith: THREE.
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (lowBump ? '' : ' if (length(vViewPosition) < uFar) normal = perturbBump(-vViewPosition, normal, fBump, faceDirection, 1.0);'));
   };
-  mat.customProgramCacheKey = () => 'facade-v2' + (lite ? 'L' : '');
+  mat.customProgramCacheKey = () => 'facade-v3' + (lite ? 'L' : '');
   return mat;
 }

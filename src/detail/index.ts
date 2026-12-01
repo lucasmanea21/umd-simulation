@@ -25,7 +25,7 @@ const ENT_NAME = ['entrance', 'main entrance', 'service entrance', 'emergency en
 
 interface Chunk { bounds: THREE.Box3; far: THREE.Object3D[]; mid: THREE.Object3D[]; near: THREE.Object3D[] }
 
-export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality) {
+export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality, markers: { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }[] = []) {
   const tiles = makeTiles(hf), D = world.detail;
   const root = new THREE.Group(); root.name = 'detail';
   const chunks = new Map<number, Chunk>();
@@ -182,15 +182,22 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   }
   bump('fenceMetres', Math.round(fenceM));
 
-  // door markers on building entrances
-  for (const e of D.entrances) {
-    const m = soupFor(e.x, e.z, 'mid'), a = (e.angle * Math.PI) / 180, nx = Math.cos(a), nz = Math.sin(a), tx = -nz, tz = nx, y = hf.heightAt(e.x, e.z) + 0.03;
+  // door markers: only entrances on plain-style buildings (sheds, utility buildings, garages). Every other entrance is drawn as a real recessed door
+  // by src/buildings.ts (or by the landmark kit), so a marker there would stack a second door on top of it.
+  const doorMarkers: { src: 'marker'; bi: number; x: number; z: number; nx: number; nz: number; w: number; h: number; y0: number; protrusion: number; bayW?: undefined }[] = [];
+  for (const e of markers) {
+    const m = soupFor(e.x, e.z, 'mid'), nx = e.nx, nz = e.nz, tx = -nz, tz = nx;
     const item: DetailItem = { kind: 'entrance', label: `Building ${ENT_NAME[e.kind] ?? 'entrance'}`, id: e.id, osm: 'node', tags: { entrance: ['yes', 'main', 'service', 'emergency', 'exit', 'staircase'][e.kind] ?? 'yes' }, prov: 'osm',
-      notes: [`On the outline of building ${e.building}. The door panel (1.0 × 2.1 m) is a generic marker, not the real door.`], x: e.x, z: e.z };
+      notes: ['Mapped entrance on a utility-type building; drawn as a generic framed door (frame and leaf are not surveyed).'], x: e.x, z: e.z };
     const fid = m.items.push(item) - 1; bump('entrance');
-    const o = 0.05, h = 0.5, k = rgb(ENT_COL[e.kind] ?? ENT_COL[0]);
-    const px = e.x + nx * o, pz = e.z + nz * o;
-    m.soup.quad([px - tx * h, y, pz - tz * h], [px + tx * h, y, pz + tz * h], [px + tx * h, y + 2.1, pz + tz * h], [px - tx * h, y + 2.1, pz - tz * h], k, fid);
+    const col = rgb(ENT_COL[e.kind] ?? ENT_COL[0]), frame = rgb(0xcfc8b8), hw = e.w / 2, f = 0.1, o1 = 0.02, o2 = 0.04;
+    const Q = (u0: number, u1: number, v0: number, v1: number, off: number, k: [number, number, number]) => {
+      const P = (u: number, v: number) => [e.x + tx * u + nx * off, e.y0 + v, e.z + tz * u + nz * off];
+      m.soup.quad(P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1), k, fid);
+    };
+    Q(-hw - f, hw + f, 0, e.h + f, o1, frame); Q(-hw, hw, 0, e.h, o2, col);       // frame (2 cm proud of the wall), leaf (4 cm)
+    Q(-hw + 0.1, hw - 0.1, e.h * 0.52, e.h - 0.12, o2 + 0.005, rgb(0x2a3942));      // glazed upper panel
+    doorMarkers.push({ src: 'marker', bi: e.bi, x: e.x, z: e.z, nx, nz, w: e.w + 2 * f, h: e.h + f, y0: e.y0, protrusion: o2 + 0.005 });
   }
 
   // crossings: zebra stripes along OSM crossing ways
@@ -313,5 +320,5 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     let vis = 0, meshes = 0; root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { meshes++; if (o.visible) vis++; } });
     return { counts: { ...counts, scatterLamps: scatter, instances: instanced }, meshes, visibleMeshes: vis, chunks: chunks.size, mergedTris, parkingLots: lots, pitchesMarked, templateTris: tris };
   };
-  return { root, update, raycast, summary, counts, scatterLamps: scatter };
+  return { doorMarkers, root, update, raycast, summary, counts, scatterLamps: scatter };
 }

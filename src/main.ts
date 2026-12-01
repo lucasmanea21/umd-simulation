@@ -89,7 +89,7 @@ async function main() {
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   const trees = buildTrees(world, hf, grid, treeMat, quality);
   trees.meshes.forEach((m) => scene.add(m));
-  const detail = buildDetail(world, hf, grid, quality); scene.add(detail.root);
+  const detail = buildDetail(world, hf, grid, quality, bld.markers); scene.add(detail.root);
 
   // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));

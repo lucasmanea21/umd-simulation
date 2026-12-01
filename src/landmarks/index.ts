@@ -35,8 +35,8 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
   // photo-only kit buildings are handled here, so the campus-style classifier must treat them like landmarks
   const claimed = new Map(match.byBuilding); for (const idx of photo.photoOnly) claimed.set(idx, {} as LandmarkMatch);
   const styles = campusStyles(world, hf, claimed, skip, quality);
-  const facadeOverrides = new Map<number, { style: number; wallHex: number; floors: number | null; bayTarget: number }>();
-  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget });
+  const facadeOverrides = new Map<number, { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean }>();
+  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.length }); // a photo-matched portico attachment carries its own door between its columns
   const model = new Map<number, ModelInfo>();
   const root = new THREE.Group(); root.name = 'landmarks';
   root.add(styles.root);

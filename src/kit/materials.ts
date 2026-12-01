@@ -134,7 +134,7 @@ export function kitMaterials(options: SurfaceOptions = {}): KitMaterials {
     glass: surface('glass', { color: '#354852', roughness: .37, metalness: .18 }, true),
     sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .56 }),
     copper: surface('copper', { color: '#588176', roughness: .65, metalness: .25 }, true),
-    wood: surface('wood', { color: '#302722', roughness: .78 }),
+    wood: surface('wood', { color: '#3f5546', roughness: .6 }),
   };
 }
 
