@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { BBOX, CACHE, ORIGIN, UA, log, overpass, sleep } from './lib.mjs';
 
 const b = `${BBOX.south},${BBOX.west},${BBOX.north},${BBOX.east}`;
-const hdr = '[out:json][timeout:180]';
+const hdr = '[out:json][timeout:25]';
 const Q = {
   buildings: `(way["building"](${b});relation["building"](${b});way["building:part"](${b});relation["building:part"](${b}););out geom;`,
   highways: `(way["highway"](${b}););out geom;`,
@@ -21,7 +21,7 @@ const Q = {
   landmarks: `(nwr["name"~"McKeldin|Main Administration|Stamp Student Union|Memorial Chapel|Xfinity|SECU Stadium|Testudo|Hornbake|Clarice"](${b}););out center tags;`,
 };
 
-for (const [name, body] of Object.entries(Q)) {
+for (const [name, body] of process.env.UMD_SKIP_OSM ? [] : Object.entries(Q)) {
   await overpass(name, `${hdr};${body}`);
   await sleep(1000);
 }
@@ -34,9 +34,12 @@ const EP = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation
 const PAD = 0.0005;
 const W = BBOX.west - PAD, E = BBOX.east + PAD, S = BBOX.south - PAD, N = BBOX.north + PAD;
 const TS = 128, PX_LON = 0.0000461, PX_LAT = 0.0000360;
+// The ImageServer silently grows/crops the requested bbox to the aspect ratio of `size`, which shifted every tile and left 7-14 m seams
+// at tile borders. Rows are therefore chosen so that size has the same aspect ratio as the bbox (square pixels in degrees).
+const TSY = Math.round((TS * PX_LAT) / PX_LON);
 const TX = Math.ceil((E - W) / (TS * PX_LON)), TY = Math.ceil((N - S) / (TS * PX_LAT));
 mkdirSync(join(CACHE, 'dem'), { recursive: true });
-const meta = { endpoint: EP, tiles: [], bbox: { W, E, S, N }, pxLon: PX_LON, pxLat: PX_LAT, tileSize: TS };
+const meta = { endpoint: EP, tiles: [], bbox: { W, E, S, N }, pxLon: PX_LON, pxLat: PX_LAT, tileSize: TS, tileRows: TSY };
 const jobs = [];
 for (let ty = 0; ty < TY; ty++) for (let tx = 0; tx < TX; tx++) {
   const w = W + tx * TS * PX_LON, e = w + TS * PX_LON, s = S + ty * TS * PX_LAT, n = s + TS * PX_LAT;
@@ -46,7 +49,7 @@ for (let ty = 0; ty < TY; ty++) for (let tx = 0; tx < TX; tx++) {
   if (!existsSync(file)) jobs.push({ t, file });
 }
 async function getTile({ t, file }) {
-  const url = `${EP}?bbox=${t.w},${t.s},${t.e},${t.n}&bboxSR=4326&imageSR=4326&size=${TS},${TS}&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image`;
+  const url = `${EP}?bbox=${t.w},${t.s},${t.e},${t.n}&bboxSR=4326&imageSR=4326&size=${TS},${TSY}&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image`;
   for (let a = 0; a < 8; a++) {
     try {
       const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 90000);

@@ -34,7 +34,7 @@ const byName = new Map();
 for (const b of world.buildings) {
   nb++;
   if (!(b.height > 0) || !Number.isFinite(b.height)) err(`building ${b.id} height ${b.height}`);
-  if (!['osm:height', 'osm:levels', 'inferred:default'].includes(b.heightSource)) err(`building ${b.id} bad source`);
+  if (!['osm:height', 'osm:levels', 'inferred:default', 'inferred:clamped'].includes(b.heightSource)) err(`building ${b.id} bad source`);
   if (!b.fp?.length) err(`building ${b.id} no footprint`);
   for (const poly of b.fp) for (const [k, ring] of poly.entries()) {
     const pts = dec(ring);

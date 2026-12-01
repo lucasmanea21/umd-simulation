@@ -34,18 +34,88 @@
   },
   "files": {
     "world.json.gz": {
-      "bytes": 412532,
-      "uncompressedBytes": 1934953
+      "bytes": 412554,
+      "uncompressedBytes": 1934697
     }
   },
+  "buildingChanges": [
+    {
+      "kind": "duplicate-outline",
+      "id": 20447084,
+      "osm": "relation",
+      "name": null,
+      "keptId": 23591105,
+      "keptName": "University View",
+      "height": 51.5,
+      "reason": "same footprint as way 23591105 (87% area match); hidden so it is not drawn twice"
+    },
+    {
+      "kind": "duplicate-outline",
+      "id": 20447085,
+      "osm": "relation",
+      "name": null,
+      "keptId": 23937510,
+      "keptName": "Chemical and Nuclear Engineering Building",
+      "height": 11.7,
+      "reason": "same footprint as way 23937510 (97% area match); hidden so it is not drawn twice"
+    },
+    {
+      "kind": "duplicate-outline",
+      "id": 20447091,
+      "osm": "relation",
+      "name": null,
+      "keptId": 26366809,
+      "keptName": "Catholic Student Center",
+      "height": 8,
+      "reason": "same footprint as way 26366809 (94% area match); hidden so it is not drawn twice"
+    },
+    {
+      "kind": "duplicate-outline",
+      "id": 20447086,
+      "osm": "relation",
+      "name": null,
+      "keptId": 51575960,
+      "keptName": "University View II",
+      "height": 36.3,
+      "reason": "same footprint as way 51575960 (96% area match); hidden so it is not drawn twice"
+    },
+    {
+      "kind": "duplicate-outline",
+      "id": 697457105,
+      "osm": "way",
+      "name": null,
+      "keptId": 476961971,
+      "keptName": "Edward St. John Learning and Teaching Center",
+      "height": 16.1,
+      "reason": "same footprint as way 476961971 (100% area match); hidden so it is not drawn twice"
+    },
+    {
+      "kind": "height-clamp",
+      "id": 20402515,
+      "osm": "relation",
+      "name": null,
+      "from": 69.5,
+      "to": 10.5,
+      "reason": "height tag 69.5 m > 45 m and no levels/landmark; used footprint default (generic building)"
+    },
+    {
+      "kind": "height-clamp",
+      "id": 20402516,
+      "osm": "relation",
+      "name": null,
+      "from": 58.8,
+      "to": 10.5,
+      "reason": "height tag 58.8 m > 45 m and no levels/landmark; used footprint default (generic building)"
+    }
+  ],
   "counts": {
     "buildings": 2061,
     "buildingParts": 29,
-    "hiddenOutlines": 7,
+    "hiddenOutlines": 12,
     "buildingsWithName": 345,
     "buildingsWithRef": 5,
     "heightSources": {
-      "osm:height": 1770,
+      "osm:height": 1768,
       "osm:levels": 90,
       "inferred:default": 201
     },
@@ -68,41 +138,41 @@
       "bollards": 180,
       "entrances": 798,
       "crossings": 418,
+      "crossingNodes": 503,
       "lines": 367,
       "entrancesSeen": 830,
       "entrancesOnBuildings": 798,
-      "crossingNodes": 503,
       "pitchAreas": 53,
       "parkingAreas": 196,
-      "parkingWithSurfaceTag": 66,
-      "crossingNodesSeen": 503
+      "parkingWithSurfaceTag": 66
     },
     "terrainGrid": "574x425 @ 5 m"
   },
   "terrain": {
     "source": "USGS 3DEP ImageServer exportImage (float32 GeoTIFF)",
     "resolutionM": 5,
-    "originElevationM_NAVD88": 35.45,
+    "originElevationM_NAVD88": 35.43,
     "minElev": 10.5,
-    "maxElev": 59.8,
+    "maxElev": 59.9,
     "voidsFilled": 0,
+    "spikesRemoved": 0,
+    "slopeEdgesClamped": 1,
     "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
-    "fetched": "2026-12-01T04:26:35.102Z"
+    "fetched": "2026-12-01T15:20:05.170Z"
   },
   "osmFetched": {
-    "buildings": "2026-12-01T03:07:28.644Z",
-    "highways": "2026-12-01T03:23:54.154Z",
-    "parking": "2026-12-01T03:24:20.186Z",
-    "areas": "2026-12-01T03:26:21.906Z",
-    "water": "2026-12-01T03:29:25.080Z",
-    "waterways": "2026-12-01T03:52:19.937Z",
-    "trees": "2026-12-01T04:19:33.767Z",
-    "railways": "2026-12-01T04:20:26.277Z",
-    "campus": "2026-12-01T04:21:03.060Z",
-    "landmarks": "2026-12-01T04:21:39.948Z",
-    "detailNodes": "2026-12-01T05:53:33.503Z",
-    "detailWays": "2026-12-01T05:54:13.727Z",
-    "crossingNodes": "2026-12-01T07:50:50.981Z"
+    "buildings": "2026-12-01T15:16:27.851Z",
+    "highways": "2026-12-01T15:17:08.670Z",
+    "parking": "2026-12-01T15:17:24.246Z",
+    "areas": "2026-12-01T15:19:42.819Z",
+    "water": "2026-12-01T15:20:00.369Z",
+    "waterways": "2026-12-01T15:20:16.711Z",
+    "trees": "2026-12-01T15:20:33.360Z",
+    "railways": "2026-12-01T15:22:28.712Z",
+    "campus": "2026-12-01T15:22:40.125Z",
+    "landmarks": "2026-12-01T15:24:08.972Z",
+    "detailNodes": "2026-12-01T15:23:02.843Z",
+    "detailWays": "2026-12-01T15:23:46.776Z"
   },
   "overpassMirrors": [
     "https://overpass-api.de/api/interpreter",

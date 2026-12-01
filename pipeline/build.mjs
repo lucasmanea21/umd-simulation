@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project, crossingNodeRecords } from './lib.mjs';
+import { ROOT, BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project, crossingNodeRecords } from './lib.mjs';
 import { area, area2, assembleRings, centroid, clipLine, clipRing, pip } from './geom.mjs';
 import { readTiff } from './tiff.mjs';
 
@@ -138,6 +138,47 @@ function buildBuildings(osm, stadiums) {
   }
   for (const [w, ca] of covered) if (ca / Math.max(w.area, 1) > 0.7) w.hidden = true; // outline replaced by its parts
   return raw;
+}
+
+
+// ---------- building sanity pass (generic) ----------
+// 1. Duplicate outlines: two footprints that are the same shape (way + multipolygon relation, or two parts at the same level) were both extruded,
+//    which doubled the mass and z-fought the roof. The less informative one is hidden (`dupOf`).
+// 2. Implausible heights: campus buildings are <= ~45 m. An explicit `height` above that which does not belong to a known landmark is clamped to
+//    the levels-based or footprint-based default and recorded (heightClamp: {from, reason}). Heights with a levels tag up to 20 levels are trusted.
+const MAX_PLAUSIBLE_M = 45, MAX_TRUSTED_LEVELS = 20;
+const rank = (b) => (b.name ? 4 : 0) + (b.heightSource === 'osm:height' ? 2 : b.heightSource === 'osm:levels' ? 1.5 : 0) + (b.osm === 'way' ? 0.5 : 0);
+function sanitiseBuildings(raw, landmarkWays) {
+  const changes = [];
+  const cell = new Map(), key = (c) => Math.floor(c[0] / 20) + ',' + Math.floor(c[1] / 20);
+  for (const b of raw) { const k = key(b.c); (cell.get(k) ?? cell.set(k, []).get(k)).push(b); }
+  for (const a of raw) {
+    if (a.hidden) continue;
+    const [cx, cz] = [Math.floor(a.c[0] / 20), Math.floor(a.c[1] / 20)];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const b of cell.get(`${cx + i},${cz + j}`) ?? []) {
+      if (b === a || b.hidden || a.hidden || !!a.part !== !!b.part || (a.minHeight ?? 0) !== (b.minHeight ?? 0)) continue;
+      if (raw.indexOf(b) < raw.indexOf(a)) continue; // handle each pair once
+      const r = Math.min(a.area, b.area) / Math.max(a.area, b.area);
+      if (r < 0.85 || Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) > 3) continue;
+      const ra = a.polys[0].outer, rb = b.polys[0].outer;
+      const near = (p, ring) => nearestEdge(p, [ring]).d < 1.0;
+      if (!(ra.every((p) => near(p, rb)) && rb.every((p) => near(p, ra)))) continue;
+      const [win, lose] = rank(a) >= rank(b) ? [a, b] : [b, a];
+      lose.hidden = true; lose.dupOf = win.id;
+      changes.push({ kind: 'duplicate-outline', id: lose.id, osm: lose.osm, name: lose.name ?? null, keptId: win.id, keptName: win.name ?? null, height: lose.height, reason: `same footprint as ${win.osm} ${win.id} (${Math.round(r * 100)}% area match); hidden so it is not drawn twice` });
+    }
+  }
+  for (const b of raw) {
+    if (b.hidden || b.heightSource === 'inferred:default' || b.height <= MAX_PLAUSIBLE_M) continue;
+    if (landmarkWays.has(b.id)) continue;
+    if (b.levels && b.levels <= MAX_TRUSTED_LEVELS && b.heightSource === 'osm:levels') continue;
+    const from = b.height; let to, why;
+    if (b.levels && b.levels > 0 && b.levels <= MAX_TRUSTED_LEVELS) { to = r1(b.levels * LEVEL_M + (b.roofLevels ? b.roofLevels * ROOF_LEVEL_M : 0)); why = `height tag ${from} m > ${MAX_PLAUSIBLE_M} m; used building:levels=${b.levels}`; }
+    else { const [d, note] = defaultHeight(b.type, b.area, { name: b.name }); to = d; why = `height tag ${from} m > ${MAX_PLAUSIBLE_M} m and no levels/landmark; used footprint default (${note})`; }
+    b.heightClamp = { from, reason: why }; b.height = to; b.heightSource = 'inferred:clamped';
+    changes.push({ kind: 'height-clamp', id: b.id, osm: b.osm, name: b.name ?? null, from, to, reason: why });
+  }
+  return changes;
 }
 
 // ---------- roads ----------
@@ -344,10 +385,31 @@ function buildTerrain() {
     const nb = [i > 0 && raw[k - 1], i < nx - 1 && raw[k + 1], j > 0 && raw[k - nx], j < nz - 1 && raw[k + nx]].filter((v) => v !== false && !Number.isNaN(v));
     if (nb.length) { raw[k] = nb.reduce((a, b) => a + b, 0) / nb.length; nan--; }
   }
+  // despike: a cell more than 2.5 m away from the median of its 8 neighbours is a DEM artefact (building/vehicle returns, tile-edge noise)
+  let spikes = 0;
+  {
+    const src = Float64Array.from(raw);
+    for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
+      const nb = []; for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (di || dj) nb.push(src[(j + dj) * nx + i + di]);
+      nb.sort((a, b) => a - b); const med = (nb[3] + nb[4]) / 2;
+      if (Math.abs(src[j * nx + i] - med) > 2.5) { raw[j * nx + i] = med; spikes++; }
+    }
+  }
+  // clamp unrealistic slopes (> 45 degrees between neighbouring 5 m samples); real grade changes (retaining walls, embankments below that) stay.
+  const MAX_SLOPE = 1.0; let clamped = 0;
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = 0;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) for (const [di, dj] of [[1, 0], [0, 1]]) {
+      if (i + di >= nx || j + dj >= nz) continue;
+      const a = j * nx + i, b = (j + dj) * nx + i + di, d = raw[b] - raw[a], lim = MAX_SLOPE * RES;
+      if (Math.abs(d) > lim) { const ex = (Math.abs(d) - lim) / 2 * Math.sign(d); raw[a] += ex; raw[b] -= ex; moved++; }
+    }
+    clamped = pass === 0 ? moved : clamped; if (!moved) break;
+  }
   const q = Array.from(raw, (v) => Math.round((v - originElev) * 10)); // decimetres relative to origin
   const deltas = q.map((v, i) => (i === 0 ? v : v - q[i - 1]));
   let absMin = Infinity, absMax = -Infinity; for (const v of raw) { if (v < absMin) absMin = v; if (v > absMax) absMax = v; }
-  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: voids0 }, _q: q, sample, tiles: meta };
+  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: voids0, spikesRemoved: spikes, slopeEdgesClamped: clamped }, _q: q, sample, tiles: meta };
 }
 
 function originCheck(areasOsm) {
@@ -360,10 +422,12 @@ function originCheck(areasOsm) {
 export function build() {
   const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks'), detailNodes: rd('detailNodes'), detailWays: rd('detailWays') };
   const b = buildBuildings(osm.buildings, osm.areas);
+  const landmarkWays = new Set(JSON.parse(readFileSync(join(ROOT, 'data/landmarks/landmarks.json'), 'utf8')).filter((l) => l.heightM != null).flatMap((l) => (l.osmIds ?? []).map((i) => Number(String(i).split('/')[1]))));
+  const buildingChanges = sanitiseBuildings(b, landmarkWays);
   const buildings = b.map((x) => {
     const o = {
       id: x.id, osm: x.osm, name: x.name, ref: x.ref, addr: x.addr, type: x.type, part: x.part, parent: x.parent, hidden: x.hidden || undefined,
-      height: x.height, heightSource: x.heightSource, defaultNote: x.defaultNote, levels: x.levels, roofLevels: x.roofLevels, minHeight: x.minHeight,
+      height: x.height, heightSource: x.heightSource, defaultNote: x.defaultNote, dupOf: x.dupOf, heightClamp: x.heightClamp, levels: x.levels, roofLevels: x.roofLevels, minHeight: x.minHeight,
       colour: x.colour, material: x.material, roof: x.roof, wikidata: x.wikidata, inherited: x.inherited,
       fp: x.polys.map(encPoly),
     };
@@ -398,6 +462,7 @@ export function build() {
     originCheck: originCheck(osm.areas),
     campusRelation: { osmId: 14718558, name: 'University of Maryland, College Park' },
     files: { 'world.json.gz': { bytes: gz.length, uncompressedBytes: json.length } },
+    buildingChanges,
     counts: {
       buildings: buildings.length, buildingParts: buildings.filter((x) => x.part).length, hiddenOutlines: buildings.filter((x) => x.hidden).length,
       buildingsWithName: buildings.filter((x) => x.name).length, buildingsWithRef: buildings.filter((x) => x.ref).length,

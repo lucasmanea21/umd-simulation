@@ -49,7 +49,7 @@ export async function overpass(name, query, { force = false } = {}) {
           method: 'POST',
           headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'data=' + encodeURIComponent(query),
-        }, 90000);
+        }, 30000);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         const json = JSON.parse(text);

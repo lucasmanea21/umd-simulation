@@ -79,13 +79,15 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   }
 
   const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean, brick = false, kind = 0, flags = 0) => {
-    // resample to <= 6 m steps
+    // resample to <= 2.5 m steps (terrain cells are 5 m; this keeps the ribbon within a few cm of the mesh between samples)
     const P: number[][] = [[pts[0], pts[1]]];
     for (let i = 2; i < pts.length; i += 2) {
-      const ax = P[P.length - 1][0], az = P[P.length - 1][1], bx = pts[i], bz = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 6));
+      const ax = P[P.length - 1][0], az = P[P.length - 1][1], bx = pts[i], bz = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / (width > 6 ? 4 : 2.5)));
       for (let k = 1; k <= n; k++) P.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
     }
     if (P.length < 2) return 0;
+    // Left/right edge heights are sampled from the same heightfield as the terrain mesh, so a ribbon on a cross-slope follows the ground
+    // instead of tilting away from it (the centre-line sample used to float one edge and bury the other).
     const Y = P.map((p) => hf.heightAt(p[0], p[1]));
     if (bridge) { const y0 = Y[0], y1 = Y[Y.length - 1]; for (let i = 0; i < Y.length; i++) Y[i] = y0 + ((y1 - y0) * i) / (Y.length - 1); }
     const L: number[][] = [], R: number[][] = [];
@@ -93,8 +95,9 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     for (let i = 0; i < P.length; i++) {
       const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(P.length - 1, i + 1)];
       let dx = p1[0] - p0[0], dz = p1[1] - p0[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      const h = width / 2, y = Y[i] + lift + (bridge ? 0.3 : 0);
-      L.push([P[i][0] + dz * h, y, P[i][1] - dx * h, h, along[i], h]); R.push([P[i][0] - dz * h, y, P[i][1] + dx * h, -h, along[i], h]);
+      const h = width / 2, lx = P[i][0] + dz * h, lz = P[i][1] - dx * h, rx = P[i][0] - dz * h, rz = P[i][1] + dx * h;
+      const yl = bridge ? Y[i] + lift + 0.3 : hf.heightAt(lx, lz) + lift, yr = bridge ? Y[i] + lift + 0.3 : hf.heightAt(rx, rz) + lift;
+      L.push([lx, yl, lz, h, along[i], h]); R.push([rx, yr, rz, -h, along[i], h]);
     }
     const [r, g, b] = C(col);
     let len = 0;

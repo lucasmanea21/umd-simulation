@@ -19,7 +19,8 @@ export async function checkDoors(page) {
     const fails = { ground: 0, edge: 0, outward: 0, overlap: 0, size: 0, window: 0, roof: 0 };
     const bySrc = {}; const detail = [];
     const bad = new Set();
-    const fail = (i, k) => { fails[k]++; bad.add(i); if (detail.length < 12) detail.push(`${doors[i].src}#${i} b${doors[i].bi} ${k} @${doors[i].x.toFixed(1)},${doors[i].z.toFixed(1)}`); };
+    const failBySrc = {};
+    const fail = (i, k) => { fails[k]++; const f = (failBySrc[doors[i].src] ??= {}); f[k] = (f[k] ?? 0) + 1; bad.add(i); if (detail.length < 12) detail.push(`${doors[i].src}#${i} b${doors[i].bi} ${k} @${doors[i].x.toFixed(1)},${doors[i].z.toFixed(1)}`); };
     const edgeOf = [];
     doors.forEach((dr, i) => {
       bySrc[dr.src] = (bySrc[dr.src] ?? 0) + 1;
@@ -56,9 +57,9 @@ export async function checkDoors(page) {
         if (b <= a) continue; const A = doors[a], B = doors[b]; const tx = -A.nz, tz = A.nx;
         const du = Math.abs((B.x - A.x) * tx + (B.z - A.z) * tz), dv = Math.abs((B.x - A.x) * A.nx + (B.z - A.z) * A.nz);
         if (A.bi === B.bi && dv < 0.4 && du < (A.w + B.w) / 2 && Math.abs(A.nx * B.nx + A.nz * B.nz) > 0.9 && Math.abs(A.y0 - B.y0) < A.h) { overl.add(a * 1e6 + b); } } }
-    for (const key of overl) { fails.overlap++; const a = Math.floor(key / 1e6), b = key % 1e6; bad.add(a); bad.add(b); if (detail.length < 12) detail.push(`overlap ${doors[a].src}#${a} / ${doors[b].src}#${b} b${doors[a].bi}`); }
+    for (const key of overl) { fails.overlap++; const a = Math.floor(key / 1e6), b = key % 1e6; bad.add(a); bad.add(b); for (const q of [a, b]) { const f = (failBySrc[doors[q].src] ??= {}); f.overlap = (f.overlap ?? 0) + 1; } if (detail.length < 12) detail.push(`overlap ${doors[a].src}#${a} / ${doors[b].src}#${b} b${doors[a].bi}`); }
     const perWall = new Map(); doors.forEach((dr, i) => { if (dr.src === 'shader' && edgeOf[i]) perWall.set(edgeOf[i].key, (perWall.get(edgeOf[i].key) ?? 0) + 1); });
-    return { total: doors.length, bySrc, passed: doors.length - bad.size, failedDoors: bad.size, fails, detail, wallsWithMultipleShaderDoors: [...perWall.values()].filter((n) => n > 1).length };
+    return { total: doors.length, bySrc, passed: doors.length - bad.size, failedDoors: bad.size, fails, failBySrc, detail, wallsWithMultipleShaderDoors: [...perWall.values()].filter((n) => n > 1).length };
   });
 }
 
