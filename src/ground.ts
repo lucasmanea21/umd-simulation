@@ -25,15 +25,15 @@ const ROAD_STYLE: Record<string, { col: number; lift: number }> = {
 export const PATH_CLASSES = new Set(['pedestrian', 'footway', 'path', 'steps', 'cycleway', 'track', 'bridleway']);
 
 /** Subdivide triangle until all edges <= maxEdge, calling emit for leaves. */
-function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit: (a: number[], b: number[], c: number[]) => void, depth = 0) {
+function subdivide(a: number[], b: number[], c: number[], maxEdge: number, emit: (a: number[], b: number[], c: number[]) => void) {
   const d = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const ab = d(a, b), bc = d(b, c), ca = d(c, a);
   const m = Math.max(ab, bc, ca);
-  if (m <= maxEdge || depth > 7) return emit(a, b, c);
+  if (m <= maxEdge) return emit(a, b, c);
   const mid = (p: number[], q: number[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  if (m === ab) { const k = mid(a, b); subdivide(a, k, c, maxEdge, emit, depth + 1); subdivide(k, b, c, maxEdge, emit, depth + 1); }
-  else if (m === bc) { const k = mid(b, c); subdivide(a, b, k, maxEdge, emit, depth + 1); subdivide(a, k, c, maxEdge, emit, depth + 1); }
-  else { const k = mid(c, a); subdivide(a, b, k, maxEdge, emit, depth + 1); subdivide(k, b, c, maxEdge, emit, depth + 1); }
+  if (m === ab) { const k = mid(a, b); subdivide(a, k, c, maxEdge, emit); subdivide(k, b, c, maxEdge, emit); }
+  else if (m === bc) { const k = mid(b, c); subdivide(a, b, k, maxEdge, emit); subdivide(a, k, c, maxEdge, emit); }
+  else { const k = mid(c, a); subdivide(a, b, k, maxEdge, emit); subdivide(k, b, c, maxEdge, emit); }
 }
 
 export function buildGround(world: World, hf: Heightfield, material: { terrain: THREE.Material; overlay: THREE.Material; ribbon: THREE.Material }, quality: Quality) {
@@ -73,7 +73,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const [r, g, b] = C(st.col);
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
-      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 12, (p, q, s) => {
+      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 16, (p, q, s) => {
         const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1], u[0], u[1], 0, st.lift];
         emit(v(p), v(q), v(s), r, g, b, AREA_KIND[a.kind] ?? 0);
       });

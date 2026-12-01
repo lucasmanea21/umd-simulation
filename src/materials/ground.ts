@@ -3,7 +3,7 @@
 //   area     - draped areas (lawns, woods, pitches, water, parking): same as terrain plus a water branch
 //   ribbon   - roads and paths (paver / concrete / asphalt): detail fetch near, curbs, edge lines and centre lines drawn analytically
 // Triangles carry aFacA = (kind, across, along, halfWidth) and aFacB = (flags, 0, 0). Distance fade (`vNear`) and large-scale lawn tint
-// are computed per vertex, so far-away pixels run no texture fetch and almost no maths.
+// use fragment distance and interpolated vertex tint, respectively.
 import * as THREE from 'three';
 import { COMMON_GLSL } from './glsl';
 import { asphaltTexture, concreteTexture, grassTexture, paverTexture } from './textures';
@@ -14,16 +14,16 @@ export const GROUND_FLAG = { center: 1, edge: 2, curb: 4, solidCenter: 8 } as co
 /** Kinds drawn by the ribbon shader (the rest go to the terrain-like area shader). */
 export const isRibbonKind = (k: number) => k === GROUND_KIND.paver || k === GROUND_KIND.concrete || k === GROUND_KIND.asphalt;
 
-const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; varying float vNear; uniform vec2 uNear;\n`;
+const VERT_PARS = `attribute vec4 aFacA; attribute vec3 aFacB; varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;\n`;
 const VERT_NEAR = `#include <project_vertex>
- vNear = 1.0 - smoothstep(uNear.x, uNear.y, length(mvPosition.xyz));
  { vec2 q = vWP.xz; float big = 0.5 + 0.3 * sin(q.x * 0.037 + 1.7 * sin(q.y * 0.021)) + 0.2 * sin(q.y * 0.049 + q.x * 0.013);
    vTint = mix(vec3(0.86, 1.04, 0.88), vec3(1.16, 1.03, 0.72), smoothstep(0.3, 0.7, big)); }`;
-const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; varying float vNear;
+const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;
 uniform sampler2D tGrass, tPaver, tConc, tAsph; uniform vec3 uSkyH, uSkyZ, uGround;
 ${COMMON_GLSL}
 `;
 const FRAG_AREA = `
+  float vNear = 1.0 - smoothstep(uNear.x, uNear.y, length(vViewPosition));
   float gBump = 0.0;
   {
     vec3 base = vColor; float kind = vGA.x; vec3 col = base * vTint; float tone = 0.5;
@@ -47,6 +47,7 @@ const FRAG_AREA = `
   }
 `;
 const FRAG_RIBBON = `
+  float vNear = 1.0 - smoothstep(uNear.x, uNear.y, length(vViewPosition));
   float gBump = 0.0;
   {
     vec3 base = vColor; float kind = vGA.x, near = vNear;
