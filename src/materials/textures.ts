@@ -1,7 +1,8 @@
 // Procedural tileable surface textures (no external assets, all generated at start-up).
 // Channel convention for every texture: R = tone (0..1, 0.5 = neutral), G = joint/mortar mask, B = per-cell random, A = height.
 // The surface shaders (facade.ts, ground.ts) read them with metre-based UVs and derive a bump normal from A.
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, RGBAFormat } from 'three';
+import { isSurfaceLite } from './lite';
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, NoColorSpace, RepeatWrapping, RGBAFormat } from 'three';
 
 const ANISO = 4; // 8x costs ~15% frame time on the software renderer for little gain
 export const hash2 = (x: number, y: number, s = 0) => {
@@ -34,7 +35,7 @@ export function makeTexture(w: number, h: number, paint: (x: number, y: number) 
   }
   const t = new DataTexture(px, w, h, RGBAFormat);
   t.colorSpace = NoColorSpace; t.wrapS = t.wrapT = RepeatWrapping;
-  t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = ANISO;
+  t.magFilter = LinearFilter; t.minFilter = isSurfaceLite() ? LinearMipmapNearestFilter : LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = isSurfaceLite() ? 1 : ANISO;
   t.needsUpdate = true;
   return t;
 }

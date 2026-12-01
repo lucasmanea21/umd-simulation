@@ -37,7 +37,7 @@ declare global {
 
 const params = new URLSearchParams(location.search);
 const quality = readQuality(params.get('q'));
-setSurfaceLite(quality.name !== 'high');
+setSurfaceLite(true, quality.name === 'high');
 const ui = new UI(params.get('fps') === '1');
 let frames = 0;
 let renderer: THREE.WebGLRenderer;
@@ -76,7 +76,7 @@ async function main() {
   if (updateShadows) scene.add(sun.target);
 
   const { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat } = createGroundMaterials(SKY_COLORS, quality.name !== 'high', quality.name === 'low' ? [12, 30] : quality.name === 'med' ? [18, 45] : [40, 100]);
-  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'low' ? 70 : quality.name === 'med' ? 110 : 170, quality.name === 'low');
+  const wallMat = createFacadeMaterial(SKY_COLORS, true, quality.name === 'low' ? 45 : quality.name === 'med' ? 70 : 140, quality.name !== 'high');
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat, ribbon: ribbonMat }, quality);

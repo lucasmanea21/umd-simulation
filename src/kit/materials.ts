@@ -1,5 +1,5 @@
-import { surfaceMaterial } from '../materials/lite';
-import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace } from 'three';
+import { isSurfaceLite, surfaceMaterial } from '../materials/lite';
+import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace } from 'three';
 
 export interface SurfaceOptions {
   brickColor?: string;
@@ -20,9 +20,9 @@ function tile(width: number, height: number, paint: (x: number, y: number) => re
   texture.colorSpace = SRGBColorSpace;
   if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;
   texture.magFilter = LinearFilter;
-  texture.minFilter = LinearMipmapLinearFilter;
+  texture.minFilter = isSurfaceLite() ? LinearMipmapNearestFilter : LinearMipmapLinearFilter;
   texture.generateMipmaps = true;
-  texture.anisotropy = 4;
+  texture.anisotropy = isSurfaceLite() ? 1 : 4;
   texture.needsUpdate = true;
   return texture;
 }
@@ -98,10 +98,10 @@ function sharedTexture(key: string, create: () => DataTexture) {
   return result;
 }
 
-function surface(key: string, settings: ConstructorParameters<typeof MeshStandardMaterial>[0]) {
+function surface(key: string, settings: ConstructorParameters<typeof MeshStandardMaterial>[0], accent = false) {
   let result = materials.get(key);
   if (!result) {
-    result = surfaceMaterial(settings ?? {});
+    result = surfaceMaterial(settings ?? {}, accent);
     result.name = key;
     materials.set(key, result);
   }
@@ -131,9 +131,9 @@ export function kitMaterials(options: SurfaceOptions = {}): KitMaterials {
     trim: surface(`trim:${trim}`, { color: trim, roughness: .75 }),
     stone: surface('limestone', { color: '#cfc3af', roughness: .92 }),
     slate: surface('slate', { map: slate, roughness: .84 }),
-    glass: surface('glass', { color: '#354852', roughness: .37, metalness: .18 }),
+    glass: surface('glass', { color: '#354852', roughness: .37, metalness: .18 }, true),
     sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .56 }),
-    copper: surface('copper', { color: '#588176', roughness: .65, metalness: .25 }),
+    copper: surface('copper', { color: '#588176', roughness: .65, metalness: .25 }, true),
     wood: surface('wood', { color: '#302722', roughness: .78 }),
   };
 }

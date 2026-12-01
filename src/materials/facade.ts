@@ -11,11 +11,11 @@ export const FAC_STYLE = { brickTrad: 0, brickModern: 1, precast: 2, glass: 3, g
 
 export const FACADE_GLSL_VERT = /* glsl */ `
 attribute vec4 aFacA; attribute vec3 aFacB;
-varying vec4 vFacA; varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
+flat varying vec4 vFacA; flat varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
 `;
 
 const FRAG_PARS = /* glsl */ `
-varying vec4 vFacA; varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
+flat varying vec4 vFacA; flat varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv;
 uniform sampler2D tBrick, tStone, tShingle, tFlat;
 uniform vec3 uSkyH, uSkyZ, uGround; uniform float uFar;
 ${COMMON_GLSL}
