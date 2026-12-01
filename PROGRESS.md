@@ -49,6 +49,29 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
 7. **Polish** (Claude, done, merged): sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
 ## Status log
+- 2026-12-01 08:10 ET (Claude, detail pass: PERFORMANCE round, branch `claude/detail-pass`): **done; build, eval (PASS, 0 console errors, medium spawn 83 draw calls <= 120) and smoke (43/43) pass. Main had not moved.** Visual detail kept (photo-matched landmarks, six tree species, hedges, road markings, procedural brick/stone/paver/asphalt, glass reflections).
+  - **Profiling.** `scripts/ab.mjs` alternates render variants inside one page (plain Lambert ground / buildings, sky off, kit off, detail off) so machine load hits both sides equally. Findings at the Mall spawn on medium: the ground shaders were ~40% of frame time, sky clouds ~12%, building facade shader ~25%, landmark kit (PBR + environment map) ~35%. One texture fetch per ground pixel costs ~17% on SwiftShader and distance gating cannot skip it (at 1.7 m eye height ~80% of ground pixels are within 12 m); anisotropic filtering alone was ~15%.
+  - **Fixes.** (1) Ground split into three shaders: terrain and area overlays (one cheap fetch, lawn tint and distance fade computed per vertex, two-sine analytic variation instead of texture noise) and a separate road/path ribbon mesh (curbs, edge/centre lines stay analytic; ribbons cost nothing measurable). Overlay is drawn before the terrain so early depth rejects the hidden terrain pixels. (2) Ground and kit textures: anisotropy 1, trilinear->bilinear mip selection on low/med. (3) Low and medium lighting is Lambert for facades, kit, props and the distant batches (`src/materials/lite.ts`); high keeps PBR + the sky environment map only for kit glass and copper. No environment map below high. (4) Facade shader: flat tint plus a cheap window-band hint beyond 45/70/140 m (low/med/high), no derivative bump below high, `flat` varyings. (5) Sky: no clouds on low, one 3-octave fbm on medium. (6) Dynamic resolution (`src/perf/adaptive.ts`, no UI): every 0.6 s the render scale drops 12% when frames exceed 32 ms (floors low 0.5, med 0.7, high 0.8 of the tier ratio) and recovers when under 24 ms; `?drs=0` disables it. The eval records the scale per viewpoint.
+  - **Real numbers** (`npm run eval`, SwiftShader, 1280x720; fps / draw calls). The box was not quiet (load average 5-6.5 from other jobs), so absolute fps should be higher on a quiet box. *Main* = supervisor's quiet-box figures for 5601c73 (spawn) and the pre-detail `docs/eval.json` for the other poses; *fixed* = `drs=0`, tier pixel ratio; *auto* = default with dynamic resolution (render scale in brackets).
+
+    | Viewpoint | Main | Detail pass (before this round) | Fixed scale | Auto (scale) |
+    |---|---:|---:|---:|---:|
+    | Low spawn | 42 | 11.7 | **32** / 53 | 36.7 (0.70) / 53 |
+    | Low stamp | 25.3 | 6.3 | 25.7 / 49 | 39.3 (0.55) |
+    | Low stadium | 45 | 11.7 | 32 / 34 | 41.3 (0.73) |
+    | Low iribe | 29 | 11.3 | 26.3 / 44 | 34.7 (0.64) |
+    | Med spawn | 19.3 | 4.7 | **12.7** / 83 | 16.7 (0.70) / 83 |
+    | Med stamp | 13 | 3 | 10.7 / 78 | 15.3 (0.70) |
+    | Med stadium | 17.3 | 4.7 | 14 / 84 | 18.3 (0.70) |
+    | Med iribe | 12 | 4.3 | 9.7 / 87 | 14 (0.70) |
+    | High spawn | 10.3 | 3.7 | 6 / 170 | 7.3 (0.80) / 170 |
+    | High stamp | 8.7 | 2.3 | 6.7 / 161 | 8 (0.80) |
+    | High stadium | 8.3 | 3.3 | 7 / 149 | 8.3 (0.80) |
+    | High iribe | 6.7 | 3.3 | 5.7 / 163 | 7 (0.80) |
+
+    Draw calls at spawn: low 49 -> 53, medium 79 -> 83, high 162 -> 170 (the ribbon mesh per overlay tile). Triangles unchanged.
+  - **Files.** New `src/materials/lite.ts`, `src/perf/adaptive.ts`, `scripts/ab.mjs`. Rewritten `src/materials/ground.ts`; edited `src/ground.ts`, `src/materials/{facade,textures}.ts`, `src/kit/{materials,batches,bespoke}.ts`, `src/sky.ts`, `src/main.ts` (wiring: material flags, near distances, adaptive scale), `scripts/eval.mjs` (`UMD_EVAL_OUT`, render scale per viewpoint), `scripts/probe.mjs`.
+  - **Known gaps / trade-offs.** Medium spawn at a fixed scale is 12.7 fps vs 19.3 on main (1.5x); high is 1.5-1.7x slower than main at fixed scale (PBR accents, shadows, 170 draw calls); high tier keeps the derivative brick bump. Texture detail on the ground only covers 12/18/40 m and above (low/med/high), the second grass-detail fetch is high-only, brick relief (bump) exists only on high, and low/med glass reflects the analytic sky gradient only (no environment map). Dynamic resolution makes the image softer under load; it is on by default. Real-GPU and phone fps were not measured.
 - 2026-12-01 06:00 ET (Codex, `codex/multiplayer-mobile`). Added lazy, room-based multiplayer with Trystero 0.27 Nostr signaling by default and an optional local WebSocket relay. Presence shows an editable, persisted name and the number online. Remote avatars use buffered poses, fading and a 50-avatar render cap. The phone walk view has a floating joystick, drag-to-look, building taps, Run, Places and Map. Coarse pointers default to low quality and are capped at 1.5× rendering DPR.
   - `npm run build` and `npm run eval` passed. Eval measured zero console or page errors. Draw calls / triangles below are from Chrome headless with SwiftShader and multiplayer disabled. [Full evaluation report](docs/eval.json)
 

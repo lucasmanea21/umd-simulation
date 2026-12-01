@@ -12,7 +12,7 @@ export function createAdaptiveScale(renderer: THREE.WebGLRenderer, base: number,
       acc += dt; frames++;
       if (acc < 0.6 || frames < 3) return;
       const avg = acc / frames; acc = 0; frames = 0;
-      const next = avg > 0.042 ? Math.max(floor, ratio * 0.88) : avg < 0.024 ? Math.min(base, ratio * 1.06) : ratio;
+      const next = avg > 0.032 ? Math.max(floor, ratio * 0.88) : avg < 0.024 ? Math.min(base, ratio * 1.06) : ratio;
       if (Math.abs(next - ratio) > 0.01) { ratio = next; apply(); }
     },
   };

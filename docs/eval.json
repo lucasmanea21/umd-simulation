@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-01T11:51:26.122Z",
+  "date": "2026-12-01T12:07:51.185Z",
   "environment": {
     "renderer": "Chrome headless / SwiftShader",
     "viewport": {
@@ -525,7 +525,7 @@
   },
   "metrics": {
     "low": {
-      "loadMs": 2416,
+      "loadMs": 2266,
       "extra": {
         "quality": "low",
         "buildings": 2054,
@@ -678,7 +678,8 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 29.7,
+          "fps": 36.7,
+          "renderScale": 0.7,
           "drawCalls": 53,
           "triangles": 86298,
           "geometries": 51,
@@ -691,7 +692,8 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 20.7,
+          "fps": 39.3,
+          "renderScale": 0.55,
           "drawCalls": 49,
           "triangles": 64922,
           "geometries": 80,
@@ -704,7 +706,8 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 28,
+          "fps": 41.3,
+          "renderScale": 0.73,
           "drawCalls": 34,
           "triangles": 52399,
           "geometries": 108,
@@ -717,7 +720,8 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 22.7,
+          "fps": 34.7,
+          "renderScale": 0.64,
           "drawCalls": 44,
           "triangles": 69744,
           "geometries": 143,
@@ -727,7 +731,7 @@
       "campusFacadeInspect": true
     },
     "med": {
-      "loadMs": 2556,
+      "loadMs": 2468,
       "extra": {
         "quality": "med",
         "buildings": 2054,
@@ -882,7 +886,8 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 11.3,
+          "fps": 16.7,
+          "renderScale": 0.7,
           "drawCalls": 83,
           "triangles": 104303,
           "geometries": 77,
@@ -895,7 +900,8 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 9,
+          "fps": 15.3,
+          "renderScale": 0.7,
           "drawCalls": 78,
           "triangles": 105081,
           "geometries": 116,
@@ -908,7 +914,8 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 12,
+          "fps": 18.3,
+          "renderScale": 0.7,
           "drawCalls": 84,
           "triangles": 73220,
           "geometries": 142,
@@ -921,7 +928,8 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 9,
+          "fps": 14,
+          "renderScale": 0.7,
           "drawCalls": 87,
           "triangles": 103862,
           "geometries": 198,
@@ -931,7 +939,7 @@
       "campusFacadeInspect": true
     },
     "high": {
-      "loadMs": 4506,
+      "loadMs": 3727,
       "extra": {
         "quality": "high",
         "buildings": 2054,
@@ -1086,7 +1094,8 @@
             "z": 0,
             "yaw": 1.5707963267948966
           },
-          "fps": 4,
+          "fps": 7.3,
+          "renderScale": 0.8,
           "drawCalls": 170,
           "triangles": 213706,
           "geometries": 125,
@@ -1099,7 +1108,8 @@
             "z": -228.5512724366298,
             "yaw": 1.5707963267948966
           },
-          "fps": 3,
+          "fps": 8,
+          "renderScale": 0.8,
           "drawCalls": 161,
           "triangles": 165425,
           "geometries": 161,
@@ -1112,7 +1122,8 @@
             "z": -465.36509322647333,
             "yaw": 1.0471975511965976
           },
-          "fps": 4.7,
+          "fps": 8.3,
+          "renderScale": 0.8,
           "drawCalls": 149,
           "triangles": 144428,
           "geometries": 195,
@@ -1125,7 +1136,8 @@
             "z": -337,
             "yaw": 0.46
           },
-          "fps": 3.7,
+          "fps": 7,
+          "renderScale": 0.8,
           "drawCalls": 163,
           "triangles": 209421,
           "geometries": 270,
@@ -1139,22 +1151,22 @@
   "pass": true,
   "summary": {
     "low": {
-      "spawn": "29.7 fps / 53 calls / 86298 tris",
-      "stamp": "20.7 fps / 49 calls / 64922 tris",
-      "stadium": "28 fps / 34 calls / 52399 tris",
-      "iribe": "22.7 fps / 44 calls / 69744 tris"
+      "spawn": "36.7 fps / 53 calls / 86298 tris",
+      "stamp": "39.3 fps / 49 calls / 64922 tris",
+      "stadium": "41.3 fps / 34 calls / 52399 tris",
+      "iribe": "34.7 fps / 44 calls / 69744 tris"
     },
     "med": {
-      "spawn": "11.3 fps / 83 calls / 104303 tris",
-      "stamp": "9 fps / 78 calls / 105081 tris",
-      "stadium": "12 fps / 84 calls / 73220 tris",
-      "iribe": "9 fps / 87 calls / 103862 tris"
+      "spawn": "16.7 fps / 83 calls / 104303 tris",
+      "stamp": "15.3 fps / 78 calls / 105081 tris",
+      "stadium": "18.3 fps / 84 calls / 73220 tris",
+      "iribe": "14 fps / 87 calls / 103862 tris"
     },
     "high": {
-      "spawn": "4 fps / 170 calls / 213706 tris",
-      "stamp": "3 fps / 161 calls / 165425 tris",
-      "stadium": "4.7 fps / 149 calls / 144428 tris",
-      "iribe": "3.7 fps / 163 calls / 209421 tris"
+      "spawn": "7.3 fps / 170 calls / 213706 tris",
+      "stamp": "8 fps / 161 calls / 165425 tris",
+      "stadium": "8.3 fps / 149 calls / 144428 tris",
+      "iribe": "7 fps / 163 calls / 209421 tris"
     }
   }
 }
