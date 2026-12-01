@@ -59,6 +59,8 @@ const LEVEL_M = 3.5, ROOF_LEVEL_M = 1.5;
 // default heights (m) by building type; stadium/arena scale with footprint
 function defaultHeight(bt, a, t) {
   const lv = (n) => n * LEVEL_M;
+  if (/chapel|church/i.test(t.name ?? '') && a > 300) return [14, 'chapel/church by name'];
+  if (/xfinity|arena|fieldhouse|armory|stadium/i.test(t.name ?? '') && a > 3000) return [a > 15000 ? 26 : 14, 'arena/stadium by footprint'];
   switch (bt) {
     case 'house': case 'detached': case 'semidetached_house': case 'terrace': case 'bungalow': return [lv(2), 'house'];
     case 'garage': case 'garages': case 'carport': return [3, 'garage'];
@@ -72,10 +74,10 @@ function defaultHeight(bt, a, t) {
     case 'industrial': case 'warehouse': return [8, bt];
     case 'retail': case 'commercial': case 'supermarket': return [lv(2), bt];
     case 'hospital': return [lv(4), bt];
-    case 'university': case 'college': case 'school': case 'civic': case 'public': case 'office': case 'dormitory': return [lv(3), bt];
+    case 'university': case 'college': case 'school': case 'civic': case 'public': case 'office': return [a > 6000 ? lv(4) : lv(3), bt === 'university' ? 'university building' : bt];
     default:
       if (a < 25) return [3, 'small building'];
-      if (a > 6000) return [lv(3), 'large building'];
+      if (a > 6000) return [lv(4), 'large building'];
       return [lv(3), bt === 'yes' ? 'generic building' : bt];
   }
 }
@@ -92,7 +94,7 @@ function heightsOf(t, polyArea, isPart) {
 const addr = (t) => { const s = [pick(t, 'addr:housenumber'), pick(t, 'addr:street')].filter(Boolean).join(' '); const c = [s, pick(t, 'addr:city')].filter(Boolean).join(', '); return c || undefined; };
 
 // ---------- buildings ----------
-function buildBuildings(osm) {
+function buildBuildings(osm, stadiums) {
   const raw = [];
   for (const el of osm.elements) {
     const t = el.tags ?? {};
@@ -121,6 +123,9 @@ function buildBuildings(osm) {
       operator: t.operator, wikidata: t.wikidata, polys, area: Math.round(a), c,
     });
   }
+  // unnamed buildings inside a named leisure=stadium outline (e.g. SECU Stadium stands) inherit the stadium's name
+  const stadia = (stadiums ?? []).elements.filter((e) => e.tags?.leisure === 'stadium' && e.tags.name).flatMap((e) => polysOf(e).map((p) => ({ name: e.tags.name, ring: p.outer })));
+  for (const b of raw) if (!b.name) { const st = stadia.find((s) => pip(b.c, s.ring)); if (st) { b.name = st.name; b.inherited = ['name']; } }
   // parts: attach to containing building, inherit identity; flag parents whose area is mostly covered by parts
   const whole = raw.filter((b) => !b.part);
   const covered = new Map();
@@ -263,14 +268,14 @@ function buildTerrain() {
   }
   const q = Array.from(raw, (v) => Math.round((v - originElev) * 10)); // decimetres relative to origin
   const deltas = q.map((v, i) => (i === 0 ? v : v - q[i - 1]));
-  const absMin = Math.min(...raw) , absMax = Math.max(...raw);
+  let absMin = Infinity, absMax = -Infinity; for (const v of raw) { if (v < absMin) absMin = v; if (v > absMax) absMax = v; }
   return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: nan === 0 ? 'some/none' : nan }, _q: q, sample, tiles: meta };
 }
 
 // ---------- run ----------
 export function build() {
   const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks') };
-  const b = buildBuildings(osm.buildings);
+  const b = buildBuildings(osm.buildings, osm.areas);
   const buildings = b.map((x) => {
     const o = {
       id: x.id, osm: x.osm, name: x.name, ref: x.ref, addr: x.addr, type: x.type, part: x.part, parent: x.parent, hidden: x.hidden || undefined,

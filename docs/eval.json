@@ -1,17 +1,38 @@
 {
-  "date": "2026-12-01T03:00:32.346Z",
+  "date": "2026-12-01T04:29:04.493Z",
   "checks": {
     "loaded": true,
     "zeroConsoleErrors": true,
     "rendersSomething": true
   },
   "metrics": {
-    "loadMs": 472,
-    "fps": 60.3,
-    "drawCalls": 2,
-    "triangles": 14,
-    "geometries": 2,
-    "textures": 0
+    "loadMs": 1003,
+    "fps": 5.7,
+    "drawCalls": 208,
+    "triangles": 419703,
+    "geometries": 123,
+    "textures": 1,
+    "extra": {
+      "buildings": 2054,
+      "inferredHeights": 196,
+      "roadsKm": 99.5,
+      "pathsKm": 139.15,
+      "trees": 9549,
+      "osmTrees": 23,
+      "scatteredTrees": 9526,
+      "terrainRes": 5,
+      "terrainGrid": "574x425",
+      "worldBytes": 367593,
+      "worldBytesUncompressed": 1757175,
+      "terrainTris": 485904,
+      "overlayTris": 265403,
+      "buildingTris": 54830,
+      "spawn": {
+        "x": 0,
+        "y": 1.7,
+        "z": 0
+      }
+    }
   },
   "errors": [],
   "pass": true

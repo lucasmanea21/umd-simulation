@@ -19,14 +19,18 @@ export function readTiff(buf) {
   const width = tags[256][0], height = tags[257][0], bps = tags[258][0], comp = (tags[259] ?? [1])[0];
   const fmt = (tags[339] ?? [1])[0]; // 3 = float
   if (comp !== 1) throw new Error('unsupported TIFF compression ' + comp);
-  const offs = tags[273], cnts = tags[279];
   const bpp = bps / 8;
   const data = new Float32Array(width * height);
-  let p = 0;
-  for (let s = 0; s < offs.length; s++) {
-    for (let o = offs[s]; o < offs[s] + cnts[s] && p < data.length; o += bpp) {
-      data[p++] = fmt === 3 ? (le ? buf.readFloatLE(o) : buf.readFloatBE(o)) : bps === 16 ? buf.readInt16LE(o) : buf[o];
-    }
+  const rd = (o) => (fmt === 3 ? (le ? buf.readFloatLE(o) : buf.readFloatBE(o)) : bps === 16 ? buf.readInt16LE(o) : buf[o]);
+  if (tags[322]) { // tiled
+    const tw = tags[322][0], th = tags[323][0], offs = tags[324], across = Math.ceil(width / tw);
+    offs.forEach((off, t) => {
+      const tx = (t % across) * tw, ty = Math.floor(t / across) * th;
+      for (let y = 0; y < th && ty + y < height; y++) for (let x = 0; x < tw && tx + x < width; x++) data[(ty + y) * width + tx + x] = rd(off + (y * tw + x) * bpp);
+    });
+  } else {
+    const offs = tags[273], cnts = tags[279]; let p = 0;
+    for (let s = 0; s < offs.length; s++) for (let o = offs[s]; o < offs[s] + cnts[s] && p < data.length; o += bpp) data[p++] = rd(o);
   }
   return { width, height, data };
 }

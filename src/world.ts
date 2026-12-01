@@ -40,6 +40,7 @@ export async function loadWorld(): Promise<World> {
   const res = await fetch(worldUrl);
   if (!res.ok) throw new Error(`world fetch failed: ${res.status}`);
   const buf = await res.arrayBuffer();
+  const wire = Number(res.headers.get('content-length')) || buf.byteLength; // compressed size on the wire / on disk
   const text = await gunzip(buf);
   const j = JSON.parse(text);
   const T = j.terrain;
@@ -57,6 +58,6 @@ export async function loadWorld(): Promise<World> {
     waterways: j.waterways.map((w: any): Waterway => ({ ...w, pts: ring(w.pts) })),
     rails: j.rails.map((r: any) => ({ pts: ring(r.pts) })),
     treeRows: j.treeRows.map((r: any) => ring(r.pts)),
-    trees, bytes: buf.byteLength, bytesUncompressed: text.length,
+    trees, bytes: wire, bytesUncompressed: text.length,
   };
 }

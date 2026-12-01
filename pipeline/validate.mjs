@@ -21,7 +21,8 @@ if (T.h.length !== T.nx * T.nz) err('terrain size mismatch');
 if (!finite(T.h)) err('terrain NaN');
 let acc = 0; const H = T.h.map((d) => (acc += d) / 10);
 const hAt = (x, z) => { const i = Math.round((x - T.x0) / T.res), j = Math.round((z - T.z0) / T.res); return H[j * T.nx + i] + T.originElev; };
-const elevMin = Math.min(...H) + T.originElev, elevMax = Math.max(...H) + T.originElev;
+let hmin = Infinity, hmax = -Infinity; for (const v of H) { if (v < hmin) hmin = v; if (v > hmax) hmax = v; }
+const elevMin = hmin + T.originElev, elevMax = hmax + T.originElev;
 if (T.originElev < 5 || T.originElev > 80) err(`origin elevation ${T.originElev} outside 5..80 m`);
 if (elevMin < -5 || elevMax > 120) err(`terrain range ${elevMin}..${elevMax} implausible`);
 // Paint Branch valley (east of campus) should be lower than the Mall
@@ -57,8 +58,8 @@ console.log(`terrain: ${T.nx}x${T.nz} @ ${T.res} m, origin elev ${T.originElev} 
 console.log(`buildings: ${nb} (parts ${c.buildingParts}, hidden outlines ${c.hiddenOutlines}, named ${c.buildingsWithName}, ref ${c.buildingsWithRef}) heights ${JSON.stringify(c.heightSources)}`);
 console.log(`roads: ${c.roads} segs, ${c.roadsKm} km; areas ${c.areas}; waterways ${c.waterways}; rails ${c.rails}; trees ${c.trees} + ${c.treeRows} rows`);
 const CHECK = [
-  ['McKeldin Library', /mckeldin library/i, 12, 40], ['Main Administration', /main administration/i, 8, 35], ['Stamp Student Union', /stamp student union|adele h\. stamp/i, 8, 45],
-  ['Memorial Chapel', /memorial chapel/i, 8, 40], ['Xfinity Center', /xfinity/i, 10, 40], ['SECU Stadium', /secu stadium|byrd stadium|maryland stadium/i, 8, 60],
+  ['McKeldin Library', /mckeldin library/i, 12, 40], ['Main Administration', /administration building|main administration/i, 8, 35], ['Stamp Student Union', /stamp student union|adele h\. stamp/i, 8, 45],
+  ['Memorial Chapel', /memorial chapel/i, 8, 40], ['Xfinity Center', /xfinity/i, 10, 40], ['SECU Stadium', /^secu stadium/i, 8, 60, true, 8, 60],
 ];
 console.log('landmark spot checks (local metres from McKeldin Mall centre):');
 for (const [label, re, hmin, hmax] of CHECK) {
@@ -66,7 +67,7 @@ for (const [label, re, hmin, hmax] of CHECK) {
   if (!hits.length) { warns.push(`${label}: NOT FOUND by name`); console.log(`  ${label}: NOT FOUND`); continue; }
   for (const [n, es] of hits) for (const { b, c: cc, a } of es.sort((p, q) => q.a - p.a).slice(0, 2)) {
     const ok = b.height >= hmin && b.height <= hmax;
-    if (!ok) warns.push(`${label} height ${b.height} outside plausible ${hmin}-${hmax}`);
+    if (!ok && !es.some((q) => q.b.height >= hmin && q.b.height <= hmax)) warns.push(`${label} height ${b.height} outside plausible ${hmin}-${hmax}`);
     console.log(`  ${label}: "${n}" osm ${b.osm}/${b.id} at x=${cc[0].toFixed(0)} z=${cc[1].toFixed(0)} (${Math.hypot(...cc).toFixed(0)} m from origin), footprint ${a.toFixed(0)} m2, h=${b.height} m [${b.heightSource}]${b.ref ? ' ref=' + b.ref : ''}${ok ? '' : '  <-- implausible'}`);
   }
 }

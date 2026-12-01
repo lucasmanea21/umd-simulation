@@ -1,0 +1,42 @@
+// Behavioural smoke test in headless Chrome (no screenshots): spawn, picking, collision, terrain following.
+//   npm run smoke      (expects dist/ from `npm run build`)
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
+const server = await preview({ root: ROOT, configFile: join(ROOT, 'vite.config.ts'), preview: { port: 5298, strictPort: false }, logLevel: 'warn' });
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+let ok = true;
+const check = (name, cond, info = '') => { console.log(cond ? 'PASS' : 'FAIL', name, info); if (!cond) ok = false; };
+try {
+  const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
+  const errors = []; page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${server.resolvedUrls.local[0]}?autostart=1&fps=1`);
+  await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
+  const spawn = await page.evaluate(() => { const d = window.__umdDebug; return { x: d.player.pos.x, y: d.player.pos.y, z: d.player.pos.z, yaw: d.player.yaw }; });
+  check('spawn at Mall centre', Math.hypot(spawn.x, spawn.z) < 15, JSON.stringify(spawn));
+  // facing west: pick towards McKeldin Library (240 m west) -> raycast should hit something or nothing within 400 m; walk west
+  const pick = await page.evaluate(() => { const d = window.__umdDebug; const i = d.inspect(); return i == null ? null : d.world.buildings[i].name ?? '(unnamed)'; });
+  console.log('  pick at spawn ->', pick);
+  // deterministic walk: hold W + Shift and step the player 0.05 s at a time (independent of render fps)
+  const p2 = await page.evaluate(() => {
+    const d = window.__umdDebug; const P = d.player;
+    P.pos.set(-100, 40, -7); P.yaw = Math.PI / 2;
+    addEventListener('keydown', () => {}); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' })); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft' }));
+    let t = 0; const xs = [];
+    for (let i = 0; i < 1600; i++) { P.update(0.05); t += 0.05; if (i % 400 === 0) xs.push(+P.pos.x.toFixed(1)); }
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' })); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ShiftLeft' }));
+    const i = d.inspect();
+    return { x: P.pos.x, y: P.pos.y, z: P.pos.z, xs, picked: i == null ? null : d.world.buildings[i].name, inside: !!d.grid.hit(P.pos.x, P.pos.z, 0) };
+  });
+  console.log('  after 80 s running west from x=-100:', JSON.stringify(p2));
+  check('collision: stopped outside the library footprint', !p2.inside && p2.x > -260 && p2.x < -100, `x=${p2.x.toFixed(1)}`);
+  check('eye height follows terrain', p2.y > 1.5 && p2.y < 60);
+  check('picks McKeldin Library when facing it', /McKeldin/i.test(p2.picked ?? ''), String(p2.picked));
+  check('zero console errors', errors.length === 0, errors.join(' | '));
+} finally { await browser.close(); await new Promise((r) => server.httpServer.close(r)); }
+process.exit(ok ? 0 : 1);

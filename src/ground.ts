@@ -89,7 +89,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const [r, g, b] = C(st.col);
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     for (let t = 0; t < idx.length; t += 3) {
-      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 9, (p, q, s) => {
+      subdivide(verts[idx[t]], verts[idx[t + 1]], verts[idx[t + 2]], 12, (p, q, s) => {
         const cx = (p[0] + q[0] + s[0]) / 3, cz = (p[1] + q[1] + s[1]) / 3;
         const v = (u: number[]) => [u[0], hf.heightAt(u[0], u[1]) + st.lift, u[1]];
         soup(cx, cz).tri(v(p), v(q), v(s), r, g, b, -1, undefined, true);
@@ -98,10 +98,10 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   }
 
   const ribbon = (pts: number[], width: number, col: number, lift: number, bridge: boolean) => {
-    // resample to <= 4 m steps
+    // resample to <= 6 m steps
     const P: number[][] = [[pts[0], pts[1]]];
     for (let i = 2; i < pts.length; i += 2) {
-      const ax = P[P.length - 1][0], az = P[P.length - 1][1], bx = pts[i], bz = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 4));
+      const ax = P[P.length - 1][0], az = P[P.length - 1][1], bx = pts[i], bz = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 6));
       for (let k = 1; k <= n; k++) P.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
     }
     if (P.length < 2) return 0;

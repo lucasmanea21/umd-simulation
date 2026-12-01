@@ -1,0 +1,88 @@
+{
+  "name": "UMD College Park campus world",
+  "version": 1,
+  "bbox": {
+    "south": 38.9795,
+    "west": -76.9575,
+    "north": 38.9985,
+    "east": -76.9245
+  },
+  "origin": {
+    "lat": 38.9859,
+    "lon": -76.9423,
+    "description": "McKeldin Mall centre",
+    "frame": "x east, z south, y up; metres; equirectangular about origin"
+  },
+  "localRect": [
+    -1315.2,
+    -1402.6,
+    1540.2,
+    712.4
+  ],
+  "campusRelation": {
+    "osmId": 14718558,
+    "name": "University of Maryland, College Park"
+  },
+  "files": {
+    "world.json.gz": {
+      "bytes": 367593,
+      "uncompressedBytes": 1757175
+    }
+  },
+  "counts": {
+    "buildings": 2061,
+    "buildingParts": 29,
+    "hiddenOutlines": 7,
+    "buildingsWithName": 345,
+    "buildingsWithRef": 5,
+    "heightSources": {
+      "osm:height": 1770,
+      "osm:levels": 90,
+      "inferred:default": 201
+    },
+    "roads": 5371,
+    "roadsKm": 238.65,
+    "areas": 566,
+    "waterways": 19,
+    "rails": 23,
+    "trees": 23,
+    "treeRows": 0,
+    "terrainGrid": "574x425 @ 5 m"
+  },
+  "terrain": {
+    "source": "USGS 3DEP ImageServer exportImage (float32 GeoTIFF)",
+    "resolutionM": 5,
+    "originElevationM_NAVD88": 35.45,
+    "minElev": 10.5,
+    "maxElev": 59.8,
+    "voidsFilled": "some/none",
+    "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
+    "fetched": "2026-12-01T04:26:35.102Z"
+  },
+  "osmFetched": {
+    "buildings": "2026-12-01T03:07:28.644Z",
+    "highways": "2026-12-01T03:23:54.154Z",
+    "parking": "2026-12-01T03:24:20.186Z",
+    "areas": "2026-12-01T03:26:21.906Z",
+    "water": "2026-12-01T03:29:25.080Z",
+    "waterways": "2026-12-01T03:52:19.937Z",
+    "trees": "2026-12-01T04:19:33.767Z",
+    "railways": "2026-12-01T04:20:26.277Z",
+    "campus": "2026-12-01T04:21:03.060Z",
+    "landmarks": "2026-12-01T04:21:39.948Z"
+  },
+  "overpassMirrors": [
+    "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+  ],
+  "heights": {
+    "levelMetres": 3.5,
+    "roofLevelMetres": 1.5,
+    "note": "height tag > building:levels*3.5(+roof:levels*1.5) > inferred default by building type/footprint"
+  },
+  "licences": {
+    "osm": "ODbL 1.0 (c) OpenStreetMap contributors",
+    "terrain": "USGS 3DEP, public domain (US Government)"
+  }
+}

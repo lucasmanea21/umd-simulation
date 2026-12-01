@@ -23,46 +23,43 @@ for (const [name, body] of Object.entries(Q)) {
   await sleep(1000);
 }
 
-// ---- Terrain: USGS 3DEP ImageServer exportImage, float32 TIFF tiles in EPSG:4326 ----
-// Native 1/3 arc-second (~10 m) or 1 m lidar-derived DEM is served through the same service; we request ~2.5 m
-// pixels and resample in the build step.
+// ---- Terrain: USGS 3DEP ImageServer exportImage, float32 GeoTIFF tiles in EPSG:4326 ----
+// The service picks the best available source (1 m lidar DEM where available, else 1/3 arc-second) and resamples to
+// the requested pixel size (~4 m here; the build step resamples to the 5 m world grid). It is slow and rate-limited per
+// request, so we use many small 128x128 tiles, 3 in flight, with retries.
 const EP = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage';
 const PAD = 0.0005;
 const W = BBOX.west - PAD, E = BBOX.east + PAD, S = BBOX.south - PAD, N = BBOX.north + PAD;
-const TILES_X = 3, TILES_Y = 3;
-const PX_LON = 0.0000355, PX_LAT = 0.0000255; // ~3 m
+const TS = 128, PX_LON = 0.0000461, PX_LAT = 0.0000360;
+const TX = Math.ceil((E - W) / (TS * PX_LON)), TY = Math.ceil((N - S) / (TS * PX_LAT));
 mkdirSync(join(CACHE, 'dem'), { recursive: true });
-const meta = { endpoint: EP, tiles: [], bbox: { W, E, S, N }, pxLon: PX_LON, pxLat: PX_LAT };
-for (let ty = 0; ty < TILES_Y; ty++) {
-  for (let tx = 0; tx < TILES_X; tx++) {
-    const w = W + ((E - W) * tx) / TILES_X, e = W + ((E - W) * (tx + 1)) / TILES_X;
-    const s = S + ((N - S) * ty) / TILES_Y, n = S + ((N - S) * (ty + 1)) / TILES_Y;
-    const wpx = Math.round((e - w) / PX_LON), hpx = Math.round((n - s) / PX_LAT);
-    const file = join(CACHE, 'dem', `tile_${tx}_${ty}.tif`);
-    const t = { file: `tile_${tx}_${ty}.tif`, w, e, s, n, wpx, hpx };
-    meta.tiles.push(t);
-    if (existsSync(file)) continue;
-    const url = `${EP}?bbox=${w},${s},${e},${n}&bboxSR=4326&imageSR=4326&size=${wpx},${hpx}&format=tiff&pixelType=F32&noData=-9999&interpolation=RSP_BilinearInterpolation&f=image`;
-    let ok = false;
-    for (let a = 0; a < 5 && !ok; a++) {
-      try {
-        log(`dem tile ${tx},${ty} ${wpx}x${hpx} (try ${a + 1})`);
-        const ac = new AbortController();
-        const to = setTimeout(() => ac.abort(), 120000);
-        const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: ac.signal });
-        clearTimeout(to);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length < 1000 || buf.toString('latin1', 0, 2) !== 'II') throw new Error('not a tiff: ' + buf.toString('utf8', 0, 200));
-        writeFileSync(file, buf);
-        ok = true;
-      } catch (err) { log('  failed:', err.cause?.code ?? err.message); await sleep(4000 * (a + 1)); }
-    }
-    if (!ok) throw new Error('dem tile failed');
-  }
+const meta = { endpoint: EP, tiles: [], bbox: { W, E, S, N }, pxLon: PX_LON, pxLat: PX_LAT, tileSize: TS };
+const jobs = [];
+for (let ty = 0; ty < TY; ty++) for (let tx = 0; tx < TX; tx++) {
+  const w = W + tx * TS * PX_LON, e = w + TS * PX_LON, s = S + ty * TS * PX_LAT, n = s + TS * PX_LAT;
+  const t = { file: `tile_${tx}_${ty}.tif`, w, e, s, n };
+  meta.tiles.push(t);
+  const file = join(CACHE, 'dem', t.file);
+  if (!existsSync(file)) jobs.push({ t, file });
 }
-meta.fetched = new Date().toISOString();
+async function getTile({ t, file }) {
+  const url = `${EP}?bbox=${t.w},${t.s},${t.e},${t.n}&bboxSR=4326&imageSR=4326&size=${TS},${TS}&format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation&f=image`;
+  for (let a = 0; a < 8; a++) {
+    try {
+      const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 90000);
+      const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: ac.signal }); clearTimeout(to);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 1000 || buf.toString('latin1', 0, 2) !== 'II') throw new Error('not a tiff');
+      writeFileSync(file, buf); return;
+    } catch (err) { log(`  dem ${t.file} try ${a + 1} failed: ${err.cause?.code ?? err.message}`); await sleep(3000 * (a + 1)); }
+  }
+  throw new Error('dem tile failed: ' + t.file);
+}
+log(`dem: ${meta.tiles.length} tiles, ${jobs.length} to fetch`);
+let next = 0, done = 0;
+await Promise.all([0, 1, 2].map(async () => { while (next < jobs.length) { const j = jobs[next++]; await getTile(j); if (++done % 5 === 0) log(`  dem ${done}/${jobs.length}`); } }));
 const mf = join(CACHE, 'dem', 'meta.json');
-if (!existsSync(mf)) writeFileSync(mf, JSON.stringify(meta, null, 1));
-else { const old = JSON.parse(readFileSync(mf, 'utf8')); meta.fetched = old.fetched; writeFileSync(mf, JSON.stringify(meta, null, 1)); }
+meta.fetched = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')).fetched : new Date().toISOString();
+writeFileSync(mf, JSON.stringify(meta, null, 1));
 log('fetch done');

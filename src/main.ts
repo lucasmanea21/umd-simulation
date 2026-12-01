@@ -65,8 +65,8 @@ async function main() {
   scene.fog = new THREE.Fog(fogColour, 160, 1150);
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, 1500);
   const sunDir = new THREE.Vector3(0.45, 0.75, 0.35);
-  scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.35));
-  const sun = new THREE.DirectionalLight(0xfff1d6, 2.0); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xdcecff, 0x6a7a52, 1.9));
+  const sun = new THREE.DirectionalLight(0xfff1d6, 2.6); sun.position.copy(sunDir).multiplyScalar(300); scene.add(sun);
   const sky = makeSky(sunDir, fogColour); scene.add(sky);
 
   const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -102,7 +102,7 @@ async function main() {
     outline.geometry.dispose(); outline.geometry = new THREE.BufferGeometry(); outline.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); outline.visible = true;
   };
   function inspect(): number | null {
-    ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+    camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera);
     const hits = ray.intersectObjects(bld.meshes, false);
     const h = hits[0];
     if (!h || !h.face) { outline.visible = false; ui.showInspect(null); return null; }
@@ -131,7 +131,7 @@ async function main() {
   ui.ready(autostart);
   window.__umd!.ready = true;
   // test hook for headless checks
-  (window as any).__umdDebug = { player, world, inspect, scene, camera };
+  (window as any).__umdDebug = { player, world, inspect, scene, camera, grid, hf };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

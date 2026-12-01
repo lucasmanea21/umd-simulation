@@ -20,6 +20,8 @@ function variant(kind: number): THREE.BufferGeometry {
   return mergeGeometries([trunk, crown])!;
 }
 
+const polyArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
+
 export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, material: THREE.Material, maxScatter = 24000) {
   const per = new Map<string, number[][]>(); // chunk -> variants -> [x,z,h,variant,tint]
   const push = (x: number, z: number, h: number, kind: number, rnd: () => number) => {
@@ -39,9 +41,10 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
       for (let k = 0; k < n; k++) { const x = ax + ((bx - ax) * (k + 0.5)) / n, z = az + ((bz - az) * (k + 0.5)) / n; if (!coll.hit(x, z, 0.3)) { push(x, z, 8 + r0() * 6, 0, r0); osmCount++; } }
     }
   }
-  const density: Record<string, number> = { wood: 1 / 110, park: 1 / 900, scrub: 1 / 300, wetland: 1 / 400, golf: 1 / 2500 };
+  const density: Record<string, number> = { wood: 1 / 110, park: 1 / 900, scrub: 1 / 300, wetland: 1 / 400, golf: 1 / 2500, grass: 1 / 1600 };
   for (const a of world.areas) {
     const dn = density[a.kind]; if (!dn) continue;
+    if (a.kind === 'grass' && polyArea(a.poly.outer) > 60000) continue; // only campus-sized lawns
     const { verts, idx } = triangulate(a.poly.outer, a.poly.holes);
     const rnd = mulberry32((a.id >>> 0) ^ 0x9e3779b9);
     for (let t = 0; t < idx.length; t += 3) {
