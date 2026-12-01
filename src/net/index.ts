@@ -59,6 +59,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
   hud.count(1);
 
   async function connect() {
+    if (!window.Worker) return;
     const override = params.get('mp') || import.meta.env.VITE_MP_WS_URL;
     let next: Transport;
     let kind: 'ws' | 'rtc';
@@ -70,7 +71,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       next = (await import('./ws')).wsTransport(url);
       kind = 'ws';
     } else {
-      if (!window.RTCPeerConnection || !globalThis.crypto?.subtle) return;
+      if (!window.RTCPeerConnection || !globalThis.crypto?.subtle || !('withResolvers' in Promise)) return;
       next = (await import('./rtc')).rtcTransport();
       kind = 'rtc';
     }

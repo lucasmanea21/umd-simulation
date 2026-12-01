@@ -57,6 +57,8 @@ export function installTouch(
   addEventListener('blur', reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
 
+  // The canvas owns touch gestures, including the browser's compatibility mouse events.
+  canvas.addEventListener('touchstart', event => event.preventDefault(), { passive: false });
   canvas.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' || nav.open) return;
     if (!move && !look) sharedGesture = false;
