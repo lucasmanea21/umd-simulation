@@ -5,9 +5,13 @@ export type Ring = number[]; // flat [x0,z0,x1,z1,...] metres, local frame
 export interface Poly { outer: Ring; holes: Ring[] }
 export interface Building {
   idx: number; id: number; osm: 'way' | 'relation'; name?: string; ref?: string; addr?: string; type: string; part?: boolean; parent?: number;
-  hidden?: boolean; height: number; heightSource: 'osm:height' | 'osm:levels' | 'inferred:default'; defaultNote?: string; levels?: number;
+  hidden?: boolean; height: number;
+  /** 'osm:height' | 'osm:levels' | 'inferred:default' | 'landmark:<source url>' */
+  heightSource: string; defaultNote?: string; levels?: number;
   roofLevels?: number; minHeight?: number; colour?: string; material?: string; roof?: { shape?: string; colour?: string; material?: string; height?: number };
   wikidata?: string; inherited?: string[]; polys: Poly[];
+  /** Height before a landmark override (set by src/landmarks/match.ts). */
+  heightBeforeLandmark?: { height: number; source: string };
 }
 export interface Road { id: number; hw: string; name?: string; w: number; ws: string; lanes?: number; surface?: string; bridge?: boolean; pts: Ring }
 export interface AreaFeat { id: number; kind: string; name?: string; poly: Poly }

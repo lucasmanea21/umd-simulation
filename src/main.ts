@@ -9,6 +9,7 @@ import { buildTrees } from './trees';
 import { makeSky } from './sky';
 import { Player } from './player';
 import { UI } from './ui';
+import { createLandmarks } from './landmarks';
 
 declare global {
   interface Window {
@@ -76,8 +77,10 @@ async function main() {
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat });
   for (const objs of ground.chunks.values()) for (const o of objs) scene.add(o);
-  const bld = buildBuildings(world, hf, wallMat);
+  const lm = createLandmarks(world, hf, wallMat); // matching + height overrides before meshing
+  const bld = buildBuildings(world, hf, wallMat, lm.skip);
   bld.meshes.forEach((m) => scene.add(m));
+  lm.finish(bld.geom); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders);
   const trees = buildTrees(world, hf, grid, treeMat);
   trees.meshes.forEach((m) => scene.add(m));
@@ -103,11 +106,12 @@ async function main() {
   };
   function inspect(): number | null {
     camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-    const hits = ray.intersectObjects(bld.meshes, false);
-    const h = hits[0];
-    if (!h || !h.face) { outline.visible = false; ui.showInspect(null); return null; }
-    const idx = (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face.a);
-    selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance });
+    const h = [...ray.intersectObjects(bld.meshes, false), ...ray.intersectObjects(lm.pickables, true)].sort((p, q) => p.distance - q.distance)[0];
+    if (!h) { outline.visible = false; ui.showInspect(null); return null; }
+    const r = lm.resolve(h);
+    if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
+    const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
+    selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance }, lm.info(world.buildings[idx]));
     return idx;
   }
 
@@ -126,6 +130,7 @@ async function main() {
     buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
+    landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
   ui.ready(autostart);
@@ -143,7 +148,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf };
+  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

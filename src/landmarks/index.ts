@@ -1,0 +1,60 @@
+// Landmark integration: match landmarks.json to the world, override heights, swap in kit facades / venue massing / props.
+import * as THREE from 'three';
+import type { Heightfield } from '../heightfield';
+import type { Building, World } from '../world';
+import { applyLandmarkHeights, matchLandmarks, type LandmarkMatch, type MatchResult } from './match';
+import { buildFacades, facadeKind, type FacadeInfo } from './facades';
+import { buildProps } from './props';
+import { buildVenues, type VenueInfo } from './venues';
+
+export type { LandmarkMatch } from './match';
+export interface ModelInfo { kind: 'kit-landmark-hints' | 'kit-generic-academic' | 'bespoke-bowl' | 'bespoke-arena-roof' | 'generic-extrusion'; note: string }
+export interface LandmarkInfo { match: LandmarkMatch; model: ModelInfo }
+
+const MODEL_NOTE: Record<ModelInfo['kind'], string> = {
+  'kit-landmark-hints': 'Procedural Georgian facade (src/kit) fitted to the OSM footprint using this landmark’s facade hints. Bay count, trim and colours are estimates from photos, not a survey.',
+  'kit-generic-academic': 'Generic Georgian academic preset fitted to the OSM footprint. The style is assumed for Mall-side academic buildings, not verified for this building; all detail is an estimate.',
+  'bespoke-bowl': '', 'bespoke-arena-roof': '',
+  'generic-extrusion': 'Generic extruded footprint (no facade model).',
+};
+
+export function createLandmarks(world: World, hf: Heightfield, wallMat: THREE.Material) {
+  const match: MatchResult = matchLandmarks(world);
+  const heightOverrides = applyLandmarkHeights(match);
+  const venues = buildVenues(world, hf, match.matches, wallMat);
+  const kitIdx = new Set<number>();
+  for (const m of match.matches) if (facadeKind(m)) kitIdx.add(m.building!.idx);
+  const skip = new Set<number>([...kitIdx, ...venues.skip]);
+  const model = new Map<number, ModelInfo>();
+  const root = new THREE.Group(); root.name = 'landmarks';
+  venues.meshes.forEach((m) => root.add(m));
+  let facadeInfos: FacadeInfo[] = [], propsPlaced: { id: string; x: number; z: number; label: string }[] = [];
+  const pickables: THREE.Object3D[] = [...venues.meshes];
+
+  return {
+    match, heightOverrides, skip, root, pickables,
+    get facades() { return facadeInfos; }, get venues(): VenueInfo[] { return venues.infos; }, get props() { return propsPlaced; },
+    /** Call after buildBuildings(): needs the per-building ground/top heights. */
+    finish(geom: Map<number, { baseY: number; topY: number }>) {
+      const f = buildFacades(world, geom, match.matches);
+      facadeInfos = f.infos; root.add(f.root); pickables.push(...f.pickables);
+      for (const i of f.infos) model.set(i.idx, { kind: i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic', note: MODEL_NOTE[i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic'] + (i.fallback ? ' Concave footprint: some wings use the kit’s plain brick fallback.' : '') + (i.wings > 1 ? ` Footprint split into ${i.wings} rectangular wings.` : '') });
+      for (const v of venues.infos) { model.set(v.idx, { kind: v.kind === 'stadium-bowl' ? 'bespoke-bowl' : 'bespoke-arena-roof', note: v.note }); const g = geom.get(v.idx); if (g) g.topY = v.topY; }
+      const p = buildProps(hf, match.matches); propsPlaced = p.placed; root.add(p.root); pickables.push(...p.pickables);
+    },
+    info(b: Building | null | undefined): LandmarkInfo | null {
+      if (!b) return null; const m = match.byBuilding.get(b.idx); if (!m) return null;
+      return { match: m, model: model.get(b.idx) ?? { kind: 'generic-extrusion', note: MODEL_NOTE['generic-extrusion'] } };
+    },
+    /** Resolve a raycast hit on any landmark pickable to a building index or a prop match. */
+    resolve(h: THREE.Intersection): { idx?: number; prop?: { match: LandmarkMatch; label: string } } {
+      for (let o: THREE.Object3D | null = h.object; o; o = o.parent) {
+        if (o.userData.prop) return { prop: o.userData.prop };
+        if (o.userData.bid != null) return { idx: o.userData.bid };
+      }
+      const a = (h.object as THREE.Mesh).geometry?.getAttribute('bid');
+      return a && h.face ? { idx: a.getX(h.face.a) } : {};
+    },
+  };
+}
+export type Landmarks = ReturnType<typeof createLandmarks>;

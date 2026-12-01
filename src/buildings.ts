@@ -42,7 +42,8 @@ const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i +
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
 
-export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material) {
+/** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
+export function buildBuildings(world: World, hf: Heightfield, material: THREE.Material, skip: ReadonlySet<number> = new Set()) {
   const soups = new Map<string, TriSoup>();
   const soup = (x: number, z: number) => { const k = chunkKey(x, z); return soups.get(k) ?? soups.set(k, new TriSoup()).get(k)!; };
   const colliders: Collider[] = [];
@@ -64,6 +65,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       let top = ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5);
       const s = soup(poly.outer[0], poly.outer[1]);
       const bid = b.idx;
+      if (skip.has(b.idx)) {
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (let i = 0; i < poly.outer.length; i += 2) { x0 = Math.min(x0, poly.outer[i]); x1 = Math.max(x1, poly.outer[i]); z0 = Math.min(z0, poly.outer[i + 1]); z1 = Math.max(z1, poly.outer[i + 1]); }
+        if (!geom.has(b.idx)) geom.set(b.idx, { baseY: ground, topY: top });
+        colliders.push({ b, poly, x0, x1, z0, z1, baseY: ground, topY: top });
+        continue;
+      }
       // roof shape
       const shape = b.roof?.shape;
       let sloped: null | { o: ReturnType<typeof obb>; rh: number } = null;

@@ -1,10 +1,11 @@
 import type { Building } from './world';
+import type { LandmarkInfo, LandmarkMatch } from './landmarks';
 
 const el = (tag: string, css: string, html = '') => { const e = document.createElement(tag); e.style.cssText = css; e.innerHTML = html; document.body.appendChild(e); return e; };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export class UI {
-  private panel = el('div', 'position:fixed;top:12px;right:12px;width:280px;max-width:80vw;background:rgba(20,24,30,.88);color:#eef;font:13px/1.45 system-ui,sans-serif;padding:12px 14px;border-radius:8px;display:none;z-index:5');
+  private panel = el('div', 'position:fixed;top:12px;right:12px;width:320px;max-width:85vw;max-height:88vh;overflow:auto;background:rgba(20,24,30,.88);color:#eef;font:13px/1.45 system-ui,sans-serif;padding:12px 14px;border-radius:8px;display:none;z-index:5');
   private help = el('div', 'position:fixed;inset:0;background:rgba(10,14,20,.78);color:#fff;font:15px/1.6 system-ui,sans-serif;display:none;z-index:8;align-items:center;justify-content:center;text-align:left');
   private start = el('div', 'position:fixed;inset:0;background:rgba(10,14,20,.55);color:#fff;font:16px/1.6 system-ui,sans-serif;display:none;z-index:7;align-items:center;justify-content:center;text-align:center;cursor:pointer');
   private loading = el('div', 'position:fixed;inset:0;background:#0d1520;color:#cfe;font:16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:9', 'Loading campus data…');
@@ -30,14 +31,44 @@ export class UI {
     if (this.fps && t - this.last > 500) { this.fps.textContent = `${Math.round((this.frames * 1000) / (t - this.last))} fps`; this.frames = 0; this.last = t; }
   }
   hideInspect() { this.panel.style.display = 'none'; }
-  showInspect(b: Building | null, hit?: { distance: number }) {
-    if (!b) { this.panel.style.display = 'block'; this.panel.innerHTML = '<span style="opacity:.7">No building under the crosshair.</span>'; return; }
-    const inferred = b.heightSource === 'inferred:default';
-    const src = b.heightSource === 'osm:height' ? 'OSM <code>height</code> tag' : b.heightSource === 'osm:levels' ? `OSM <code>building:levels</code> × 3.5 m${b.roofLevels ? ' + roof' : ''}` : `<b style="color:#ffc857">inferred</b> (default${b.defaultNote ? ': ' + esc(b.defaultNote) : ''})`;
+  private panelHtml(body: string) { this.panel.style.display = 'block'; this.panel.innerHTML = body; }
+  /** Landmark metadata block: facts that carry a value, sources with the fields they back, Commons photo credits. */
+  private landmarkHtml(info: LandmarkInfo): string {
+    const l = info.match.landmark, a = (u: string, t: string) => /^https?:\/\//.test(u) ? `<a style="color:#8cf" target="_blank" rel="noopener" href="${esc(u)}">${esc(t)}</a>` : esc(t);
+    const row = (k: string, v: string) => `<tr><td style="opacity:.65;padding-right:10px;vertical-align:top">${k}</td><td>${v}</td></tr>`;
+    const chip = (t: string, bg = '#ffc857') => ` <span style="background:${bg};color:#222;border-radius:3px;padding:0 4px;font-size:11px">${t}</span>`;
+    const rows = [
+      l.yearBuilt != null ? row('Built', String(l.yearBuilt) + (l.yearsRenovated.length ? ` (renovated ${l.yearsRenovated.join(', ')})` : '')) : '',
+      l.architect ? row('Architect', esc(l.architect)) : '', l.style ? row('Style', esc(l.style)) : '',
+      l.umdBuildingNumber ? row('UMD bldg no.', esc(l.umdBuildingNumber)) : '',
+      l.floors != null ? row('Floors', `${l.floors} <span style="opacity:.6">(OSM levels)</span>`) : '',
+      l.whatsInside ? row('Inside', esc(l.whatsInside)) : '',
+      l.notableFeatures.length ? row('Features', l.notableFeatures.map(esc).join('; ')) : '',
+    ].join('');
+    const srcs = l.sources.map((s) => `<li>${a(s.url, s.title)} <span style="opacity:.55">(${esc(s.fields.join(', '))}; accessed ${esc(s.accessed)})</span></li>`).join('');
+    const photos = l.referencePhotos.map((p) => `<li>${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author)} · ${a(p.license.url, p.license.shortName)}</li>`).join('');
+    return `<div style="margin:8px 0 4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Landmark</b> <span style="opacity:.7">(matched by ${info.match.method === 'osm-id' ? 'OSM id' : info.match.method})</span>${l.confidence === 'low' ? chip('low confidence') : ''}` +
+      (info.match.nameMismatch ? `<div style="color:#ffc857;font-size:12px">OSM names this feature “${esc(info.match.nameMismatch)}”; matched by OSM id from the landmark dataset.</div>` : '') +
+      `<table style="border-collapse:collapse;margin-top:4px">${rows}${row('Model', esc(info.model.note) + (info.model.kind === 'generic-extrusion' ? '' : chip('estimate')))}</table>` +
+      (l.notes.length ? `<div style="font-size:12px;opacity:.8;margin-top:4px">${l.notes.map(esc).join('<br>')}</div>` : '') +
+      `<details style="margin-top:4px"><summary style="cursor:pointer">Sources (${l.sources.length})</summary><ul style="margin:4px 0;padding-left:16px;font-size:12px">${srcs}</ul></details>` +
+      `<details><summary style="cursor:pointer">Photo credits (${l.referencePhotos.length}, Wikimedia Commons)</summary><ul style="margin:4px 0;padding-left:16px;font-size:12px">${photos || '<li style="opacity:.7">No verified free-licence reference photo.</li>'}</ul></details></div>`;
+  }
+  showProp(m: LandmarkMatch, label: string, hit?: { distance: number }) {
+    const info: LandmarkInfo = { match: m, model: { kind: 'bespoke-arena-roof', note: label } };
+    this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(m.landmark.name)}</div><div style="font-size:12px">${esc(label)} ${'<span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">estimate</span>'}</div>${hit ? `<div style="opacity:.7">Distance ${hit.distance.toFixed(0)} m</div>` : ''}` + this.landmarkHtml(info));
+  }
+  showInspect(b: Building | null, hit?: { distance: number }, lm?: LandmarkInfo | null) {
+    if (!b) { this.panelHtml('<span style="opacity:.7">No building under the crosshair.</span>'); return; }
+    const inferred = b.heightSource === 'inferred:default', fromLm = b.heightSource.startsWith('landmark:');
+    const lmUrl = fromLm ? b.heightSource.slice(9) : '';
+    const src = b.heightSource === 'osm:height' ? 'OSM <code>height</code> tag' : b.heightSource === 'osm:levels' ? `OSM <code>building:levels</code> × 3.5 m${b.roofLevels ? ' + roof' : ''}` :
+      fromLm ? `landmark dataset, value from <a style="color:#8cf" target="_blank" rel="noopener" href="${esc(lmUrl)}">${esc(lmUrl.replace(/^https?:\/\//, '').slice(0, 48))}</a>${b.heightBeforeLandmark ? ` <span style="opacity:.6">(was ${b.heightBeforeLandmark.height.toFixed(1)} m, ${esc(b.heightBeforeLandmark.source)})</span>` : ''}` :
+      `<b style="color:#ffc857">inferred</b> (default${b.defaultNote ? ': ' + esc(b.defaultNote) : ''})`;
     const row = (k: string, v: string) => `<tr><td style="opacity:.65;padding-right:10px;vertical-align:top">${k}</td><td>${v}</td></tr>`;
     const url = `https://www.openstreetmap.org/${b.osm}/${b.id}`;
-    this.panel.style.display = 'block';
-    this.panel.innerHTML = `<div style="font-size:16px;font-weight:600;margin-bottom:6px">${b.name ? esc(b.name) : '<span style="opacity:.7">Unnamed building</span>'}</div><table style="border-collapse:collapse">` +
+    const title = lm ? lm.match.landmark.name : b.name;
+    this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${title ? esc(title) : '<span style="opacity:.7">Unnamed building</span>'}</div><table style="border-collapse:collapse">` +
       row('OSM id', `<a style="color:#8cf" target="_blank" rel="noopener" href="${url}">${b.osm}/${b.id}</a>`) +
       row('Height', `${b.height.toFixed(1)} m${inferred ? ' <span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">inferred</span>' : ''}`) +
       row('Height source', src) +
@@ -47,6 +78,6 @@ export class UI {
       (b.addr ? row('Address', esc(b.addr)) : '') +
       row('Type', esc(b.type) + (b.part ? ' (building:part)' : '')) +
       (b.inherited?.length ? row('Note', 'name/ref/address inherited from the enclosing building outline') : '') +
-      (hit ? row('Distance', hit.distance.toFixed(0) + ' m') : '') + '</table>';
+      (hit ? row('Distance', hit.distance.toFixed(0) + ' m') : '') + '</table>' + (lm ? this.landmarkHtml(lm) : ''));
   }
 }

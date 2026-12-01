@@ -1,0 +1,154 @@
+// Replace the generic extrusion of matched Georgian landmark buildings with src/kit facades fitted to the OSM footprint.
+// Concave rings are split into rectangular wings (greedy maximal rectangles in the footprint's oriented frame) so each
+// wing gets the detailed (convex) facade; convex rings with few vertices are used as they are.
+import * as THREE from 'three';
+import { buildGeorgianBuilding, type FacadeParams } from '../kit';
+import { facadePresets } from '../kit/presets';
+import type { Building, Poly, World } from '../world';
+import type { LandmarkMatch } from './match';
+import { pip } from '../geo';
+
+/** Mall-side academic buildings without their own facade record: the generic academic preset (an estimate). */
+export const GENERIC_ACADEMIC = new Set(['francis-scott-key-hall', 'marie-mount-hall', 'tydings-hall', 'taliaferro-hall', 'shoemaker-building', 'lefrak-hall']);
+/** Named presets: params.height is the documented eave height of the modelled elevation (estimate). */
+const PRESET_BY_ID: Record<string, { params: FacadeParams }> = {
+  'mckeldin-library': facadePresets.mckeldinLibrary, 'main-administration': facadePresets.mainAdministration, 'memorial-chapel': facadePresets.memorialChapel,
+};
+export const LOD_DISTANCE = 170;
+
+export type FacadeKind = 'landmark-hints' | 'generic-academic';
+export interface FacadeInfo { idx: number; kind: FacadeKind; wings: number; fallback: boolean; baseY: number; topY: number; eave: number; highTris: number; lowTris: number }
+
+type P2 = [number, number];
+const area2 = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return a / 2; };
+function isConvex(r: number[]) {
+  let sign = 0; const n = r.length / 2;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2, b = ((i + 1) % n) * 2, c = ((i + 2) % n) * 2;
+    const cr = (r[b] - r[a]) * (r[c + 1] - r[b + 1]) - (r[b + 1] - r[a + 1]) * (r[c] - r[b]);
+    if (Math.abs(cr) < 1e-6) continue; const s = Math.sign(cr); if (sign && s !== sign) return false; sign = s;
+  }
+  return true;
+}
+/** Remove duplicate and near-collinear vertices (keeps shape within ~0.3 m). */
+function simplify(r: number[]): number[] {
+  const pts: P2[] = []; for (let i = 0; i < r.length; i += 2) pts.push([r[i], r[i + 1]]);
+  let changed = true;
+  while (changed && pts.length > 3) {
+    changed = false;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[(i + pts.length - 1) % pts.length], b = pts[i], c = pts[(i + 1) % pts.length];
+      const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1e-9, d = Math.abs((c[0] - a[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (c[1] - a[1])) / l;
+      if (d < 0.3 || Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.3) { pts.splice(i, 1); changed = true; break; }
+    }
+  }
+  return pts.flat();
+}
+
+interface Wing { cx: number; cz: number; ring: number[]; area: number } // ring relative to (cx, cz)
+function minRect(r: number[]) {
+  let best: { a: number; area: number } | null = null;
+  for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length, a = Math.atan2(r[j + 1] - r[i + 1], r[j] - r[i]), c = Math.cos(a), s = Math.sin(a);
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+    for (let k = 0; k < r.length; k += 2) { const u = r[k] * c + r[k + 1] * s, v = -r[k] * s + r[k + 1] * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+    const area = (u1 - u0) * (v1 - v0); if (!best || area < best.area) best = { a, area };
+  }
+  return best!.a;
+}
+
+export function splitWings(poly: Poly): Wing[] {
+  const outer = simplify(poly.outer), A = Math.abs(area2(outer));
+  if (poly.holes.length === 0 && outer.length / 2 <= 14 && isConvex(outer)) {
+    let cx = 0, cz = 0; const n = outer.length / 2; for (let i = 0; i < outer.length; i += 2) { cx += outer[i] / n; cz += outer[i + 1] / n; }
+    return [{ cx, cz, ring: outer.map((v, i) => v - (i % 2 ? cz : cx)), area: A }];
+  }
+  const a = minRect(outer), c = Math.cos(a), s = Math.sin(a), CELL = 1;
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (let k = 0; k < outer.length; k += 2) { const u = outer[k] * c + outer[k + 1] * s, v = -outer[k] * s + outer[k + 1] * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const nu = Math.max(1, Math.ceil((u1 - u0) / CELL)), nv = Math.max(1, Math.ceil((v1 - v0) / CELL));
+  const free = new Uint8Array(nu * nv);
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const u = u0 + (i + 0.5) * CELL, v = v0 + (j + 0.5) * CELL, x = u * c - v * s, z = u * s + v * c;
+    free[j * nu + i] = pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h)) ? 1 : 0;
+  }
+  const wings: Wing[] = [], minArea = Math.max(40, A * 0.06);
+  for (let iter = 0; iter < 6; iter++) {
+    // largest all-free axis-aligned rectangle (histogram method)
+    const h = new Int32Array(nu); let best = { area: 0, i0: 0, i1: 0, j0: 0, j1: 0 };
+    for (let j = 0; j < nv; j++) {
+      for (let i = 0; i < nu; i++) h[i] = free[j * nu + i] ? h[i] + 1 : 0;
+      const st: number[] = [];
+      for (let i = 0; i <= nu; i++) {
+        const cur = i === nu ? 0 : h[i];
+        while (st.length && h[st[st.length - 1]] >= cur) {
+          const top = st.pop()!, hh = h[top], left = st.length ? st[st.length - 1] + 1 : 0, ar = hh * (i - left);
+          if (ar > best.area) best = { area: ar, i0: left, i1: i, j0: j - hh + 1, j1: j + 1 };
+        }
+        st.push(i);
+      }
+    }
+    if (best.area * CELL * CELL < minArea) break;
+    for (let j = best.j0; j < best.j1; j++) for (let i = best.i0; i < best.i1; i++) free[j * nu + i] = 0;
+    const ua = u0 + best.i0 * CELL, ub = u0 + best.i1 * CELL, va = v0 + best.j0 * CELL, vb = v0 + best.j1 * CELL;
+    const W = (u: number, v: number): P2 => [u * c - v * s, u * s + v * c];
+    const cen = W((ua + ub) / 2, (va + vb) / 2);
+    const corners = [W(ua, va), W(ub, va), W(ub, vb), W(ua, vb)];
+    wings.push({ cx: cen[0], cz: cen[1], ring: corners.flatMap((p) => [p[0] - cen[0], p[1] - cen[1]]), area: best.area * CELL * CELL });
+    if (wings.reduce((t, w) => t + w.area, 0) > A * 0.93) break;
+  }
+  if (!wings.length) { const o = outer; let cx = 0, cz = 0; const n = o.length / 2; for (let i = 0; i < o.length; i += 2) { cx += o[i] / n; cz += o[i + 1] / n; } return [{ cx, cz, ring: o.map((v, i) => v - (i % 2 ? cz : cx)), area: A }]; }
+  return wings.sort((x, y) => y.area - x.area);
+}
+
+const bearingTo = (fromX: number, fromZ: number, toX: number, toZ: number) => ((Math.atan2(toX - fromX, -(toZ - fromZ)) * 180) / Math.PI + 360) % 360;
+const tris = (g: THREE.Object3D) => { let n = 0; g.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const geo = m.geometry, c = (geo.index ? geo.index.count : geo.getAttribute('position').count) / 3; n += c * ((o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1); }); return n; };
+
+export function facadeKind(m: LandmarkMatch): FacadeKind | null {
+  const l = m.landmark;
+  if (!m.building || !m.primary || m.building.hidden || l.kind !== 'building') return null;
+  if (l.facadeHints && (l.facadeHints.bays || PRESET_BY_ID[l.id])) return 'landmark-hints';
+  if (GENERIC_ACADEMIC.has(l.id)) return 'generic-academic';
+  return null;
+}
+
+export function buildFacades(world: World, geom: Map<number, { baseY: number; topY: number }>, matches: LandmarkMatch[]) {
+  const root = new THREE.Group(); root.name = 'landmark-facades';
+  const pickables: THREE.Object3D[] = [], infos: FacadeInfo[] = [];
+  for (const m of matches) {
+    const kind = facadeKind(m); if (!kind) continue;
+    const b = m.building!, g = geom.get(b.idx); if (!g) continue;
+    const l = m.landmark, hints: FacadeParams = kind === 'landmark-hints' ? l.facadeHints! : { ...facadePresets.academic.params };
+    // McKeldin's OSM height (7 levels) covers the whole complex; the Mall elevation uses the preset's eave height. Other buildings follow their own heights.
+    const preset = l.id === 'mckeldin-library' ? PRESET_BY_ID[l.id] : undefined;
+    const poly = b.polys.slice().sort((p, q) => Math.abs(area2(q.outer)) - Math.abs(area2(p.outer)))[0];
+    const wings = splitWings(poly);
+    const ggroup = new THREE.Group(); ggroup.name = `facade:${l.id}`;
+    let top = 0, eave = 0, hi = 0, lo = 0, fallback = false;
+    wings.forEach((w, wi) => {
+      const span = Math.min(...[0, 1].map((k) => { let a = Infinity, z = -Infinity; for (let i = 0; i < w.ring.length; i += 2) { a = Math.min(a, w.ring[i + k]); z = Math.max(z, w.ring[i + k]); } return z - a; }));
+      const rise = Math.min(5, span * 0.23);
+      // OSM `height` includes the roof; `levels`/inferred heights describe the walls. Named presets carry their own documented eave height.
+      const totalTagged = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
+      const wall = hints.height ?? preset?.params.height ?? (totalTagged ? b.height - rise : b.height);
+      const h = Math.max(4, wall);
+      const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= 4.6 ? hints.floors : Math.max(1, Math.round(h / 3.5));
+      const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
+      if (kind === 'generic-academic') params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
+      if (wi > 0) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }
+      const hiG = buildGeorgianBuilding(w.ring.reduce<THREE.Vector2[]>((a, v, i) => (i % 2 ? a : (a.push(new THREE.Vector2(v, w.ring[i + 1])), a)), []), { ...params, lod: 'high' });
+      const loG = buildGeorgianBuilding(w.ring.reduce<THREE.Vector2[]>((a, v, i) => (i % 2 ? a : (a.push(new THREE.Vector2(v, w.ring[i + 1])), a)), []), { ...params, lod: 'low' });
+      if (hiG.userData.kitFallback) fallback = true;
+      const lod = new THREE.LOD(); lod.addLevel(hiG, 0); lod.addLevel(loG, LOD_DISTANCE);
+      lod.position.set(w.cx, g.baseY, w.cz);
+      const box = new THREE.Box3().setFromObject(hiG); top = Math.max(top, box.max.y); eave = Math.max(eave, h);
+      hi += tris(hiG); lo += tris(loG);
+      lod.traverse((o) => { o.userData.bid = b.idx; });
+      ggroup.add(lod); pickables.push(lod);
+    });
+    root.add(ggroup);
+    g.topY = g.baseY + top; // picking outline / collider top follow the modelled facade
+    infos.push({ idx: b.idx, kind, wings: wings.length, fallback, baseY: g.baseY, topY: g.topY, eave, highTris: hi, lowTris: lo });
+  }
+  return { root, pickables, infos };
+}

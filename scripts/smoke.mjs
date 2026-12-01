@@ -43,6 +43,20 @@ try {
   check('collision: stopped outside the library footprint', !p2.inside && p2.x > -260 && p2.x < -100, `x=${p2.x.toFixed(1)}`);
   check('eye height follows terrain', p2.y > 1.5 && p2.y < 60);
   check('picks McKeldin Library when facing it', /McKeldin/i.test(p2.picked ?? ''), String(p2.picked));
+  // landmark integration: matching count, kit facade in use, McKeldin pick shows landmark metadata + sources + photo credits
+  const lmx = await page.evaluate(() => {
+    const d = window.__umdDebug, x = window.__umd.extra();
+    const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
+    const mck = d.world.buildings.find((b) => b.id === 23408799);
+    return { counts: x.landmarks, kit: x.kitFacades, wings: x.kitWings, venues: x.venues, props: x.props, overrides: x.landmarkHeightOverrides, text: el?.innerText ?? '', links: [...(el?.querySelectorAll('a') ?? [])].map((a) => a.href), mckKit: d.lm.facades.some((f) => f.idx === mck.idx), pickables: d.lm.pickables.length };
+  });
+  console.log('  landmarks:', JSON.stringify(lmx.counts), 'kit facades', lmx.kit, 'wings', lmx.wings, 'venues', lmx.venues, 'props', lmx.props, 'height overrides', lmx.overrides);
+  check('landmark matching count (>= 28 of 32 landmarks, >= 25 buildings)', lmx.counts.matchedLandmarks >= 28 && lmx.counts.buildings >= 25, JSON.stringify(lmx.counts));
+  check('kit facades instantiated incl. McKeldin; props placed', lmx.kit >= 8 && lmx.mckKit && lmx.props === 2, `kit=${lmx.kit} props=${lmx.props}`);
+  check('McKeldin pick shows landmark metadata', /1958/.test(lmx.text) && /Hopkins/.test(lmx.text) && /Sources \(\d+\)/.test(lmx.text) && /Photo credits/.test(lmx.text) && /estimate/i.test(lmx.text), lmx.text.slice(0, 120).replace(/\n/g, ' | '));
+  check('landmark panel links to sources over https', lmx.links.filter((l) => /^https:/.test(l)).length >= 3, String(lmx.links.length));
+  const prop = await page.evaluate(() => { const d = window.__umdDebug, t = d.lm.props.find((p) => p.id === 'testudo-mckeldin'); const m = d.lm.match.matches.find((m) => m.landmark.id === 'testudo-mckeldin'); d.ui.showProp(m, t.label, { distance: 5 }); return document.body.innerText.includes('stylised placeholder'); });
+  check('Testudo labelled as stylised placeholder', prop);
   const panel = await page.evaluate(() => {
     const d = window.__umdDebug; const inf = d.world.buildings.find((b) => b.heightSource === 'inferred:default' && b.name && !b.hidden);
     d.ui.showInspect(inf, { distance: 10 }); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
