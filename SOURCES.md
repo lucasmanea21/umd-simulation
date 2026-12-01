@@ -218,3 +218,13 @@ Default barrier heights (fence 1.5 m, wall 0.9 m, retaining wall 1.0 m, hedge 1.
 - Stamp’s brick and four-column portico are documented in the [UMD conference program](https://ceee.umd.edu/sites/default/files/GL2024_Program_Updated2024Aug8.pdf#page=45). The Georgian Revival label describes the model’s interpretation. The Clarice describes its [Grand Pavilion entrance](https://theclarice.umd.edu/visit-us/venues). The inventory links these references beside the existing campus sources.
 - Iribe cladding follows the mapped building parts. The stadium field and Mall fountain trace the [Capital One Field outline](https://www.openstreetmap.org/way/143300298) and the [ODK Fountain water outline](https://www.openstreetmap.org/way/66574557). The [UMD Arboretum fountain record](https://arboretum.umd.edu/omicron-delta-kappa-odk-fountain) documents the five tiers.
 - Facade layouts, roofs, stadium structures and field markings, steeple stage proportions, statue and plinth, and fountain rim and spillways are procedurally modelled estimates. Model notes appear in the inspect panel alongside the input footprint and height provenance.
+
+## Slice 3c campus facade classification
+
+The classifier uses the committed OpenStreetMap building snapshot credited above.
+Its core-campus polygon is an approximation in local metres drawn from that map.
+The generic styles use OSM use, names, facade materials and colours, roof shape,
+and footprint and height cues. The loader does not currently carry construction dates
+in the committed snapshot. The classifier accepts a `start_date` tag when present.
+Heuristic style labels describe procedural models. Landmark style claims retain
+the inventory's field-level source links. No datasets or assets were added.
