@@ -96,6 +96,12 @@ const VIEWS = [
   { name: 'phone-stamp', phone: true, at: 'stamp-student-union' },
   { name: 'phone-mckeldin-library', phone: true, at: 'mckeldin-library' },
   { name: 'phone-regents-drive', phone: true, road: 'Regents Drive', near: [184, -110] },
+  { name: 'close-mall-ring-symons', building: 'Symons Hall', from: [130, -48], close: 24, pitch: 0.13 },
+  { name: 'close-generic-parking', pos: [16, -405], look: [74, -408], pitch: 0.10 },
+  { name: 'close-generic-modern', pos: [-137, 320], look: [-185, 360], pitch: 0.08 },
+  { name: 'close-generic-glass', pos: [802, -756], look: [847, -803], pitch: 0.14 },
+  { name: 'close-generic-woods-entry', pos: [37, 60], look: [37, 71], pitch: 0.15 },
+  { name: 'phone-generic-academic', phone: true, building: 'Woods Hall', from: [37, 40], close: 20 },
 ];
 
 const log = (...a) => console.log('[shots]', ...a);

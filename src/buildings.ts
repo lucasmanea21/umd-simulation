@@ -5,8 +5,12 @@ import { Heightfield } from './heightfield';
 import { NearestLine } from './detail/layout';
 import { chunkKey, mulberry32, pip, triangulate } from './geo';
 import { BSoup } from './buildings/soup';
-import { sweepBand, type RingEdge } from './buildings/trim';
+import { offsetVertices, sweepBand, type RingEdge } from './buildings/trim';
 import { pitchedRoof } from './buildings/roofs';
+import { wallGrade } from './buildings/grade';
+import { entrySteps } from './buildings/entry';
+import { addPavilion } from './buildings/pavilion';
+import { addGarageBay, addSash, RECESSED_WALL, sashSize } from './buildings/windows';
 import { ASPHALT_SHINGLE, BUFF_BRICK, FLAT_ROOF, SLATE, TRIM_WHITE, UMD_BRICK, clampColour, pickWeighted } from './buildings/palette';
 
 const BRICKS = [0x8e3b2f, 0x9b4637, 0x80352a, 0xa1503b, 0x8a4033];
@@ -49,27 +53,33 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
   /** No generic door within r metres of (x, z), e.g. behind a portico attachment. */
   avoidDoors?: [number, number, number][];
   /** Force dormers on (true) or off (false) on a pitched roof. */
-  dormers?: boolean }
+  dormers?: boolean;
+  /** Cut openings with physical reveals on the medium and high tiers. */
+  recessedWindows?: boolean }
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
 
 /** Facade style ids understood by src/materials/facade.ts. */
-const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trimStone: 14 } as const;
-const BRICK_PALETTE: [number, number][] = [[0x8e3b2f, 4], [0x9b4637, 3], [0x80352a, 2], [0xa1503b, 3], [0x8a4033, 2], [0xa85a45, 1.5], [0x6d3a30, 1.2], [0xb87a55, 1], [0xc2a27a, 0.7], [0x7b4a3a, 1]];
-function pickBrick(rnd: () => number) { let t = rnd() * BRICK_PALETTE.reduce((a, [, w]) => a + w, 0); for (const [c, w] of BRICK_PALETTE) { if ((t -= w) <= 0) return c; } return BRICK_PALETTE[0][0]; }
+const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trimStone: 14, siding: 15 } as const;
 const SMALL = /^(shed|hut|service|kiosk|roof|carport|greenhouse|garage|garages|barn|cabin|toilets|transformer_tower)$/;
 const HOUSE = /^(house|detached|semidetached_house|terrace|bungalow|residential)$/;
 
 /** Generic façade style for a building without a landmark/kit model. The choice is a seeded estimate, not surveyed. */
 export function genericStyle(b: Building, area: number, rnd: () => number): number {
-  if (b.type === 'parking' || b.type === 'garage' || b.type === 'garages' || /parking|garage/i.test(b.name ?? '')) return /garage|parking/.test(b.type) || /parking|garage/i.test(b.name ?? '') ? (area > 400 ? S.garage : S.plain) : S.plain;
-  if (SMALL.test(b.type)) return S.plain;
-  if (area < 45 || b.height < 2.8) return b.material && b.material !== 'brick' ? S.plain : S.brick; // small structures: textured brick, no windows
+  if (/^(parking|garage|garages)$/.test(b.type) || /parking garage|parking deck/i.test(b.name ?? '')) {
+    return area > 400 && b.height > 4.8 ? S.garage : S.siding;
+  }
   if (b.material === 'glass') return S.glass;
-  if (b.material === 'concrete' || b.material === 'stone' || b.material === 'plaster') return S.precast;
-  if (HOUSE.test(b.type)) return S.trad;
+  if (SMALL.test(b.type) || area < 45 || b.height < 2.8) {
+    if (b.material === 'brick') return S.brick;
+    return b.material === 'concrete' || b.type === 'roof' || b.part || b.name ? S.trimStone : S.siding;
+  }
   if (b.type === 'dormitory' || (b.type === 'residential' && / hall$/i.test(b.name ?? ''))) return S.dorm;
+  if (HOUSE.test(b.type)) return b.material === 'wood' || b.material === 'plaster' ? S.siding : S.trad;
+  if (b.material === 'concrete' || b.material === 'stone' || b.material === 'plaster') return S.precast;
+  if (/warehouse|industrial|metal|steel/.test(b.type + ' ' + (b.material ?? ''))) return S.precast;
+  if (/south campus commons|pyon.chen|johnson.whittle|yahentamitsi|prince frederick/i.test(b.name ?? '')) return S.modern;
   const r = rnd();
   // A curtain-wall (glass) look needs a reason: an explicit glass material, or an office/commercial type of tower scale. Untagged `building=yes`/
   // `university` outlines (e.g. Cole Field House, a 41 m, 23,700 m2 arena outline) used to get it from a coin flip and read as a phantom glass tower.
@@ -121,18 +131,18 @@ function snapEntrance(walls: Wall[][], e: { x: number; z: number }) {
   return best && best.d <= 1.6 ? best : null;
 }
 
-function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; kind: number }[], o: { hf: Heightfield; bottom: number; wallH0: number; floorH: number; polyArea: number; big: boolean; house: boolean; roads: NearestLine; isPart: boolean; rnd: () => number; avoid?: [number, number, number][] }) {
+function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; kind: number }[], o: { hf: Heightfield; bottom: number; wallH0: number; floorH: number; campus: boolean; polyArea: number; big: boolean; house: boolean; roads: NearestLine; isPart: boolean; avoid?: [number, number, number][] }) {
   const doors = new Map<Wall, Door>(), handled: number[] = []; let rejected = 0;
   const make = (wl: Wall, u: number, kind: number, osmId?: number): Door | null => {
     if (wl.len < 3.2) { REJ.short++; return null; }
     if (o.avoid?.some(([x, z, r]) => Math.hypot(wl.px + wl.ux * u - x, wl.pz + wl.uz * u - z) < r)) { REJ.fit++; return null; }
     const bay = Math.max(0, Math.min(wl.nBays - 1, Math.floor(u / wl.bayW))), uc = (bay + 0.5) * wl.bayW;
     const wantDouble = (o.big || kind === 1) && !o.house && wl.bayW - 0.4 >= 2.0;
-    let w = Math.min(wantDouble ? 2.2 : o.house ? 1.0 : 1.2, wl.bayW - 0.4); if (w < 1.0) { REJ.narrow++; return null; }
+    const w = Math.min(wantDouble ? 2.2 : o.house ? 1.0 : 1.2, wl.bayW - 0.4); if (w < 1.0) { REJ.narrow++; return null; }
     if (uc - w / 2 < 0.3 || uc + w / 2 > wl.len - 0.3) { REJ.corner++; return null; }
-    const g = o.hf.heightAt(wl.px + wl.ux * uc, wl.pz + wl.uz * uc), vo = g - o.bottom;
+    const g = o.hf.heightAt(wl.px + wl.ux * uc, wl.pz + wl.uz * uc), vo = g - o.bottom + (o.isPart ? 0 : 0.10);
     const h = Math.min(wantDouble && w > 1.5 ? 2.6 : 2.5, Math.max(0, o.floorH - 0.45));
-    if (h < 2.2) { REJ.lowFloor++; return null; } if (vo < -0.14 || vo > Math.min(1.6, o.floorH * 0.5)) { REJ.ground++; return null; } if (Math.max(vo, 0) + h > o.wallH0 - 0.4) { REJ.top++; return null; }
+    if (h < 2.2) { REJ.lowFloor++; return null; } if (vo < -0.045) { REJ.ground++; return null; } if (Math.max(vo, 0) + h > o.wallH0 - 0.4) { REJ.top++; return null; }
     return { u: uc, w, h, y0: o.bottom + Math.max(0, vo), bay, double: w > 1.5, kind: osmId != null ? 'osm' : 'inferred', osmId, rank: osmId != null ? KIND_RANK[kind] ?? 1 : 0 };
   };
   for (const e of ents) {
@@ -142,17 +152,29 @@ function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; ki
     const d = make(m.wl, m.u, e.kind, e.id); if (!d) { rejected++; REJ.fit++; continue; }
     const cur = doors.get(m.wl); if (!cur || d.rank > cur.rank) { doors.set(m.wl, d); if (cur) { rejected++; REJ.sameWall++; } } else { rejected++; REJ.sameWall++; }
   }
-  if (!doors.size && !o.isPart && o.polyArea >= 150) {
-    // no mapped entrance: one door on the outer wall that faces the nearest street or path (within 30 m of its edge)
-    const cands: { wl: Wall; score: number }[] = [];
+  if ((!doors.size || o.campus) && !o.isPart && o.polyArea >= 150) {
+    const cands: { wl: Wall; u: number; score: number }[] = [];
     for (const wl of walls[0] ?? []) {
-      if (wl.len < 6) continue;
-      const q = o.roads.query(wl.px + wl.ux * wl.len / 2 + wl.nx * 4, wl.pz + wl.uz * wl.len / 2 + wl.nz * 4, 30); if (!q) continue;
-      cands.push({ wl, score: q.d - Math.min(wl.len, 30) * 0.05 });
+      if (wl.len < 6 || doors.has(wl)) continue;
+      const samples = o.campus ? [0.25, 0.5, 0.75] : [0.5];
+      for (const f of samples) {
+        const u = (Math.floor(f * wl.nBays) + 0.5) * wl.bayW;
+        const x = wl.px + wl.ux * u, z = wl.pz + wl.uz * u;
+        const q = o.roads.query(x + wl.nx * 2, z + wl.nz * 2, 24);
+        if (!q || (q.px - x) * wl.nx + (q.pz - z) * wl.nz < -0.6) continue;
+        const towardWall = Math.abs(q.tx * wl.nx + q.tz * wl.nz);
+        const approach = towardWall > 0.56 && q.d < 5;
+        if (doors.size && !approach) continue;
+        if ([...doors].some(([w, d]) => Math.hypot(w.px + w.ux * d.u - x, w.pz + w.uz * d.u - z) < 6)) continue;
+        cands.push({ wl, u, score: q.d - Math.min(wl.len, 30) * 0.045 - (approach ? 4 : 0) });
+      }
     }
     cands.sort((a, b) => a.score - b.score);
     let placed = false;
-    for (const { wl } of cands.slice(0, 3)) { const d = make(wl, wl.len / 2, 1); if (d) { doors.set(wl, d); placed = true; break; } }
+    for (const { wl, u } of cands.slice(0, 6)) {
+      const d = make(wl, u, 1);
+      if (d) { doors.set(wl, d); placed = true; break; }
+    }
     if (!placed && cands.length) rejected++;
   }
   return { doors, handled, rejected };
@@ -161,7 +183,7 @@ function planDoors(walls: Wall[][], ents: { id: number; x: number; z: number; ki
 type V3 = [number, number, number];
 const DOOR_COLOURS = [0x2f4a3b, 0x33395a, 0x6a2c2c, 0x3d3a36, 0x6f5233, 0x24404f];
 /** Reveals (jambs, head, sill) and a framed leaf (painted wood with panels, or dark-framed glass with a transom) behind the facade plane. */
-function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number, wallRgb: number[]) {
+function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: number, style: number, seed: number) {
   const fac = [1, 3, 3, S.plain, -1, 0, 0];
   const at = (u: number, v: number, depth: number): V3 => [wl.px + wl.ux * u - wl.nx * depth, bottom + v, wl.pz + wl.uz * u - wl.nz * depth];
   // quad with a guaranteed facing direction (dx,dy,dz)
@@ -181,7 +203,7 @@ function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: n
   const L = (u0: number, u1: number, w0: number, w1: number, depth: number, rgb: number[]) => quad(at(u0, v0 + w0, depth), at(u1, v0 + w0, depth), at(u1, v0 + w1, depth), at(u0, v0 + w1, depth), rgb, nx, 0, nz);
   const glassy = style !== S.trad;
   const hex = glassy ? 0x2b2f33 : DOOR_COLOURS[Math.floor((((seed * 2654435761) >>> 0) % 997) / 997 * DOOR_COLOURS.length)];
-  const frame = [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+  const frame = new THREE.Color(hex).toArray();
   const light = frame.map((c) => Math.min(1, c * 1.45 + 0.05)), glass = [0.16, 0.22, 0.27], sky = [0.34, 0.45, 0.53];
   const dep = D - 0.02, th = d.h * 0.2;                       // transom height
   L(uL, uR, 0, d.h, D, frame);                                // whole leaf in the frame colour
@@ -193,7 +215,6 @@ function addDoor(s: BSoup, wl: Wall, d: Door, vo: number, bottom: number, bid: n
     else { const mid = 0.9 + (top - 0.9) * 0.5; L(a + 0.05, b2 - 0.05, 0.14, 0.78, dep, light); L(a + 0.05, b2 - 0.05, 0.92, mid - 0.03, dep, light); L(a + 0.05, b2 - 0.05, mid + 0.03, top - 0.06, dep, light); }
   }
   if (leaves === 2) L(d.u - 0.02, d.u + 0.02, 0.0, d.h - th, dep - 0.005, frame);
-  void wallRgb;
 }
 
 /** `skip`: building indices drawn elsewhere (landmark facades). They keep their collider, ground/top heights and picking id. */
@@ -205,7 +226,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
   const C = (hex: number, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   let rendered = 0, inferred = 0;
   const info = new Map<number, { style: number; roof: string; parapet: boolean; hedge: boolean }>();
-  const stats = { styles: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
+  const stats = { styles: Array<number>(16).fill(0), recessedWindows: 0, doorLandings: 0, garageBays: 0, dormers: 0, pavilions: 0, hedges: 0, parapets: 0, rooftopUnits: 0, chimneys: 0, doors: 0, doorsOsm: 0, doorsInferred: 0, doorsRejected: 0, doorsRejectedSameWall: 0, doorsRejectedFit: 0, pitchedInferred: 0 };
   const doorsOut: DoorRecord[] = [], doorsHandled = new Set<number>(), markers: DoorMarker[] = [];
   const crowns = new Map<number, { x: number; y: number; z: number; ax: number; az: number }>();
   const roads = new NearestLine(); for (const r of world.roads) if (r.hw !== 'steps') for (let i = 0; i + 3 < r.pts.length; i += 2) roads.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]);
@@ -228,12 +249,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       if (style === S.glass) wallHex = [0x6f8fa3, 0x7d97a0, 0x5d7c93, 0x8aa4a8][Math.floor(rnd() * 4)];
       else if (style === S.precast) wallHex = [0xb9b4a6, 0xc2baa6, 0xaaa89f, 0xcdc6b4][Math.floor(rnd() * 4)];
       else if (style === S.garage) wallHex = 0x9d9a92;
-      else if (style === S.plain && (b.type === 'parking' || /garage|parking/.test(b.type))) wallHex = 0x9d9a92;
-      else if (style === S.plain && HOUSE.test(b.type)) wallHex = [0xd6ccb8, 0xc9bfa9, 0xe2dccd, 0xb8b2a4, 0x9a4532][Math.floor(rnd() * 5)];
-      else wallHex = rnd() < 0.06 ? BUFF_BRICK[Math.floor(rnd() * BUFF_BRICK.length)] : pickWeighted(UMD_BRICK, rnd);
+      else if (style === S.siding && (b.type === 'parking' || /garage|parking/.test(b.type))) wallHex = 0x9d9a92;
+      else if (style === S.siding && HOUSE.test(b.type)) wallHex = [0xd6ccb8, 0xc9bfa9, 0xe2dccd, 0xb8b2a4, 0x9a4532][Math.floor(rnd() * 5)];
+      else if (style === S.siding || style === S.trimStone) wallHex = [0xbeb5a6, 0xa29e91, 0xbebbad, 0xcbc1ae][Math.floor(rnd() * 4)];
+      else wallHex = rnd() < 0.04 ? BUFF_BRICK[Math.floor(rnd() * BUFF_BRICK.length)] : pickWeighted(UMD_BRICK, rnd);
     } else if (!ov) {
       // OSM colour/material tags are kept as a hint, pulled into the plausible range of the drawn material
-      wallHex = clampColour(wallHex, brickStyle || style === S.brick ? 'brick' : style === S.glass ? 'glass' : style === S.precast ? 'stone' : 'any');
+      wallHex = clampColour(wallHex, brickStyle || style === S.brick ? 'brick' : style === S.glass ? 'glass' : (style === S.precast || style === S.siding || style === S.trimStone || style === S.garage) ? 'stone' : 'any');
     }
     const jitter = 0.92 + rnd() * 0.16;
     const [wr, wg, wb] = C(wallHex, jitter);
@@ -251,8 +273,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         }
         if (ground - low <= 2.5) ground = low;
       }
+      const grade = wallGrade(hf, [poly.outer, ...poly.holes]);
+      ground = Math.min(ground, grade.low);
       const bottom = ground + (b.minHeight ?? 0);
-      let top = ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5);
+      const top = ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5);
       const s = soup(poly.outer[0], poly.outer[1]);
       const bid = b.idx;
       if (skip.has(b.idx)) {
@@ -266,72 +290,70 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const polyArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
       let o: ReturnType<typeof obb> | null = null;
       if (!poly.holes.length && !b.part) o = obb(poly.outer);
-      const georgian = style === S.trad || style === S.dorm;
+      const georgian = style === S.trad || (style === S.dorm && b.height <= 17);
       const house = HOUSE.test(b.type);
       // ---- roof plan: tagged shape, a photo-matched override, or an estimate (labelled "(inferred)") ----
       let shape = b.roof?.shape, inferredRoof = false;
       if (ov?.roof) shape = ov.roof === 'flat' ? 'flat' : ov.roof === 'gable' ? 'gabled' : 'hipped';
       else if (!shape && !b.minHeight && !b.part) {
-        if (georgian && top - bottom > 5 && top - bottom <= 30 && polyArea <= 9000 && rnd() < 0.82) { shape = rnd() < 0.85 ? 'hipped' : 'gabled'; inferredRoof = true; }
+        if (georgian && top - bottom > 5 && top - bottom <= 30 && polyArea <= 9000) { shape = rnd() < 0.83 ? 'hipped' : 'gabled'; inferredRoof = true; }
         else if (house && polyArea >= 30) { shape = rnd() < 0.7 ? 'gabled' : 'hipped'; inferredRoof = true; }
-        else if (style === S.plain && /^(shed|garage|garages|hut|barn|cabin)$/.test(b.type) && polyArea >= 12 && polyArea <= 300) { shape = 'gabled'; inferredRoof = true; }
+        else if (style === S.siding && /^(shed|garage|garages|hut|barn|cabin)$/.test(b.type) && polyArea >= 12 && polyArea <= 300) { shape = 'gabled'; inferredRoof = true; }
       }
       let pitched = /^(gabled|hipped|pyramidal|half-hipped|gambrel|mansard|saltbox)$/.test(shape ?? '') && !b.minHeight;
       const span = o ? Math.min(o.maxU - o.minU, o.maxV - o.minV) : 20;
-      const pitch = house ? 0.58 : style === S.plain ? 0.42 : 0.62;
-      const maxRise = Math.min(house ? 4.5 : style === S.plain ? 2.5 : 7, b.roof?.height ?? Infinity);
+      const pitch = house ? 0.58 : style === S.siding ? 0.42 : 0.62;
+      const maxRise = Math.min(house ? 4.5 : style === S.siding ? 2.5 : 5.2, b.roof?.height ?? Infinity);
+      if (maxRise < 0.12) pitched = false;
       // a tagged / landmark height is the total height, so the roof fits under it; levels and defaults describe the walls
       const totalH = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
-      const roofWallTop = pitched && totalH ? Math.max(bottom + 2.6, top - Math.min(maxRise, span / 2 * pitch)) : top;
+      const roofWallTop = pitched && totalH ? top - Math.max(0, Math.min(maxRise, span / 2 * pitch, top - Math.max(bottom, grade.high) - (house ? 2.55 : 4.0))) : top;
+      const roofRiseLimit = totalH ? top - roofWallTop : maxRise;
+      if (roofRiseLimit < 0.12) pitched = false;
       const G = (x: number, z: number) => hf.heightAt(x, z) - bottom;
       let roofRes: ReturnType<typeof pitchedRoof> | null = null;
       if (pitched) {
-        const roofHex = b.roof?.colour || b.roof?.material ? col.roof : house || style === S.plain ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)];
+        const roofHex = b.roof?.colour || b.roof?.material ? col.roof : house || style === S.siding ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)];
         roofRes = pitchedRoof(s, poly, {
-          type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.35 : style === S.plain ? 0.25 : 0.42, maxRise,
+          type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.31 : style === S.siding ? 0.25 : 0.34, maxRise: roofRiseLimit,
           roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb], bid, seed,
           dormers: ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55), chimneys: georgian ? (rnd() < 0.85 ? 2 : 0) : house ? 1 : 0,
-          dormerSpacing: Math.max(5.6, 6.6), // about every second window bay
+          dormerSpacing: 6.6, // about every second window bay
         });
         if (!roofRes.ok) pitched = false;
-        else { stats.chimneys += roofRes.chimneys; if (inferredRoof) stats.pitchedInferred++; }
+        else { stats.chimneys += roofRes.chimneys; stats.dormers += roofRes.dormers; if (inferredRoof || ov?.roof) stats.pitchedInferred++; }
       }
       const wallTop = pitched ? roofWallTop : top;
       const wallH0 = wallTop - bottom;
       // ---- plinth: the floor grid starts above the highest ground along the walls, so no window sits below grade ----
-      let groundMax = 0;
-      { const r = poly.outer;
-        for (let i = 0; i < r.length; i += 2) {
-          const j = (i + 2) % r.length, len = Math.hypot(r[j] - r[i], r[j + 1] - r[i + 1]), n = Math.max(1, Math.ceil(len / 4));
-          for (let k = 0; k <= n; k++) groundMax = Math.max(groundMax, G(r[i] + (r[j] - r[i]) * k / n, r[i + 1] + (r[j + 1] - r[i + 1]) * k / n));
-        } }
-      const masonry = brickStyle || style === S.precast;
-      const plinth = masonry && wallH0 > 4 ? Math.min(Math.max(groundMax + 0.45, 0.45), 4.2, wallH0 * 0.35) : style === S.glass ? Math.min(0.3, wallH0 * 0.1) : 0;
-      const parapet = !pitched && style !== S.plain && polyArea >= 120 && wallH0 >= 4.5 ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
+      const masonry = brickStyle || style === S.precast || style === S.garage;
+      const clearance = masonry && wallH0 > 3.8 ? 0.63 : 0.19;
+      const plinth = Math.min(Math.floor(wallH0 * 10) / 10, Math.max(0, Math.ceil((grade.high - bottom + clearance) * 10) / 10));
+      const parapet = !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
       if (parapet) stats.parapets++;
-      const wallH = wallH0 + parapet;
-      const usable = Math.max(2.4, wallH0 - plinth);
-      const floorTarget = ov?.floors ? usable / ov.floors : ov ? 4.3 : style === S.trad ? 3.9 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : house ? 2.8 : 4.0;
+      const usable = Math.max(0, wallH0 - plinth);
+      const floorTarget = ov?.floors ? Math.max(2.4, usable / ov.floors) : house ? 2.95 : style === S.trad ? 3.7 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : 4.0;
       const levelsOk = b.levels && usable / b.levels >= 2.6 && usable / b.levels <= 5.5;
-      const floors = Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
-      const floorH = Math.max(2.4, usable / floors);
+      const floors = ov?.floors ?? Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
+      const floorH = usable / floors;
       const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.3 : style === S.dorm ? 2.9 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
       // ---- walls, with doors planned per wall first (see planDoors) ----
       const rings = [poly.outer, ...poly.holes];
-      const doorStyle = style !== S.plain && style !== S.garage && style !== S.hedge && !ov?.noDoors && polyArea >= 40;
+      const doorStyle = style !== S.siding && style !== S.garage && style !== S.hedge && style !== S.trimStone && !ov?.noDoors && polyArea >= 40;
       const wallsOf = rings.map((r, ri) => {
         const out: Wall[] = [];
         for (let i = 0; i < r.length; i += 2) {
           const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1], len = Math.hypot(qx - px, qz - pz); if (len < 0.05) continue;
           const ux = (qx - px) / len, uz = (qz - pz) / len; let nx = uz, nz = -ux;
           if (inside(px + ux * len / 2 + nx * 0.3, pz + uz * len / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
-          const nBays = Math.max(1, Math.round(len / baySize));
+          const ideal = len / baySize;
+          const nBays = style === S.trad && ideal > 7 ? 2 * Math.round((ideal - 1) / 2) + 1 : Math.max(1, Math.round(ideal));
           out.push({ ri, i, px, pz, qx, qz, len, ux, uz, nx, nz, nBays, bayW: len / nBays });
         }
         return out;
       });
-      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house, roads, isPart: !!b.part, rnd, avoid: ov?.avoidDoors }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
+      const planned = doorStyle ? planDoors(wallsOf, ents, { hf, bottom, wallH0, floorH, campus: !!ov?.recessedWindows || (style === S.trad && !!b.name && b.type === 'university'), polyArea, big: polyArea > 1500 || (!!b.name && polyArea > 700 && (b.type === 'university' || b.type === 'college')), house, roads, isPart: !!b.part || !!b.minHeight, avoid: ov?.avoidDoors }) : { doors: new Map<Wall, Door>(), handled: [] as number[], rejected: 0 };
       for (const id of planned.handled) doorsHandled.add(id);
       stats.doorsRejected += planned.rejected; stats.doorsRejectedSameWall = doorRejects.sameWall; stats.doorsRejectedFit = doorRejects.fit; (stats as any).rej = { ...doorRejects };
       const packed = seed + 1000 * Math.round(plinth * 10);
@@ -345,44 +367,139 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         for (const d of doorSpans) if (d.y1 > y0 && d.y0 < y1) { const m = gaps[d.ri]; (m.get(d.k) ?? m.set(d.k, []).get(d.k)!).push([d.u0, d.u1]); }
         return gaps;
       };
-      for (const r of wallsOf) for (const wl of r) {
-        const { px, pz, qx, qz, len, bayW } = wl;
+      const stoneSill = C(0xd0c4ae);
+      const pavilionWall = !b.part && pitched && style === S.trad && !house && floors > 1
+        ? wallsOf[0].filter(w => w.len >= 39 && w.nBays >= 9)
+          .sort((a, b) => (b.len + (planned.doors.has(b) ? 15 : 0)) - (a.len + (planned.doors.has(a) ? 15 : 0)))[0]
+        : undefined;
+      for (const r of wallsOf) for (const [index, wl] of r.entries()) {
+        const { px, pz, len, bayW } = wl;
+        const isCorner = (neighbour: Wall) => wl.ux * neighbour.ux + wl.uz * neighbour.uz < 0.96;
+        const cornerFlags = Number(isCorner(r[(index + r.length - 1) % r.length]))
+          + 2 * Number(isCorner(r[(index + 1) % r.length]));
+        const signedLength = len * Math.sign(wl.nz * wl.ux - wl.nx * wl.uz);
         const dr = planned.doors.get(wl);
-        const fac = [bayW, floorH, wallH, style, dr ? dr.bay : -1, packed, len];
-        const vTop = wallH;
-        const P = (u: number, v: number) => [px + wl.ux * u, bottom + v, pz + wl.uz * u];
+        const fac = [bayW, floorH, wallH0, style, (dr?.bay ?? -1) + 1000 * cornerFlags, packed, signedLength];
+        const P = (u: number, v: number, depth = 0): V3 => [px + wl.ux * u - wl.nx * depth, bottom + v, pz + wl.uz * u - wl.nz * depth];
+        const facing = [wl.nx, 0, wl.nz], tangent = [wl.ux, 0, wl.uz];
+        const rgb = [wr, wg, wb];
         const Gu = (u: number) => G(px + wl.ux * u, pz + wl.uz * u);
         // wall quads split every <= 9 m so the local ground (aGround) follows the terrain along the wall
-        const piece = (u0: number, u1: number, v0: number, v1: number) => {
+        const piece = (u0: number, u1: number, v0: number, v1: number, face = fac, followGrade = true) => {
           if (u1 - u0 < 1e-3 || v1 - v0 < 1e-3) return;
-          const n = Math.max(1, Math.ceil((u1 - u0) / 9));
+          if (v0 === 0 && !b.minHeight) v0 = -0.08;
+          const n = followGrade ? Math.max(1, Math.ceil((u1 - u0) / 9)) : 1;
           for (let k = 0; k < n; k++) {
-            const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n, ga = Gu(ua), gb = Gu(ub);
-            const A = P(ua, v0), B = P(ub, v0), Cc = P(ub, v1), D = P(ua, v1);
-            s.tri(A, D, Cc, wr, wg, wb, bid, [ua, v0, ua, v1, ub, v1], false, fac, [ga, ga, gb]);
-            s.tri(A, Cc, B, wr, wg, wb, bid, [ua, v0, ub, v1, ub, v0], false, fac, [ga, gb, gb]);
+            const ua = u0 + (u1 - u0) * k / n, ub = u0 + (u1 - u0) * (k + 1) / n;
+            const ga = Gu(ua), gb = Gu(ub);
+            s.quadF(P(ua, v0), P(ub, v0), P(ub, v1), P(ua, v1), rgb, bid, face, facing,
+              [ua, v0, ub, v0, ub, v1, ua, v1], [ga, gb, gb, ga]);
           }
         };
+        const dorm = style === S.dorm;
+        const sash = sashSize(bayW, floorH, dorm);
+        const physical = material.userData.recessedWindows && ov?.recessedWindows && !b.minHeight
+          && wl.ri === 0 && (style === S.trad || dorm) && bayW >= 2.05 && len >= 10
+          && floorH >= sash.h + 0.46 && plinth + floors * floorH <= wallH0 + 0.002;
+        const vDoor = dr ? dr.y0 - bottom : 0;
+        const uDoor0 = dr ? dr.u - dr.w / 2 : 0, uDoor1 = dr ? dr.u + dr.w / 2 : 0;
+        const aroundDoor = (u0: number, u1: number, v0: number, v1: number, face = fac, followGrade = true) => {
+          if (!dr || v0 >= vDoor + dr.h || v1 <= vDoor || u0 >= uDoor1 || u1 <= uDoor0) {
+            piece(u0, u1, v0, v1, face, followGrade);
+            return;
+          }
+          const left = Math.max(u0, uDoor0), right = Math.min(u1, uDoor1);
+          piece(u0, left, v0, v1, face, followGrade);
+          piece(right, u1, v0, v1, face, followGrade);
+          piece(left, right, v0, vDoor, face, followGrade);
+          piece(left, right, vDoor + dr.h, v1, face, followGrade);
+        };
+        if (physical) {
+          const cut = [...fac];
+          cut[3] += RECESSED_WALL;
+          let yBottom = 0;
+          // Keep the geometry close to eye level. Upper floors retain the same module with shader recesses.
+          const rows = Math.min(floors, dorm ? 1 : 2);
+          for (let row = 0; row < rows; row++) {
+            const y0 = plinth + row * floorH + (floorH - sash.h) * (row === 0 ? 0.48 : 0.53);
+            const y1 = y0 + sash.h;
+            aroundDoor(0, len, yBottom, y0, cut, row === 0);
+            let left = 0;
+            for (let bay = 0; bay < wl.nBays; bay++) {
+              // A door on a tall downhill foundation can reach the second row.
+              const u0 = (bay + 0.5) * bayW - sash.w / 2, u1 = u0 + sash.w;
+              if (dr && dr.bay === bay && (row === 0 || vDoor + dr.h + 0.12 > y0)) continue;
+              aroundDoor(left, u0, y0, y1, cut, false);
+              addSash(s, P, u0, u1, y0, y1, dorm, facing, tangent, rgb, stoneSill, bid, fac);
+              stats.recessedWindows++;
+              left = u1;
+            }
+            aroundDoor(left, len, y0, y1, cut, false);
+            yBottom = y1;
+          }
+          const shaderFrom = plinth + rows * floorH;
+          aroundDoor(0, len, yBottom, shaderFrom, cut, false);
+          aroundDoor(0, len, shaderFrom, wallH0, fac, false);
+        } else if (style === S.garage && material.userData.recessedWindows && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) {
+          const concrete = [1, 3, 3, S.trimStone, -1, seed, 0];
+          let yBottom = 0;
+          for (let row = 0; row < floors; row++) {
+            const y0 = plinth + row * floorH + 0.84, y1 = plinth + (row + 1) * floorH - 0.39;
+            piece(0, len, yBottom, y0, concrete, row === 0);
+            let left = 0;
+            for (let bay = 0; bay < wl.nBays; bay++) {
+              const u0 = bay * bayW + 0.27, u1 = (bay + 1) * bayW - 0.27;
+              piece(left, u0, y0, y1, concrete, false);
+              addGarageBay(s, P, u0, u1, y0, y1, facing, tangent, rgb, bid, seed);
+              left = u1;
+              stats.garageBays++;
+            }
+            piece(left, len, y0, y1, concrete, false);
+            yBottom = y1;
+          }
+          piece(0, len, yBottom, wallH0, concrete, false);
+        } else aroundDoor(0, len, 0, wallH0);
+        if (wl === pavilionWall) {
+          const center = Math.floor(wl.nBays / 2);
+          addPavilion(s, P, (center - 1) * bayW, (center + 2) * bayW, plinth + floorH - 0.065,
+            wallH0, rgb, stoneSill, C(SLATE[1]), facing, tangent, fac, bid);
+          stats.pavilions++;
+        }
         if (dr) {
-          // The wall is cut around the opening, so the door really is recessed behind the facade plane (reveals + leaf).
-          const uL = dr.u - dr.w / 2, uR = dr.u + dr.w / 2, vo = dr.y0 - bottom;
-          piece(0, uL, 0, vTop); piece(uR, len, 0, vTop); piece(uL, uR, vo + dr.h, vTop); piece(uL, uR, 0, vo);
-          addDoor(s, wl, dr, vo, bottom, bid, style, seed, [wr, wg, wb]);
+          addDoor(s, wl, dr, vDoor, bottom, bid, style, seed);
+          if (georgian && wl.ri === 0 && polyArea > 140 && dr.y0 + dr.h + 0.22 < wallTop - 0.25) {
+            const trim = [1, 3, 3, S.trimStone, -1, seed, 0];
+            const L = dr.u - dr.w / 2, R = dr.u + dr.w / 2, y = vDoor + dr.h;
+            const surround = (a: number, c: number, y0: number, y1: number, depth: number) => {
+              s.quadF(P(a, y0, -depth), P(c, y0, -depth), P(c, y1, -depth), P(a, y1, -depth),
+                stoneSill, bid, trim, facing);
+              s.quadF(P(a, y1), P(c, y1), P(c, y1, -depth), P(a, y1, -depth),
+                stoneSill, bid, trim, [0, 1, 0]);
+            };
+            surround(L - 0.16, L, vDoor, y, 0.065);
+            surround(R, R + 0.16, vDoor, y, 0.065);
+            surround(L - 0.22, R + 0.22, y, y + 0.19, 0.10);
+          }
+          if (dorm && !georgian && dr.w > 1.4 && dr.y0 + dr.h + 0.28 < wallTop) {
+            const L = dr.u - dr.w / 2 - 0.36, R = dr.u + dr.w / 2 + 0.36;
+            const y = vDoor + dr.h + 0.24, front = -1.10;
+            const trim = [1, 3, 3, S.trimStone, -1, seed, 0];
+            s.quadF(P(L, y, front), P(R, y, front), P(R, y + 0.18, front), P(L, y + 0.18, front), stoneSill, bid, trim, facing);
+            s.quadF(P(L, y, front), P(R, y, front), P(R, y), P(L, y), stoneSill, bid, trim, [0, -1, 0]);
+            s.quadF(P(L, y + 0.18, front), P(R, y + 0.18, front), P(R, y + 0.18), P(L, y + 0.18),
+              stoneSill, bid, trim, [0, 1, 0]);
+            for (const [u, side] of [[L, -1], [R, 1]]) {
+              s.quadF(P(u, y, front), P(u, y), P(u, y + 0.18), P(u, y + 0.18),
+                stoneSill, bid, trim, tangent.map(v => v * side));
+            }
+          }
+          if (!b.minHeight && !b.part) {
+            entrySteps(s, hf, (u, y, outward) => P(dr.u + u, y - bottom, -outward), dr.w, dr.y0, facing, tangent, bid);
+            stats.doorLandings++;
+          }
           doorsOut.push({ src: 'shader', bi: b.idx, x: px + wl.ux * dr.u, z: pz + wl.uz * dr.u, nx: wl.nx, nz: wl.nz, w: dr.w, h: dr.h, y0: dr.y0, bayW, wallTop, protrusion: 0, recess: DOOR_DEPTH, kind: dr.kind, osmId: dr.osmId ?? null, double: dr.double, ground: hf.heightAt(px + wl.ux * dr.u, pz + wl.uz * dr.u) });
           if (dr.osmId != null) stats.doorsOsm++; else stats.doorsInferred++;
           stats.doors++;
-        } else piece(0, len, 0, vTop);
-        if (parapet) {
-          // inner face, coping and the roof-side return, offset 0.3 m inward
-          const nx = -wl.nx, nz = -wl.nz;
-          const D = [px, wallTop + parapet, pz], Cc = [qx, wallTop + parapet, qz];
-          const t = 0.3, cap = [0.66, 0.65, 0.62];
-          const Pi = [px + nx * t, wallTop + parapet, pz + nz * t], Qi = [qx + nx * t, wallTop + parapet, qz + nz * t];
-          const Pb = [px + nx * t, wallTop, pz + nz * t], Qb = [qx + nx * t, wallTop, qz + nz * t];
-          const cf = [1, 3, 3, S.plain, -1, 0, 0];
-          const k = C(0xa8a49c);
-          s.tri(D, Cc, Qi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf); s.tri(D, Qi, Pi, cap[0] * 0.8, cap[1] * 0.8, cap[2] * 0.8, bid, undefined, true, cf);
-          s.tri(Pi, Qb, Qi, k[0], k[1], k[2], bid, undefined, false, cf); s.tri(Pi, Pb, Qb, k[0], k[1], k[2], bid, undefined, false, cf);
         }
       }
       // ---- swept mouldings (estimates): plinth + stone water table, cornice or eave bed moulding, parapet coping ----
@@ -394,21 +511,48 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           if (ed.length < 3) return;
           const band = (y0: number, y1: number, depth: number, rgb: number[], fac: readonly number[], soffit: boolean, ground?: (x: number, z: number) => number, top = true) =>
             sweepBand(s, ed, { y0, y1, depth, rgb, fac, soffit, top, bottomRef: bottom, ground, gaps: gapsFor(y0, y1)[ri] }, bid);
-          if (masonry && plinth > 0 && wallH0 > 4) {
-            band(bottom + plinth - 0.06, bottom + plinth + 0.09, 0.09, stone, trimFac, true);
+          if (masonry && plinth > 0.26 && usable >= 2.4 && wallH0 > 3.8) {
+            band(bottom + plinth - 0.10, bottom + plinth + 0.085, 0.12, stone, trimFac, true, G);
           }
-          if (!pitched && georgian && parapet) {
-            band(wallTop - 0.72, wallTop - 0.5, 0.14, white.map((c) => c * 0.96), trimFac, true);
-            band(wallTop - 0.5, wallTop - 0.06, 0.32, white, trimFac, true);
-          } else if (pitched && georgian) {
-            band(wallTop - 0.42, wallTop - 0.02, 0.1, white, trimFac, true, undefined, false);
+          if (georgian && floors > 1 && usable > 4.9) {
+            band(bottom + plinth + floorH - 0.085, bottom + plinth + floorH + 0.025, 0.085, stone, trimFac, true);
           }
-          if (parapet && !georgian) band(wallTop + parapet - 0.1, wallTop + parapet + 0.03, 0.05, C(0x8f8f8c), [1, 3, 3, S.plain, -1, seed, 0], true);
+          if (georgian) {
+            band(wallTop - 0.57, wallTop - 0.37, 0.12, stone, trimFac, true, undefined, false);
+            band(wallTop - 0.37, wallTop - 0.03, pitched ? 0.20 : 0.30, white, trimFac, true, undefined, !pitched);
+          } else if (parapet && style !== S.garage) {
+            band(wallTop - 0.20, wallTop - 0.06, 0.09, stone, trimFac, true, undefined, false);
+          }
+          if (style === S.garage) {
+            for (let level = 1; level < floors; level++) {
+              const slab = bottom + plinth + level * floorH;
+              band(slab - 0.055, slab + 0.30, 0.16, stone, trimFac, true);
+            }
+          }
+          if (parapet) {
+            const inner = offsetVertices(ed, -0.27), outer = offsetVertices(ed, 0.055);
+            const cap = C(georgian ? TRIM_WHITE : 0xa3a198);
+            const shell = brickStyle ? [1, 3, 3, S.brick, -1, seed, 0] : trimFac;
+            const roofY = wallTop + parapet;
+            ed.forEach((e, i) => {
+              const j = (i + 1) % ed.length;
+              const at = (v: readonly number[], y: number): V3 => [v[0], y, v[1]];
+              const p = [e.px, e.pz], q = [e.qx, e.qz], h = wallTop - bottom;
+              s.quadF(at(p, wallTop), at(q, wallTop), at(q, roofY), at(p, roofY), [wr, wg, wb], bid, shell,
+                [e.nx, 0, e.nz], [0, h, e.len, h, e.len, h + parapet, 0, h + parapet]);
+              s.quadF(at(inner[i], wallTop), at(inner[j], wallTop), at(inner[j], roofY + 0.09), at(inner[i], roofY + 0.09),
+                stone, bid, trimFac, [-e.nx, 0, -e.nz]);
+              s.quadF(at(outer[i], roofY + 0.09), at(outer[j], roofY + 0.09), at(inner[j], roofY + 0.09),
+                at(inner[i], roofY + 0.09), cap, bid, trimFac, [0, 1, 0]);
+              s.quadF(at(outer[i], roofY - 0.045), at(outer[j], roofY - 0.045), at(outer[j], roofY + 0.09),
+                at(outer[i], roofY + 0.09), cap, bid, trimFac, [e.nx, 0, e.nz]);
+            });
+          }
         });
       }
       const placedDoors = doorsOut.filter((d) => d.bi === b.idx);
       // entrances of plain-style buildings (sheds, small utility buildings, garages) carry a framed door marker instead of a facade door
-      if (!doorStyle) for (const e of ents) {
+      if (!doorStyle && !ov?.noDoors) for (const e of ents) {
         if (planned.handled.includes(e.id) || e.kind === 5) continue;
         const m = snapEntrance(wallsOf, e); if (!m || m.u < 0.7 || m.u > m.wl.len - 0.7) continue;
         const g = hf.heightAt(m.x, m.z); markers.push({ id: e.id, kind: e.kind, bi: b.idx, x: m.x, z: m.z, nx: m.wl.nx, nz: m.wl.nz, y0: g, w: 1.0, h: 2.2 });
@@ -451,7 +595,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           }
         }
       }
-      info.set(b.idx, { style, roof: pitched ? (shape ?? 'pitched') + (inferredRoof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
+      info.set(b.idx, { style, roof: pitched ? (shape ?? 'pitched') + (inferredRoof || ov?.roof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
       // flat roof (under a pitched roof it only fills the parts of the plan the roof wings do not cover)
       {
         const roofHex = pitched ? 0x6d6d6a : (b.roof?.colour || b.roof?.material) ? col.roof : FLAT_ROOF[Math.floor(rnd() * FLAT_ROOF.length)];
@@ -465,14 +609,14 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       }
       if (!pitched) {
         // rooftop equipment and a stair/elevator penthouse (positions are a deterministic estimate)
-        if (polyArea >= 280 && style !== S.plain && style !== S.garage && o) {
+        if (polyArea >= 280 && style !== S.siding && o) {
           const n = Math.min(4, 1 + Math.floor(polyArea / 600)), c = Math.cos(o.a), sn = Math.sin(o.a);
           for (let k = 0; k < n; k++) {
             const sx = 1.6 + rnd() * 2.4, sz = 1.4 + rnd() * 1.8, sy = 0.9 + rnd() * 1.3;
             const pu = o.minU + (0.15 + 0.7 * rnd()) * (o.maxU - o.minU), pv = o.minV + (0.15 + 0.7 * rnd()) * (o.maxV - o.minV);
             const x = pu * c - pv * sn, z = pu * sn + pv * c, h = Math.max(sx, sz) / 2 + 0.6;
             if (![[h, h], [-h, h], [h, -h], [-h, -h]].every(([dx, dz]) => inside(x + dx * c - dz * sn, z + dx * sn + dz * c))) continue;
-            if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, brickStyle ? S.brick : S.plain, seed);
+            if (k === 0 && polyArea > 700 && b.height > 8) addBox(s, x, top, z, 4.2, 2.8, 3.6, o.a, [wr * 0.9, wg * 0.9, wb * 0.9], bid, brickStyle ? S.brick : S.trimStone, seed);
             else addBox(s, x, top, z, sx, sy, sz, o.a, [0.62, 0.64, 0.66], bid, S.equip, seed);
             stats.rooftopUnits++;
           }

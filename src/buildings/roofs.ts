@@ -7,6 +7,7 @@ import { pip } from '../geo';
 import type { Poly } from '../world';
 import { splitWings } from '../landmarks/facades';
 import type { BSoup, V3 } from './soup';
+import { offsetVertices, type RingEdge } from './trim';
 
 export const ROOF_STYLE = 6, PLAIN_BRICK = 8, PLAIN = 9, TRIM = 14;
 
@@ -52,20 +53,99 @@ function rectOf(ring: number[]): Rect {
   return { cx, cz, ax: -az0, az: ax0, bx: -ax0, bz: -az0, u0: v0, u1: v1, v0: -u1, v1: -u0 }; // u' = v, v' = -u
 }
 
+type Point = [number, number];
+
+/** A hip on a convex footprint is the lower envelope of the planes that rise from its edges. */
+function polygonHip(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult | null {
+  const ring = poly.outer;
+  if (poly.holes.length || ring.length < 6 || ring.length > 96) return null;
+  const t0 = s.tris;
+  let area = 0;
+  const boundary: Point[] = [];
+  for (let i = 0; i < ring.length; i += 2) {
+    const j = (i + 2) % ring.length;
+    area += ring[i] * ring[j + 1] - ring[j] * ring[i + 1];
+    if (Math.hypot(ring[j] - ring[i], ring[j + 1] - ring[i + 1]) > 0.001) boundary.push([ring[i], ring[i + 1]]);
+  }
+  if (boundary.length < 3 || Math.abs(area) < 1) return null;
+  const winding = Math.sign(area);
+  const edges: RingEdge[] = boundary.map(([px, pz], i) => {
+    const [qx, qz] = boundary[(i + 1) % boundary.length];
+    const len = Math.hypot(qx - px, qz - pz);
+    return { px, pz, qx, qz, len, nx: (qz - pz) * winding / len, nz: (px - qx) * winding / len };
+  });
+  if (edges.some(e => boundary.some(p => (p[0] - e.px) * e.nx + (p[1] - e.pz) * e.nz > 0.025))) return null;
+  const eaves = offsetVertices(edges, spec.overhang);
+  const planes = edges.map(e => (p: Point) => spec.overhang - (p[0] - e.px) * e.nx - (p[1] - e.pz) * e.nz);
+  const faces = planes.map((from, i) => {
+    const edge = edges[i];
+    // Some OSM ways split a straight wall at an entrance. Emit its roof plane once.
+    if (edges.slice(0, i).some(e => e.nx * edge.nx + e.nz * edge.nz > 0.9999999
+      && Math.abs((e.px - edge.px) * edge.nx + (e.pz - edge.pz) * edge.nz) < 0.0001)) return [];
+    let points = eaves;
+    planes.forEach((to, j) => {
+      if (i === j) return;
+      const input = points;
+      points = [];
+      for (let k = 0; k < input.length; k++) {
+        const a = input[k], b = input[(k + 1) % input.length];
+        const da = from(a) - to(a), db = from(b) - to(b);
+        if (da <= 0.00001) points.push(a);
+        if ((da < -0.00001 && db > 0.00001) || (da > 0.00001 && db < -0.00001)) {
+          const f = da / (da - db);
+          points.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+        }
+      }
+    });
+    return points;
+  });
+  let highest = 0, summit = eaves[0];
+  faces.forEach((face, i) => face.forEach(p => {
+    const run = planes[i](p) - spec.overhang;
+    if (run > highest) { highest = run; summit = p; }
+  }));
+  if (highest < 0.6) return null;
+  const pitch = Math.min(spec.pitch, spec.maxRise / highest), yEave = spec.wallTop - spec.overhang * pitch;
+  const roof = [1, 3, 3, ROOF_STYLE, -1, spec.seed, 0], trim = [1, 3, 3, TRIM, -1, spec.seed, 0];
+  faces.forEach((face, i) => {
+    const e = edges[i], tx = (e.qx - e.px) / e.len, tz = (e.qz - e.pz) / e.len;
+    const uv = (p: Point) => [(p[0] - e.px) * tx + (p[1] - e.pz) * tz, planes[i](p) * Math.hypot(1, pitch)];
+    const at = (p: Point): V3 => [p[0], yEave + Math.max(0, planes[i](p)) * pitch, p[1]];
+    for (let k = 1; k + 1 < face.length; k++) {
+      const a = face[0], b = face[k], c = face[k + 1];
+      s.triF(at(a), at(b), at(c), spec.roofRgb, spec.bid, roof, [0, 1, 0], [...uv(a), ...uv(b), ...uv(c)]);
+    }
+    const a = eaves[i], b = eaves[(i + 1) % edges.length], base = yEave - 0.19;
+    s.quadF([a[0], yEave, a[1]], [b[0], yEave, b[1]], [b[0], base, b[1]], [a[0], base, a[1]],
+      spec.trimRgb, spec.bid, trim, [e.nx, 0, e.nz]);
+    s.quadF([a[0], base, a[1]], [b[0], base, b[1]], [e.qx, base, e.qz], [e.px, base, e.pz],
+      spec.trimRgb, spec.bid, trim, [0, -1, 0]);
+  });
+  const ridge = spec.wallTop + highest * pitch;
+  const main = rectOf(ring);
+  return { ok: true, ridge, wings: 1, dormers: 0, chimneys: 0, tris: s.tris - t0,
+    crown: { x: summit[0], z: summit[1], y: ridge, ax: main.ax, az: main.az } };
+}
+
 export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
   const t0 = s.tris;
   const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
   const footArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
   let wings = splitWings(poly).map((w) => rectOf(w.ring.map((v, i) => v + (i % 2 ? w.cz : w.cx))));
-  wings = wings.filter((r) => (r.u1 - r.u0) >= 3 && (r.v1 - r.v0) >= 3);
-  if (!wings.length) return { ok: false, ridge: spec.wallTop, wings: 0, dormers: 0, chimneys: 0, tris: 0 };
+  wings = wings.filter((r) => (r.u1 - r.u0) >= 2.4 && (r.v1 - r.v0) >= 2.4);
   // convex single wing given as the raw ring: require a near-rectangular plan
   const covered = wings.reduce((a, r) => a + (r.u1 - r.u0) * (r.v1 - r.v0), 0);
-  if (wings.length === 1 && covered > footArea * 1.22) return { ok: false, ridge: spec.wallTop, wings: 0, dormers: 0, chimneys: 0, tris: 0 };
+  if (!wings.length || (wings.length === 1 && covered > footArea * 1.06)) {
+    const fallback = polygonHip(s, poly, spec);
+    if (fallback) return fallback;
+    if (!wings.length || covered > footArea * 1.18) {
+      return { ok: false, ridge: spec.wallTop, wings: 0, dormers: 0, chimneys: 0, tris: 0 };
+    }
+  }
   const P = (r: Rect, u: number, v: number) => [r.cx + r.ax * u + r.bx * v, r.cz + r.az * u + r.bz * v] as const;
   let ridgeTop = spec.wallTop, dormers = 0, chimneys = 0, crown: RoofResult['crown'];
   const fac = [1, 3, 3, ROOF_STYLE, -1, spec.seed, 0], trimFac = [1, 3, 3, TRIM, -1, spec.seed, 0], brickFac = [1, 3, 3, PLAIN_BRICK, -1, spec.seed, 0], plainFac = [1, 3, 3, PLAIN, -1, spec.seed, 0];
-  const p = spec.pitch, slope = Math.sqrt(1 + p * p);
+  const p = spec.pitch;
 
   wings.forEach((r, wi) => {
     // 1. snap each side to the wall (boundary sides) or extend it into the neighbouring wing (interior sides)
@@ -75,7 +155,7 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       const lo = alongU ? r.u0 : r.v0, hi = alongU ? r.u1 : r.v1, at = r[key];
       const samples = [0.15, 0.5, 0.85].map((f) => lo + (hi - lo) * f);
       const pt = (t: number, d: number) => alongU ? P(r, t, at + sign * d) : P(r, at + sign * d, t);
-      const outside = samples.every((t) => !inside(...pt(t, 0.7)));
+      const outside = samples.every((t) => !inside(...pt(t, 0.8)));
       if (outside) {
         // push the side out to the wall (wing rectangles are cut from a 1 m grid, so they sit up to ~1 m inside it)
         let dmin = 2;
@@ -83,11 +163,9 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
         r[key] = at + sign * dmin;
         sides.push({ key, boundary: true });
       } else {
-        const depth = (alongU ? r.v1 - r.v0 : r.u1 - r.u0);
         const half = Math.min(r.v1 - r.v0, r.u1 - r.u0) / 2;
         let ext = 0;
         for (const e of [half, half * 0.5]) if (samples.every((t) => inside(...pt(t, e)))) { ext = e; break; }
-        void depth;
         r[key] = at + sign * ext;
         sides.push({ key, boundary: false });
       }
@@ -103,6 +181,7 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
     const gable = spec.type === 'gable' && wings.length === 1;
     const rl = gable ? L + ov : Math.max(0, L - W); // half ridge length
     const uc = (r.u0 + r.u1) / 2;
+    // Give each roof a precise section at the wall. Inner wing overlaps are covered by the neighbouring slope.
     const eu0 = r.u0 - ov, eu1 = r.u1 + ov, ev0 = r.v0 - ov, ev1 = r.v1 + ov;
     const Y = (x: readonly [number, number], y: number): V3 => [x[0], y, x[1]];
     const R0 = Y(P(r, uc - rl, vc), H), R1 = Y(P(r, uc + rl, vc), H);
@@ -131,8 +210,18 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
         for (const [a2, b2] of [[ea, ec], [ec, eb]] as const) s.quadF(a2, b2, [b2[0], b2[1] - 0.24, b2[2]], [a2[0], a2[1] - 0.24, a2[2]], spec.trimRgb, spec.bid, trimFac, [r.ax * sgn, 0, r.az * sgn]);
       }
     }
+    if (rl > 0.55) {
+      // Folded ridge flashing uses the same roof map and sits just above the meeting of the slopes.
+      const y = H + 0.035, d = 0.15, end = gable ? rl : Math.max(0, rl - d);
+      const ridge = spec.roofRgb.map(c => c * 1.30);
+      for (const side of [-1, 1]) {
+        s.quadF(Y(P(r, uc - end, vc), y), Y(P(r, uc + end, vc), y),
+          Y(P(r, uc + end, vc + d * side), y - d * pp), Y(P(r, uc - end, vc + d * side), y - d * pp),
+          ridge, spec.bid, fac, up, [0, 0, end * 2, 0, end * 2, d, 0, d]);
+      }
+    }
     // fascia (white trim band under the eave edge) and soffit on the outer sides
-    const fasciaH = 0.26;
+    const fasciaH = 0.19;
     const edgesE: [number, number, 'u0' | 'u1' | 'v0' | 'v1', V3][] = [[0, 1, 'v0', [-r.bx, 0, -r.bz]], [1, 2, 'u1', [r.ax, 0, r.az]], [2, 3, 'v1', [r.bx, 0, r.bz]], [3, 0, 'u0', [-r.ax, 0, -r.az]]];
     for (const [i, j, key, n] of edgesE) {
       if (gable && (key === 'u0' || key === 'u1')) continue;
@@ -144,7 +233,7 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       s.quadF([a[0], a[1] - fasciaH, a[2]], [b[0], b[1] - fasciaH, b[2]], inB, inA, spec.trimRgb.map((c) => c * 0.72), spec.bid, trimFac, [0, -1, 0]);
     }
     // 3. dormers along both long slopes (outer sides only), clear of the hips
-    if (spec.dormers && rise >= 2.2 && W >= 4.5) {
+    if (spec.dormers && rise >= 2.4 && W >= 4.1) {
       const margin = (gable ? 1.6 : W + 1.0), span = (r.u1 - r.u0) - 2 * margin;
       const n = span < 0 ? 0 : Math.min(9, 1 + Math.floor(span / spec.dormerSpacing));
       for (let k = 0; k < n; k++) {
@@ -173,22 +262,34 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
 function dormer(s: BSoup, r: Rect, u: number, side: -1 | 1, spec: RoofSpec, p: number, fac: readonly number[], trimFac: readonly number[], plainFac: readonly number[]) {
   const P = (uu: number, v: number, y: number): V3 => [r.cx + r.ax * uu + r.bx * v, y, r.cz + r.az * uu + r.bz * v];
   const wall = side < 0 ? r.v0 : r.v1, inward = -side;   // v direction from the wall towards the ridge
-  const setback = 0.7, hw = 0.78, wallH = 1.45, rise = 0.5, ov = 0.12;
+  const setback = 0.78, hw = 0.74, wallH = 1.36, rise = 0.43, ov = 0.14;
   const vf = wall + inward * setback, yf = spec.wallTop + p * setback; // dormer front sits on the slope
   const yTop = yf + wallH, yRidge = yTop + rise;
   const vBackEave = wall + inward * ((yTop - spec.wallTop) / p), vBackRidge = wall + inward * ((yRidge - spec.wallTop) / p);
   const out: V3 = [r.bx * side, 0, r.bz * side];
-  const white = spec.trimRgb, glass: V3 = [0.09, 0.11, 0.13];
-  // front wall, window, muntins
-  s.quadF(P(u - hw, vf, yf), P(u + hw, vf, yf), P(u + hw, vf, yTop), P(u - hw, vf, yTop), white, spec.bid, plainFac, out);
-  const g = (dv: number) => vf - inward * dv;
-  s.quadF(P(u - 0.5, g(0.01), yf + 0.25), P(u + 0.5, g(0.01), yf + 0.25), P(u + 0.5, g(0.01), yTop - 0.2), P(u - 0.5, g(0.01), yTop - 0.2), glass, spec.bid, plainFac, out);
-  const ym = (yf + 0.25 + yTop - 0.2) / 2;
-  s.quadF(P(u - 0.5, g(0.02), ym - 0.03), P(u + 0.5, g(0.02), ym - 0.03), P(u + 0.5, g(0.02), ym + 0.03), P(u - 0.5, g(0.02), ym + 0.03), white, spec.bid, plainFac, out);
-  s.quadF(P(u - 0.03, g(0.02), yf + 0.25), P(u + 0.03, g(0.02), yf + 0.25), P(u + 0.03, g(0.02), yTop - 0.2), P(u - 0.03, g(0.02), yTop - 0.2), white, spec.bid, plainFac, out);
+  const white = spec.trimRgb.map(c => c * 0.90), glass: V3 = [0.065, 0.092, 0.12];
+  const sill = yf + 0.18, head = yTop - 0.14, half = 0.46, vPane = vf + inward * 0.11;
+  const front = (a: number, b: number, y0: number, y1: number, rgb: V3, v = vf) =>
+    s.quadF(P(u + a, v, y0), P(u + b, v, y0), P(u + b, v, y1), P(u + a, v, y1), rgb, spec.bid, plainFac, out);
+  front(-hw, hw, yf - 0.08, sill, white);
+  front(-hw, hw, head, yTop, white);
+  front(-hw, -half, sill, head, white);
+  front(half, hw, sill, head, white);
+  front(-half, half, sill, head, glass, vPane);
+  front(-0.023, 0.023, sill, head, white, vPane - inward * 0.012);
+  front(-half, half, (sill + head) / 2 - 0.025, (sill + head) / 2 + 0.025, white, vPane - inward * 0.016);
+  for (const side of [-1, 1]) {
+    const x = u + side * half;
+    s.quadF(P(x, vf, sill), P(x, vPane, sill), P(x, vPane, head), P(x, vf, head),
+      white.map(c => c * 0.76), spec.bid, trimFac, [-side * r.ax, 0, -side * r.az]);
+  }
+  s.quadF(P(u - half, vf - inward * 0.08, sill), P(u + half, vf - inward * 0.08, sill),
+    P(u + half, vPane, sill), P(u - half, vPane, sill), white, spec.bid, trimFac, [0, 1, 0]);
+  s.quadF(P(u - half, vf, head), P(u + half, vf, head), P(u + half, vPane, head),
+    P(u - half, vPane, head), white, spec.bid, trimFac, [0, -1, 0]);
   // front gable (pediment) and cheeks
   s.triF(P(u - hw - ov, vf, yTop), P(u + hw + ov, vf, yTop), P(u, vf, yRidge), white, spec.bid, trimFac, out);
-  for (const sg of [-1, 1]) s.triF(P(u + sg * hw, vf, yf), P(u + sg * hw, vf, yTop), P(u + sg * hw, vBackEave, yTop), white.map((c) => c * 0.9), spec.bid, plainFac, [r.ax * sg, 0, r.az * sg]);
+  for (const sg of [-1, 1]) s.triF(P(u + sg * hw, vf, yf - 0.08), P(u + sg * hw, vf, yTop), P(u + sg * hw, vBackEave, yTop), white.map((c) => c * 0.9), spec.bid, plainFac, [r.ax * sg, 0, r.az * sg]);
   // small gable roof running back into the main slope
   const vfo = vf - inward * ov;
   for (const sg of [-1, 1]) {

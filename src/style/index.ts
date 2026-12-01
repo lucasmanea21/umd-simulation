@@ -29,14 +29,17 @@ export function campusStyles(world: World, hf: Heightfield, landmarks: Map<numbe
     const rnd = mulberry32((building.id ^ 0x5bd1e995) >>> 0);
     const academic = style.preset === 'academic';
     // Low Georgian buildings get slate roofs; tall slabs (the 1960s high-rise halls) keep a flat roof behind a parapet.
-    const low = building.height <= (academic ? 22 : 17);
+    const low = building.height <= (academic ? 24 : 17);
+    const taggedFlat = building.roof?.shape === 'flat';
+    const taggedPitched = /^(gabled|hipped|pyramidal|half-hipped|mansard|gambrel|saltbox)$/.test(building.roof?.shape ?? '');
     overrides.set(building.id, {
       style: academic ? 0 : 13,
       wallHex: rnd() < 0.05 ? BUFF_BRICK[0] : pickWeighted(UMD_BRICK, rnd),
       floors: null,
       bayTarget: academic ? 3.3 : 2.9,
-      roof: low ? (academic || rnd() < 0.5 ? 'hip' : 'gable') : 'flat',
-      dormers: low && rnd() < (academic ? 0.6 : 0.75),
+      recessedWindows: true,
+      roof: taggedPitched ? undefined : low && !taggedFlat ? (academic || rnd() < 0.5 ? 'hip' : 'gable') : 'flat',
+      dormers: low && !taggedFlat,
     });
   }
   const summary = { classified: assignments.size, kitStyled: assignments.size, wings, presets, skipped, shellTriangles: 0, detailTriangles: 0 };
