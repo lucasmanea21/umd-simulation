@@ -7,7 +7,8 @@ import { buildGround } from './ground';
 import { buildBuildings, CollisionGrid } from './buildings';
 import { buildTrees } from './trees';
 import { buildDetail } from './detail';
-import { makeDaylight } from './sky';
+import { makeDaylight, SKY_COLORS } from './sky';
+import { createFacadeMaterial } from './materials/facade';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
 import { UI } from './ui';
@@ -44,19 +45,6 @@ window.__umd = {
   extra: () => extra,
 };
 
-function wallTexture(): THREE.CanvasTexture {
-  // 64x64 tile = one 3 m x 3.5 m bay: wall tone with a window; the top-left corner stays plain (used for roofs).
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
-  g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, 60, 64, 4); // floor band
-  g.fillStyle = '#4b5f72'; g.fillRect(18, 16, 28, 30);
-  g.fillStyle = '#8fa8bd'; g.fillRect(20, 18, 24, 12);
-  g.fillStyle = '#e9e9e9'; g.fillRect(31, 16, 2, 30); g.fillRect(18, 30, 28, 2);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
-
 async function main() {
   const container = document.getElementById('app')!;
   const probe = document.createElement('canvas');
@@ -82,7 +70,7 @@ async function main() {
 
   const terrainMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const overlayMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: wallTexture() });
+  const wallMat = createFacadeMaterial(SKY_COLORS);
   const treeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
   const ground = buildGround(world, hf, { terrain: terrainMat, overlay: overlayMat }, quality);

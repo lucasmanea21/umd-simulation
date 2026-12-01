@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 
+const PLAIN_FAC = [1, 3, 3, 9, -1, 0, 0] as const;
 /** Growable non-indexed triangle soup with position/normal/colour/uv/bid attributes -> one BufferGeometry. */
 export class TriSoup {
   pos: number[] = []; nor: number[] = []; col: number[] = []; uv: number[] = []; bid: number[] = [];
+  /** Optional facade attributes (aFacA vec4 + aFacB vec3), enabled by `new TriSoup(true)`. */
+  facA: number[] = []; facB: number[] = [];
+  constructor(public withFacade = false) {}
   get tris() { return this.pos.length / 9; }
   /** Add triangle; forces the face normal to point toward `up` hint if given (+1 / -1 for y), else keeps winding. */
-  tri(a: number[], b: number[], c: number[], r: number, g: number, bl: number, bid = -1, uvs?: number[], forceUp = false) {
+  tri(a: number[], b: number[], c: number[], r: number, g: number, bl: number, bid = -1, uvs?: number[], forceUp = false, fac?: readonly number[]) {
     let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     if (forceUp && ny < 0) { [b, c] = [c, b]; nx = -nx; ny = -ny; nz = -nz; if (uvs) uvs = [uvs[0], uvs[1], uvs[4], uvs[5], uvs[2], uvs[3]]; }
@@ -14,6 +18,7 @@ export class TriSoup {
     for (let k = 0; k < 3; k++) {
       this.pos.push(P[k][0], P[k][1], P[k][2]); this.nor.push(nx, ny, nz); this.col.push(r, g, bl); this.bid.push(bid);
       this.uv.push(uvs ? uvs[k * 2] : 0.04, uvs ? uvs[k * 2 + 1] : 0.04);
+      if (this.withFacade) { const f = fac ?? PLAIN_FAC; this.facA.push(f[0], f[1], f[2], f[3]); this.facB.push(f[4], f[5], f[6]); }
     }
   }
   build(withBid = false): THREE.BufferGeometry | null {
@@ -23,6 +28,7 @@ export class TriSoup {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    if (this.withFacade) { g.setAttribute('aFacA', new THREE.Float32BufferAttribute(this.facA, 4)); g.setAttribute('aFacB', new THREE.Float32BufferAttribute(this.facB, 3)); }
     if (withBid) g.setAttribute('bid', new THREE.Float32BufferAttribute(this.bid, 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;

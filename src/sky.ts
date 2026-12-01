@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+export const SKY_COLORS = { horizon: new THREE.Color(0xc9dced), zenith: new THREE.Color(0x447cb7), ground: new THREE.Color(0x6e7a58) };
+
 export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, fogRange: readonly [number, number]) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;

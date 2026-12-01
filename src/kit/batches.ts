@@ -129,8 +129,13 @@ export function buildingFacadeGeometry(pieces: THREE.Group, bid: number) {
     const colors = new Float32Array(count * 3);
     for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    // The existing building texture has a solid white sample at this UV.
-    geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.10), 2));
+    // Facade shader styles: brick pieces keep their metre UVs (running-bond brick), slate gets the roof shader, the rest is a plain tint.
+    const style = material.name.startsWith('brick:') ? 8 : material.name === 'slate' ? 6 : 9;
+    if (style !== 8) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2).fill(.10), 2));
+    const facA = new Float32Array(count * 4), facB = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) { facA.set([1, 3, 3, style], i * 4); facB.set([-1, bid % 997, 0], i * 3); }
+    geometry.setAttribute('aFacA', new THREE.BufferAttribute(facA, 4));
+    geometry.setAttribute('aFacB', new THREE.BufferAttribute(facB, 3));
     geometry.setAttribute('bid', new THREE.BufferAttribute(new Float32Array(count).fill(bid), 1));
     geometry.clearGroups();
     parts.push(geometry);
