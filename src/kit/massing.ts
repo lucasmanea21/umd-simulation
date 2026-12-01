@@ -137,6 +137,14 @@ export function roof(ring: Vector2[], options: RoofOptions, m = kitMaterials()):
       ring.forEach((a, i) => slopes.surface([a, ring[(i + 1) % ring.length], center], p => p === center ? rise : 0));
     }
   }
+  if (options.type === 'gable' && ring.length === 4 && rise > .5) {
+    // raking cornices on both gable ends (white trim boards following the verges)
+    const slope = Math.atan2(rise, halfDepth), len = Math.hypot(rise, halfDepth) + .35;
+    for (const [x, out] of [[xMin, -1], [xMax, 1]] as const) for (const side of [-1, 1]) {
+      const board = box(group, m.trim, .32, .3, len, x + out * .08, rise / 2 + .05, mid + side * halfDepth / 2);
+      board.rotation.x = side * slope;
+    }
+  }
   group.add(new Mesh(slopes.geometry(), m.slate));
   const gable = infill.geometry();
   if (gable.getAttribute('position').count) group.add(new Mesh(gable, m.brick));

@@ -181,15 +181,21 @@
    "cupola": {
     "type": "steeple",
     "roof": "spire",
-    "finish": "white",
+    "finish": "slate",
     "width": 4.8,
     "height": 17,
     "offsetTowardFront": 6,
-    "clock": true
+    "clock": true,
+    "brickBase": 5
    },
    "brickColor": "#a8512e",
    "trimColor": "#ffffff",
-   "frontBearing": 90
+   "frontBearing": 90,
+   "windowWidth": 1.7,
+   "windowHeight": 5.2,
+   "arched": true,
+   "quoins": false,
+   "lintel": "keystone"
   },
   "seen": [
    "4 plain white columns, pediment with oculus",
@@ -202,7 +208,7 @@
    "column order",
    "steeple proportions and all dimensions"
   ],
-  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained.",
+  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained. Quality pass (2026-12-01): round-headed nave windows, steeple on a brick tower base with a slate spire (per the steeple photo); portico and steeple placed on the east end of the nave (front bearing). Window sizes and tower height are estimates.",
   "confidence": "high"
  },
  {
@@ -798,7 +804,7 @@
    "portico dimensions",
    "all dimensions"
   ],
-  "changed": "Photo-matched fa\u00e7ade parameters + portico (was a plain extrusion).",
+  "changed": "Photo-matched façade parameters + portico (was a plain extrusion).",
   "confidence": "high"
  },
  {

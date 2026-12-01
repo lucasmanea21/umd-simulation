@@ -128,8 +128,10 @@ export function kitMaterials(options: SurfaceOptions = {}): KitMaterials {
   const sashKey = ['sash', trim, options.panes ?? 6, options.shutters ?? 'none'].join(':');
   return {
     brick: surface(`brick:${bond}:${options.brickColor ?? 'red'}`, { color: tint, map: brickMap, roughness: .93 }),
-    trim: surface(`trim:${trim}`, { color: trim, roughness: .75 }),
-    stone: surface('limestone', { color: '#cfc3af', roughness: .92 }),
+    // Painted trim and limestone get a little emissive light standing in for sky and ground bounce, so porticos, soffits and
+    // pediments in shade stay white instead of turning olive grey under the hemisphere light (a stylistic choice).
+    trim: surface(`trim:${trim}`, { color: trim, roughness: .75, emissive: new Color(trim).multiplyScalar(.2) }),
+    stone: surface('limestone', { color: '#cfc3af', roughness: .92, emissive: new Color('#cfc3af').multiplyScalar(.12) }),
     slate: surface('slate', { map: slate, roughness: .84 }),
     glass: surface('glass', { color: '#354852', roughness: .37, metalness: .18 }, true),
     sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .56 }),

@@ -26,6 +26,7 @@ export interface FacadeParams extends SurfaceOptions {
   windowWidth?: number;
   windowHeight?: number;
   lintel?: 'flat' | 'keystone';
+  arched?: boolean;
   frontEdge?: number;
   /** Tie-break/select an outward-facing edge by north-based azimuth in degrees (x east, z south). */
   frontBearing?: number;
@@ -171,7 +172,7 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
         wall.add(windowWall({
           width: edge.length, height, floors, bays: Math.max(1, Math.round(edge.length / spacing)),
           windowSpacing: spacing, windowWidth: p.windowWidth, windowHeight: p.windowHeight,
-          lintel: p.lintel, shutters: !!p.shutters, entry: edge === front, masonry: false, flatTrim: !high,
+          lintel: p.lintel, arched: p.arched, shutters: !!p.shutters, entry: edge === front, masonry: false, flatTrim: !high,
         }, m));
       }
       wall.add(dentilCornice(edge.length, height, m, high));

@@ -148,9 +148,13 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
     const preset = lid === 'mckeldin-library' ? PRESET_BY_ID[lid] : undefined;
     const poly = b.polys.slice().sort((p, q) => Math.abs(area2(q.outer)) - Math.abs(area2(p.outer)))[0];
     const wings = splitWings(poly);
-    const entranceWing = lid === 'stamp-student-union'
-      ? wings.reduce((best, wing) => wing.area > 280 && wing.cz > best.cz ? wing : best)
-      : wings[0];
+    // The portico, cupola or steeple go on the largest wing, unless the photos give a front bearing: then on the wing that
+    // reaches furthest that way (the Chapel's east nave end, not its larger transept).
+    const fb = hints.frontBearing;
+    const entranceWing = fb === undefined || wings.length < 2 ? wings[0] : wings.filter((w) => w.area >= wings[0].area * .5).reduce((best, w) => {
+      const dx = Math.sin(fb * Math.PI / 180), dz = -Math.cos(fb * Math.PI / 180);
+      return w.cx * dx + w.cz * dz > best.cx * dx + best.cz * dz ? w : best;
+    });
     const ggroup = new THREE.Group(); ggroup.name = `facade:${lid}`;
     const highWings = new THREE.Group(), midWings = new THREE.Group();
     let eave = 0, fallback = false;
@@ -162,7 +166,7 @@ export function buildFacades(geom: Map<number, { baseY: number; topY: number }>,
       const photoFloors = pe?.params?.floors && !pe.params.height && !totalTagged ? pe.params.floors * (hints.floorHeight ?? 3.6) : undefined;
       const wall = hints.height ?? preset?.params.height ?? photoFloors ?? (totalTagged ? b.height - rise : b.height);
       const h = Math.max(4, wall);
-      const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= 4.6 ? hints.floors : Math.max(1, Math.round(h / 3.5));
+      const floorsHint = hints.floors && h / hints.floors >= 3 && h / hints.floors <= (hints.arched ? 12 : 4.6) ? hints.floors : Math.max(1, Math.round(h / 3.5)); // arched: one tall storey (a chapel nave)
       const params: FacadeParams = { ...hints, height: h, floors: floorsHint };
       if ((kind === 'generic-academic' && !pe) || (kind === 'photo-only' && params.frontBearing === undefined)) params.frontBearing = bearingTo(w.cx, w.cz, 0, 0); // face McKeldin Mall
       if (w !== entranceWing) { params.portico = false; params.cupola = false; params.chimneys = 0; params.dormers = 0; }

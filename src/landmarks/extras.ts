@@ -22,7 +22,7 @@ export function frontEdge(b: Building, tx: number, tz: number) {
   return best;
 }
 
-export function buildExtras(entries: ExtrasInput[]) {
+export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: number) => number) {
   const root = new THREE.Group(); root.name = 'photo-extras';
   const pickables: THREE.Object3D[] = [];
   const m = kitMaterials();
@@ -42,7 +42,9 @@ export function buildExtras(entries: ExtrasInput[]) {
         const portico = columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, stepRise: x.stepRise }, m);
         group.add(portico);
         if (x.balustrade) { const rail = balustrade(width + 0.6, 0.95, m); rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2); group.add(rail); }
-        group.position.set(e.mx, baseY, e.mz);
+        // stand on the terrain in front of the wall (the building base is its lowest ground point)
+        const gy = ground ? Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d))) : baseY;
+        group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 2.5)), e.mz);
         group.rotation.y = Math.atan2(e.nx, e.nz);
       }
       const batch = batchFacade(group, true);

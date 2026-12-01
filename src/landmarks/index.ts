@@ -24,6 +24,34 @@ const MODEL_NOTE: Record<ModelInfo['kind'], string> = {
   'generic-extrusion': 'Generic extruded footprint (no facade model).',
 };
 
+/** Non-landmark buildings whose outline touches (within 1.2 m) a kit landmark's outline. */
+function harmonised(world: World, kit: number[], skip: Set<number>, landmarkOf: Map<number, LandmarkMatch>, photo: ReturnType<typeof photoIndex>) {
+  const out: { id: number; o: BuildingOverride }[] = [];
+  const bbox = (r: number[]) => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return { x0, z0, x1, z1 }; };
+  const near = (r: number[], s: number[]) => {
+    for (let i = 0; i < r.length; i += 2) for (let k = 0; k < s.length; k += 2) {
+      const j = (k + 2) % s.length, ax = s[k], az = s[k + 1], dx = s[j] - ax, dz = s[j + 1] - az, l2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((r[i] - ax) * dx + (r[i + 1] - az) * dz) / l2));
+      if (Math.hypot(r[i] - ax - t * dx, r[i + 1] - az - t * dz) < 1.2) return true;
+    }
+    return false;
+  };
+  const candidates = world.buildings.filter((b) => !b.hidden && !skip.has(b.idx) && !landmarkOf.has(b.idx) && !b.part);
+  for (const k of kit) {
+    const lb = world.buildings[k], ring = lb.polys[0].outer, box = bbox(ring);
+    const m = landmarkOf.get(k), e = photo.byBuilding.get(k);
+    const p = { ...(m?.landmark.facadeHints ?? {}), ...(e?.params ?? {}) } as import('../kit').FacadeParams;
+    const c = new THREE.Color(p.brickColor ?? '#984d3b').multiplyScalar(1.22);
+    for (const b of candidates) {
+      const r = b.polys[0].outer, bb = bbox(r);
+      if (bb.x0 > box.x1 + 1.2 || bb.x1 < box.x0 - 1.2 || bb.z0 > box.z1 + 1.2 || bb.z1 < box.z0 - 1.2) continue;
+      if (!near(r, ring) && !near(ring, r)) continue;
+      out.push({ id: b.id, o: { style: 0, wallHex: c.getHex(), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: 'flat' } });
+    }
+  }
+  return out;
+}
+
 export function createLandmarks(world: World, hf: Heightfield, quality: Quality) {
   const match: MatchResult = matchLandmarks(world);
   const heightOverrides = applyLandmarkHeights(match);
@@ -57,6 +85,9 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
     facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
     genericExtras.push({ idx: b.idx, id: m.landmark.id, extras });
   }
+  // Annexes and wings mapped as separate outlines that touch a kit landmark take its brick, window module and a flat roof,
+  // so the landmark reads as one building (McKeldin's flanking wings, for example). The match is geometric; colours are estimates.
+  for (const n of harmonised(world, [...kitIdx], skip, match.byBuilding, photo)) if (!facadeOverrides.has(n.id)) facadeOverrides.set(n.id, n.o);
   for (const [id, o] of styles.overrides) if (!facadeOverrides.has(id)) facadeOverrides.set(id, o);
   const model = new Map<number, ModelInfo>();
   const root = new THREE.Group(); root.name = 'landmarks';
@@ -113,7 +144,7 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality)
       const extrasInput: ExtrasInput[] = [];
       for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
       for (const { idx, id, extras } of genericExtras) { const g = geom.get(idx); if (g) extrasInput.push({ id, building: world.buildings[idx], baseY: g.baseY, extras, crown: crowns?.get(idx) }); }
-      const ex = buildExtras(extrasInput); root.add(ex.root); pickables.push(...ex.pickables);
+      const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z)); root.add(ex.root); pickables.push(...ex.pickables);
       for (const object of ex.pickables) chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance: quality.far, within: undefined });
       for (const [idx, entry] of photo.byBuilding) if (entry.kind === 'shader' && !model.has(idx)) model.set(idx, { kind: 'photo-matched', note: MODEL_NOTE['photo-matched'] });
       const p = buildProps(hf, match.matches, quality); propsPlaced = p.placed; root.add(p.root); pickables.push(...p.pickables);

@@ -1,6 +1,6 @@
 import {
   BoxGeometry, BufferGeometry, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Float32BufferAttribute,
-  Group, LatheGeometry, Mesh, PlaneGeometry, Shape, Vector2,
+  Group, LatheGeometry, Mesh, PlaneGeometry, RingGeometry, Shape, Vector2,
 } from 'three';
 import { kitMaterials, type KitMaterials } from './materials';
 
@@ -36,6 +36,8 @@ export interface WallOptions {
   windowHeight?: number;
   entry?: boolean;
   lintel?: 'flat' | 'keystone';
+  /** Round-headed windows: a glazed half-round head with a stone archivolt and keystone (chapel / Palladian style). */
+  arched?: boolean;
   shutters?: boolean;
   masonry?: boolean;
   thickness?: number;
@@ -60,10 +62,17 @@ export function windowWall(o: WallOptions, m = kitMaterials({ shutters: o.shutte
       if (floor === 0 && o.entry && Math.abs(x) < (o.bays % 2 ? .1 : pitch * .6)) continue;
       const y = (floor + .54) * storey;
       piece(group, new PlaneGeometry(1, 1), m.sash, x, y, .018).scale.set(openingWidth, height, 1);
+      if (o.arched) {
+        const rad = openingWidth / 2, top = y + height / 2;
+        piece(group, new CircleGeometry(rad, 16, 0, Math.PI), m.glass, x, top, .018);
+        for (let k = 1; k < 4; k++) box(group, m.trim, .03, rad, .02, x + Math.cos(Math.PI * k / 4) * rad / 2, top + Math.sin(Math.PI * k / 4) * rad / 2, .03).rotation.z = Math.PI * k / 4 - Math.PI / 2;
+        piece(group, new RingGeometry(rad, rad + .2, 16, 1, 0, Math.PI), m.stone, x, top, .03);
+        box(group, m.stone, .24, .34, .1, x, top + rad + .08, .04);
+      }
       if (o.flatTrim) continue;
       box(group, m.stone, width + .22, .12, .24, x, y - height / 2, .04);
       box(group, m.stone, width + .16, .11, .14, x, y + height / 2, .035);
-      if (o.lintel === 'keystone') {
+      if (o.lintel === 'keystone' && !o.arched) {
         const key = prism([[-.07, 0], [.07, 0], [.11, .19], [-.11, .19]], .12);
         piece(group, key, m.stone, x, y + height / 2 - .02, .045);
       }
@@ -133,54 +142,74 @@ export interface PorticoOptions {
   pediment?: boolean;
   oculus?: boolean;
   stepRise?: number;
+  /** false: no dentils, coffers or 16-sided shafts (distant LOD). */
+  detail?: boolean;
 }
 
 export function entrancePortico(o: PorticoOptions, m = kitMaterials()): Group {
+  // Classical portico (a procedural estimate of the order, not measured): stylobate, columns with base, tapered shaft and an
+  // order-specific capital, a three-part entablature (architrave, frieze, cornice with dentils and a soffit) and a pediment whose
+  // tympanum is recessed behind raking cornices.
   const group = new Group();
   const riser = o.stepRise ?? .54;
-  const shaft = o.height * .80;
+  const ent = Math.min(2.2, Math.max(1.0, o.height * .2));
+  const shaft = o.height - ent;
   const r = Math.min(shaft * .066, o.width / o.columns * .22);
   const z = o.depth - r * 1.5;
+  const near = o.detail !== false;
+  const sides = near ? 16 : 8;
+  // stylobate under the colonnade
+  box(group, m.stone, o.width + .3, .22, o.depth + .2, 0, riser - .11, o.depth / 2);
   for (let i = 0; i < o.columns; i++) {
     const x = (i / (o.columns - 1) - .5) * (o.width - 3.8 * r);
-    box(group, m.stone, r * 2.8, r * .45, r * 2.8, x, riser + r * .23, z);
+    box(group, m.stone, r * 2.7, r * .38, r * 2.7, x, riser + r * .19, z);                       // plinth
     if (o.order === 'square') {
-      // square limestone piers (Cole Field House type)
-      box(group, m.stone, r * 2.2, shaft - .3 * r, r * 2.2, x, riser + shaft / 2, z);
+      box(group, m.stone, r * 2.2, shaft - .7 * r, r * 2.2, x, riser + r * .38 + (shaft - .7 * r) / 2, z);
       box(group, m.trim, r * 2.7, .3 * r, r * 2.7, x, riser + shaft - .15 * r, z);
       continue;
     }
-    round(group, m.trim, r * .80, r, shaft - .62 * r, x, riser + shaft / 2 + .14 * r, z).userData.repeat = 'column shaft';
-    round(group, m.trim, r * 1.16, r * .76, r * .55, x, riser + shaft - r * .24, z).userData.repeat = 'column capital';
+    round(group, m.trim, r * 1.06, r * 1.2, r * .26, x, riser + r * .51, z, sides);              // torus base
+    const sh = shaft - r * 1.35;
+    round(group, m.trim, r * .84, r, sh, x, riser + r * .64 + sh / 2, z, sides).userData.repeat = 'column shaft';
+    round(group, m.trim, r * .9, r * .9, r * .1, x, riser + r * .69 + sh, z, sides);              // necking ring
     if (o.order === 'corinthian') {
-      // bell-shaped capital with two acanthus tiers and a wider abacus
-      round(group, m.trim, r * 1.30, r * .86, r * .62, x, riser + shaft - r * .30, z, 12);
+      round(group, m.trim, r * 1.3, r * .86, r * .62, x, riser + shaft - r * .36, z, 12);
       round(group, m.trim, r * 1.12, r * 1.06, r * .30, x, riser + shaft - r * .72, z, 10);
+    } else {
+      round(group, m.trim, r * 1.2, r * .86, r * .34, x, riser + shaft - r * .3, z, sides).userData.repeat = 'column capital'; // echinus
     }
-    box(group, m.trim, (o.order === 'corinthian' ? 3.3 : 2.8) * r, .38 * r, (o.order === 'corinthian' ? 3.1 : 2.6) * r, x, riser + shaft + .18 * r, z);
+    box(group, m.trim, (o.order === 'corinthian' ? 3.2 : 2.7) * r, .26 * r, (o.order === 'corinthian' ? 3.1 : 2.7) * r, x, riser + shaft - r * .07, z); // abacus
     if (o.order === 'ionic') {
       for (const side of [-1, 1]) {
-        round(group, m.trim, .43 * r, .43 * r, .24 * r, x + side * .98 * r, riser + shaft - .28 * r, z + .85 * r)
-          .rotation.x = Math.PI / 2;
+        round(group, m.trim, .42 * r, .42 * r, .5 * r, x + side * 1.05 * r, riser + shaft - .42 * r, z, 10).rotation.x = Math.PI / 2;
       }
     }
   }
-  const fascia = o.height - shaft;
-  box(group, m.trim, o.width, fascia, o.depth + .22, 0, riser + shaft + fascia / 2, o.depth / 2);
-  box(group, m.stone, o.width + .28, .14, o.depth + .38, 0, riser + o.height, o.depth / 2);
+  // entablature: architrave, frieze (set back), cornice with soffit and dentils
+  const y0 = riser + shaft, beam = o.depth + .25;
+  box(group, m.trim, o.width, ent * .36, beam, 0, y0 + ent * .18, beam / 2 - .1);
+  box(group, m.trim, o.width - .06, ent * .32, beam - .06, 0, y0 + ent * .52, beam / 2 - .13);
+  box(group, m.trim, o.width + .5, ent * .2, beam + .4, 0, y0 + ent * .78, beam / 2 + .1);
+  box(group, m.stone, o.width + .64, ent * .12, beam + .5, 0, y0 + ent * .94, beam / 2 + .12);
+  if (near) for (let x = -o.width / 2 + .12; x < o.width / 2 - .05; x += .32) box(group, m.trim, .14, ent * .1, .14, x, y0 + ent * .63, beam - .05);
   if (o.pediment !== false) {
-    const peak = o.width * .18;
-    const gable: [number, number][] = [[-o.width / 2, 0], [o.width / 2, 0], [0, peak]];
-    piece(group, prism(gable, o.depth + .06), m.trim, 0, riser + o.height, 0);
+    const top = y0 + ent;
+    const peak = o.width * .2;
+    // tympanum, recessed about 0.35 m behind the cornice face
+    const gable: [number, number][] = [[-o.width / 2 + .3, 0], [o.width / 2 - .3, 0], [0, peak - .25]];
+    piece(group, prism(gable, beam + .05), m.trim, 0, top, -.1);
     const pitch = Math.atan2(peak, o.width / 2);
     for (const side of [-1, 1]) {
-      box(group, m.trim, Math.hypot(peak, o.width / 2) + .22, .17, o.depth + .26, side * o.width / 4, riser + o.height + peak / 2, o.depth / 2)
+      // raking cornice: a projecting moulding with a lighter crown
+      box(group, m.trim, Math.hypot(peak, o.width / 2) + .36, .34, beam + .42, side * o.width / 4, top + peak / 2 + .02, beam / 2 + .1)
+        .rotation.z = -side * pitch;
+      box(group, m.stone, Math.hypot(peak, o.width / 2) + .4, .1, beam + .5, side * o.width / 4, top + peak / 2 + .2, beam / 2 + .12)
         .rotation.z = -side * pitch;
     }
     if (o.oculus) {
-      const radius = peak * .20;
-      piece(group, new CircleGeometry(radius * 1.2, 20), m.stone, 0, riser + o.height + peak * .38, o.depth + .065);
-      piece(group, new CircleGeometry(radius, 20), m.glass, 0, riser + o.height + peak * .38, o.depth + .069);
+      const radius = peak * .2;
+      piece(group, new CircleGeometry(radius * 1.25, 24), m.stone, 0, top + peak * .38, beam - .3);
+      piece(group, new CircleGeometry(radius, 24), m.glass, 0, top + peak * .38, beam - .29);
     }
   }
   return group;
@@ -191,6 +220,8 @@ export function columnedFront(o: PorticoOptions, m = kitMaterials()): Group {
   const rise = o.stepRise ?? .54;
   if (rise > 0) {
     const steps = Math.ceil(rise / .18);
+    // foundation under the flight, so a portico on falling ground never floats
+    box(group, m.stone, o.width + .6, 2.5, o.depth + steps * .3, 0, -1.25, (o.depth + steps * .3) / 2);
     for (let i = 1; i <= steps; i++) {
       const depth = o.depth + (steps - i + 1) * .30;
       box(group, m.stone, o.width + .6, rise / steps, depth, 0, rise / steps * (i - .5), depth / 2);
@@ -225,7 +256,9 @@ export function chimney(width: number, height: number, depth: number, m = kitMat
 export interface CupolaOptions {
   type: 'octagonal' | 'square' | 'steeple';
   roof?: 'dome' | 'bell' | 'spire';
-  finish?: 'copper' | 'white';
+  finish?: 'copper' | 'white' | 'slate';
+  /** Square brick tower under the belfry, rising this many metres from the roof (church steeples). */
+  brickBase?: number;
   width?: number;
   height?: number;
   weathervane?: boolean;
@@ -258,7 +291,7 @@ export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
   const profile = roof === 'spire' ? [[1.05, 0], [.82, .07], [.04, 1]]
     : roof === 'dome' ? [[1.06, 0], [1.0, .28], [.84, .56], [.59, .79], [.27, .96], [.04, 1]]
     : [[1.08, 0], [.87, .22], [.68, .42], [.53, .72], [.27, .91], [.04, 1]];
-  const cap = piece(group, new LatheGeometry(profile.map(([r, y]) => new Vector2(r * radius * belfryScale, y * (height - drum))), roof === 'spire' ? sides : 16), o.finish === 'white' ? m.trim : m.copper, 0, drum, 0);
+  const cap = piece(group, new LatheGeometry(profile.map(([r, y]) => new Vector2(r * radius * belfryScale, y * (height - drum))), roof === 'spire' ? sides : 16), o.finish === 'white' ? m.trim : o.finish === 'slate' ? m.slate : m.copper, 0, drum, 0);
   if (roof === 'spire' && sides === 4) cap.rotation.y = Math.PI / 4;
   for (let i = 0; i < sides; i++) {
     const face = new Group();
@@ -290,6 +323,18 @@ export function cupola(o: CupolaOptions, m = kitMaterials()): Group {
     group.add(face);
   }
   round(group, m.copper, .03, .065, .50, 0, height + .20, 0, 8);
+  if (o.brickBase) {
+    // the belfry and spire stand on a square brick tower with a stone cornice; everything above moves up
+    const b = o.brickBase;
+    for (const child of group.children) child.position.y += b;
+    const tower = new Mesh(new BoxGeometry(width * 1.12, b + 2, width * 1.12), m.brick);
+    tower.position.y = b / 2 - 1;
+    const uv = tower.geometry.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * width * 1.12, uv.getY(i) * (i >= 8 && i < 16 ? width * 1.12 : b + 2));
+    group.add(tower);
+    box(group, m.trim, width * 1.24, .32, width * 1.24, 0, b - .1, 0);
+    box(group, m.stone, width * 1.16, .3, width * 1.16, 0, .4, 0);
+  }
   if (o.weathervane) {
     box(group, m.copper, width * .34, .045, .06, 0, height + .38, 0);
     piece(group, prism([[0, -.12], [.25, 0], [0, .12]], .034), m.copper, width * .15, height + .38, -.017);
