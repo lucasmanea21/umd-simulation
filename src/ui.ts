@@ -26,9 +26,9 @@ export class UI {
     });
     this.help.innerHTML = `<div style="background:rgba(30,36,46,.95);padding:22px 30px;border-radius:10px;max-width:520px">
       <h2 style="margin:0 0 8px">UMD College Park – true-scale walk</h2>
-      <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (1.4 m/s) · <b>Shift</b> run (4 m/s)<br>
+      <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (5.5 m/s) · <b>Shift</b> run (14 m/s)<br>
       <b>E</b> or <b>click</b> (while standing still) inspect the building under the crosshair<br>
-      <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> minimap · <b>F</b> fly/noclip (Space up, C down, Shift fast)<br><b>H</b> toggle this help<br>
+      <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> minimap · <b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br><b>H</b> toggle this help<br>
       <small style="opacity:.75">URL: <code>?at=&lt;landmark-id&gt;</code> · <code>?pos=x,z,yaw</code> · <code>?q=low|med|high</code> · <code>?fps=1</code></small><br>
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;
     this.start.innerHTML = `<div><div style="font-size:26px;font-weight:600">UMD College Park</div>Click to start · press <b>H</b> for help</div>`;
