@@ -118,7 +118,7 @@ async function main() {
     if (dh && (!h || (dh.distance < h.distance && dh.item.kind !== 'entrance'))) { outline.visible = false; ui.showDetail(dh.item, dh.distance); return null; }
     if (!h) { outline.visible = false; if (mobileLayout()) ui.hideInspect(); else ui.showInspect(null); return null; }
     const r = lm.resolve(h);
-    if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
+    if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }, lm.photo.byLandmark.get(r.prop.match.landmark.id)); return null; }
     const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
     selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance }, lm.info(world.buildings[idx]));
     showStyleProvenance(world.buildings[idx], lm.styles.assignments.get(idx));
@@ -154,7 +154,7 @@ async function main() {
     quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
-    campusStyles: lm.styles.summary, species: trees.species, facadeStats: bld.stats, textures: ['brick', 'stone', 'shingle', 'flat roof', 'grass', 'paver', 'concrete', 'asphalt'],
+    campusStyles: lm.styles.summary, species: trees.species, photoMatched: { buildings: lm.photo.byBuilding.size, photos: new Set([...lm.photo.byBuilding.values()].flatMap((e) => e.photos.map((p) => p.title))).size, entries: new Set([...lm.photo.byBuilding.values()]).size }, facadeStats: bld.stats, textures: ['brick', 'stone', 'shingle', 'flat roof', 'grass', 'paver', 'concrete', 'asphalt'],
     detail: detail.summary(), brickPaths: ground.brickPaths,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
@@ -177,7 +177,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

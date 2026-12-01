@@ -15,11 +15,8 @@ export interface VenueInfo {
 }
 
 const notes = {
-  'hornbake-library': 'Raised plaza entrance with broad stairs, fins and recessed glazing. All facade dimensions and colours are estimates.',
-  'clarice-smith-performing-arts-center': 'Masonry performance blocks and a glazed Grand Pavilion entrance. All roof forms, facade dimensions and colours are estimates.',
-  'brendan-iribe-center': 'Procedural glass and metal cladding follows the OSM building parts and curved outline. Model heights from mapped levels, pane dimensions and rooftop garden layout are estimates.',
-  'xfinity-center': 'Low barrel roof over the arena hall with a glazed main entrance. The roof form, height and facade dimensions are estimates.',
-  'secu-stadium': 'Stepped horseshoe stands, press box and scoreboard are schematic. All their dimensions and placements are estimates. The field follows the mapped Capital One Field outline.',
+  'xfinity-center': 'Photo-matched: brick body with cream precast piers, grey louvered barrel roof, four-column canopied entrance and broad stair. Roof form, height and all dimensions are estimates.',
+  'secu-stadium': 'Photo-matched details: red seat decks, black west end wall with the red M, brick home-side tower. Stepped horseshoe stands, press box and scoreboard are schematic. All their dimensions and placements are estimates. The field follows the mapped Capital One Field outline.',
 };
 
 function mainEntrance(edges: ReturnType<typeof wallEdges>, heading: THREE.Vector2) {
@@ -27,77 +24,11 @@ function mainEntrance(edges: ReturnType<typeof wallEdges>, heading: THREE.Vector
   return edges.reduce((a, b) => score(b) > score(a) ? b : a);
 }
 
-function hornbake(group: THREE.Group, b: Building, y: number, detail: Detail) {
-  const poly = b.polys[0], h = b.height;
-  prism(group, poly, y, y + h, 0xaaa18f);
-  const edges = wallEdges(poly.outer);
-  const entry = mainEntrance(edges, new THREE.Vector2(0, 1));
-  for (const edge of edges) {
-    if (edge.length < 6) continue;
-    const face = onWall(group, edge, y);
-    const count = detail === 'near' ? Math.round(edge.length / 2.5) : Math.round(edge.length / 6);
-    const bay = edge.length / count;
-    for (let i = 0; i < count; i++) {
-      const x = (i + .5) * bay - edge.length / 2;
-      box(face, 0x46525a, bay * .62, h * .22, .09, x, h * .64, .06);
-      box(face, 0xbeb5a5, bay * .13, h * .6, .35, x - bay * .43, h * .56, .19);
-    }
-    box(face, 0xc3b9a6, edge.length, .48, .42, 0, h - .24, .12);
-  }
-  const face = onWall(group, entry, y);
-  const width = Math.min(entry.length * .78, 20);
-  curtainWall(face, width, 3.9, 1, detail);
-  box(face, 0xbfb5a0, width + 1.2, .5, 3.3, 0, 4.12, 1.5);
-  const steps = detail === 'near' ? 8 : 3;
-  for (let i = 0; i < steps; i++) {
-    const height = 1.4 * (i + 1) / steps, depth = 4.6 - i * 3.6 / steps;
-    box(face, 0xaaa295, width + 1.4, height, depth, 0, height / 2, depth / 2);
-  }
-}
-
-function clarice(group: THREE.Group, b: Building, y: number, detail: Detail) {
-  for (const poly of b.polys) {
-    const h = b.height;
-    prism(group, poly, y, y + h * .72, 0x9a5945);
-    for (const [i, wing] of splitWings(poly).slice(0, 4).entries()) {
-      const ring = wing.ring.map((v, k) => v + (k % 2 ? wing.cz : wing.cx));
-      const top = y + h * (1.05 - i * .06);
-      prism(group, { outer: ring, holes: [] }, y + h * .69, top, 0x976956);
-    }
-    const edges = wallEdges(poly.outer);
-    const entry = mainEntrance(edges, new THREE.Vector2(.7, 1).normalize());
-    const face = onWall(group, entry, y);
-    const width = Math.min(entry.length * .84, 26);
-    box(face, 0x705952, width + 1.4, h * .94, 2.7, 0, h * .47, 1);
-    const glazing = new THREE.Group();
-    glazing.position.z = 2.36;
-    face.add(glazing);
-    curtainWall(glazing, width, h * .89, 3, detail);
-    box(face, 0xb5a28c, width + 2.2, .48, 4.4, 0, h * .94, 1.7);
-  }
-}
-
-function iribe(group: THREE.Group, b: Building, y: number, detail: Detail) {
-  const bottom = b.minHeight ?? 0;
-  const h = Math.max(.5, b.height - bottom);
-  for (const poly of b.polys) {
-    prism(group, poly, y + bottom, y + bottom + h, 0x7d8b8d);
-    for (const edge of wallEdges(poly.outer)) {
-      const face = onWall(group, edge, y + bottom);
-      const floors = Math.max(1, Math.round(h / 3.5));
-      curtainWall(face, edge.length, h - .12, floors, detail);
-    }
-    if (b.height >= 20) {
-      const wing = splitWings(poly)[0];
-      const ring = wing.ring.map((v, i) => v * .74 + (i % 2 ? wing.cz : wing.cx));
-      prism(group, { outer: ring, holes: [] }, y + b.height - .05, y + b.height + .14, 0x65774c);
-    }
-  }
-}
-
 function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail) {
+  // Photo-matched (Commons: Comcast Center photos): red-brown brick body, cream precast piers with dark glass slots, grey louvered barrel roof,
+  // a 4-column canopied entrance and a broad white stair. All dimensions are estimates.
   const poly = b.polys[0], eave = b.height * .64;
-  prism(group, poly, y, y + eave, 0xa1846d);
+  prism(group, poly, y, y + eave, 0xa85c45);
   const wing = splitWings(poly)[0];
   const edges = wallEdges(wing.ring);
   const width = Math.min(...edges.map(edge => edge.length));
@@ -108,11 +39,27 @@ function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail) {
   hall.rotation.y = Math.atan2(across.normal.x, across.normal.y);
   group.add(hall);
   arenaRoof(hall, width, depth, b.height - eave - .18, detail);
-  const entry = mainEntrance(wallEdges(poly.outer), new THREE.Vector2(0, 1));
-  const entryFace = onWall(group, entry, y);
-  const entryWidth = Math.min(entry.length * .85, 30);
-  curtainWall(entryFace, entryWidth, eave * .79, 3, detail);
-  box(entryFace, 0xc2b7a9, entryWidth + 1.5, .65, 3.2, 0, eave * .8, 1.4);
+  const outer = wallEdges(poly.outer);
+  for (const edge of outer) { // cream precast piers with dark glass slots along every long wall
+    if (edge.length < 14) continue;
+    const face = onWall(group, edge, y);
+    const n = Math.max(2, Math.round(edge.length / (detail === 'near' ? 9 : 18)));
+    for (let i = 0; i < n; i++) {
+      const x = (i + .5) * edge.length / n - edge.length / 2;
+      box(face, 0xd4cdbd, 3.2, eave * .94, .5, x, eave * .47, .26);
+      if (detail === 'near') box(face, 0x243040, .9, eave * .7, .12, x, eave * .5, .55);
+    }
+    box(face, 0xd4cdbd, edge.length, .7, .6, 0, eave - .35, .3);
+    box(face, 0x59636a, edge.length, .9, .4, 0, eave + .45, .1);
+  }
+  const entry = mainEntrance(outer, new THREE.Vector2(0, 1));
+  const face = onWall(group, entry, y);
+  const w = Math.min(entry.length * .6, 22), h = eave * .82;
+  curtainWall(face, w, h * .86, 3, detail);
+  box(face, 0xd4cdbd, w + 2, .9, 4.4, 0, h, 2.2);
+  for (let i = 0; i < 4; i++) { const x = (i / 3 - .5) * (w - 1.2); piece(face, new THREE.CylinderGeometry(.5, .55, h - .4, detail === 'near' ? 14 : 6), 0xd9d2c2, x, (h - .4) / 2, 3.6); }
+  const steps = detail === 'near' ? 14 : 4;
+  for (let i = 0; i < steps; i++) { const hh = 2.6 * (i + 1) / steps, d = 12 - i * 10 / steps; box(face, 0xe6e4de, w + 2.4, hh, d, 0, hh / 2, d / 2 + 1.2); }
 }
 
 function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: Detail) {
@@ -182,7 +129,8 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     stadiumStands(fieldGroup, a, b, baseline + 20, side < 0 ? 10 : 7, detail);
   }
   const pressZ = width / 2 + 66, pressY = baseline + 30;
-  box(fieldGroup, 0xc4b9a6, 62, 5, 9, 5, pressY, pressZ);
+  box(fieldGroup, 0xb5553b, 62, 5, 9, 5, pressY, pressZ);
+  for (let i = 0; i < 9; i++) box(fieldGroup, 0xe8e6e0, 2.2, 5.2, 9.2, -21 + i * 8, pressY, pressZ);
   for (const x of [-21, -4, 14, 31]) {
     box(fieldGroup, 0xa39e92, 1.65, 5, 5, x, pressY - 5, pressZ);
   }
@@ -192,6 +140,16 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   fieldGroup.add(face);
   curtainWall(face, 58, 3.5, 1, detail);
   box(fieldGroup, 0x777a76, 64, .55, 10, 5, pressY + 2.65, pressZ);
+  // West end wall (photo: black ribbed metal, huge red M with a yellow outline). Dimensions and placement are estimates.
+  const wallX = west - 62, wallW = 2 * (width / 2 + 40) * .92;
+  box(fieldGroup, 0x1f2022, 1.6, 34, wallW, wallX, baseline + 17, 0);
+  box(fieldGroup, 0x1f2022, 1.6, 6, wallW * .72, wallX, baseline + 37, 0);
+  const logo = (color: number, grow: number, dz: number) => {
+    const t = 1.8 + grow, hgt = 15 + grow * 2, ym = baseline + 19;
+    for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 7 + dz);
+    for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 3.4 + dz); m.rotation.x = s2 * .62; }
+  };
+  logo(0xf2c230, .9, 0); logo(0xd5282e, 0, 0);
   const boardX = length / 2 + 13, boardY = baseline + 12;
   box(fieldGroup, 0x801f29, 1.8, 7.4, 23, boardX, boardY, 0);
   box(fieldGroup, 0x18232e, .18, 5.7, 20.5, boardX - .96, boardY + .15, 0);
@@ -211,9 +169,6 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
     const build = (detail: Detail) => {
       const group = new THREE.Group();
       switch (id) {
-        case 'hornbake-library': hornbake(group, b, y, detail); break;
-        case 'clarice-smith-performing-arts-center': clarice(group, b, y, detail); break;
-        case 'brendan-iribe-center': iribe(group, b, y, detail); break;
         case 'xfinity-center': xfinity(group, b, y, detail); break;
         case 'secu-stadium': stadium(group, field!, hf, detail); break;
       }

@@ -1011,5 +1011,137 @@
   ],
   "changed": "Brick with cream bands (was a plain extrusion).",
   "confidence": "low"
+ },
+ {
+  "id": "xfinity-center",
+  "kind": "bespoke",
+  "landmarkId": "xfinity-center",
+  "photos": [
+   {
+    "title": "File:Comcast Center OUTSIDE.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg",
+    "author": "Greenstrat at English Wikipedia",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "title": "File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+   }
+  ],
+  "seen": [
+   "red-brown brick body with cream/buff precast piers and dark tall glass slots",
+   "curved grey louvered metal roof over the arena hall",
+   "4 round cream columns forming a deep canopied entrance",
+   "broad white concrete stair up the hillside"
+  ],
+  "estimated": [
+   "roof span, rise and eave height",
+   "column and stair dimensions",
+   "which side is the front (assumed to face the nearest road toward the Mall)",
+   "drum stair tower seen in one photo is not modelled"
+  ],
+  "changed": "Brick and cream precast walls, colonnade and stair added to the arena model.",
+  "confidence": "medium"
+ },
+ {
+  "id": "secu-stadium",
+  "kind": "bespoke",
+  "landmarkId": "secu-stadium",
+  "photos": [
+   {
+    "title": "File:Westgate entrance, SECU Stadium.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
+    "author": "Ser Amantio di Nicolao",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "title": "File:Pano of Maryland Stadium.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg",
+    "author": "Bluesnote",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   },
+   {
+    "title": "File:Byrd Stadium outside.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg",
+    "author": "Greenstrat at English Wikipedia",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "title": "File:UMD Byrd luxury.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   },
+   {
+    "title": "File:Tyser Tower.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Tyser_Tower.JPG",
+    "author": "NT1952",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+   }
+  ],
+  "seen": [
+   "open-ended bowl of red seats on two decks",
+   "black corrugated-metal west end wall with a large red M",
+   "home-side brick tower with white precast bays and suites",
+   "four corner light towers"
+  ],
+  "estimated": [
+   "bowl size and deck heights",
+   "M logo size and position",
+   "tower length and height",
+   "light tower positions (not drawn)"
+  ],
+  "changed": "Black M end wall, brick home-side tower colours.",
+  "confidence": "medium"
+ },
+ {
+  "id": "testudo-mckeldin",
+  "kind": "prop",
+  "landmarkId": "testudo-mckeldin",
+  "photos": [
+   {
+    "title": "File:UMD Testudo Statue.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG",
+    "author": "Bgervais",
+    "license": "Public domain",
+    "licenseUrl": ""
+   },
+   {
+    "title": "File:Testudo 2.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Testudo_2.jpg",
+    "author": "Mark Zimmermann",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+   },
+   {
+    "title": "File:UMD Testudo McKeldin.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+   }
+  ],
+  "seen": [
+   "low domed bronze shell with concentric-ring scutes (5 vertebral, 4 costal pairs, marginals)",
+   "raised forward-thrust head with blunt snout",
+   "splayed scaled forelegs with claws",
+   "stepped sandstone-coloured plinth at McKeldin; polished dark granite block with a circular inset M at other sites"
+  ],
+  "estimated": [
+   "all dimensions (no scale reference in photos)",
+   "tail (not visible)",
+   "plinth proportions"
+  ],
+  "changed": "Rebuilt as a recognisable terrapin on a stepped plinth.",
+  "confidence": "medium"
  }
 ]

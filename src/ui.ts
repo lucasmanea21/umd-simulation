@@ -93,9 +93,13 @@ export class UI {
       add('Roof', esc(info.roof) + (info.roof.includes('inferred') ? ' (inferred, not mapped)' : ''));
     }
   }
-  showProp(m: LandmarkMatch, label: string, hit?: { distance: number }) {
+  private photoHtml(photo: PhotoEntry): string {
+    const a = (u: string, t: string) => `<a style="color:#8cf" target="_blank" rel="noopener" href="${esc(u)}">${esc(t)}</a>`;
+    return `<div style="margin:8px 0 4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Model provenance</b> <span style="background:#9be37d;color:#222;border-radius:3px;padding:0 4px;font-size:11px">photo-matched</span> <span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">${photo.confidence} confidence</span><div style="font-size:12px;margin-top:4px"><b>Seen in photos:</b> ${photo.seen.map(esc).join('; ')}<br><b>Still estimated:</b> ${photo.estimated.map(esc).join('; ')}</div><ul style="margin:4px 0;padding-left:16px;font-size:12px">${photo.photos.map((p) => `<li>${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${a(p.licenseUrl, p.license)}</li>`).join('')}</ul></div>`;
+  }
+  showProp(m: LandmarkMatch, label: string, hit?: { distance: number }, photo?: PhotoEntry | null) {
     const info: LandmarkInfo = { match: m, model: { kind: 'bespoke-arena-roof', note: label } };
-    this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(m.landmark.name)}</div><div style="font-size:12px">${esc(label)} ${'<span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">estimate</span>'}</div>${hit ? `<div style="opacity:.7">Distance ${hit.distance.toFixed(0)} m</div>` : ''}` + this.landmarkHtml(info));
+    this.panelHtml(`<div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(m.landmark.name)}</div><div style="font-size:12px">${esc(label)} ${'<span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">estimate</span>'}</div>${hit ? `<div style="opacity:.7">Distance ${hit.distance.toFixed(0)} m</div>` : ''}` + (photo ? this.photoHtml(photo) : '') + this.landmarkHtml(info));
   }
   showDetail(it: { kind: string; label: string; id?: number; osm?: string; tags?: Record<string, string>; prov: string; notes: string[] }, distance?: number) {
     const row = (k: string, v: string) => `<tr><td style="opacity:.65;padding-right:10px;vertical-align:top">${k}</td><td>${v}</td></tr>`;

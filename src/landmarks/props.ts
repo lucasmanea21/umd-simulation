@@ -5,47 +5,65 @@ import { box, piece, ringPoints } from '../kit/bespoke';
 import type { Quality } from '../perf/quality';
 import type { LandmarkMatch } from './match';
 
+/** Hash-free deterministic scute layout on the carapace: u along the shell (-1 tail .. +1 head), v across (-1..1). */
+function scuteOf(u: number, v: number) {
+  const av = Math.abs(v);
+  if (av < 0.3) { const k = Math.min(4, Math.floor((u + 1) * 2.5)); return { id: k, edge: Math.min(Math.abs(((u + 1) * 2.5) % 1), 1 - (((u + 1) * 2.5) % 1)) / 2.5, ring: av }; }
+  if (av < 0.72) { const f = (u + 1) * 2 + 0.25 * Math.sign(v), k = Math.floor(f); return { id: 10 + k, edge: Math.min(f - k, 1 - (f - k)) / 2, ring: Math.hypot((f - k - 0.5) * 0.5, (av - 0.51) * 1.2) }; }
+  const f = (u + 1) * 5.5, k = Math.floor(f); return { id: 30 + k, edge: Math.min(f - k, 1 - (f - k)) / 5.5, ring: Math.abs(f - k - 0.5) };
+}
+
+/** Bronze terrapin (Testudo) on a stepped sandstone-coloured plinth. Shapes follow the Commons photos; dimensions are estimates. */
 function testudo(detailed: boolean) {
   const group = new THREE.Group();
-  const bronze = 0x645039, shell = 0x53432f;
-  box(group, 0x8e8d86, 2.16, .15, 1.43, 0, .075, 0);
-  box(group, 0xa39f92, 1.99, .70, 1.25, 0, .45, 0);
-  box(group, 0xbbb5a3, 2.04, .1, 1.29, 0, .85, 0);
-  box(group, bronze, .023, .26, .53, 1.005, .51, 0);
-  const ball = (color: number, x: number, y: number, z: number, w: number, h: number, d: number, angle = 0) => {
-    const mesh = piece(group, new THREE.SphereGeometry(1, detailed ? 12 : 7, detailed ? 8 : 5), color, x, y, z);
-    mesh.scale.set(w, h, d);
-    mesh.rotation.z = angle;
+  const sand = 0xb7a98a, bronze = 0x6a5035, dark = 0x3e2f20, copper = 0x9a6b3f, patina = 0x4d5a45;
+  // plinth: base, shaft, cap and a small bronze plaque on the front
+  box(group, 0xa89b7d, 2.16, .35, 1.43, 0, .175, 0);
+  box(group, sand, 1.78, .78, 1.12, 0, .74, 0);
+  box(group, 0xc3b698, 1.98, .14, 1.28, 0, 1.2, 0);
+  box(group, dark, .03, .24, .5, 1.12, .64, 0);
+  const top = 1.27;
+  // carapace: half ellipsoid with per-vertex bronze tone per scute and a flared scalloped rim
+  const A = .74, C = .52, H = .36, ws = detailed ? 44 : 14, hs = detailed ? 16 : 5;
+  const dome = new THREE.SphereGeometry(1, ws, hs, 0, Math.PI * 2, 0, Math.PI / 2);
+  dome.scale(A, H, C);
+  const pos = dome.getAttribute('position'), col = new Float32Array(pos.count * 3), tint = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const sc = scuteOf(x / A, z / C), seam = sc.edge < 0.018 || (Math.abs(Math.abs(z / C) - 0.3) < .02 && y > .02) || (Math.abs(Math.abs(z / C) - 0.72) < .02 && y > .02);
+    const n = Math.sin(sc.id * 12.9898) * 43758.5453, tone = 0.85 + (n - Math.floor(n)) * 0.3, rings = detailed ? 0.93 + 0.07 * Math.sin(sc.ring * 38) : 1;
+    tint.setHex(seam ? 0x2d2216 : (sc.id + (y > .3 ? 1 : 0)) % 7 === 0 ? patina : bronze).multiplyScalar(seam ? 1 : tone * rings * (0.8 + 0.5 * (y / H)));
+    if (!seam && y / H > .82) tint.lerp(new THREE.Color(copper), .35);
+    col.set([tint.r, tint.g, tint.b], i * 3);
+  }
+  dome.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  dome.computeVertexNormals();
+  const shell = piece(group, dome, 0xffffff, -.1, top, 0);
+  shell.rotation.y = 0;
+  const rim = piece(group, new THREE.TorusGeometry(1, .05, 6, detailed ? 40 : 12).rotateX(Math.PI / 2).scale(A * 1.02, 1, C * 1.02), bronze, -.1, top + .02, 0);
+  rim.scale.set(A * 1.02, 1, C * 1.02);
+  const ball = (color: number, x: number, y: number, z: number, w: number, h: number, d: number, rz = 0, ry = 0) => {
+    const mesh = piece(group, new THREE.SphereGeometry(1, detailed ? 14 : 7, detailed ? 10 : 5), color, x, top + y, z);
+    mesh.scale.set(w, h, d); mesh.rotation.z = rz; mesh.rotation.y = ry; return mesh;
   };
-  ball(0x736047, -.13, 1.03, 0, .73, .15, .48);
-  const dome = piece(group, new THREE.SphereGeometry(1, detailed ? 18 : 10, detailed ? 9 : 5, 0, Math.PI * 2, 0, Math.PI / 2), shell, -.13, 1.06, 0);
-  dome.scale.set(.73, .42, .50);
-  ball(bronze, .53, 1.1, 0, .31, .12, .14, .29);
-  ball(bronze, .78, 1.20, 0, .23, .135, .166, -.11);
-  ball(0xaa8550, .938, 1.18, 0, .074, .059, .1);
-  ball(bronze, -.79, .98, 0, .23, .045, .059, .25);
-  for (const side of [-1, 1]) {
-    ball(bronze, .34, 1.00, side * .36, .18, .091, .215);
-    ball(bronze, .44, .943, side * .51, .16, .054, .115);
-    ball(bronze, -.55, .996, side * .35, .18, .087, .19);
-    ball(bronze, -.64, .942, side * .46, .14, .051, .10);
-    if (detailed) ball(0x241e17, .83, 1.231, side * .145, .025, .02, .014);
+  // plastron skirt under the shell
+  ball(dark, -.1, .02, 0, A * .96, .05, C * .96);
+  // neck: a thick wrinkled tube rising forward, then the head pitched up ~30 degrees with a blunt hooked beak
+  const neck = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.52, .1, 0), new THREE.Vector3(.68, .17, 0), new THREE.Vector3(.82, .27, 0)]), detailed ? 8 : 3, .105, detailed ? 10 : 5, false);
+  piece(group, neck, bronze, 0, top, 0);
+  ball(bronze, .97, .33, 0, .2, .105, .115, .5);
+  ball(copper, 1.1, .39, 0, .06, .05, .07, .5);
+  ball(dark, 1.0, .29, 0, .17, .02, .09, .5); // mouth line
+  for (const s of [-1, 1]) { ball(0x15110d, 1.0, .385, s * .098, .028, .028, .02); ball(copper, 1.0, .40, s * .09, .04, .016, .03); }
+  // legs: splayed scaled forelegs with claws, tucked hind legs, short tail
+  for (const s of [-1, 1]) {
+    ball(bronze, .38, .09, s * .43, .13, .1, .14, 0, s * .5);
+    ball(bronze, .48, .035, s * .56, .17, .045, .12, 0, s * .6);
+    for (let c = -1; c <= 1; c++) ball(dark, .64, .03, s * (.6 + c * .035), .035, .02, .014, 0, s * .6);
+    ball(bronze, -.5, .08, s * .36, .15, .09, .14);
+    ball(bronze, -.6, .035, s * .46, .14, .04, .1, 0, -s * .3);
   }
-  if (detailed) {
-    // Angular seams follow the shell, with smaller central scutes and broader flank plates.
-    const scute = (longitude: number, latitude: number, a: number, b: number) => {
-      const reading = (lon: number, lat: number) => new THREE.Vector3(
-        -.13 + .734 * Math.cos(lat) * Math.cos(lon), 1.06 + .424 * Math.sin(lat), .504 * Math.cos(lat) * Math.sin(lon));
-      const points = Array.from({ length: 7 }, (_, i) => {
-        const t = i * Math.PI / 3;
-        return reading(longitude + Math.cos(t) * a, latitude + Math.sin(t) * b);
-      });
-      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0), 12, .009, 3, false);
-      piece(group, tube, 0x786045);
-    };
-    for (let i = 0; i < 8; i++) scute(i * Math.PI / 4, .45, .34, .27);
-    for (let i = 0; i < 4; i++) scute((i + .5) * Math.PI / 2, 1.00, .68, .28);
-  }
+  const tail = piece(group, new THREE.ConeGeometry(.06, .32, 6), bronze, -.98, top + .09, 0); tail.rotation.z = Math.PI / 2 + .25;
   return group;
 }
 
@@ -94,7 +112,7 @@ export function buildProps(hf: Heightfield, matches: LandmarkMatch[], quality: Q
       ({ x, z } = m.point);
       group = testudo(quality.name !== 'low');
       group.position.set(x, hf.heightAt(x, z), z);
-      label = 'Testudo statue: stylised placeholder for the bronze terrapin. All model dimensions are estimates.';
+      label = 'Testudo statue: photo-matched bronze terrapin (domed shell with scute pattern, raised head, splayed forelegs) on a stepped plinth. All model dimensions are estimates.';
     } else if (m.landmark.id === 'odk-fountain' && m.area?.poly.outer.length === 8) {
       ({ group, x, z } = fountain(m.area.poly.outer, hf, quality.name !== 'low'));
       label = 'Five-tier fountain along the OSM water outline. Rim, tier spacing and spillway dimensions are estimates.';

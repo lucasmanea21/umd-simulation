@@ -88,8 +88,8 @@ try {
   check('kit facades instantiated incl. McKeldin; props placed', lmx.kit >= 8 && lmx.mckKit && lmx.props === 2, `kit=${lmx.kit} props=${lmx.props}`);
   check('McKeldin pick shows landmark metadata', /1958/.test(lmx.text) && /Hopkins/.test(lmx.text) && /Sources \(\d+\)/.test(lmx.text) && /Photo credits/.test(lmx.text) && /estimate/i.test(lmx.text), lmx.text.slice(0, 120).replace(/\n/g, ' | '));
   check('landmark panel links to sources over https', lmx.links.filter((l) => /^https:/.test(l)).length >= 3, String(lmx.links.length));
-  const prop = await page.evaluate(() => { const d = window.__umdDebug, t = d.lm.props.find((p) => p.id === 'testudo-mckeldin'); const m = d.lm.match.matches.find((m) => m.landmark.id === 'testudo-mckeldin'); d.ui.showProp(m, t.label, { distance: 5 }); return document.body.innerText.includes('stylised placeholder'); });
-  check('Testudo labelled as stylised placeholder', prop);
+  const prop = await page.evaluate(() => { const d = window.__umdDebug, t = d.lm.props.find((p) => p.id === 'testudo-mckeldin'); const m = d.lm.match.matches.find((m) => m.landmark.id === 'testudo-mckeldin'); d.ui.showProp(m, t.label, { distance: 5 }, d.lm.photo.byLandmark.get('testudo-mckeldin')); return document.body.innerText.includes('photo-matched') && document.body.innerText.includes('Testudo 2.jpg'); });
+  check('Testudo is a photo-matched terrapin with Commons photo credits', prop);
   const panel = await page.evaluate(() => {
     const d = window.__umdDebug; const inf = d.world.buildings.find((b) => b.heightSource === 'inferred:default' && b.name && !b.hidden);
     d.ui.showInspect(inf, { distance: 10 }); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
@@ -97,6 +97,29 @@ try {
   });
   console.log('  inspect panel for an inferred building:', JSON.stringify(panel.text.slice(0, 200)));
   check('panel labels inferred height + OSM link', /inferred/i.test(panel.text) && /openstreetmap\.org\/(way|relation)\/\d+/.test(panel.link ?? ''), panel.link);
+  // detail pass: photo-matched provenance, procedural materials, tree species, generic facade stats
+  const dp = await page.evaluate(() => {
+    const d = window.__umdDebug, x = window.__umd.extra(), entries = [...d.lm.photo.byBuilding.entries()];
+    const tyd = d.world.buildings.find((b) => b.name === 'Millard and Joseph Tydings Hall' || /Tydings/.test(b.name ?? ''));
+    d.ui.showInspect(tyd, { distance: 9 }, d.lm.info(tyd)); d.ui.showFacadeProvenance(tyd, undefined, d.lm.photoFor(tyd));
+    const panelText = document.body.innerText, links = [...document.querySelectorAll('a')].map((a) => a.href).filter((h) => /commons\.wikimedia\.org/.test(h));
+    const gen = d.world.buildings.find((b) => !b.hidden && !d.lm.skip.has(b.idx) && b.height > 8 && b.name);
+    const info = d.bld?.info?.get(gen.idx);
+    d.ui.showInspect(gen, { distance: 9 }); d.ui.showFacadeProvenance(gen, info, null);
+    const genText = document.body.innerText;
+    const hornbake = d.world.buildings.find((b) => b.name === 'Hornbake Library');
+    const photos = new Set(entries.flatMap(([, e]) => e.photos.map((p) => p.title)));
+    const badPhoto = [...new Set(entries.map(([, e]) => e))].flatMap((e) => e.photos).filter((p) => !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.pageUrl) || !p.license || !p.author);
+    return { entries: entries.length, photos: photos.size, badPhoto: badPhoto.length, panelText, links: links.length, genText, species: x.species, stats: x.facadeStats, textures: x.textures, texMem: window.__umd.stats().textures, tex: d.scene.children.length,
+      extras: d.lm.root.children.some((c) => c.name === 'photo-extras' && c.children.length > 0), hornbakePhoto: !!d.lm.photoFor(hornbake) };
+  });
+  check('photo-matched provenance on landmarks (>= 18 buildings, >= 30 distinct Commons photos, each with author + licence)', dp.entries >= 18 && dp.photos >= 30 && dp.badPhoto === 0, `buildings=${dp.entries} photos=${dp.photos} bad=${dp.badPhoto}`);
+  check('inspect panel shows photo-matched chip, estimated items and Commons links', /photo-matched/.test(dp.panelText) && /Still estimated/.test(dp.panelText) && dp.links >= 2, `links=${dp.links}`);
+  check('generic building inspect shows procedural provenance', /procedural \(generic estimate\)/.test(dp.genText), '');
+  check('procedural textures loaded (>= 8) and bound to materials', dp.textures.length >= 8 && dp.texMem >= 8, `${dp.textures.length} textures, ${dp.texMem} on GPU`);
+  check('tree species >= 6, each present', Object.keys(dp.species).length >= 6 && Object.values(dp.species).every((n) => n > 50), JSON.stringify(dp.species));
+  check('generic facades: parapets, rooftop units, chimneys, doors, hedges generated', dp.stats.parapets > 100 && dp.stats.rooftopUnits > 100 && dp.stats.chimneys > 50 && dp.stats.doors > 300 && dp.stats.hedges > 300, JSON.stringify(dp.stats));
+  check('Hornbake photo-matched with portico attachment', dp.hornbakePhoto && dp.extras, '');
   // slice 6: street furniture / detail
   const dx = await page.evaluate(() => {
     const d = window.__umdDebug, x = window.__umd.extra(), s = x.detail;
