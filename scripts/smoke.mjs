@@ -127,6 +127,90 @@ try {
     const hit = d.pickDetail(); return hit ? { kind: hit.kind, id: hit.id } : null;
   });
   check('detail raycast hits a bench', rayHit?.kind === 'bench', JSON.stringify(rayHit));
+
+  // ---- slice 7: navigation (teleport, deep links, minimap, fly, crossing nodes) ----
+  const nav = await page.evaluate(() => {
+    const d = window.__umdDebug, n = d.nav, bad = [];
+    const rect = d.world.rect;
+    for (const s of n.spots) {
+      d.nav.teleport(s.id); const P = d.player;
+      const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), dx = s.cx - P.pos.x, dz = s.cz - P.pos.z, l = Math.hypot(dx, dz) || 1;
+      const facing = (fx * dx + fz * dz) / l, dist = l;
+      if (!(Math.abs(P.pos.x - s.x) < 40 && Math.abs(P.pos.z - s.z) < 40) || facing < 0.98 || dist < s.radius * 0.5 || d.grid.hit(P.pos.x, P.pos.z, 0) || P.pos.x < rect[0] || P.pos.x > rect[2] || P.pos.z < rect[1] || P.pos.z > rect[3]) bad.push(`${s.id} facing=${facing.toFixed(2)} dist=${dist.toFixed(0)}`);
+    }
+    return { count: n.spots.length, bad, approx: n.spots.filter((s) => s.basis !== 'osm-footprint').map((s) => s.id), mck: n.spot('mckeldin-library') };
+  });
+  console.log('  teleport spots:', nav.count, 'approx-only:', nav.approx.join(',') || 'none');
+  check('teleport list has all 32 landmarks and every stand point is outside, in bounds and faces the landmark', nav.count === 32 && nav.bad.length === 0, nav.bad.join('; '));
+  await page.evaluate(() => window.__umdDebug.player.spawn(0, 0, Math.PI / 2));
+  await page.keyboard.press('KeyT');
+  const opened = await page.evaluate(() => ({ open: window.__umdDebug.nav.open, input: document.activeElement?.tagName, rows: [...document.querySelectorAll('[data-nav-list] div')].filter((e) => e.style.cursor === 'pointer').length }));
+  check('T opens the landmark list (32 rows, filter focused)', opened.open && opened.input === 'INPUT' && opened.rows === 32, JSON.stringify(opened));
+  await page.keyboard.type('stamp');
+  const filtered = await page.evaluate(() => [...document.querySelectorAll('[data-nav-list] div')].filter((e) => e.style.cursor === 'pointer').map((e) => e.textContent));
+  check('typing filters the list', filtered.length >= 1 && filtered.every((t) => /stamp/i.test(t)), filtered.join('|'));
+  await page.keyboard.press('Enter');
+  const tp = await page.evaluate(() => { const d = window.__umdDebug, s = d.nav.spot('stamp-student-union'); return { open: d.nav.open, dx: d.player.pos.x - s.x, dz: d.player.pos.z - s.z, url: location.search, blocked: d.player.blocked }; });
+  check('Enter teleports to the Stamp stand point, closes the list, updates ?at=', !tp.open && Math.hypot(tp.dx, tp.dz) < 1 && /at=stamp-student-union/.test(tp.url) && !tp.blocked, JSON.stringify(tp));
+  await page.keyboard.press('KeyT'); await page.keyboard.press('Escape');
+  check('Esc closes the list', await page.evaluate(() => !window.__umdDebug.nav.open));
+  // minimap
+  const mm0 = await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display);
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(400);
+  const mm1 = await page.evaluate(() => {
+    const c = document.querySelector('canvas[aria-label=minimap]'), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+    for (let i = 0; i < d.length; i += 4 * 7) seen.add((d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5));
+    return { display: getComputedStyle(c).display, colours: seen.size };
+  });
+  check('minimap off by default, M shows it with drawn content', mm0 === 'none' && mm1.display === 'block' && mm1.colours >= 5, JSON.stringify({ mm0, mm1 }));
+  await page.keyboard.press('KeyM');
+  check('M hides the minimap again', await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display) === 'none');
+  // fly / noclip
+  const fly = await page.evaluate(() => {
+    const d = window.__umdDebug, P = d.player, mck = d.nav.spot('mckeldin-library');
+    P.spawn(mck.cx, mck.cz - 100, 0); const ground = P.pos.y;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); const on = P.fly;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    for (let i = 0; i < 40; i++) P.update(0.05);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+    const climbed = P.pos.y - ground;
+    P.pos.set(mck.cx, P.pos.y, mck.cz); P.update(0.05); // straight over a building: no collision push
+    const over = { x: P.pos.x - mck.cx, z: P.pos.z - mck.cz };
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' }));
+    return { on, off: !P.fly, climbed, over };
+  });
+  check('F toggles fly/noclip; Space climbs; no collision while flying', fly.on && fly.off && fly.climbed > 20 && Math.hypot(fly.over.x, fly.over.z) < 1, JSON.stringify(fly));
+  check('H help lists T / M / F', await page.evaluate(() => { const e = [...document.querySelectorAll('div')].find((x) => /fly\/noclip/.test(x.innerHTML) && x.innerHTML.includes('teleport')); return !!e && /minimap/.test(e.innerHTML); }));
+  // crossing nodes
+  const cn = await page.evaluate(() => { const c = window.__umd.extra().detail.counts; return { nodes: window.__umdDebug.world.detail.crossingNodes.length, drawn: c.crossingNode, covered: c.crossingNodeCovered, noRoad: c.crossingNodeNoRoad, unmarked: c.crossingNodeUnmarked, ways: c.crossing }; });
+  console.log('  crossing nodes:', JSON.stringify(cn));
+  check('503 crossing nodes loaded and every one accounted for (drawn / covered by a mapped crossing way / unmarked)', cn.nodes === 503 && cn.drawn >= 100 && cn.drawn + cn.covered + cn.noRoad + cn.unmarked === 503, JSON.stringify(cn));
+  // deep links on fresh loads
+  const base = server.resolvedUrls.local[0];
+  for (const [query, expect] of [['?at=testudo-alumni-center', 'at'], ['?pos=-150,-240,1.5708', 'pos'], ['?at=no-such-landmark&pos=100,50,90d', 'pos']]) {
+    const p2 = await browser.newPage({ viewport: { width: 640, height: 360 } });
+    const errs = []; p2.on('pageerror', (e) => errs.push(e.message)); p2.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await p2.goto(base + query); await p2.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
+    const r = await p2.evaluate(() => { const d = window.__umdDebug, P = d.player; return { by: window.__umd.extra().spawnedBy, x: P.pos.x, z: P.pos.z, yaw: P.yaw, tc: d.nav.spot('testudo-alumni-center') }; });
+    let good = r.by === expect;
+    if (expect === 'at') good &&= Math.hypot(r.x - r.tc.x, r.z - r.tc.z) < 1 && Math.abs(r.yaw - r.tc.yaw) < 0.01;
+    else if (query.includes('90d')) good &&= Math.hypot(r.x - 100, r.z - 50) < 20 && Math.abs(r.yaw - Math.PI / 2) < 0.01;
+    else good &&= Math.hypot(r.x + 150, r.z + 240) < 20 && Math.abs(r.yaw - 1.5708) < 0.01;
+    check(`deep link ${query} spawns correctly`, good && errs.length === 0, JSON.stringify(r) + errs.join('|'));
+    await p2.close();
+  }
+  // WebGL unavailable -> clear text message, no crash
+  {
+    const p3 = await browser.newPage({ viewport: { width: 640, height: 360 } });
+    const errs = []; p3.on('pageerror', (e) => errs.push(e.message)); p3.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+    await p3.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/i.test(t) ? null : g.call(this, t, ...a); }; });
+    await p3.goto(base); await p3.waitForFunction(() => window.__umd?.error, null, { timeout: 30000 });
+    const txt = await p3.evaluate(() => document.body.innerText);
+    check('WebGL unavailable shows a clear message', /WebGL is not available/.test(txt) && !/Loading campus data/.test(txt), txt.slice(0, 80).replace(/\n/g, ' '));
+    check('WebGL fallback path has no page errors', errs.length === 0, errs.join('|'));
+    await p3.close();
+  }
   check('zero console errors', errors.length === 0, errors.join(' | '));
 } finally { await browser.close(); await new Promise((r) => server.httpServer.close(r)); }
 process.exit(ok ? 0 : 1);

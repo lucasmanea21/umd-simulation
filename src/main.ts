@@ -12,6 +12,7 @@ import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
 import { UI } from './ui';
 import { createLandmarks } from './landmarks';
+import { Nav } from './nav';
 import { configureShadows, readQuality } from './perf/quality';
 
 declare global {
@@ -55,13 +56,19 @@ function wallTexture(): THREE.CanvasTexture {
 
 async function main() {
   const container = document.getElementById('app')!;
-  renderer = new THREE.WebGLRenderer({ antialias: quality.antialias });
+  const probe = document.createElement('canvas');
+  const hasGl = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+  try { if (!hasGl) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ antialias: quality.antialias }); } catch (e) { // no WebGL: say so clearly instead of a blank page
+    ui.noWebGL(); window.__umd!.error = 'WebGL is not available'; (window.__umd as any).webgl = false; console.warn('WebGL unavailable:', e); return;
+  }
+  (window.__umd as any).webgl = true;
   renderer.info.autoReset = false; // Include shadow-pass submissions in the frame counters.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.pixelRatio));
   renderer.setSize(innerWidth, innerHeight);
   container.appendChild(renderer.domElement);
 
   const world = await loadWorld();
+  ui.progress('Building the campus…'); await new Promise<void>((r) => { requestAnimationFrame(() => r()); setTimeout(r, 60); });
   const hf = new Heightfield(world.terrain);
 
   const scene = new THREE.Scene();
@@ -90,8 +97,10 @@ async function main() {
   // spawn on McKeldin Mall centre facing west (toward McKeldin Library); forward = -x at yaw = +90 deg
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
   player.spawn(0, 0, Math.PI / 2);
+  const nav = new Nav(world, lm, grid, player, renderer.domElement);
+  const spawnedBy = nav.applyParams(params);
   renderer.domElement.addEventListener('mousedown', () => { if (!player.locked) player.lock(); else if (!player.moving) inspect(); });
-  addEventListener('keydown', (e) => { if (e.code === 'KeyE') inspect(); });
+  addEventListener('keydown', (e) => { if (e.code === 'KeyE' && !nav.open) inspect(); });
 
   // picking: ray against merged building meshes, face -> building via the `bid` vertex attribute
   const ray = new THREE.Raycaster(); ray.far = 400;
@@ -135,7 +144,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
-    frames++; player.update(dt); ui.tick();
+    frames++; player.update(dt); nav.update(); ui.tick();
     renderFrame();
   });
 
@@ -147,7 +156,7 @@ async function main() {
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
     detail: detail.summary(), brickPaths: ground.brickPaths,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
-    spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
+    spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
   ui.ready(true);
   window.__umd!.ready = true;
@@ -164,7 +173,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

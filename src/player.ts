@@ -6,9 +6,15 @@ export const EYE = 1.7, WALK = 1.4, RUN = 4.0, RADIUS = 0.4;
 
 export class Player {
   pos = new THREE.Vector3(); yaw = 0; pitch = 0; moving = false; locked = false;
+  /** Fly/noclip (F): no collision, no terrain following; Space up, C down, pitch-directed forward. */
+  fly = false;
+  /** True while a menu/overlay owns the keyboard: movement keys are ignored and cleared. */
+  blocked = false;
+  /** Touch controls feed these (-1..1). */
+  touchFwd = 0; touchStrafe = 0;
   private keys = new Set<string>(); private vy = 0;
   constructor(private cam: THREE.PerspectiveCamera, private dom: HTMLElement, private hf: Heightfield, private coll: CollisionGrid, public onLock: (locked: boolean) => void) {
-    addEventListener('keydown', (e) => { this.keys.add(e.code); });
+    addEventListener('keydown', (e) => { if (!this.blocked) this.keys.add(e.code); });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); });
     addEventListener('blur', () => this.keys.clear());
     addEventListener('mousemove', (e) => {
@@ -19,6 +25,9 @@ export class Player {
   }
   lock() { try { const p: any = this.dom.requestPointerLock(); p?.catch?.(() => {}); } catch { /* headless / denied */ } }
   isDown(code: string) { return this.keys.has(code); }
+  setBlocked(b: boolean) { this.blocked = b; if (b) this.keys.clear(); }
+  look(dyaw: number, dpitch: number) { this.yaw += dyaw; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + dpitch)); }
+  toggleFly() { this.fly = !this.fly; return this.fly; }
   spawn(x: number, z: number, yaw: number) {
     // nudge out of buildings if needed
     let sx = x, sz = z;
@@ -27,9 +36,16 @@ export class Player {
   }
   update(dt: number) {
     const k = this.keys;
-    const fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-    const strafe = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+    const fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + this.touchFwd;
+    const strafe = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + this.touchStrafe;
     this.moving = fwd !== 0 || strafe !== 0;
+    if (this.fly) {
+      const sp = (k.has('ShiftLeft') || k.has('ShiftRight') ? 80 : 25) * dt, cp = Math.cos(this.pitch), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+      const up = (k.has('Space') ? 1 : 0) - (k.has('KeyC') ? 1 : 0);
+      this.pos.x += (-sy * cp * fwd + cy * strafe) * sp; this.pos.z += (-cy * cp * fwd - sy * strafe) * sp;
+      this.pos.y = Math.max(this.hf.heightAt(this.pos.x, this.pos.z) + 0.5, this.pos.y + (Math.sin(this.pitch) * fwd + up) * sp);
+      this.apply(); return;
+    }
     if (!this.locked) { // arrow keys can also turn when not locked (no mouse)
     }
     if (this.moving) {
