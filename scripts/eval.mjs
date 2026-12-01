@@ -93,6 +93,7 @@ try {
       const url = new URL(server.url);
       url.search = QUERY;
       url.searchParams.set('q', tier);
+      url.searchParams.set('mp', 'off');
       const t0 = Date.now();
       const navigate = () => page.goto(url.href, { waitUntil: 'load', timeout: 30000 });
       await navigate().catch(navigate);

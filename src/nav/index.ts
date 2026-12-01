@@ -1,11 +1,10 @@
-// Navigation: landmark teleport list (T), minimap (M), fly/noclip (F), deep links (?at=<landmark-id>, ?pos=x,z,yaw), touch fallback.
+// Navigation: landmark teleport list (T), minimap (M), fly/noclip (F), deep links (?at=<landmark-id>, ?pos=x,z,yaw).
 import type { Player } from '../player';
 import type { World } from '../world';
 import type { Landmarks } from '../landmarks';
 import type { CollisionGrid } from '../buildings';
 import { buildSpots, type Spot } from './spots';
 import { Minimap } from './minimap';
-import { installTouch, isTouchDevice } from './touch';
 
 /** ?pos=x,z,yaw: local metres (x east, z south of McKeldin Mall centre); yaw in radians as player.yaw (0 faces north/-z, +π/2 faces west), or degrees with a "d" suffix (e.g. 90d). */
 export function parsePos(v: string | null): { x: number; z: number; yaw: number } | null {
@@ -23,15 +22,21 @@ export class Nav {
   private list: HTMLDivElement; private input: HTMLInputElement; private rows: HTMLDivElement;
   private shown: Spot[] = []; private sel = 0; open = false;
   private tag: HTMLDivElement;
-  constructor(world: World, lm: Landmarks, grid: CollisionGrid, private player: Player, host: HTMLElement) {
+  constructor(world: World, lm: Landmarks, grid: CollisionGrid, private player: Player) {
     this.spots = buildSpots(world, lm, grid);
     this.minimap = new Minimap(world, (i) => lm.match.byBuilding.has(i));
     this.list = document.createElement('div');
     this.list.setAttribute('data-nav-list', ''); this.list.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:92vw;background:rgba(20,26,34,.96);color:#eef;font:13px/1.4 system-ui,sans-serif;border-radius:8px;padding:10px;z-index:9;display:none;box-shadow:0 4px 24px rgba(0,0,0,.5)';
-    this.list.innerHTML = '<div style="font-weight:600;margin-bottom:6px">Go to landmark <span style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
+    this.list.innerHTML = '<div style="font-weight:600;margin-bottom:6px">Go to landmark <span data-nav-keys style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
     this.input = document.createElement('input'); this.input.type = 'text'; this.input.placeholder = 'type to filter…'; this.input.autocomplete = 'off'; this.input.spellcheck = false;
     this.input.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:#0f141a;color:#fff;border:1px solid #456;border-radius:4px;font:inherit';
     this.rows = document.createElement('div'); this.rows.style.cssText = 'max-height:56vh;overflow:auto';
+    this.rows.dataset.navRows = '';
+    const close = document.createElement('button');
+    close.type = 'button'; close.dataset.navClose = ''; close.textContent = '×';
+    close.setAttribute('aria-label', 'Close places');
+    close.addEventListener('click', () => this.setOpen(false));
+    this.list.prepend(close);
     this.list.append(this.input, this.rows); document.body.appendChild(this.list);
     this.input.addEventListener('input', () => { this.sel = 0; this.render(); });
     this.input.addEventListener('keydown', (e) => this.onListKey(e));
@@ -44,13 +49,7 @@ export class Nav {
       else if (e.code === 'KeyM') this.minimap.toggle();
       else if (e.code === 'KeyF') this.toggleFly();
     });
-    if (isTouchDevice()) {
-      installTouch(player, host);
-      const note = document.createElement('div');
-      note.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);max-width:90vw;background:rgba(20,26,34,.9);color:#fff;font:13px/1.4 system-ui,sans-serif;padding:8px 12px;border-radius:8px;z-index:9;text-align:center';
-      note.textContent = 'Best on desktop with keyboard + mouse. Touch: drag the left half to walk, the right half to look.';
-      document.body.appendChild(note); setTimeout(() => note.remove(), 9000);
-    }
+
   }
   /** Spot lookup by landmark id. */
   spot(id: string) { return this.spots.find((s) => s.id === id); }
@@ -71,9 +70,9 @@ export class Nav {
     return null;
   }
   toggleFly() { const f = this.player.toggleFly(); this.tag.textContent = 'fly / noclip (F to exit) · Space up · C down'; this.tag.style.display = f ? 'block' : 'none'; return f; }
-  setOpen(o: boolean) {
+  setOpen(o: boolean, focus = true) {
     this.open = o; this.list.style.display = o ? 'block' : 'none'; this.player.setBlocked(o);
-    if (o) { try { document.exitPointerLock(); } catch { /* */ } this.input.value = ''; this.sel = 0; this.render(); this.input.focus(); }
+    if (o) { try { document.exitPointerLock(); } catch { /* */ } this.input.value = ''; this.sel = 0; this.render(); if (focus) this.input.focus(); }
     else this.input.blur();
   }
   private render() {
@@ -84,7 +83,7 @@ export class Nav {
     this.shown.forEach((s, i) => {
       const r = document.createElement('div'); r.textContent = s.name; r.title = s.id + (s.basis === 'approx-latlon' ? ' (position from the landmark dataset coordinate, no OSM match)' : '');
       r.style.cssText = `padding:3px 6px;border-radius:4px;cursor:pointer;${i === this.sel ? 'background:#35557a' : ''}`;
-      r.addEventListener('mousedown', (e) => { e.preventDefault(); this.pick(s); });
+      r.addEventListener('click', () => this.pick(s));
       r.addEventListener('mousemove', () => { if (this.sel !== i) { this.sel = i; this.highlight(); } });
       this.rows.appendChild(r);
     });

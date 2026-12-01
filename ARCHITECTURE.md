@@ -18,6 +18,9 @@ scripts/         pipeline.mjs (entry), eval.mjs (headless evaluation)
 data/world/      compact committed world file(s) loaded by the app, plus meta.json (bbox, origin, counts, fetch dates)
 data/landmarks/  landmark metadata JSON (Codex slice): names, years, contents, source URLs, reference photos + licenses
 src/             app: main.ts (bootstrap), world loading/meshing, controls, inspect panel, HUD
+src/input/       pointer-based touch controls and mobile layout
+src/net/         lazy multiplayer client, transports, presence and avatar rendering
+server/          optional local WebSocket relay
 src/kit/         reusable Georgian facade kit (Codex slice): self-contained, procedural, no external assets
 docs/            eval.json and notes (no screenshots in the overnight run)
 ```
@@ -78,4 +81,20 @@ Generic-academic buildings (an explicit id list) use the kit's academic preset f
 `layout.ts` holds the oriented-box fit, sport markings, track lanes, stall stripes and the nearest-path lookup used for orientation. Distance culling uses `quality.overlays` (far 1.0×, mid 0.6×). `buildings.ts` also hides building chunks beyond the fog end.
 
 ## Navigation (slice 7, `src/nav/`)
-`Nav` owns the T landmark list, M minimap, F fly toggle and the `?at=` / `?pos=` deep links; `spots.ts` derives one standing point per landmark from the matched OSM footprint; `minimap.ts` draws world data to a 176 px canvas only while visible; `touch.ts` feeds `Player.touchFwd/touchStrafe/look`. `Player.blocked` stops movement keys while the list is open. `highway=crossing` nodes are in `world.detail.crossingNodes` and are drawn by `src/detail/index.ts` oriented to the nearest vehicle road.
+`Nav` owns the T landmark list, M minimap, F fly toggle and the `?at=` / `?pos=` deep links; `spots.ts` derives one standing point per landmark from the matched OSM footprint; `minimap.ts` draws world data to a 176 px canvas only while visible. `Player.blocked` stops movement keys while the list is open. `highway=crossing` nodes are in `world.detail.crossingNodes` and are drawn by `src/detail/index.ts` oriented to the nearest vehicle road.
+
+## Touch input (`src/input/`)
+
+`touch.ts` captures the walking and looking pointers independently. A left-side radial joystick supplies analog stride and strafe to `Player`. Right-side deltas change yaw and pitch. A short single-finger tap within the drag threshold uses the shared scene raycaster and inspect panel at the tap coordinates. Run toggles the same speed used by Shift. Places and Map call the existing `Nav` and `Minimap` controls. The canvas owns its touch gestures and desktop pointer lock is gated to mouse events with a fine primary pointer.
+
+The viewport and CSS handle safe areas, orientation changes and page gesture suppression. Inspect and landmark lists have internal scrolling. Resize clears active touch movement and the main renderer resizes the camera and canvas. `readQuality` defaults coarse pointers to low, honors an explicit tier, and caps coarse-pointer pixel ratio at 1.5.
+
+## Multiplayer (`src/net/`)
+
+After the walk view is ready, `main.ts` imports the multiplayer module and delegates its frame updates. `?mp=off` skips the import. The module handles identity display, room selection, presence, sending and remote avatars. Its transport interface is `join(room, name)`, `send(state)`, `onPeer(listener)`, and `close()`. Peer events contain a transport-supplied ID and a validated pose on updates.
+
+- **Default** uses Trystero 0.27's Nostr strategy, app ID `umd-campus-sim`, and four of its default public signaling relays. Peers exchange pose messages through WebRTC data channels using the `pose-v1` action. It needs a secure context or localhost and a browser with WebRTC.
+- **Optional WebSocket relay** uses `?mp=ws://…` or the Vite default `VITE_MP_WS_URL`. Client messages are `["j",room,name]` and `["s",state]`. The relay assigns IDs and relays `["j",id]`, `["s",id,state]`, and `["l",id]` within each room. Joining clients receive current membership and cached poses. `server/mp.mjs` validates messages, bounds room capacity and payload size, and uses WebSocket ping/pong to reap closed connections.
+- A shared dedicated worker owns the text WebSockets for both transports, keeping native connection diagnostics out of the campus page. A scoped Vite transform binds Trystero 0.27's signaling socket constructor to that adapter. WebRTC data channels and rendering stay in the page.
+
+On both transports, `state` is `[x,y,z,yaw,name]` with eye position in local metres rounded to centimetres, yaw in radians rounded to milliradians, and a display name of up to 24 characters. The client checks for changes every 80 ms and sends a heartbeat after 1.5 seconds of silence. Remotes interpolate position and quaternion yaw behind a 125 ms buffer, extrapolate position for up to 90 ms and fade out over 350 ms on leave or 15 seconds without updates. The room count includes the local player. The renderer allocates avatars for up to the 50 nearest peers. `window.__mp` exposes the selected transport, local name, presence count and peer pose summaries for browser tests.

@@ -12,7 +12,17 @@ export class UI {
   private cross = el('div', 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:4;pointer-events:none');
   private fps: HTMLElement | null = null;
   private frames = 0; private last = performance.now();
+  onInspectClose?: () => void;
   constructor(showFps: boolean) {
+    this.panel.dataset.inspectPanel = '';
+    this.cross.dataset.walkCrosshair = '';
+    this.help.dataset.walkHelp = '';
+    this.panel.addEventListener('click', event => {
+      if ((event.target as HTMLElement).closest('[data-inspect-close]')) {
+        this.hideInspect();
+        this.onInspectClose?.();
+      }
+    });
     this.help.innerHTML = `<div style="background:rgba(30,36,46,.95);padding:22px 30px;border-radius:10px;max-width:520px">
       <h2 style="margin:0 0 8px">UMD College Park – true-scale walk</h2>
       <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (1.4 m/s) · <b>Shift</b> run (4 m/s)<br>
@@ -22,6 +32,7 @@ export class UI {
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;
     this.start.innerHTML = `<div><div style="font-size:26px;font-weight:600">UMD College Park</div>Click to start · press <b>H</b> for help</div>`;
     if (showFps) this.fps = el('div', 'position:fixed;left:8px;top:8px;background:rgba(0,0,0,.6);color:#9f9;font:12px monospace;padding:3px 7px;border-radius:4px;z-index:6');
+    if (this.fps) this.fps.dataset.walkFps = '';
     addEventListener('keydown', (e) => { if (e.code === 'KeyH' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') this.help.style.display = this.help.style.display === 'flex' ? 'none' : 'flex'; });
   }
   ready(autostart: boolean) { this.loading.style.display = 'none'; if (!autostart) this.start.style.display = 'flex'; }
@@ -39,7 +50,7 @@ export class UI {
     if (this.fps && t - this.last > 500) { this.fps.textContent = `${Math.round((this.frames * 1000) / (t - this.last))} fps`; this.frames = 0; this.last = t; }
   }
   hideInspect() { this.panel.style.display = 'none'; }
-  private panelHtml(body: string) { this.panel.style.display = 'block'; this.panel.innerHTML = body; }
+  private panelHtml(body: string) { this.panel.style.display = 'block'; this.panel.innerHTML = '<button type="button" data-inspect-close aria-label="Close inspection">×</button>' + body; }
   /** Landmark metadata block: facts that carry a value, sources with the fields they back, Commons photo credits. */
   private landmarkHtml(info: LandmarkInfo): string {
     const l = info.match.landmark, a = (u: string, t: string) => /^https?:\/\//.test(u) ? `<a style="color:#8cf" target="_blank" rel="noopener" href="${esc(u)}">${esc(t)}</a>` : esc(t);
@@ -78,7 +89,7 @@ export class UI {
       '</table>' + it.notes.map((n) => `<div style="font-size:12px;opacity:.8;margin-top:4px">${esc(n)}</div>`).join(''));
   }
   showInspect(b: Building | null, hit?: { distance: number }, lm?: LandmarkInfo | null) {
-    if (!b) { this.panelHtml('<span style="opacity:.7">No building under the crosshair.</span>'); return; }
+    if (!b) { this.panelHtml('<span style="opacity:.7">No building here.</span>'); return; }
     const inferred = b.heightSource === 'inferred:default', fromLm = b.heightSource.startsWith('landmark:');
     const lmUrl = fromLm ? b.heightSource.slice(9) : '';
     const src = b.heightSource === 'osm:height' ? 'OSM <code>height</code> tag' : b.heightSource === 'osm:levels' ? `OSM <code>building:levels</code> × 3.5 m${b.roofLevels ? ' + roof' : ''}` :

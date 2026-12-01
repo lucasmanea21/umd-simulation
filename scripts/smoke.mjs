@@ -15,7 +15,7 @@ const check = (name, cond, info = '') => { console.log(cond ? 'PASS' : 'FAIL', n
 try {
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
   const errors = []; page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${server.resolvedUrls.local[0]}?fps=1`);
+  await page.goto(`${server.resolvedUrls.local[0]}?fps=1&mp=off`);
   await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
   check('walk view opens directly', await page.getByText('Click to start', { exact: false }).isHidden());
   const spawn = await page.evaluate(() => { const d = window.__umdDebug; return { x: d.player.pos.x, y: d.player.pos.y, z: d.player.pos.z, yaw: d.player.yaw }; });
@@ -191,7 +191,7 @@ try {
   for (const [query, expect] of [['?at=testudo-alumni-center', 'at'], ['?pos=-150,-240,1.5708', 'pos'], ['?at=no-such-landmark&pos=100,50,90d', 'pos']]) {
     const p2 = await browser.newPage({ viewport: { width: 640, height: 360 } });
     const errs = []; p2.on('pageerror', (e) => errs.push(e.message)); p2.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-    await p2.goto(base + query); await p2.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
+    await p2.goto(base + query + '&mp=off'); await p2.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
     const r = await p2.evaluate(() => { const d = window.__umdDebug, P = d.player; return { by: window.__umd.extra().spawnedBy, x: P.pos.x, z: P.pos.z, yaw: P.yaw, tc: d.nav.spot('testudo-alumni-center') }; });
     let good = r.by === expect;
     if (expect === 'at') good &&= Math.hypot(r.x - r.tc.x, r.z - r.tc.z) < 1 && Math.abs(r.yaw - r.tc.yaw) < 0.01;
@@ -205,7 +205,7 @@ try {
     const p3 = await browser.newPage({ viewport: { width: 640, height: 360 } });
     const errs = []; p3.on('pageerror', (e) => errs.push(e.message)); p3.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await p3.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/i.test(t) ? null : g.call(this, t, ...a); }; });
-    await p3.goto(base); await p3.waitForFunction(() => window.__umd?.error, null, { timeout: 30000 });
+    await p3.goto(base + '?mp=off'); await p3.waitForFunction(() => window.__umd?.error, null, { timeout: 30000 });
     const txt = await p3.evaluate(() => document.body.innerText);
     check('WebGL unavailable shows a clear message', /WebGL is not available/.test(txt) && !/Loading campus data/.test(txt), txt.slice(0, 80).replace(/\n/g, ' '));
     check('WebGL fallback path has no page errors', errs.length === 0, errs.join('|'));
