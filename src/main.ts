@@ -11,6 +11,7 @@ import { makeDaylight } from './sky';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
 import { UI } from './ui';
+import { showStyleProvenance } from './style';
 import { createLandmarks } from './landmarks';
 import { configureShadows, readQuality } from './perf/quality';
 
@@ -81,7 +82,7 @@ async function main() {
   const lm = createLandmarks(world, hf, quality); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, lm.skip);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
-  lm.finish(bld.geom); scene.add(lm.root);
+  lm.finish(bld.geom, bld.meshes, wallMat); scene.add(lm.root);
   const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   const trees = buildTrees(world, hf, grid, treeMat, quality);
   trees.meshes.forEach((m) => scene.add(m));
@@ -115,6 +116,7 @@ async function main() {
     if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }); return null; }
     const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
     selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance }, lm.info(world.buildings[idx]));
+    showStyleProvenance(world.buildings[idx], lm.styles.assignments.get(idx));
     return idx;
   }
 
@@ -145,6 +147,7 @@ async function main() {
     quality: quality.name, buildings: bld.rendered, inferredHeights: bld.inferred, roadsKm: Math.round(ground.roadsKm * 100) / 100, pathsKm: Math.round(ground.pathsKm * 100) / 100,
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
+    campusStyles: lm.styles.summary,
     detail: detail.summary(), brickPaths: ground.brickPaths,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
