@@ -24,8 +24,9 @@ Times are America/New_York (ET).
 ## Running now
 | Agent | Slice | Worktree | Branch | Log | Started (ET) |
 |---|---|---|---|---|---|
-| Claude Code (lead) | 4 landmark integration | /home/box/agent-work/umd-wt/claude-landmarks | claude/slice4-landmark-integration | /home/box/agent-work/logs/claude-slice4.log | 2026-11-30 ~23:55 |
-| Codex | 5 performance + LOD | /home/box/agent-work/umd-wt/codex-perf | codex/slice5-perf-lod | /home/box/agent-work/logs/codex-slice5.log | 2026-11-30 ~23:55 |
+| Claude Code (lead) | 6 street furniture + campus detail | /home/box/agent-work/umd-wt/claude-detail | claude/slice6-street-detail | /home/box/agent-work/logs/claude-slice6.log | 2026-12-01 ~00:53 |
+
+Merged to main 2026-12-01 ~00:55 ET: slices 4 (landmark integration) and 5 (perf + LOD). Merged ~01:50 ET: slice 5b+7a (landmark batching, LOD hysteresis, afternoon lighting); eval medium spawn 70 draw calls / 60.8k tris, smoke 16/16 PASS.
 
 Prompts are in /home/box/agent-work/umd-prompts/ (claude-slice4.md, codex-slice5.md). Agents commit only on their own branch, rebase on local main before finishing, and do not push.
 File ownership: Codex owns src/ground.ts, src/trees.ts, src/heightfield.ts, src/sky.ts, new src/perf/**, scripts/eval.mjs and scripts/smoke.mjs perf additions. Claude owns src/buildings.ts, src/ui.ts, src/world.ts, src/kit/**, data/landmarks/**, new src/landmarks/**, pipeline/**. src/main.ts: both may make small wiring edits. Both append to PROGRESS.md and SOURCES.md; resolve conflicts by keeping both entries.
@@ -40,10 +41,10 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
 3. **Landmark data + Georgian facade kit** (Codex, done, merged): `data/landmarks/*.json` (name, year built, what's inside,
    source URLs, Wikimedia Commons reference photos and licenses) plus SOURCES.md entries; `src/kit/` is a standalone procedural
    Georgian facade kit (red brick, white trim, columns, pediments, cupolas, multi-pane windows).
-4. **Landmark integration** (Claude, running): apply `src/kit/` to the landmark buildings matched by OSM id or name
+4. **Landmark integration** (Claude, done, merged): apply `src/kit/` to the landmark buildings matched by OSM id or name
    (McKeldin Library, Main Administration, Memorial Chapel, Stamp Student Union, Hornbake, Clarice Smith,
    Testudo statue, the fountain, Xfinity Center, SECU Stadium…). Inspect panel shows landmark metadata and sources.
-5. **Performance + LOD** (Codex, running): quality tiers, frustum/distance culling, chunking, a target of
+5. **Performance + LOD** (Codex, done, merged; 5b landmark batching + lighting also merged): quality tiers, frustum/distance culling, chunking, a target of
    ≤ 300 draw calls at spawn, with eval numbers in PROGRESS.md.
 6. **Next: street furniture and campus detail:** lampposts, benches, brick paths on the Mall, signage, parking lots,
    sports fields, building entrances.
