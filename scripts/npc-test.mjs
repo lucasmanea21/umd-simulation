@@ -110,10 +110,10 @@ try {
 
   // ---------------------------------------------------------------- perf: medium spawn, eval viewport, NPCs vs ?npc=off
   const perf = {};
-  for (const round of [0, 1, 2]) for (const [name, q] of round % 2 ? [['on', 'q=med&t=09:55&day=mon'], ['off', 'q=med&npc=off&t=09:55&day=mon']] : [['off', 'q=med&npc=off&t=09:55&day=mon'], ['on', 'q=med&t=09:55&day=mon']]) {
+  for (const round of [0, 1, 2]) for (const [name, q] of round % 2 ? [['on', 'q=med&t=12:00&day=wed'], ['off', 'q=med&npc=off&t=12:00&day=wed']] : [['off', 'q=med&npc=off&t=12:00&day=wed'], ['on', 'q=med&t=12:00&day=wed']]) {
     const page = await open(q, { width: 1280, height: 720 });
     await page.waitForTimeout(1500);
-    const fps = await page.evaluate(() => window.__umd.sampleFps(3000));
+    const fps = await page.evaluate((ms) => window.__umd.sampleFps(ms), Number(process.env.UMD_SAMPLE_MS ?? 8000)); // 8 s: ~5 fps SwiftShader needs >30 frames for a stable rate
     const st = await page.evaluate(() => ({ ...window.__umd.stats(), npc: window.__umd.extra().npc }));
     (perf[name] ??= []).push({ fps, drawCalls: st.drawCalls, triangles: st.triangles, npc: st.npc });
     console.log(`  perf ${name} #${round}`, fps.toFixed(2), 'fps', st.drawCalls, 'calls', st.triangles, 'tris', st.npc.drawn ? `npc cpu ${st.npc.cpuMs} ms ${JSON.stringify(st.npc.drawn)}` : '');
