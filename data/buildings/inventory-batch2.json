@@ -1,0 +1,2585 @@
+[
+ {
+  "osmId": 23502735,
+  "osmType": "way",
+  "name": "A V Williams Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23502735"
+ },
+ {
+  "osmId": 23585339,
+  "osmType": "way",
+  "name": "H J Patterson Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23585339"
+ },
+ {
+  "osmId": 23502759,
+  "osmType": "way",
+  "name": "Stadium Drive Garage",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23502759"
+ },
+ {
+  "osmId": 1462831192,
+  "osmType": "way",
+  "name": "Discovery House",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1462831192"
+ },
+ {
+  "osmId": 9681971,
+  "osmType": "relation",
+  "name": "Biosciences Research Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#9681971"
+ },
+ {
+  "osmId": 24305857,
+  "osmType": "way",
+  "name": "UMGC/Student & Faculty Services Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24305857"
+ },
+ {
+  "osmId": 23579495,
+  "osmType": "way",
+  "name": "Atlantic Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579495"
+ },
+ {
+  "osmId": 25215513,
+  "osmType": "way",
+  "name": "Tyser Tower",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#25215513"
+ },
+ {
+  "osmId": 2909990,
+  "osmType": "relation",
+  "name": "Physical Sciences Complex",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#2909990"
+ },
+ {
+  "osmId": 23546680,
+  "osmType": "way",
+  "name": "Engineering Laboratory Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546680"
+ },
+ {
+  "osmId": 9692235,
+  "osmType": "relation",
+  "name": "Benjamin Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#9692235"
+ },
+ {
+  "osmId": 23891590,
+  "osmType": "way",
+  "name": "South Campus Dining Hall",
+  "category": "dining",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23891590"
+ },
+ {
+  "osmId": 24305537,
+  "osmType": "way",
+  "name": "Plant Science Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24305537"
+ },
+ {
+  "osmId": 23937510,
+  "osmType": "way",
+  "name": "Chemical and Nuclear Engineering Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23937510"
+ },
+ {
+  "osmId": 23543523,
+  "osmType": "way",
+  "name": "Parren Mitchell Art-Sociology Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23543523"
+ },
+ {
+  "osmId": 24303490,
+  "osmType": "way",
+  "name": "Energy Research Facility",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303490"
+ },
+ {
+  "osmId": 981881553,
+  "osmType": "way",
+  "name": "Yahentamitsi Dining Hall",
+  "category": "dining",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#981881553"
+ },
+ {
+  "osmId": 23546586,
+  "osmType": "way",
+  "name": "William E. Kirwan Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546586"
+ },
+ {
+  "osmId": 24942368,
+  "osmType": "way",
+  "name": "Microbiology Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24942368"
+ },
+ {
+  "osmId": 23579497,
+  "osmType": "way",
+  "name": "Gossett Football Team House",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579497"
+ },
+ {
+  "osmId": 143466875,
+  "osmType": "way",
+  "name": "Reckord Armory",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#143466875"
+ },
+ {
+  "osmId": 23937504,
+  "osmType": "way",
+  "name": "J M Patterson Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23937504"
+ },
+ {
+  "osmId": 23958000,
+  "osmType": "way",
+  "name": "Biology-Psychology Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23958000"
+ },
+ {
+  "osmId": 1577597019,
+  "osmType": "way",
+  "name": "Stanley R. Zupnik Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1577597019"
+ },
+ {
+  "osmId": 23972895,
+  "osmType": "way",
+  "name": "Samuel Riggs IV Alumni Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23972895"
+ },
+ {
+  "osmId": 23502752,
+  "osmType": "way",
+  "name": "Woods Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23502752"
+ },
+ {
+  "osmId": 23587113,
+  "osmType": "way",
+  "name": "Architecture Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23587113"
+ },
+ {
+  "osmId": 23988568,
+  "osmType": "way",
+  "name": "Ritchie Coliseum",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988568"
+ },
+ {
+  "osmId": 23547135,
+  "osmType": "way",
+  "name": "Cambridge Community Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23547135"
+ },
+ {
+  "osmId": 23585331,
+  "osmType": "way",
+  "name": "UMD Health Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23585331"
+ },
+ {
+  "osmId": 23579420,
+  "osmType": "way",
+  "name": "Preinkert Field House",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579420"
+ },
+ {
+  "osmId": 23579209,
+  "osmType": "way",
+  "name": "Skinner Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579209"
+ },
+ {
+  "osmId": 23989098,
+  "osmType": "way",
+  "name": "Turner Hall Visitor Center",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23989098"
+ },
+ {
+  "osmId": 23937386,
+  "osmType": "way",
+  "name": "Susquehanna Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23937386"
+ },
+ {
+  "osmId": 23899291,
+  "osmType": "way",
+  "name": "251 North",
+  "category": "dining",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23899291"
+ },
+ {
+  "osmId": 25202315,
+  "osmType": "way",
+  "name": "Knight Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#25202315"
+ },
+ {
+  "osmId": 23972957,
+  "osmType": "way",
+  "name": "Wind Tunnel Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23972957"
+ },
+ {
+  "osmId": 1495484497,
+  "osmType": "way",
+  "name": "UMGC/Student & Faculty Services Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1495484497"
+ },
+ {
+  "osmId": 23891545,
+  "osmType": "way",
+  "name": "Lee Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23891545"
+ },
+ {
+  "osmId": 23958004,
+  "osmType": "way",
+  "name": "Patuxent Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23958004"
+ },
+ {
+  "osmId": 980371041,
+  "osmType": "way",
+  "name": "SECU Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#980371041"
+ },
+ {
+  "osmId": 23987770,
+  "osmType": "way",
+  "name": "Washington Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987770"
+ },
+ {
+  "osmId": 24303272,
+  "osmType": "way",
+  "name": "Research Greenhouse",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303272"
+ },
+ {
+  "osmId": 23987828,
+  "osmType": "way",
+  "name": "Allegany Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987828"
+ },
+ {
+  "osmId": 612768251,
+  "osmType": "way",
+  "name": "Shipley Field House",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612768251"
+ },
+ {
+  "osmId": 24303373,
+  "osmType": "way",
+  "name": "Manufacturing Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303373"
+ },
+ {
+  "osmId": 24303349,
+  "osmType": "way",
+  "name": "Biomolecular Sciences",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303349"
+ },
+ {
+  "osmId": 23546215,
+  "osmType": "way",
+  "name": "Worchester Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546215"
+ },
+ {
+  "osmId": 23585307,
+  "osmType": "way",
+  "name": "Dorchester Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23585307"
+ },
+ {
+  "osmId": 23887405,
+  "osmType": "way",
+  "name": "Geology Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23887405"
+ },
+ {
+  "osmId": 23987826,
+  "osmType": "way",
+  "name": "Calvert Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987826"
+ },
+ {
+  "osmId": 23891435,
+  "osmType": "way",
+  "name": "Somerset Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23891435"
+ },
+ {
+  "osmId": 23543883,
+  "osmType": "way",
+  "name": "Nyumburu Cultural Center",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23543883"
+ },
+ {
+  "osmId": 23591142,
+  "osmType": "way",
+  "name": "Computer Science Instructional Center",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23591142"
+ },
+ {
+  "osmId": 24304793,
+  "osmType": "way",
+  "name": "Center for Young Children",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24304793"
+ },
+ {
+  "osmId": 23546179,
+  "osmType": "way",
+  "name": "Chincoteague Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546179"
+ },
+ {
+  "osmId": 23585323,
+  "osmType": "way",
+  "name": "St. Mary's Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23585323"
+ },
+ {
+  "osmId": 23543512,
+  "osmType": "way",
+  "name": "Anne Arundel Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23543512"
+ },
+ {
+  "osmId": 24306273,
+  "osmType": "way",
+  "name": "Annapolis Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24306273"
+ },
+ {
+  "osmId": 23987798,
+  "osmType": "way",
+  "name": "Cecil Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987798"
+ },
+ {
+  "osmId": 23579583,
+  "osmType": "way",
+  "name": "The Diner",
+  "category": "dining",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579583"
+ },
+ {
+  "osmId": 23579390,
+  "osmType": "way",
+  "name": "Montgomery Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579390"
+ },
+ {
+  "osmId": 23579432,
+  "osmType": "way",
+  "name": "Carroll Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579432"
+ },
+ {
+  "osmId": 23987777,
+  "osmType": "way",
+  "name": "Baltimore Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987777"
+ },
+ {
+  "osmId": 23987837,
+  "osmType": "way",
+  "name": "Charles Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987837"
+ },
+ {
+  "osmId": 23579434,
+  "osmType": "way",
+  "name": "Caroline Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579434"
+ },
+ {
+  "osmId": 964454799,
+  "osmType": "way",
+  "name": "E.A. Fernandez IDEA Factory",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#964454799"
+ },
+ {
+  "osmId": 612764322,
+  "osmType": "way",
+  "name": "President Residence",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612764322"
+ },
+ {
+  "osmId": 24303398,
+  "osmType": "way",
+  "name": "Technology Advancement Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303398"
+ },
+ {
+  "osmId": 23987795,
+  "osmType": "way",
+  "name": "Harford Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987795"
+ },
+ {
+  "osmId": 23543989,
+  "osmType": "way",
+  "name": "Bel Air Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23543989"
+ },
+ {
+  "osmId": 23543980,
+  "osmType": "way",
+  "name": "Chestertown Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23543980"
+ },
+ {
+  "osmId": 23547219,
+  "osmType": "way",
+  "name": "Varsity Sports Teamhouse",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23547219"
+ },
+ {
+  "osmId": 24303369,
+  "osmType": "way",
+  "name": "Neutral Buoyancy Research",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303369"
+ },
+ {
+  "osmId": 24303280,
+  "osmType": "way",
+  "name": "Chesapeake",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303280"
+ },
+ {
+  "osmId": 1499355453,
+  "osmType": "way",
+  "name": "Montgomery Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1499355453"
+ },
+ {
+  "osmId": 23987783,
+  "osmType": "way",
+  "name": "Frederick Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987783"
+ },
+ {
+  "osmId": 23987891,
+  "osmType": "way",
+  "name": "Garrett Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987891"
+ },
+ {
+  "osmId": 23591249,
+  "osmType": "way",
+  "name": "Engineering Annex",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23591249"
+ },
+ {
+  "osmId": 24303442,
+  "osmType": "way",
+  "name": "Central Animal Resources Facility",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303442"
+ },
+ {
+  "osmId": 1499355452,
+  "osmType": "way",
+  "name": "Montgomery Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1499355452"
+ },
+ {
+  "osmId": 23580194,
+  "osmType": "way",
+  "name": "Institute for Physical Science & Technology",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23580194"
+ },
+ {
+  "osmId": 23544006,
+  "osmType": "way",
+  "name": "Jull Hall",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23544006"
+ },
+ {
+  "osmId": 23546057,
+  "osmType": "way",
+  "name": "JH Kehoe Track & Ludwig Field",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546057"
+ },
+ {
+  "osmId": 23987802,
+  "osmType": "way",
+  "name": "Kent Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987802"
+ },
+ {
+  "osmId": 1499355454,
+  "osmType": "way",
+  "name": "Wicomico Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1499355454"
+ },
+ {
+  "osmId": 23579433,
+  "osmType": "way",
+  "name": "Wicomico Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579433"
+ },
+ {
+  "osmId": 23545796,
+  "osmType": "way",
+  "name": "Robert E. Taylor Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23545796"
+ },
+ {
+  "osmId": 24941716,
+  "osmType": "way",
+  "name": "Environmental Services Facility",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24941716"
+ },
+ {
+  "osmId": 23988742,
+  "osmType": "way",
+  "name": "Leonardtown Housing12",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988742"
+ },
+ {
+  "osmId": 23988745,
+  "osmType": "way",
+  "name": "Leonardtown Housing4",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988745"
+ },
+ {
+  "osmId": 23988743,
+  "osmType": "way",
+  "name": "Leonardtown Housing6",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988743"
+ },
+ {
+  "osmId": 23988744,
+  "osmType": "way",
+  "name": "Leonardtown Housing5",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988744"
+ },
+ {
+  "osmId": 23988747,
+  "osmType": "way",
+  "name": "Leonardtown Housing1",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988747"
+ },
+ {
+  "osmId": 23987796,
+  "osmType": "way",
+  "name": "Prince George's Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987796"
+ },
+ {
+  "osmId": 24303317,
+  "osmType": "way",
+  "name": "Field Hockey and Lacrosse Complex",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24303317"
+ },
+ {
+  "osmId": 980371044,
+  "osmType": "way",
+  "name": "SECU Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#980371044"
+ },
+ {
+  "osmId": 24941728,
+  "osmType": "way",
+  "name": "Wye Oak Building",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24941728"
+ },
+ {
+  "osmId": 23987896,
+  "osmType": "way",
+  "name": "Talbot Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987896"
+ },
+ {
+  "osmId": 23987773,
+  "osmType": "way",
+  "name": "Howard Hall",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987773"
+ },
+ {
+  "osmId": 23988749,
+  "osmType": "way",
+  "name": "Leonardtown Housing3",
+  "category": "residence",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988749"
+ },
+ {
+  "osmId": 980371039,
+  "osmType": "way",
+  "name": "SECU Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#980371039"
+ },
+ {
+  "osmId": 980371040,
+  "osmType": "way",
+  "name": "SECU Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#980371040"
+ },
+ {
+  "osmId": 1499355469,
+  "osmType": "way",
+  "name": "Shipley Field at Bob \"Turtle\" Smith Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1499355469"
+ },
+ {
+  "osmId": 23546111,
+  "osmType": "way",
+  "name": "JH Kehoe Track & Ludwig Field",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546111"
+ },
+ {
+  "osmId": 1183444263,
+  "osmType": "way",
+  "name": "SECU Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1183444263"
+ },
+ {
+  "osmId": 431683467,
+  "osmType": "way",
+  "name": "Anacostia",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#431683467"
+ },
+ {
+  "osmId": 217015170,
+  "osmType": "way",
+  "name": "LEAFHouse",
+  "category": "academic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#217015170"
+ },
+ {
+  "osmId": 612768044,
+  "osmType": "way",
+  "name": "Robert E. Taylor Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612768044"
+ },
+ {
+  "osmId": 613935030,
+  "osmType": "way",
+  "name": "JH Kehoe Track & Ludwig Field",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#613935030"
+ },
+ {
+  "osmId": 613935202,
+  "osmType": "way",
+  "name": "JH Kehoe Track & Ludwig Field",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#613935202"
+ },
+ {
+  "osmId": 612768934,
+  "osmType": "way",
+  "name": "Robert E. Taylor Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612768934"
+ },
+ {
+  "osmId": 26764795,
+  "osmType": "way",
+  "name": "South Gate",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#26764795"
+ },
+ {
+  "osmId": 612768875,
+  "osmType": "way",
+  "name": "Robert E. Taylor Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612768875"
+ },
+ {
+  "osmId": 24942439,
+  "osmType": "way",
+  "name": "North Gate",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24942439"
+ },
+ {
+  "osmId": 612767996,
+  "osmType": "way",
+  "name": "Robert E. Taylor Stadium",
+  "category": "athletic",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#612767996"
+ },
+ {
+  "osmId": 24942384,
+  "osmType": "way",
+  "name": "West Gate",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24942384"
+ },
+ {
+  "osmId": 612732121,
+  "osmType": "way",
+  "name": "Paint Branch Gate",
+  "category": "landmark",
+  "priority": "high",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612732121"
+ },
+ {
+  "osmId": 23544624,
+  "osmType": "way",
+  "name": "Regents Drive Parking Garage",
+  "category": "parking",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23544624"
+ },
+ {
+  "osmId": 23579407,
+  "osmType": "way",
+  "name": "Mowatt Lane Parking Garage",
+  "category": "parking",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23579407"
+ },
+ {
+  "osmId": 1499355421,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355421"
+ },
+ {
+  "osmId": 20447092,
+  "osmType": "relation",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#20447092"
+ },
+ {
+  "osmId": 23502762,
+  "osmType": "way",
+  "name": "Terrapin Trail Parking Garage",
+  "category": "parking",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#23502762"
+ },
+ {
+  "osmId": 1375982270,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1375982270"
+ },
+ {
+  "osmId": 20447083,
+  "osmType": "relation",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#20447083"
+ },
+ {
+  "osmId": 23502756,
+  "osmType": "way",
+  "name": "Union Lane Parking Garage (ULG)",
+  "category": "parking",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23502756"
+ },
+ {
+  "osmId": 24305863,
+  "osmType": "way",
+  "name": "UMGC/University College Garage",
+  "category": "parking",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24305863"
+ },
+ {
+  "osmId": 24305843,
+  "osmType": "way",
+  "name": "UMGC/Inn & Conference Center",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24305843"
+ },
+ {
+  "osmId": 26764779,
+  "osmType": "way",
+  "name": "UMGC Marriott Hotel",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#26764779"
+ },
+ {
+  "osmId": 23546738,
+  "osmType": "way",
+  "name": "Satellite Central Utilities Building (DTP-4)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23546738"
+ },
+ {
+  "osmId": 24941232,
+  "osmType": "way",
+  "name": "CHP Energy Plant",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24941232"
+ },
+ {
+  "osmId": 697457106,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#697457106"
+ },
+ {
+  "osmId": 24844542,
+  "osmType": "way",
+  "name": "University of Maryland Police Department",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24844542"
+ },
+ {
+  "osmId": 1495484498,
+  "osmType": "way",
+  "name": "UMGC/Inn & Conference Center",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1495484498"
+ },
+ {
+  "osmId": 1499355517,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355517"
+ },
+ {
+  "osmId": 1499355428,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355428"
+ },
+ {
+  "osmId": 24304953,
+  "osmType": "way",
+  "name": "Satellite Central Utilities Building (DTP-3)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24304953"
+ },
+ {
+  "osmId": 1499355523,
+  "osmType": "way",
+  "name": "Service Building",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#1499355523"
+ },
+ {
+  "osmId": 23988758,
+  "osmType": "way",
+  "name": "Leonardtown Community Center",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988758"
+ },
+ {
+  "osmId": 1499355498,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355498"
+ },
+ {
+  "osmId": 1499355420,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355420"
+ },
+ {
+  "osmId": 25725637,
+  "osmType": "way",
+  "name": "WeWork",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#25725637"
+ },
+ {
+  "osmId": 612767793,
+  "osmType": "way",
+  "name": "Shuttle-UM Base (Shuttle Bus Facility)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767793"
+ },
+ {
+  "osmId": 26764679,
+  "osmType": "way",
+  "name": "Grounds Material and Equipment Building",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#26764679"
+ },
+ {
+  "osmId": 368483993,
+  "osmType": "way",
+  "name": "Heavy Equipment",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#368483993"
+ },
+ {
+  "osmId": 24924832,
+  "osmType": "way",
+  "name": "Sheep Barn",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24924832"
+ },
+ {
+  "osmId": 23988897,
+  "osmType": "way",
+  "name": "Alpha Chi Omega Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988897"
+ },
+ {
+  "osmId": 24924851,
+  "osmType": "way",
+  "name": "Horse Barn",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24924851"
+ },
+ {
+  "osmId": 1499355419,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355419"
+ },
+ {
+  "osmId": 1499355416,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355416"
+ },
+ {
+  "osmId": 1499355417,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355417"
+ },
+ {
+  "osmId": 23988121,
+  "osmType": "way",
+  "name": "Phi Sigma Kappa Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988121"
+ },
+ {
+  "osmId": 24306218,
+  "osmType": "way",
+  "name": "Mowatt Substation",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#24306218"
+ },
+ {
+  "osmId": 980367323,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#980367323"
+ },
+ {
+  "osmId": 23987991,
+  "osmType": "way",
+  "name": "Zeta Psi Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987991"
+ },
+ {
+  "osmId": 23988058,
+  "osmType": "way",
+  "name": "Beta Theta Pi Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988058"
+ },
+ {
+  "osmId": 23987932,
+  "osmType": "way",
+  "name": "Zeta Beta Tau Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987932"
+ },
+ {
+  "osmId": 23988562,
+  "osmType": "way",
+  "name": "Kappa Alpha Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988562"
+ },
+ {
+  "osmId": 23988053,
+  "osmType": "way",
+  "name": "Lambda Chi Alpha Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988053"
+ },
+ {
+  "osmId": 23987992,
+  "osmType": "way",
+  "name": "Zeta Tau Alpha Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987992"
+ },
+ {
+  "osmId": 23987994,
+  "osmType": "way",
+  "name": "Alpha Epsilon Phi Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987994"
+ },
+ {
+  "osmId": 23988113,
+  "osmType": "way",
+  "name": "Tau Kappa Epsilon Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988113"
+ },
+ {
+  "osmId": 23988884,
+  "osmType": "way",
+  "name": "Alpha Phi Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988884"
+ },
+ {
+  "osmId": 23987997,
+  "osmType": "way",
+  "name": "Sigma Kappa Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23987997"
+ },
+ {
+  "osmId": 23988895,
+  "osmType": "way",
+  "name": "Phi Sigma Sigma Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988895"
+ },
+ {
+  "osmId": 697009883,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#697009883"
+ },
+ {
+  "osmId": 1524240276,
+  "osmType": "way",
+  "name": "Marie Mount Cooling tower",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1524240276"
+ },
+ {
+  "osmId": 23988364,
+  "osmType": "way",
+  "name": "Alpha Sigma Phi Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988364"
+ },
+ {
+  "osmId": 23988082,
+  "osmType": "way",
+  "name": "Phi Kappa Tau Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988082"
+ },
+ {
+  "osmId": 24941329,
+  "osmType": "way",
+  "name": "Building 011",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#24941329"
+ },
+ {
+  "osmId": 23988878,
+  "osmType": "way",
+  "name": "Delta Gamma Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988878"
+ },
+ {
+  "osmId": 1499355426,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355426"
+ },
+ {
+  "osmId": 23891621,
+  "osmType": "way",
+  "name": "Satellite Central Utilities Building (DTP-2)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23891621"
+ },
+ {
+  "osmId": 23988874,
+  "osmType": "way",
+  "name": "Delta Phi Epsilon Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988874"
+ },
+ {
+  "osmId": 23988024,
+  "osmType": "way",
+  "name": "Sigma Phi Epsilon Fraternity House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988024"
+ },
+ {
+  "osmId": 1499355418,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355418"
+ },
+ {
+  "osmId": 1499355431,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355431"
+ },
+ {
+  "osmId": 23988166,
+  "osmType": "way",
+  "name": null,
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988166"
+ },
+ {
+  "osmId": 23988877,
+  "osmType": "way",
+  "name": "Sigma Delta Tau Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988877"
+ },
+ {
+  "osmId": 24941788,
+  "osmType": "way",
+  "name": "Grounds Operations and Maintenance Facility",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24941788"
+ },
+ {
+  "osmId": 613935283,
+  "osmType": "way",
+  "name": "Satellite Central Utilities Building (DTP-5)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613935283"
+ },
+ {
+  "osmId": 23988898,
+  "osmType": "way",
+  "name": "Alpha Delta Pi Sorority House",
+  "category": "greek",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23988898"
+ },
+ {
+  "osmId": 612768078,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612768078"
+ },
+ {
+  "osmId": 1499355425,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355425"
+ },
+ {
+  "osmId": 23545078,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#23545078"
+ },
+ {
+  "osmId": 24924848,
+  "osmType": "way",
+  "name": "Animal Science Service Building",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24924848"
+ },
+ {
+  "osmId": 612767790,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612767790"
+ },
+ {
+  "osmId": 24304932,
+  "osmType": "way",
+  "name": "Byrd Stadium Maintenance",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24304932"
+ },
+ {
+  "osmId": 1499355432,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1499355432"
+ },
+ {
+  "osmId": 24306281,
+  "osmType": "way",
+  "name": "Satellite Central Utilities Building (DTP-1)",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24306281"
+ },
+ {
+  "osmId": 26764609,
+  "osmType": "way",
+  "name": "HVAC Building",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#26764609"
+ },
+ {
+  "osmId": 24941920,
+  "osmType": "way",
+  "name": "Apiary",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24941920"
+ },
+ {
+  "osmId": 368483988,
+  "osmType": "way",
+  "name": "Animal Care Storage Facility",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#368483988"
+ },
+ {
+  "osmId": 1495484499,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1495484499"
+ },
+ {
+  "osmId": 24924849,
+  "osmType": "way",
+  "name": "Poultry Barn",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#24924849"
+ },
+ {
+  "osmId": 612764319,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612764319"
+ },
+ {
+  "osmId": 24924847,
+  "osmType": "way",
+  "name": "Agriculture Shed",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#24924847"
+ },
+ {
+  "osmId": 612768392,
+  "osmType": "way",
+  "name": "The University of Maryland Physics Vortex",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768392"
+ },
+ {
+  "osmId": 699660033,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#699660033"
+ },
+ {
+  "osmId": 612764329,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612764329"
+ },
+ {
+  "osmId": 612767945,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612767945"
+ },
+ {
+  "osmId": 1524240273,
+  "osmType": "way",
+  "name": "Cooling Tower",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1524240273"
+ },
+ {
+  "osmId": 1184228663,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#1184228663"
+ },
+ {
+  "osmId": 1524240274,
+  "osmType": "way",
+  "name": "Cooling Tower",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1524240274"
+ },
+ {
+  "osmId": 24942280,
+  "osmType": "way",
+  "name": "Track/Soccer Ticket Booth",
+  "category": "service",
+  "priority": "standard",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#24942280"
+ },
+ {
+  "osmId": 612767794,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "no-photo",
+  "ref": "refs/photo-batch2.json#612767794"
+ },
+ {
+  "osmId": 24942379,
+  "osmType": "way",
+  "name": "Gate House",
+  "category": "other",
+  "priority": "standard",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#24942379"
+ },
+ {
+  "osmId": 1499355424,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355424"
+ },
+ {
+  "osmId": 1183444254,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444254"
+ },
+ {
+  "osmId": 612768499,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768499"
+ },
+ {
+  "osmId": 612768741,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768741"
+ },
+ {
+  "osmId": 699660043,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#699660043"
+ },
+ {
+  "osmId": 1499355427,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355427"
+ },
+ {
+  "osmId": 238874925,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#238874925"
+ },
+ {
+  "osmId": 613049701,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049701"
+ },
+ {
+  "osmId": 1499355429,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355429"
+ },
+ {
+  "osmId": 613049589,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049589"
+ },
+ {
+  "osmId": 613049587,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049587"
+ },
+ {
+  "osmId": 1499355422,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355422"
+ },
+ {
+  "osmId": 1499355423,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355423"
+ },
+ {
+  "osmId": 612767792,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767792"
+ },
+ {
+  "osmId": 612764347,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764347"
+ },
+ {
+  "osmId": 1183440456,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440456"
+ },
+ {
+  "osmId": 612764318,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764318"
+ },
+ {
+  "osmId": 613049694,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049694"
+ },
+ {
+  "osmId": 1499355451,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355451"
+ },
+ {
+  "osmId": 1184228664,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1184228664"
+ },
+ {
+  "osmId": 612767851,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767851"
+ },
+ {
+  "osmId": 715178054,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#715178054"
+ },
+ {
+  "osmId": 612767869,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767869"
+ },
+ {
+  "osmId": 612768247,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768247"
+ },
+ {
+  "osmId": 1183444277,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444277"
+ },
+ {
+  "osmId": 612768245,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768245"
+ },
+ {
+  "osmId": 1183444275,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444275"
+ },
+ {
+  "osmId": 612768399,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768399"
+ },
+ {
+  "osmId": 1183444264,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444264"
+ },
+ {
+  "osmId": 612764560,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764560"
+ },
+ {
+  "osmId": 612767795,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767795"
+ },
+ {
+  "osmId": 1183440428,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440428"
+ },
+ {
+  "osmId": 1186002875,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1186002875"
+ },
+ {
+  "osmId": 612768530,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768530"
+ },
+ {
+  "osmId": 612768324,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768324"
+ },
+ {
+  "osmId": 613049941,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049941"
+ },
+ {
+  "osmId": 1184225496,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1184225496"
+ },
+ {
+  "osmId": 1183440452,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440452"
+ },
+ {
+  "osmId": 25726010,
+  "osmType": "way",
+  "name": "Motorcycle Storage Building",
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "photo-found",
+  "ref": "refs/photo-batch2.json#25726010"
+ },
+ {
+  "osmId": 698370196,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#698370196"
+ },
+ {
+  "osmId": 1183440429,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440429"
+ },
+ {
+  "osmId": 1186002842,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1186002842"
+ },
+ {
+  "osmId": 1186002831,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1186002831"
+ },
+ {
+  "osmId": 612768541,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768541"
+ },
+ {
+  "osmId": 612767789,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767789"
+ },
+ {
+  "osmId": 613935227,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613935227"
+ },
+ {
+  "osmId": 612768336,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768336"
+ },
+ {
+  "osmId": 1183440430,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440430"
+ },
+ {
+  "osmId": 1184225487,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1184225487"
+ },
+ {
+  "osmId": 612767883,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767883"
+ },
+ {
+  "osmId": 613049578,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049578"
+ },
+ {
+  "osmId": 1183440457,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440457"
+ },
+ {
+  "osmId": 1499355516,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1499355516"
+ },
+ {
+  "osmId": 612768724,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612768724"
+ },
+ {
+  "osmId": 1184228676,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1184228676"
+ },
+ {
+  "osmId": 1183444295,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444295"
+ },
+ {
+  "osmId": 612767791,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767791"
+ },
+ {
+  "osmId": 612764320,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764320"
+ },
+ {
+  "osmId": 612764321,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764321"
+ },
+ {
+  "osmId": 1183440468,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440468"
+ },
+ {
+  "osmId": 613049612,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049612"
+ },
+ {
+  "osmId": 613049628,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049628"
+ },
+ {
+  "osmId": 612767808,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767808"
+ },
+ {
+  "osmId": 1183440433,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440433"
+ },
+ {
+  "osmId": 612764626,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764626"
+ },
+ {
+  "osmId": 612767809,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767809"
+ },
+ {
+  "osmId": 613049731,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049731"
+ },
+ {
+  "osmId": 1183440444,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440444"
+ },
+ {
+  "osmId": 697186162,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#697186162"
+ },
+ {
+  "osmId": 613049599,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049599"
+ },
+ {
+  "osmId": 1183444282,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183444282"
+ },
+ {
+  "osmId": 612764370,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764370"
+ },
+ {
+  "osmId": 612767941,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767941"
+ },
+ {
+  "osmId": 613049733,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049733"
+ },
+ {
+  "osmId": 613049860,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049860"
+ },
+ {
+  "osmId": 1183440470,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#1183440470"
+ },
+ {
+  "osmId": 612764990,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764990"
+ },
+ {
+  "osmId": 612764780,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612764780"
+ },
+ {
+  "osmId": 613049719,
+  "osmType": "way",
+  "name": null,
+  "category": "other",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#613049719"
+ },
+ {
+  "osmId": 612767857,
+  "osmType": "way",
+  "name": null,
+  "category": "service",
+  "priority": "skip-or-simple",
+  "photoStatus": "skip-or-simple",
+  "ref": "refs/photo-batch2.json#612767857"
+ }
+]
