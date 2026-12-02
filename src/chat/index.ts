@@ -47,7 +47,6 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
   let selfName = () => 'You';
   let open = false;
   let relock = false;
-  let wasBlocked = false;
 
   function addLine(entry: ChatEntry) {
     entries.push(entry);
@@ -103,7 +102,6 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
   function show() {
     if (open || player.blocked) return;
     open = true;
-    wasBlocked = player.blocked;
     player.setBlocked(true);
     // Free the cursor while typing; it is re-captured on close if it was captured before.
     relock = player.locked;
@@ -135,7 +133,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
       if (age >= LINE_LIFE) line.classList.add('gone');
       else line.style.animationDelay = `-${Math.round(age)}ms`;
     }
-    player.setBlocked(wasBlocked);
+    player.setBlocked(false); // show() only opens when nothing else holds the keyboard
     placeAboveKeyboard();
     if (relock) player.lock(); // may be refused without a user gesture (Escape); a click re-captures
     relock = false;

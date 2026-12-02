@@ -30,6 +30,7 @@ The browser tests need system Chrome or Chromium (`CHROME=/path/to/chrome` to ov
 | **M** | minimap on/off (off by default): north-up footprints, roads, paths, streams, landmark buildings in gold, red heading arrow |
 | **F** | Toggle fly / noclip at 30 m/s or hold **Shift** for 90 m/s. Forward follows your view. Use **Space** to rise and **C** to descend. |
 | **H** | help overlay |
+| **Enter** | open chat (one line, 200 characters max). Enter sends, Esc cancels. Game keys are ignored while typing |
 
 On a phone, drag from anywhere on the left half of the view to walk. The joystick appears under your thumb. Partial deflection scales your speed, and full deflection reaches 5.5 m/s walking or 14 m/s with **Run** on. Drag on the right to look, or tap a building to inspect it. Tap **Run** to toggle running, **Places** to teleport, and **Map** to toggle the minimap.
 If WebGL is unavailable the page says so in plain text instead of showing a blank screen.
@@ -41,6 +42,8 @@ Open the campus and share its URL so friends join your room. Everyone starts in 
 The static site starts WebRTC and a public Nostr pose relay together. Players appear through the relay even on networks where a WebRTC data channel cannot open. Connected peers prefer WebRTC updates. Room names, display names and in-game poses are visible to the public relays. A room link groups players and offers no access control.
 
 WebRTC keeps the public STUN servers and includes the freeTURN community development endpoints. Community services can change or disappear. The freeTURN hostname returned NXDOMAIN during verification, and TURN and carrier-NAT WebRTC were unverified from the test box. [freeTURN](https://freeturn.net/) · [Multiplayer verification](docs/mp-fix-report.md)
+
+**Chat.** Press **Enter** (or tap the 💬 button on a phone) to type a line to everyone in your room. Lines appear at the bottom left, fade after about nine seconds and show as a speech bubble over the sender for about five seconds. Late joiners get no history. Lines are capped at 200 characters and rate-limited to one every 0.7 s and eight per 10 s; receivers and the WS relay enforce the same caps. Chat text is as public as poses: it goes to the same public Nostr relays (separate ephemeral kind 24318 and `umd-campus-sim/chat/<room>` tag) and WebRTC peers. There is no moderation or profanity filter.
 
 For local multiplayer, run `npm run mp:server` in one terminal and `npm run dev` in another, then open the same URL in both browsers, for example `http://localhost:5173/?room=practice&mp=ws://127.0.0.1:8787`. The relay accepts `MP_PORT` and `MP_HOST`. For LAN testing, bind it to a reachable interface and open both the site and relay using that machine's LAN address from the phones. Use `wss://` for a remote relay from an HTTPS page.
 
