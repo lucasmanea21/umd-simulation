@@ -10,13 +10,13 @@ List every file, its URL, author and license here.
 
 ## Live world astronomy
 
-- Solar altitude and azimuth use self-written Julian-century calculations from the NOAA solar calculator's Meeus equations. The observer is 38.986° N, 76.943° W. Scene axes follow the [world build projection](data/world/meta.json) with +X east, +Y up, and +Z south. [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html)
+- Solar altitude and azimuth use self-written Julian-century calculations from the NOAA solar calculator's Meeus equations. The observer is 38.986° N, 76.943° W. The world projection uses +X east, +Y up, and +Z south. [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html) · [World build projection](data/world/meta.json)
 - The smoke reference uses an independent calculation with NOAA's fractional-year equation of time and solar declination, at the −0.833° sunrise/sunset threshold. For June 21, 2026 in College Park it gives 05:42 and 20:36 EDT, rounded to the minute. The solar-noon altitude references are approximately 51.01° at the March equinox and 74.45° at the June solstice. [NOAA general solar position calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
 - Lunar position uses a self-written low-precision orbit with the largest longitude and latitude perturbations, distance correction, and spherical topocentric parallax. Illuminated fraction comes from the Sun–Moon elongation. [Paul Schlyter, Computing planetary positions](https://www.stjarnhimlen.se/comp/ppcomp.html#9)
 
 ## ASSUMPTIONS (not verified)
 
-- Sky colours and atmospheric twilight use a clear-weather palette keyed to geometric solar altitude. Stars are a fixed procedural pattern, and the moon disc is enlarged for readability. The ephemeris omits local atmospheric refraction and observer elevation. Terrain and the existing procedural skyline occlude both discs.
+- Sky colours and atmospheric twilight use a clear-weather palette keyed to geometric solar altitude. Stars are a fixed procedural pattern, and the moon disc is enlarged for readability. The ephemeris omits local atmospheric refraction and observer elevation. Terrain and the existing procedural skyline shape the visible horizon.
 - Street-light operating hours, warm pool radius and brightness, and occupied windows are artistic estimates. Window selection uses a deterministic hash of facade bays and floors or nearby kit sash instances. Existing OSM and inferred Mall lamp positions supply the pool centres.
 - Ground shadows use the direction at load when the Sun is at least 8° above the horizon. The raster fades as the sun moves away from that direction and through twilight. A session loaded at night or with a low sun gets contact shadows through the next daylight period until reload. High quality also tracks daytime light using the existing real-time shadow map.
 - URL weekdays select a date in the current New York Sunday–Saturday week. Clock overrides use the earlier occurrence of repeated fall times and advance through missing spring times. Tick mode advances the resolved instant from the first clock call.
