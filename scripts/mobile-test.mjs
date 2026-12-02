@@ -154,11 +154,15 @@ await testApp(async ({ newClient, load, check }) => {
   check('rotation resizes the view and keeps touch controls visible', await page.locator('.touch-run').isVisible());
 
   await load(page, { mp: 'off', drs: '0' });
+  check('the selected first-person camera persists across reload', await page.evaluate(() =>
+    window.__umdDebug.player.cameraMode === 'fp' && !window.__umdDebug.player.avatarRoot.visible));
   check('mobile supports 2× CSS rendering with MSAA at full resolution', await page.evaluate(() =>
     window.__umd.extra().quality === 'mobile' && window.__umd.extra().msaa
     && !window.__umdDebug.useFxaa()
     && document.querySelector('#app canvas').width === innerWidth * 2));
-  await load(page, { mp: 'off', q: 'high', drs: '0' });
+  await load(page, { mp: 'off', q: 'high', drs: '0', cam: 'tp' });
+  check('cam=tp takes precedence over the stored first-person camera', await page.evaluate(() =>
+    window.__umdDebug.player.cameraMode === 'tp' && window.__umdDebug.player.avatarRoot.visible));
   check('explicit high quality keeps the mobile DPR capped at 1.5', await page.evaluate(() =>
     window.__umd.extra().quality === 'high' && Math.abs(document.querySelector('#app canvas').width / innerWidth - 1.5) < 0.01));
 });
