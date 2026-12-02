@@ -2409,13 +2409,49 @@
    "Warm tan-red brick over off-white base",
    "Small rectangular gridded sashes on broad brick piers",
    "Stone surround framing double entry beside high stair",
-   "Continuous white base zone and capped center volume"
+   "Continuous white base zone and capped center volume",
+   "Limestone entrance surround with the LA PLATA band, reached by a brick stair with iron rails"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Entrance surround size and stair rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -269,
+     -727
+    ],
+    "width": 13,
+    "depth": 1.4,
+    "height": 4.8,
+    "material": "stone",
+    "doors": 1,
+    "windows": [
+     1,
+     2
+    ],
+    "cornice": true,
+    "band": true,
+    "onGrade": true
+   },
+   {
+    "type": "stair",
+    "from": [
+     -269,
+     -727
+    ],
+    "out": 1.4,
+    "width": 7,
+    "top": 1.0,
+    "rails": 2,
+    "color": "#a86a55",
+    "cheekColor": "#9a5a45"
+   }
+  ]
  },
  {
   "id": "pyon-chen-hall",
@@ -2499,13 +2535,36 @@
    "Medium warm red brick over coursed pale stone entry base",
    "Small white six-light sashes with widely spaced brick piers",
    "White doorways set into the continuous pale entrance band",
-   "Continuous masonry seam above the ground windows"
+   "Continuous masonry seam above the ground windows",
+   "Limestone ground storey with two framed door surrounds, lanterns and the ELLICOTT HALL band"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Ground-storey front width"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -382,
+     -701
+    ],
+    "width": 28,
+    "depth": 1.6,
+    "height": 4.5,
+    "material": "stone",
+    "doors": 2,
+    "windows": [
+     1,
+     4
+    ],
+    "cornice": true,
+    "band": true,
+    "onGrade": true
+   }
+  ]
  },
  {
   "id": "cumberland-hall",
@@ -2535,12 +2594,12 @@
    {
     "type": "portico",
     "columns": 4,
-    "order": "tuscan",
-    "width": 6,
-    "height": 3.6,
-    "depth": 1.6,
+    "order": "doric",
+    "width": 7.6,
+    "height": 4.4,
+    "depth": 2.4,
     "pediment": false,
-    "stepRise": 0.4,
+    "stepRise": 1.0,
     "from": [
      -219,
      -724
@@ -2555,10 +2614,12 @@
    "Red brick over gray lower stone",
    "Narrow white gridded sashes with tall proportions",
    "Small pale columned surround on grade-level door",
-   "Strong horizontal foundation band and largely solid end walls"
+   "Strong horizontal foundation band and largely solid end walls",
+   "Four-column stone entrance porch with an entablature and a stepped stoop"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Porch size"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -2593,13 +2654,36 @@
    "Reddish brick with thin stone string above lower row",
    "Rows of small square sashes and much taller arched first floor openings",
    "Tall arched white-trim glazed doors",
-   "Arched base band distinguishes the approach"
+   "Arched base band distinguishes the approach",
+   "Tall arched ground-floor windows in limestone surrounds and the incised ELKTON HALL band"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Ground-floor surround layout"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -548,
+     -746
+    ],
+    "width": 20,
+    "depth": 0.35,
+    "height": 4.6,
+    "material": "stone",
+    "doors": 1,
+    "windows": [
+     1,
+     4
+    ],
+    "arched": true,
+    "band": true,
+    "onGrade": true
+   }
+  ]
  },
  {
   "id": "denton-hall",
@@ -2631,13 +2715,37 @@
    "Variegated brown clay brick with a pale entry bridge",
    "Small square sash over segmental ground openings",
    "Stone portal and stairs in front of dark recessed entry",
-   "Substantial vertical piers between the small sashes"
+   "Substantial vertical piers between the small sashes",
+   "One-storey limestone entrance pavilion with arched windows and two pedimented doors in front of the brick slab"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Entrance pavilion width, depth and height (estimated from the brick coursing in the photo)"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -648,
+     -646
+    ],
+    "width": 17,
+    "depth": 5.5,
+    "height": 4.6,
+    "material": "stone",
+    "doors": 2,
+    "windows": [
+     1,
+     5
+    ],
+    "arched": true,
+    "cornice": true,
+    "band": true,
+    "onGrade": true
+   }
+  ]
  },
  {
   "id": "easton-hall",
@@ -2669,13 +2777,37 @@
    "Warm buff-red brick and pale stone entry",
    "Small white square divided windows above a tall base sash",
    "Stone pedestal entrance with small pediment",
-   "Light mullions are high contrast against darker window openings"
+   "Light mullions are high contrast against darker window openings",
+   "Pale limestone ground-floor entrance front with arched windows, a pedimented door and the name band"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Entrance front width and projection"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -659,
+     -785
+    ],
+    "width": 19,
+    "depth": 3.2,
+    "height": 4.8,
+    "material": "stone",
+    "doors": 1,
+    "windows": [
+     1,
+     4
+    ],
+    "arched": true,
+    "cornice": true,
+    "band": true,
+    "onGrade": true
+   }
+  ]
  },
  {
   "id": "hagerstown-hall",
@@ -2707,13 +2839,36 @@
    "Darker brown-red brick and narrow limestone base ribbon",
    "Small gridded sashes above wider ground lights",
    "Multiple square glazed doors along the white-trim entry bay",
-   "Brick wings and white base above a terraced slope"
+   "Brick wings and white base above a terraced slope",
+   "Pale limestone ground storey with two entrances and an engraved name band"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Ground-storey entrance front width"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "from": [
+     -412,
+     -735
+    ],
+    "width": 26,
+    "depth": 1.4,
+    "height": 4.3,
+    "material": "stone",
+    "doors": 2,
+    "windows": [
+     1,
+     4
+    ],
+    "cornice": true,
+    "band": true,
+    "onGrade": true
+   }
+  ]
  },
  {
   "id": "johnson-whittle-hall",
@@ -2898,9 +3053,9 @@
    "height": 20.5,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.3
+   "roofRise": 5.5
   },
   "seen": [
    "Interlocking block wings with a projecting corner tower",
@@ -2908,10 +3063,12 @@
    "Warm red brick and pale precast trim",
    "Tall paired sash stacks at chamfered corner",
    "Corner approach at sloped brick retaining court",
-   "Thin belt courses and stacked projecting bays"
+   "Thin belt courses and stacked projecting bays",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -2938,9 +3095,9 @@
    "height": 20.4,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.2
+   "roofRise": 5.5
   },
   "seen": [
    "Long straight wing linked to raised projecting corner",
@@ -2948,10 +3105,12 @@
    "Deep red brick and ivory trim",
    "Paired sash groups in the projecting ends",
    "Main doors beside the landscaped pavement",
-   "Pale cornice and bay stacks emphasize the ends"
+   "Pale cornice and bay stacks emphasize the ends",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -2978,9 +3137,9 @@
    "height": 19.8,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.45
+   "roofRise": 5.8
   },
   "seen": [
    "Folded courtyard enclosure with two tower end bays",
@@ -2988,10 +3147,12 @@
    "Russet brick, cream gable ends and bay trim",
    "Paired sashes and narrow tall tower windows",
    "Entry along the inner court",
-   "Pale projecting dormer trim and taller gabled caps"
+   "Pale projecting dormer trim and taller gabled caps",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -3018,9 +3179,9 @@
    "height": 18.1,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.0
+   "roofRise": 5.5
   },
   "seen": [
    "Long narrow wing with alternating projections along court",
@@ -3028,10 +3189,12 @@
    "Red-orange brick with pale precast bay sides",
    "Alternating paired and individual sash openings",
    "Recessed side doors on the lawn path",
-   "Upper belt courses and pale corner stacks"
+   "Upper belt courses and pale corner stacks",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -3058,9 +3221,9 @@
    "height": 22,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.2
+   "roofRise": 5.8
   },
   "seen": [
    "Chamfered corner turret at the end of a long wing",
@@ -3068,10 +3231,12 @@
    "Deep russet brick with ivory upper stone band",
    "Tall paired window groups on pale stacked bays",
    "Corner approach at side path",
-   "Dormer strip and full cream corner cap"
+   "Dormer strip and full cream corner cap",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
@@ -3098,9 +3263,9 @@
    "height": 22.2,
    "dormers": true,
    "parapet": 0.35,
-   "dormerSpacing": 4.1,
+   "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 3.05
+   "roofRise": 5.8
   },
   "seen": [
    "Prominent angled corner and long stepped wings",
@@ -3108,10 +3273,12 @@
    "Brown-red brick and cream upper storey",
    "Tall paired glazing in pale vertical bay frames",
    "Square tall sign portal at corner facing the intersection",
-   "Pale corner tower and lighter projecting bays"
+   "Pale corner tower and lighter projecting bays",
+   "Steep dark slate roof with a row of pedimented dormers above the cream attic"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof rise"
   ],
   "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"

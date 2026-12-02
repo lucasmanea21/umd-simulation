@@ -70,9 +70,10 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
     if (!o) continue;
     const avoidDoors: NonNullable<BuildingOverride['avoidDoors']> = [];
     for (const extra of photo.byBuilding.get(b.idx)?.extras ?? []) {
-      if (extra.type !== 'portico' && extra.type !== 'glazed-entry') continue;
+      if (extra.type !== 'portico' && extra.type !== 'glazed-entry' && extra.type !== 'stair' && !(extra.type === 'mass' && extra.from)) continue;
       const edge = frontEdge(b, ...(extra.from ?? [0, 0]));
-      if (edge) avoidDoors.push([edge.mx, edge.mz, extra.width / 2 + 3]);
+      const along = extra.type === 'stair' || extra.type === 'mass' ? extra.along ?? 0 : 0;
+      if (edge) avoidDoors.push([edge.mx - edge.nz * along, edge.mz + edge.nx * along, extra.width / 2 + 3]);
     }
     facadeOverrides.set(b.id, { ...o, wallHex: parseInt(o.wallHex.slice(1), 16), roof: o.roof ?? (o.flat ? 'flat' : undefined), avoidDoors });
   }

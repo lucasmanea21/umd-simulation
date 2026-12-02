@@ -220,7 +220,7 @@ const FRAG_COLOR = /* glsl */ `
             panes = 2.0;
             if (base && pattern > 1.5 && pattern < 2.5) {
               float course = fCov(abs(fract(q.y / 0.48) - 0.5) * 0.48 - 0.23, fw);
-              wallCol = vec3(0.46, 0.43, 0.37) * (1.0 - 0.23 * course);
+              wallCol = vec3(0.64, 0.60, 0.52) * (1.0 - 0.16 * course);
               fBrick = 0.0;
             }
           } else if (pattern < 4.5) {
@@ -235,11 +235,11 @@ const FRAG_COLOR = /* glsl */ `
             panes = 2.0;
             if (base || stack) wallCol = mix(wallCol, vec3(0.51, 0.46, 0.39), base ? 0.87 : 0.35);
           } else if (pattern < 6.5) {
-            bool projection = mod(bay, 5.0) == 2.0 || cornerU < bayW;
+            bool projection = len > 3.5 * bayW && (mod(bay, 5.0) == 2.0 || cornerU < bayW * 0.9);
             wl = bayW * (projection ? 0.66 : 0.44);
             wh = floorH * (projection ? 0.65 : 0.52);
             if (projection || fl > nF - 1.5) {
-              wallCol = mix(wallCol, vec3(0.59, 0.54, 0.45), fl > nF - 1.5 ? 0.9 : 0.5);
+              wallCol = mix(wallCol, vec3(0.66, 0.62, 0.53), fl > nF - 1.5 ? 0.9 : 0.62);
               fBrick *= 0.3;
             }
           } else if (pattern > 8.5) {
