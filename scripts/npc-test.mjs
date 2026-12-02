@@ -56,6 +56,9 @@ try {
   check('weekday rush cars > Saturday noon cars', c.rush.cars > c.saturday.cars, `${c.rush.cars} > ${c.saturday.cars}`);
   check('weekend students < weekday noon students', c.saturday.students < c.noon.students, `${c.saturday.students} < ${c.noon.students}`);
   check('buses run at weekday noon (alive on routes)', c.noon.alive.buses >= 2 && c.night.alive.buses <= c.noon.alive.buses, `${c.noon.alive.buses} noon, ${c.night.alive.buses} at 23:00`);
+  check('vehicle lights on at night, off at noon (sun altitude)', c.night.night > 0.9 && c.noon.night < 0.05, `23:00 ${c.night.night}, noon ${c.noon.night}, 17:15 ${c.rush.night} (17:15 is after sunset in winter)`);
+  const tp = await noonPage.evaluate(() => ({ mode: window.__umdDebug.player.cameraMode, cam: window.__umdDebug.camera.position.distanceTo(window.__umdDebug.player.pos), drawn: window.__umd.extra().npc.drawn }));
+  check('NPCs render under the default third-person camera', tp.mode === 'tp' && tp.drawn.near + tp.drawn.far > 20, JSON.stringify(tp));
   check('NPC draw calls <= 6', Object.values(counts).every((k) => k.drawCalls <= 6), Object.values(counts).map((k) => k.drawCalls).join(','));
 
   // ---------------------------------------------------------------- placement
@@ -99,9 +102,9 @@ try {
   await rushPage.close();
 
   // ---------------------------------------------------------------- determinism
-  const snap = async () => { const p = await open(cases.noon); const s = await p.evaluate(() => window.__umdDebug.npc.initial()); await p.close(); return JSON.stringify(s); };
+  const snap = async () => { const p = await open(cases.noon); await p.waitForFunction(() => window.__umdDebug.npc.initial().students.length > 0, null, { timeout: 60000 }); const s = await p.evaluate(() => window.__umdDebug.npc.initial()); await p.close(); return JSON.stringify(s); };
   const s1 = await snap(), s2 = await snap();
-  check('same URL -> same initial NPC positions', s1 === s2 && s1.length > 100, `${s1.length} chars`);
+  check('same URL -> same initial NPC positions', s1 === s2 && s1.length > 100, `${s1.length} / ${s2.length} chars`);
   await noonPage.close();
   }
 

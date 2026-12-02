@@ -29,7 +29,7 @@ export class WalkerSystem {
   private pendingHubs: PedPlace[] = [];
   treesBuilt = 0;
 
-  constructor(private g: PedGraph, private opts: { hubs: number; spawnR: number; keepR: number; hubR: number; seed: number }) {}
+  constructor(private g: PedGraph, private opts: { hubs: number; spawnR: number; keepR: number; hubR: number; seed: number; inside: (x: number, z: number) => boolean }) {}
 
   /** Choose hubs around (cx, cz): a weighted deterministic sample of places (Efraimidis–Spirakis keys from place ids). */
   setCentre(cx: number, cz: number, immediate: boolean) {
@@ -84,7 +84,10 @@ export class WalkerSystem {
       const forward = R() < 0.5;
       const start = forward ? o : h.place, end = forward ? h.place : o;
       if (!forward) nodes.reverse();
-      const w = this.makeWalker(id, bike, start, end, nodes, R);
+      const offset = bike ? 0.6 + R() * 0.3 : (R() - 0.35) * 1.4;
+      // the baked path (lateral offset included) must stay outside building footprints; else retry on the centreline
+      let w = this.makeWalker(id, bike, start, end, nodes, R, offset);
+      if (!this.clear(w)) { w = this.makeWalker(id, bike, start, end, nodes, R, 0); if (!this.clear(w)) continue; }
       if (mid) { w.s = R() * w.len * 0.9; w.fade = 1; w.fadeDir = 0; } else { w.fade = 0; w.fadeDir = 1; }
       this.walkers.push(w);
       return w;
@@ -92,7 +95,16 @@ export class WalkerSystem {
     return null;
   }
 
-  private makeWalker(id: number, bike: boolean, a: PedPlace, b: PedPlace, nodes: number[], R: () => number): Walker {
+  private clear(w: Walker) {
+    const p = w.pts;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.max(1, Math.ceil(l / 0.5));
+      for (let k = 0; k <= n; k++) if (this.opts.inside(p[i] + ((p[i + 2] - p[i]) * k) / n, p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / n)) return false;
+    }
+    return true;
+  }
+
+  private makeWalker(id: number, bike: boolean, a: PedPlace, b: PedPlace, nodes: number[], R: () => number, off: number): Walker {
     const g = this.g;
     const P: number[] = [], Y: number[] = [];
     const add = (x: number, z: number, y: number) => {
@@ -101,8 +113,7 @@ export class WalkerSystem {
     };
     add(a.x, a.z, NaN);
     const linkA = P.length / 2;
-    // lateral lane offset (keep right-ish, varies per walker), applied with a miter at path vertices
-    const off = bike ? 0.6 + R() * 0.3 : (R() - 0.35) * 1.4;
+    // lateral lane offset (keep right-ish, varies per walker), applied at path vertices
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i], p = nodes[Math.max(0, i - 1)], q = nodes[Math.min(nodes.length - 1, i + 1)];
       let dx = g.x[q] - g.x[p], dz = g.z[q] - g.z[p]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;

@@ -30,7 +30,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   const root = new THREE.Group(); root.name = 'npc';
   const off = params.get('npc') === 'off';
   const empty = { students: 0, cars: 0, bikes: 0, buses: 0, buildMs: 0, off: true };
-  if (off) return { root, update: (_dt: number, _c: THREE.Camera) => {}, stats: () => ({ ...empty }), debug: { off: true } };
+  if (off) return { root, update: (_dt: number, _c: THREE.Camera, _at?: { x: number; z: number }) => {}, stats: () => ({ ...empty }), debug: { off: true } };
 
   const t0 = performance.now();
   const caps = CAPS[quality.name];
@@ -39,7 +39,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   const tPed = performance.now() - t0;
   const veh = buildVehGraph(world, grid, heightAt);
   const tVeh = performance.now() - t0 - tPed;
-  const walkers = new WalkerSystem(ped, { hubs: caps.hubs, spawnR: 200, keepR: KEEP_R, hubR: 360, seed: SEED });
+  const walkers = new WalkerSystem(ped, { hubs: caps.hubs, spawnR: 200, keepR: KEEP_R, hubR: 360, seed: SEED, inside: (x, z) => !!grid.hit(x, z, 0) });
   const vehicles = new VehicleSystem(veh, heightAt, world.detail.crossings.length, SEED);
   for (const r of BUS_ROUTES) {
     const wps = r.wps.map(([name, x, z]) => veh.nearestLane(x, z, (l) => l.ok && l.name === name && l.out.length > 0)).filter((q) => q && q.d < 40) as { lane: number; s: number }[];
@@ -76,7 +76,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   // ---- population control
   let inited = false, frame = 0, schedT = 0, clockSlot = 0;
   const target = { students: 0, bikes: 0, cars: 0, busesPerRoute: 0 };
-  const cam = new THREE.Vector3(), lastCam = new THREE.Vector3(Infinity, 0, 0), frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere();
+  const cam = new THREE.Vector3(), focus = new THREE.Vector3(), lastCam = new THREE.Vector3(Infinity, 0, 0), frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), sphere = new THREE.Sphere();
   const live = { students: 0, cars: 0, bikes: 0, buses: 0, drawn: { near: 0, far: 0, bikes: 0, cars: 0, buses: 0 } };
   let initial: { students: number[][]; cars: number[][] } = { students: [], cars: [] };
 
@@ -180,13 +180,15 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   }
 
   let cpuMs = 0;
-  function update(dt: number, camera: THREE.Camera) {
+  function update(dt: number, camera: THREE.Camera, at?: { x: number; z: number }) {
     const u0 = performance.now();
     frame++;
     camera.getWorldPosition(cam);
-    if (!inited || Math.hypot(cam.x - lastCam.x, cam.z - lastCam.z) > 120) { init(cam.x, cam.z); inited = true; }
-    lastCam.copy(cam);
-    simulate(dt, cam.x, cam.z, false);
+    // the crowd is centred on the player (rounded, so third-person camera easing cannot change it); LOD uses the camera
+    if (at) focus.set(Math.round(at.x), 0, Math.round(at.z)); else focus.set(Math.round(cam.x), 0, Math.round(cam.z));
+    if (!inited || Math.hypot(focus.x - lastCam.x, focus.z - lastCam.z) > 120) { init(focus.x, focus.z); inited = true; }
+    lastCam.copy(focus);
+    simulate(dt, focus.x, focus.z, false);
     render(camera);
     cpuMs += (performance.now() - u0 - cpuMs) * 0.1;
   }
@@ -194,7 +196,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   const round = (v: number) => Math.round(v * 100) / 100;
   const stats = () => ({
     students: live.students, cars: live.cars, bikes: live.bikes, buses: live.buses, buildMs,
-    drawn: { ...live.drawn }, target: { ...target }, drawCalls: sets.filter((s) => s.mesh.visible).length, cpuMs: Math.round(cpuMs * 100) / 100,
+    drawn: { ...live.drawn }, night: Math.round(npcUniforms.uNight.value * 100) / 100, target: { ...target }, drawCalls: sets.filter((s) => s.mesh.visible).length, cpuMs: Math.round(cpuMs * 100) / 100,
     alive: { students: walkers.walkers.length, cars: vehicles.cars.filter((c) => !c.bus).length, buses: vehicles.cars.filter((c) => c.bus).length },
   });
   const debug = {
@@ -211,10 +213,10 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
     /** Run the simulation forward `seconds` in fixed steps without rendering; returns min same-lane gap seen. */
     advance(seconds: number, step = 0.1) {
       let min = Infinity, pairs = 0;
-      for (let t = 0; t < seconds; t += step) { frame++; simulate(step, cam.x, cam.z, true); const g = vehicles.laneGaps(); min = Math.min(min, g.min); pairs += g.pairs; }
+      for (let t = 0; t < seconds; t += step) { frame++; simulate(step, focus.x, focus.z, true); const g = vehicles.laneGaps(); min = Math.min(min, g.min); pairs += g.pairs; }
       return { min, pairs };
     },
-    reinit: () => { init(cam.x, cam.z); return initial; },
+    reinit: () => { init(focus.x, focus.z); return initial; },
     stats,
   };
   return { root, update, stats, debug };

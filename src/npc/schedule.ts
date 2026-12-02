@@ -1,6 +1,7 @@
 // Time-of-day density for NPCs, as functions of SimTime. Everything here is an ASSUMPTION (see SOURCES.md, NPC section):
 // a UMD-like class grid and generic traffic peaks, not measured campus data. All functions return 0..1 of the tier cap.
 import type { SimTime } from './clock';
+import { solarPosition } from '../astro';
 
 const MWF_STARTS = Array.from({ length: 12 }, (_, i) => 8 * 60 + i * 60);           // 8:00 .. 19:00, 50 min
 const TUTH_STARTS = [480, 570, 660, 750, 840, 930, 1020, 1110];                     // 8:00 9:30 11:00 12:30 14:00 15:30 17:00 18:30, 75 min
@@ -53,8 +54,8 @@ export function busesPerRoute(t: Pick<SimTime, 'hours' | 'weekday'>): number {
   if (we) return h > 9 ? 1 : 0;
   return h < 20 ? 2 : 1;
 }
-/** Night factor for vehicle lights (0 day .. 1 night), from simple fixed dusk/dawn hours. */
-export function nightFactor(t: Pick<SimTime, 'hours'>): number {
-  const h = t.hours;
-  return Math.max(1 - smooth(6, 7.5, h), smooth(17.5, 19, h));
+/** Night factor for vehicle lights (0 day .. 1 night) from the sun's altitude at the simulated date (src/astro.ts):
+ *  lamps are fully on below civil dusk (-6 deg) and off above +4 deg. */
+export function nightFactor(t: Pick<SimTime, 'date'>): number {
+  return 1 - smooth(-6, 4, solarPosition(t.date).altitude);
 }
