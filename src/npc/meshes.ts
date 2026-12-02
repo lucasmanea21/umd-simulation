@@ -198,9 +198,11 @@ export class InstancedNpcs {
     this.C[i3] = c[0]; this.C[i3 + 1] = c[1]; this.C[i3 + 2] = c[2];
     this.D[i4] = d[0]; this.D[i4 + 1] = d[1]; this.D[i4 + 2] = d[2]; this.D[i4 + 3] = d[3];
   }
+  /** Frames left during which the mesh stays visible even when empty, so its shader compiles at load, not mid-walk. */
+  warm = 3;
   end() {
     this.geometry.instanceCount = this.count;
-    this.mesh.visible = this.count > 0;
+    this.mesh.visible = this.count > 0 || this.warm-- > 0;
     if (!this.count) return;
     for (const a of this.attrs) { a.clearUpdateRanges(); a.addUpdateRange(0, this.count * a.itemSize); a.needsUpdate = true; }
   }

@@ -39,7 +39,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   const tPed = performance.now() - t0;
   const veh = buildVehGraph(world, grid, heightAt);
   const tVeh = performance.now() - t0 - tPed;
-  const walkers = new WalkerSystem(ped, { hubs: caps.hubs, spawnR: 230, keepR: KEEP_R, hubR: 420, seed: SEED });
+  const walkers = new WalkerSystem(ped, { hubs: caps.hubs, spawnR: 200, keepR: KEEP_R, hubR: 360, seed: SEED });
   const vehicles = new VehicleSystem(veh, heightAt, world.detail.crossings.length, SEED);
   for (const r of BUS_ROUTES) {
     const wps = r.wps.map(([name, x, z]) => veh.nearestLane(x, z, (l) => l.ok && l.name === name && l.out.length > 0)).filter((q) => q && q.d < 40) as { lane: number; s: number }[];
@@ -143,6 +143,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
     let rest = dt;
     while (rest > 1e-4) { const h = Math.min(0.1, rest); vehicles.step(h); rest -= h; }
     for (const c of [...vehicles.cars]) {
+      if (!evaluateAll && c.lastD > caps.carDraw + 60 && (frame + c.id) % 8 !== 0) continue;
       vehicles.place(c);
       c.lastD = Math.hypot(c.x - cx, c.z - cz);
       if (c.lastD > CAR_KEEP_R && !c.bus) vehicles.remove(c);
@@ -178,19 +179,23 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
     live.drawn = { near: near.count, far: far.count, bikes: bikes.count, cars: carsA.count + carsB.count, buses: buses.count };
   }
 
+  let cpuMs = 0;
   function update(dt: number, camera: THREE.Camera) {
+    const u0 = performance.now();
     frame++;
     camera.getWorldPosition(cam);
     if (!inited || Math.hypot(cam.x - lastCam.x, cam.z - lastCam.z) > 120) { init(cam.x, cam.z); inited = true; }
     lastCam.copy(cam);
     simulate(dt, cam.x, cam.z, false);
     render(camera);
+    cpuMs += (performance.now() - u0 - cpuMs) * 0.1;
   }
 
   const round = (v: number) => Math.round(v * 100) / 100;
   const stats = () => ({
     students: live.students, cars: live.cars, bikes: live.bikes, buses: live.buses, buildMs,
-    drawn: { ...live.drawn }, target: { ...target }, drawCalls: sets.filter((s) => s.mesh.visible).length,
+    drawn: { ...live.drawn }, target: { ...target }, drawCalls: sets.filter((s) => s.mesh.visible).length, cpuMs: Math.round(cpuMs * 100) / 100,
+    alive: { students: walkers.walkers.length, cars: vehicles.cars.filter((c) => !c.bus).length, buses: vehicles.cars.filter((c) => c.bus).length },
   });
   const debug = {
     ped: { nodes: ped.n, edges: ped.edges, places: ped.places.length, entrances: ped.places.filter((p) => p.kind === 'entrance').length, racks: ped.racks.length, ms: Math.round(tPed) },

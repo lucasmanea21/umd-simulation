@@ -29,7 +29,9 @@ async function open(query, viewport = { width: 800, height: 450 }) {
   return page;
 }
 
+const only = process.env.NPC_ONLY; // 'perf' to run just the fps comparison
 try {
+  if (only !== 'perf') {
   // ---------------------------------------------------------------- graphs + counts
   const counts = {};
   const cases = { noon: 't=12:00&day=wed', rush: 't=17:15&day=wed', night: 't=23:00&day=wed', change: 't=09:55&day=mon', midclass: 't=10:20&day=mon', saturday: 't=12:00&day=sat' };
@@ -53,7 +55,7 @@ try {
   check('weekday rush cars > night cars', c.rush.cars > c.night.cars, `${c.rush.cars} > ${c.night.cars}`);
   check('weekday rush cars > Saturday noon cars', c.rush.cars > c.saturday.cars, `${c.rush.cars} > ${c.saturday.cars}`);
   check('weekend students < weekday noon students', c.saturday.students < c.noon.students, `${c.saturday.students} < ${c.noon.students}`);
-  check('buses run at weekday noon', c.noon.buses >= 1, String(c.noon.buses));
+  check('buses run at weekday noon (alive on routes)', c.noon.alive.buses >= 2 && c.night.alive.buses <= c.noon.alive.buses, `${c.noon.alive.buses} noon, ${c.night.alive.buses} at 23:00`);
   check('NPC draw calls <= 6', Object.values(counts).every((k) => k.drawCalls <= 6), Object.values(counts).map((k) => k.drawCalls).join(','));
 
   // ---------------------------------------------------------------- placement
@@ -101,21 +103,22 @@ try {
   const s1 = await snap(), s2 = await snap();
   check('same URL -> same initial NPC positions', s1 === s2 && s1.length > 100, `${s1.length} chars`);
   await noonPage.close();
+  }
 
   // ---------------------------------------------------------------- perf: medium spawn, eval viewport, NPCs vs ?npc=off
   const perf = {};
-  for (const round of [0, 1]) for (const [name, q] of [['off', 'q=med&npc=off&t=09:55&day=mon'], ['on', 'q=med&t=09:55&day=mon']]) {
+  for (const round of [0, 1, 2]) for (const [name, q] of round % 2 ? [['on', 'q=med&t=09:55&day=mon'], ['off', 'q=med&npc=off&t=09:55&day=mon']] : [['off', 'q=med&npc=off&t=09:55&day=mon'], ['on', 'q=med&t=09:55&day=mon']]) {
     const page = await open(q, { width: 1280, height: 720 });
     await page.waitForTimeout(1500);
     const fps = await page.evaluate(() => window.__umd.sampleFps(3000));
     const st = await page.evaluate(() => ({ ...window.__umd.stats(), npc: window.__umd.extra().npc }));
     (perf[name] ??= []).push({ fps, drawCalls: st.drawCalls, triangles: st.triangles, npc: st.npc });
-    console.log(`  perf ${name} #${round}`, fps.toFixed(2), 'fps', st.drawCalls, 'calls', st.triangles, 'tris', st.npc.students ?? '', st.npc.drawn ? JSON.stringify(st.npc.drawn) : '');
+    console.log(`  perf ${name} #${round}`, fps.toFixed(2), 'fps', st.drawCalls, 'calls', st.triangles, 'tris', st.npc.drawn ? `npc cpu ${st.npc.cpuMs} ms ${JSON.stringify(st.npc.drawn)}` : '');
     await page.close();
   }
-  const avg = (a) => a.reduce((s, p) => s + p.fps, 0) / a.length;
-  const ratio = avg(perf.on) / avg(perf.off);
-  check('medium spawn fps with NPCs within ~10% of ?npc=off', ratio >= 0.9, `${avg(perf.on).toFixed(2)} vs ${avg(perf.off).toFixed(2)} fps (${(ratio * 100).toFixed(0)}%)`);
+  const med = (a) => { const v = a.map((p) => p.fps).sort((x, y) => x - y); return v[v.length >> 1]; };
+  const ratio = med(perf.on) / med(perf.off);
+  check('medium spawn fps with NPCs within ~10% of ?npc=off (median of 3)', ratio >= 0.9, `${med(perf.on).toFixed(2)} vs ${med(perf.off).toFixed(2)} fps (${(ratio * 100).toFixed(0)}%)`);
   const extraCalls = perf.on[0].drawCalls - perf.off[0].drawCalls;
   check('NPCs add <= 6 draw calls at medium spawn', extraCalls <= 6, `+${extraCalls} calls, +${perf.on[0].triangles - perf.off[0].triangles} tris`);
 } catch (e) {

@@ -42,7 +42,8 @@ export class WalkerSystem {
     this.pendingHubs = want.filter((p) => !keep.some((h) => h.place === p));
     // keep old hubs until new ones exist (so walkers already en route stay valid); drop the farthest extras later
     if (immediate) { this.hubs = keep; while (this.pendingHubs.length) this.buildHub(); }
-    const cum = (ps: PedPlace[]) => { let a = 0; return ps.map((p) => (a += p.weight)); };
+    // spawn more often close to the player so the visible crowd is denser than the far one
+    const cum = (ps: PedPlace[]) => { let a = 0; return ps.map((p) => (a += p.weight * Math.max(0.25, 1 - (0.75 * Math.hypot(p.x - cx, p.z - cz)) / this.opts.spawnR))); };
     const o = near(this.g.places, this.opts.spawnR); this.origins = { places: o, cum: cum(o) };
     const b = [...near(this.g.racks, this.opts.spawnR), ...o.filter((p) => p.kind !== 'entrance')]; this.bikeOrigins = { places: b, cum: cum(b) };
   }
