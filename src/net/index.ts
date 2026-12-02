@@ -2,32 +2,38 @@ import type * as THREE from 'three';
 import type { Player } from '../player';
 import { Avatar, sample, type Sample } from './avatars';
 import { makePresence } from './hud';
-import type { State, Transport } from './transport';
+import { TIMEOUT, type PoseSource, type State, type Transport } from './transport';
 
 const SEND_INTERVAL = 80;
 const HEARTBEAT = 1500;
-const TIMEOUT = 15_000;
 const FADE = 350;
-const BUFFER = 125;
+const MIN_BUFFER = 125;
+const MAX_BUFFER = 500;
 const MAX_AVATARS = 50;
 const quantize = (value: number, scale: number) => Math.round(value * scale) / scale;
 
 interface Peer {
   name: string;
   samples: Sample[];
+  gaps: number[];
+  buffer: number;
+  via?: PoseSource;
   lastSeen: number;
   left?: number;
   avatar?: Avatar;
 }
 
+type Mode = 'ws' | 'rtc' | 'relay' | 'rtc+relay' | 'solo';
+type RelayDiagnostics = { relayOpenCount: number; lastRelayError: string | null };
+
 declare global {
   interface Window {
     __mp?: {
-      transport: 'ws' | 'rtc' | 'solo';
+      transport: Mode;
       count: number;
       name: string;
-      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number }[];
-    };
+      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource }[];
+    } & RelayDiagnostics;
   }
 }
 
@@ -36,7 +42,8 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
   const peers = new Map<string, Peer>();
   const room = params.get('room')?.trim().slice(0, 64) || 'main';
   let transport: Transport | undefined;
-  let mode: 'ws' | 'rtc' | 'solo' = 'solo';
+  let mode: Mode = 'solo';
+  let relayDiagnostics: (() => RelayDiagnostics) | undefined;
   let closed = false;
   let lastCheck = -Infinity;
   let lastSend = -Infinity;
@@ -47,6 +54,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
     configurable: true,
     get: () => ({
       transport: mode,
+      ...(relayDiagnostics?.() ?? { relayOpenCount: 0, lastRelayError: null }),
       count: active().length + 1,
       name: hud.name(),
       peers: active().map(([id, peer]) => ({
@@ -54,6 +62,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         position: peer.samples.at(-1)?.pos.toArray() ?? null,
         avatar: !!peer.avatar,
         walkPhase: peer.avatar?.student.phase ?? 0,
+        via: peer.via ?? 'relay',
       })),
     }),
   });
@@ -63,8 +72,8 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
     if (!window.Worker) return;
     const override = params.get('mp') || import.meta.env.VITE_MP_WS_URL;
     let next: Transport;
-    let kind: 'ws' | 'rtc';
-    if (override) {
+    let kind: Mode;
+    if (override && override !== 'rtc' && override !== 'relay') {
       const url = new URL(override);
       if (!['ws:', 'wss:'].includes(url.protocol)) return;
       if (location.protocol === 'https:' && url.protocol === 'ws:' &&
@@ -72,9 +81,20 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       next = (await import('./ws')).wsTransport(url);
       kind = 'ws';
     } else {
-      if (!window.RTCPeerConnection || !globalThis.crypto?.subtle || !('withResolvers' in Promise)) return;
-      next = (await import('./rtc')).rtcTransport();
-      kind = 'rtc';
+      if (!globalThis.crypto?.subtle) return;
+      const wantRtc = override !== 'relay' && window.RTCPeerConnection && 'withResolvers' in Promise;
+      const [rtcModule, relayModule, { compositeTransport }] = await Promise.all([
+        wantRtc ? import('./rtc').catch(() => undefined) : undefined,
+        override !== 'rtc' ? import('./nostr-relay').catch(() => undefined) : undefined,
+        import('./composite'),
+      ]);
+      if (closed || (!rtcModule && !relayModule)) return;
+      const sid = crypto.randomUUID();
+      const rtc = rtcModule?.rtcTransport(sid);
+      const relay = relayModule?.nostrRelayTransport(sid, params.get('nostr'));
+      relayDiagnostics = relay?.diagnostics;
+      next = compositeTransport(rtc, relay);
+      kind = rtc && relay ? 'rtc+relay' : rtc ? 'rtc' : 'relay';
     }
     if (closed) return;
     next.onPeer(event => {
@@ -85,11 +105,27 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         if (existing) existing.left ??= now;
         return;
       }
-      const peer: Peer = existing ?? { name: '', samples: [], lastSeen: now };
-      if (peer.left !== undefined) peer.samples = [];
+      const peer: Peer = existing ?? { name: '', samples: [], gaps: [], buffer: MIN_BUFFER, lastSeen: now };
+      if (peer.left !== undefined) {
+        peer.samples = [];
+        peer.gaps = [];
+        peer.buffer = MIN_BUFFER;
+      }
       peer.left = undefined;
       peer.lastSeen = now;
       if (event.type === 'update') {
+        const gap = now - (peer.samples.at(-1)?.at ?? now);
+        if (event.via !== peer.via || !peer.samples.length) {
+          peer.gaps = [];
+          peer.buffer = event.via === 'relay' ? 375 : MIN_BUFFER;
+        } else if (gap >= 12 && gap <= MAX_BUFFER) {
+          peer.gaps.push(gap);
+          if (peer.gaps.length > 7) peer.gaps.shift();
+          const sorted = [...peer.gaps].sort((a, b) => a - b);
+          const median = (sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2;
+          peer.buffer = Math.max(MIN_BUFFER, Math.min(MAX_BUFFER, 1.5 * median));
+        }
+        peer.via = event.via;
         peer.name = event.state[4];
         peer.samples.push(sample(event.state, now));
         if (peer.samples.length > 8) peer.samples.shift();
@@ -109,6 +145,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
   });
 
   return (now: number) => {
+    transport?.tick?.(now);
     if (transport && now - lastCheck >= SEND_INTERVAL) {
       lastCheck = now;
       const { x, y, z } = player.pos;
@@ -124,7 +161,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
     let count = 1;
     const candidates: { peer: Peer; distance: number }[] = [];
     for (const [id, peer] of peers) {
-      if (now - peer.lastSeen > TIMEOUT) peer.left ??= now;
+      if (mode === 'ws' && now - peer.lastSeen > TIMEOUT) peer.left ??= now;
       if (peer.left === undefined) count++;
       else if (now - peer.left >= FADE) {
         peer.avatar?.dispose();
@@ -146,7 +183,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         peer.avatar = new Avatar();
         scene.add(peer.avatar.root);
       }
-      peer.avatar.update(peer.name, peer.samples, now - BUFFER, peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE);
+      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE);
     }
   };
 }

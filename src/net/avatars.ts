@@ -31,6 +31,7 @@ export class Avatar {
     if (name !== this.name) this.rename(name);
     this.student.fade(opacity);
     this.label.material.opacity = opacity;
+    time = Math.max(time, this.lastUpdate ?? time);
     const dt = Math.min(0.25, (time - (this.lastUpdate ?? time)) / 1000);
     this.lastUpdate = time;
     while (samples.length > 2 && samples[1].at <= time) samples.shift();
@@ -41,7 +42,7 @@ export class Avatar {
     if (b) {
       const elapsed = b.at - a.at;
       // Snap across teleports and avoid estimating velocity from stationary heartbeats.
-      if (a.pos.distanceToSquared(b.pos) > 400 || elapsed < 12 || elapsed > 350) {
+      if (a.pos.distanceToSquared(b.pos) > 400 || elapsed < 12 || elapsed > 500) {
         if (time >= b.at) {
           this.root.position.copy(b.pos);
           this.root.quaternion.copy(b.facing);

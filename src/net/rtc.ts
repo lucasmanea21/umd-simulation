@@ -1,32 +1,61 @@
 import { joinRoom, type Room } from 'trystero';
-import { readState, type PeerEvent, type State, type Transport } from './transport';
+import { isSessionId, readState, type PeerEvent, type State, type Transport } from './transport';
 
-export function rtcTransport(): Transport {
+// Community development TURN service. Availability and terms can change. https://freeturn.net/
+const FREE_TURN: RTCIceServer = {
+  urls: [
+    'turn:freeturn.net:3478?transport=udp',
+    'turn:freeturn.net:3478?transport=tcp',
+    'turns:freeturn.net:5349',
+  ],
+  username: 'free',
+  credential: 'free',
+};
+const STUN_SERVERS: RTCIceServer[] = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun.cloudflare.com:3478' },
+];
+
+export function rtcTransport(sid: string): Transport {
   let room: Room | undefined;
   let publish: ((state: State, peer?: string) => void) | undefined;
   let latest: State | undefined;
   let notify: (event: PeerEvent) => void = () => {};
+  const sessions = new Map<string, string>();
 
   return {
     join(id) {
       room = joinRoom({
         appId: 'umd-campus-sim',
         relayConfig: { redundancy: 4, warnOnRelayFailure: false },
+        rtcConfig: { iceServers: [...STUN_SERVERS, FREE_TURN] },
       }, id);
       room.onError(() => {});
       void room.ready.catch(() => {});
-      const action = room.makeAction<State>('pose-v1');
+      const action = room.makeAction<[string, State]>('pose-v2');
       publish = (state, peer) => {
-        void action.send(state, peer ? { target: peer } : undefined).catch(() => {});
+        void action.send([sid, state], peer ? { target: peer } : undefined).catch(() => {});
       };
       room.onPeerJoin(({ peerId }) => {
-        notify({ type: 'join', id: peerId });
         if (latest) publish?.(latest, peerId);
       });
-      room.onPeerLeave(({ peerId }) => notify({ type: 'leave', id: peerId }));
+      room.onPeerLeave(({ peerId }) => {
+        const id = sessions.get(peerId);
+        sessions.delete(peerId);
+        if (id) notify({ type: 'leave', id });
+      });
       action.onMessage((data, { peerId }) => {
-        const state = readState(data);
-        if (state) notify({ type: 'update', id: peerId, state });
+        if (!Array.isArray(data) || data.length !== 2) return;
+        const [id, pose] = data;
+        if (!isSessionId(id) || id === sid) return;
+        const previous = sessions.get(peerId);
+        if (previous && previous !== id) return;
+        const state = readState(pose);
+        if (!state) return;
+        sessions.set(peerId, id);
+        notify({ type: 'update', id, state });
       });
     },
     send(state) {
@@ -36,6 +65,7 @@ export function rtcTransport(): Transport {
     onPeer(listener) { notify = listener; },
     close() {
       publish = undefined;
+      sessions.clear();
       void room?.leave().catch(() => {});
       room = undefined;
     },
