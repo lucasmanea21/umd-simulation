@@ -1746,17 +1746,17 @@
    },
    {
     "type": "mass",
-    "width": 24,
-    "depth": 22,
-    "height": 8.3,
+    "width": 22,
+    "depth": 21,
+    "height": 12.8,
     "material": "brick",
     "center": [
-     -681,
-     -556
+     -651,
+     -535
     ],
     "facing": [
-     -573,
-     -520
+     -590,
+     -532
     ],
     "bottom": 12.6,
     "color": "#945e49",
@@ -2345,7 +2345,8 @@
     "onGrade": true,
     "color": "#d1cbbd",
     "cornice": true,
-    "glassFront": true
+    "glassFront": true,
+    "doors": 1
    },
    {
     "type": "mass",
@@ -2362,7 +2363,8 @@
      -75
     ],
     "onGrade": true,
-    "bottom": 3.52
+    "bottom": 3.52,
+    "foundation": false
    },
    {
     "type": "mass",
@@ -2404,22 +2406,22 @@
    {
     "type": "glazed-entry",
     "anchor": [
-     61.2,
-     -116.6
+     61.5,
+     -110.9
     ],
     "from": [
      85,
-     -116
+     -109
     ],
-    "width": 10.8,
-    "height": 14.9,
-    "depth": 0.5,
+    "width": 17.4,
+    "height": 15.45,
+    "depth": 1.45,
     "rows": 4,
     "surround": "#d6dad5",
     "fins": {
-     "count": 5,
-     "width": 0.32,
-     "depth": 0.2
+     "count": 6,
+     "width": 0.59,
+     "depth": 0.42
     }
    }
   ],
@@ -2791,9 +2793,9 @@
     ],
     "width": 13,
     "depth": 3.5,
-    "height": 3.7,
-    "bottom": 9.2,
-    "out": -3.1,
+    "height": 4.9,
+    "bottom": 10.4,
+    "out": -0.5,
     "material": "brick",
     "color": "#a86349",
     "windows": [
@@ -3029,8 +3031,7 @@
     "glassFront": false,
     "cornice": true,
     "onGrade": true,
-    "color": "#b7b6ac",
-    "columns": 3
+    "color": "#b7b6ac"
    },
    {
     "type": "glazed-entry",
@@ -3081,18 +3082,20 @@
     "type": "mass",
     "width": 47.8,
     "depth": 12.5,
-    "height": 5.8,
+    "height": 5.1,
     "material": "brick",
     "center": [
      181.1,
-     -454.6
+     -456.2
     ],
     "facing": [
      182,
      -490
     ],
-    "bottom": 16.2,
-    "color": "#a4604b"
+    "bottom": 15.2,
+    "color": "#a4604b",
+    "onGrade": true,
+    "foundation": false
    },
    {
     "type": "mass",
@@ -3102,14 +3105,16 @@
     "material": "metal",
     "center": [
      181.1,
-     -461.7
+     -462.8
     ],
     "facing": [
      182,
      -490
     ],
-    "bottom": 16.0,
-    "color": "#b5b6ae"
+    "bottom": 15,
+    "color": "#b5b6ae",
+    "onGrade": true,
+    "foundation": false
    },
    {
     "type": "mass",
@@ -3582,20 +3587,23 @@
    },
    {
     "type": "mass",
-    "center": [
-     -641.18,
-     -880.8
+    "width": 11.3,
+    "depth": 1.45,
+    "height": 0.8,
+    "bottom": 24.2,
+    "material": "metal",
+    "color": "#a7acaa",
+    "anchor": [
+     -641.2,
+     -880.9
     ],
-    "facing": [
+    "from": [
      -625,
      -837
     ],
-    "width": 11.3,
-    "depth": 2.3,
-    "height": 0.8,
-    "bottom": 24.5,
-    "material": "metal",
-    "color": "#a7acaa"
+    "out": -0.08,
+    "onGrade": true,
+    "foundation": false
    }
   ],
   "seen": [
@@ -3704,7 +3712,7 @@
     "color": "#c5b9a7",
     "cheekColor": "#a56b53",
     "cheeks": true,
-    "along": -1.6
+    "along": 1.85
    }
   ]
  },
@@ -4191,7 +4199,7 @@
     "color": "#c5b9a7",
     "cheekColor": "#a56b53",
     "cheeks": true,
-    "along": -3.0
+    "along": 3.0
    }
   ]
  },

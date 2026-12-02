@@ -246,7 +246,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
           const gy = x.onGrade ? Math.max(...samples.slice(0, 3)) : baseY;
           group.position.set(cx, gy + (x.bottom ?? 0), cz);
           const foundation = gy + (x.bottom ?? 0) - Math.min(...samples) + .25;
-          if (x.onGrade && foundation > .25 && !x.plinth)
+          if (x.onGrade && x.foundation !== false && foundation > .25 && !x.plinth)
             box(group, hex(x.color, MASS_COLOR[x.material]), x.width, foundation, x.depth, 0, -foundation / 2, 0);
         } else {
           const grade = ground(cx, cz), top = (x.onGrade ? grade : baseY) + (x.top ?? 0);

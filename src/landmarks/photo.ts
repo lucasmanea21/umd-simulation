@@ -29,7 +29,7 @@ export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; rad
  *  facing `facing`. All sizes are estimates read from the credited photos. */
 export interface MassExtra extends FrontAnchor {
   type: 'mass'; along?: number; out?: number; center?: [number, number]; facing?: [number, number];
-  width: number; depth: number; height: number; bottom?: number; onGrade?: boolean;
+  width: number; depth: number; height: number; bottom?: number; onGrade?: boolean; foundation?: false;
   material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal' | 'open'; color?: string;
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
   entrySashes?: boolean; doorSpan?: number; doorOffset?: number; plinth?: number; columns?: number;

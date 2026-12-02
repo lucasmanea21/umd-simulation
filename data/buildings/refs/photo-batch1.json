@@ -72,29 +72,30 @@
     },
     "shot": {
       "pos": [
-        122,
-        -1000
+        31,
+        -994
       ],
       "look": [
-        72,
-        -1020
+        62,
+        -1011
       ],
       "pitch": 0.25,
-      "fov": 69,
+      "fov": 73,
       "extraViews": [
         {
           "name": "xfinity-roofline",
           "pos": [
-            -47,
-            -1134
+            -59,
+            -1099
           ],
           "look": [
-            51,
-            -1089
+            66,
+            -1070
           ],
-          "pitch": 0.14,
-          "fov": 66,
-          "referenceThumbnail": "xfinity-center-1"
+          "pitch": 0.03,
+          "fov": 65,
+          "referenceThumbnail": "xfinity-center-1",
+          "fly": 15
         }
       ]
     },
@@ -126,15 +127,15 @@
     },
     "shot": {
       "pos": [
-        -357,
-        287
+        -355,
+        330
       ],
       "look": [
-        -402,
-        321
+        -403,
+        320
       ],
-      "pitch": 0.135,
-      "fov": 64
+      "pitch": 0.15,
+      "fov": 59
     },
     "referenceThumbnail": "fm-van-munching"
   },
@@ -407,16 +408,16 @@
     },
     "shot": {
       "pos": [
-        69,
-        -79
+        68,
+        -76
       ],
       "look": [
-        48,
-        -104
+        49,
+        -105
       ],
       "pitch": -0.04,
       "fov": 64,
-      "fly": 7
+      "fly": 8
     },
     "referenceThumbnail": "fm-esj"
   },
@@ -804,15 +805,16 @@
     },
     "shot": {
       "pos": [
-        191.5,
+        187.5,
         192.7
       ],
       "look": [
         145,
         192.85
       ],
-      "pitch": 0.28,
-      "fov": 56
+      "pitch": 0.23,
+      "fov": 53,
+      "fly": 4
     },
     "referenceThumbnail": "memorial-chapel-1"
   },
@@ -2399,7 +2401,7 @@
         -7.9
       ],
       "pitch": -0.06,
-      "fov": 43,
+      "fov": 47,
       "extraViews": [
         {
           "name": "testudo-profile",
@@ -2411,8 +2413,8 @@
             -196.4,
             -7.9
           ],
-          "pitch": -0.04,
-          "fov": 42,
+          "pitch": 0.04,
+          "fov": 37,
           "referenceThumbnail": "testudo-umd"
         }
       ]
