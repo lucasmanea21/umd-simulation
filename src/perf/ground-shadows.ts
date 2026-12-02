@@ -112,5 +112,5 @@ export function bakeGroundShadows(
   const texture = new THREE.DataTexture(texels, width, height, THREE.RGFormat);
   texture.magFilter = texture.minFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
-  return { texture, rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)), ms: Math.round(performance.now() - started), bytes: texels.length };
+  return { texture, directional, rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)), ms: Math.round(performance.now() - started), bytes: texels.length };
 }

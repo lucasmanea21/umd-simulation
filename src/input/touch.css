@@ -56,8 +56,8 @@ html, body {
   min-height: 54px !important;
 }
 .touch-camera {
-  right: max(16px, env(safe-area-inset-right));
-  bottom: calc(102px + env(safe-area-inset-bottom));
+  right: calc(72px + max(16px, env(safe-area-inset-right)));
+  bottom: calc(40px + env(safe-area-inset-bottom));
 }
 .touch-run[aria-pressed='true'] {
   background: #ffce46;
@@ -90,7 +90,10 @@ html, body {
 @media (pointer: coarse), (max-width: 600px) {
   .touch-controls { display: block; }
   [data-walk-crosshair] { display: none; }
-  [data-walk-location] { top: calc(56px + env(safe-area-inset-top)); max-width: calc(43vw - 8px); }
+  [data-walk-location] {
+    top: calc(56px + env(safe-area-inset-top));
+    max-width: calc(43vw - max(10px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)) - 4px);
+  }
   [data-walk-fps] { left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; top: max(6px, env(safe-area-inset-top)) !important; bottom: auto !important; }
   #attribution {
     right: max(6px, env(safe-area-inset-right)) !important;

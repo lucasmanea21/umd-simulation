@@ -43,7 +43,7 @@ export class Player {
     addEventListener('keydown', (e) => {
       if (this.blocked || e.target instanceof HTMLInputElement) return;
       this.keys.add(e.code);
-      if (e.code === 'KeyV' && !e.repeat) this.toggleCamera();
+      if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) this.toggleCamera();
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); });
     addEventListener('blur', () => this.keys.clear());
@@ -123,7 +123,13 @@ export class Player {
     else if (!this.coll.hit(this.pos.x, nz, RADIUS)) this.pos.z = nz;
   }
   private apply(dt?: number) {
-    if (this.cameraMode === 'tp') {
+    const thirdPerson = this.cameraMode === 'tp';
+    const near = thirdPerson ? 0.18 : 0.3;
+    if (this.cam.near !== near) {
+      this.cam.near = near;
+      this.cam.updateProjectionMatrix();
+    }
+    if (thirdPerson) {
       this.avatarRoot.position.set(this.pos.x, this.pos.y - EYE, this.pos.z);
       this.avatarRoot.rotation.y = this.facing;
       this.avatarRoot.visible = this.orbit.update(this.pos, this.yaw, this.pitch, dt) > 0.7;

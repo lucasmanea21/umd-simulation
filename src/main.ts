@@ -131,7 +131,7 @@ async function main() {
   const updateShadowStrength = () => {
     const above = THREE.MathUtils.smoothstep(lighting.sunAltitude, -1, 10);
     const aligned = THREE.MathUtils.smoothstep(bakedSun.dot(sunDir), Math.cos(9 * Math.PI / 180), Math.cos(4 * Math.PI / 180));
-    groundMaterials.setShadowStrength(above * (quality.shadows ? 1 : aligned));
+    groundMaterials.setShadowStrength(above * (groundShadows.directional ? aligned : 1));
     if (updateShadows) sun.castShadow = lighting.sunAltitude > 2;
   };
   updateShadowStrength();
