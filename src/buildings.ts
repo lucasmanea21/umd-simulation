@@ -77,6 +77,8 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
 
 export interface WallFinish {
   normal: [number, number]; style: number; wallHex: number; bayTarget: number; pattern?: FacadePattern;
+  /** Optional world x/z rectangle for buildings with different finishes along one frontage. */
+  within?: [number, number, number, number];
 }
 
 // Packed above the door bay and corner flags in aFacB.x. Keep in sync with the facade shader.
@@ -398,7 +400,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1], len = Math.hypot(qx - px, qz - pz); if (len < 0.05) continue;
           const ux = (qx - px) / len, uz = (qz - pz) / len; let nx = uz, nz = -ux;
           if (inside(px + ux * len / 2 + nx * 0.3, pz + uz * len / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
-          const finish = ri === 0 ? ov?.sides?.find(f => nx * f.normal[0] + nz * f.normal[1] > .8) : undefined;
+          const mx = (px + qx) / 2, mz = (pz + qz) / 2;
+          const finish = ri === 0 ? ov?.sides?.find(f => {
+            if (nx * f.normal[0] + nz * f.normal[1] <= .8) return false;
+            if (!f.within) return true;
+            const [x0, z0, x1, z1] = f.within;
+            return mx >= x0 && mx <= x1 && mz >= z0 && mz <= z1;
+          }) : undefined;
           const ideal = len / (finish?.bayTarget ?? baySize);
           const nBays = style === S.trad && ideal > 7 ? 2 * Math.round((ideal - 1) / 2) + 1 : Math.max(1, Math.round(ideal));
           out.push({ ri, i, px, pz, qx, qz, len, ux, uz, nx, nz, nBays, bayW: len / nBays, finish });

@@ -20,13 +20,16 @@ await testApp(async ({ newClient, load, check }) => {
       && useFxaa() === (adapt.ratio < 1.5);
   }));
   const session = await page.context().newCDPSession(page);
-  const finger = (type, x, y) => session.send('Input.dispatchTouchEvent', {
-    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+  const finger = (type, x, y, timestamp) => session.send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }], timestamp,
   });
 
   async function tap(x, y) {
-    await finger('touchStart', x, y);
-    await finger('touchEnd');
+    // CDP calls can span several software-rendered frames. Send the actual
+    // gesture duration so a tap stays short even when the renderer is busy.
+    const time = Date.now() / 1000;
+    await finger('touchStart', x, y, time);
+    await finger('touchEnd', undefined, undefined, time + 0.075);
   }
   async function tapControl(locator) {
     await locator.scrollIntoViewIfNeeded();

@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { startRelay } from '../server/mp.mjs';
 import { testApp, waitFor } from './browser-test.mjs';
 
+const verifyPublicPairing = process.env.UMD_VERIFY_PUBLIC_PAIRING === '1';
 const relay = startRelay({ port: 0 });
 await once(relay, 'listening');
 const mp = `ws://127.0.0.1:${relay.address().port}`;
@@ -83,6 +84,13 @@ try {
     const production = await newClient('default Trystero');
     await load(production, { room: room + '-rtc', q: 'low' });
     await waitFor(production, () => window.__mp?.transport === 'rtc');
+    check('the default Trystero transport loads', true);
+    if (!verifyPublicPairing) {
+      await production.close();
+      return;
+    }
+
+    // End-to-end public discovery depends on the external relays and is opt-in.
     const rtcPeer = await newClient('second Trystero client');
     await load(rtcPeer, { room: room + '-rtc', q: 'low', pos: '0,5,90d' });
     await waitFor(rtcPeer, () => window.__mp?.transport === 'rtc');
@@ -94,7 +102,6 @@ try {
     } catch (error) {
       if (error.name !== 'TimeoutError') throw error;
     }
-    check('both clients load the default Trystero transport', true);
     console.log(`Public Nostr pairing (optional): ${paired ? 'connected' : 'no connection within 15 seconds'}`);
     await rtcPeer.close();
     await production.close();

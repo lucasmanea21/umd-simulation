@@ -36,7 +36,7 @@ export interface MassExtra extends FrontAnchor {
   material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal' | 'open'; color?: string;
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
   entrySashes?: boolean; doorSpan?: number; doorOffset?: number; plinth?: number; columns?: number;
-  roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; clock?: boolean; band?: boolean;
+  roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; solidRoof?: boolean; clock?: boolean; band?: boolean;
   balconies?: number; patternedBand?: boolean; oculus?: boolean;
 }
 /** A flight of steps descending from the building's floor (or `top` m above its base) out to the grade, with cheek walls. */

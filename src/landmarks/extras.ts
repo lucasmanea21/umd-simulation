@@ -194,9 +194,17 @@ function massVolume(group: THREE.Group, x: MassExtra) {
     const shape = new THREE.Shape([new THREE.Vector2(-w / 2 - .3, 0), new THREE.Vector2(w / 2 + .3, 0), new THREE.Vector2(0, rise)]);
     piece(group, new THREE.ExtrudeGeometry(shape, { depth: d + .5, bevelEnabled: false }).translate(0, 0, -(d + .5) / 2), rc, 0, top, 0);
   } else if (x.roof === 'shed') {
-    // a canopy slab tilting up toward the front (SPH entrance roof)
-    const slab = box(group, rc, w + 1, .45, d + 2.5, 0, top + rise / 2, 1.25); slab.rotation.x = -Math.atan2(rise, d + 2.5);
-    box(group, 0x7a4f32, w + .8, .08, d + 2.3, 0, top + rise / 2 - .26, 1.25).rotation.x = -Math.atan2(rise, d + 2.5);
+    if (x.solidRoof) {
+      const end = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(d / 2, rise)]);
+      const shell = new THREE.ExtrudeGeometry(end, { depth: w, bevelEnabled: false }).rotateY(-Math.PI / 2);
+      piece(group, shell, color, w / 2, top, 0);
+      const cap = box(group, rc, w + .26, .21, Math.hypot(d, rise) + .21, 0, top + rise / 2 + .09, 0);
+      cap.rotation.x = -Math.atan2(rise, d);
+    } else {
+      const slab = box(group, rc, w + 1, .45, d + 2.5, 0, top + rise / 2, 1.25);
+      slab.rotation.x = -Math.atan2(rise, d + 2.5);
+      box(group, 0x7a4f32, w + .8, .08, d + 2.3, 0, top + rise / 2 - .26, 1.25).rotation.x = slab.rotation.x;
+    }
   }
 }
 
