@@ -571,3 +571,10 @@ Medium FPS was sampled in seven alternating 10-second pairs while other sessions
 The median was 5.9 FPS for the parent and 6.0 FPS for the redo. The parent's earlier 7.45 FPS figure could not be
 reproduced under this load. Low stand venues are culled at half the landmark range, and the far stadium batch uses a
 coarser field-paint grid and fewer frame members, so the high tier stays at its 120-call cap.
+
+## 2026-12-02 · Campus multiplayer fallback
+
+- `codex/mp-fallback` runs Trystero WebRTC and signed ephemeral Nostr poses together. One session ID deduplicates the two paths. Avatars buffer poses based on each peer's update cadence, and relay diagnostics are available through `window.__mp`.
+- The public-relay browser probe showed `2 online` and both named avatars on the local production preview. The final run took 8.43 s from navigation and 1.57 s from both maps ready, with zero browser errors. Eight of nine candidate relays accepted and echoed the signed Node probe.
+- Build, eval, smoke (72 checks after an initial clock-test timeout), multiplayer (18), mobile (43), NPC (24), doors (434 placements), trees (7,929 placements) and terrain passed. The main entry's raw size stayed the same. Default multiplayer JavaScript grew by 3.71 kB gzip and remains lazy.
+- Real WebRTC through TURN and carrier NAT remains unverified. The test box lacks UDP egress, and `freeturn.net` returned NXDOMAIN. The branch is committed locally. [Multiplayer fix report](docs/mp-fix-report.md)

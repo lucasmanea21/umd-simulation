@@ -8,6 +8,25 @@
 Landmark metadata and reference photos (Wikimedia Commons, per-file licenses) are added by the landmarks slice.
 List every file, its URL, author and license here.
 
+## Multiplayer services and protocol
+
+- WebRTC uses the MIT-licensed Trystero 0.27 Nostr strategy and its default Google and Cloudflare STUN endpoints. The ICE config includes freeTURN endpoints for UDP, TCP and TLS with public `free` credentials. The free community development service can change or disappear. On 2026-12-02, Google and Cloudflare public resolvers returned NXDOMAIN for `freeturn.net`. Its stated 2 Mbit/s per-peer limit, no-logging terms and TURN connectivity could not be verified from the test box. [Trystero](https://github.com/dmotz/trystero) · [freeTURN](https://freeturn.net/) · [Google DNS response](https://dns.google/resolve?name=freeturn.net&type=A)
+- The separate pose fallback uses the NIP-01 event format and BIP-340 Schnorr signatures via MIT-licensed `@noble/secp256k1` 3.2.0. Public relays can observe room tags, display names and poses. They are community services with independent uptime and rate policies. [NIP-01](https://github.com/nostr-protocol/nips/blob/master/01.md) · [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1)
+
+Node `ws` probes on 2026-12-02 used separate publisher and subscriber sockets with the live site's origin. A pass required `EOSE`, `OK true` and an echo of the same signed ephemeral kind `24317` event to the tag-filtered subscriber.
+
+| Relay (WSS) | Result | Pool |
+|---|---|---|
+| `relay.ditto.pub` | Passed | Initial |
+| `relay.snort.social` | Passed | Initial |
+| `relay.primal.net` | Passed | Initial |
+| `nos.lol` | Passed | Initial |
+| `yabu.me` | Passed | Spare |
+| `nostr.data.haus` | Passed | Spare |
+| `relay.nostr.net` | Passed | |
+| `relay.angor.io` | Passed | |
+| `relay.damus.io` | HTTP 503 at handshake | |
+
 ## Live world astronomy
 
 - Solar altitude and azimuth use self-written Julian-century calculations from the NOAA solar calculator's Meeus equations. The observer is 38.986° N, 76.943° W. The world projection uses +X east, +Y up, and +Z south. [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html) · [World build projection](data/world/meta.json)

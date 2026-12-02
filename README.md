@@ -38,7 +38,11 @@ If WebGL is unavailable the page says so in plain text instead of showing a blan
 
 Open the campus and share its URL so friends join your room. Everyone starts in `main` unless the URL includes a room, for example `?room=mall-walk&at=mckeldin-library`. The top chip shows your name and how many players are online, including you. Tap your generated `Terp-1234` name to edit it. The browser remembers it and peers see the change. Players in the same room receive your name and pose.
 
-The static site uses WebRTC with public Nostr signaling through Trystero. You can keep walking if signaling or peer connections are unavailable. For local multiplayer, run `npm run mp:server` in one terminal and `npm run dev` in another, then open the same URL in both browsers, for example `http://localhost:5173/?room=practice&mp=ws://127.0.0.1:8787`. The relay accepts `MP_PORT` and `MP_HOST`. For LAN testing, bind it to a reachable interface and open both the site and relay using that machine's LAN address from the phones. Use `wss://` for a remote relay from an HTTPS page.
+The static site starts WebRTC and a public Nostr pose relay together. Players appear through the relay even on networks where a WebRTC data channel cannot open. Connected peers prefer WebRTC updates. Room names, display names and in-game poses are visible to the public relays. A room link groups players and offers no access control.
+
+WebRTC keeps the public STUN servers and includes the freeTURN community development endpoints. Community services can change or disappear. The freeTURN hostname returned NXDOMAIN during verification, and TURN and carrier-NAT WebRTC were unverified from the test box. [freeTURN](https://freeturn.net/) · [Multiplayer verification](docs/mp-fix-report.md)
+
+For local multiplayer, run `npm run mp:server` in one terminal and `npm run dev` in another, then open the same URL in both browsers, for example `http://localhost:5173/?room=practice&mp=ws://127.0.0.1:8787`. The relay accepts `MP_PORT` and `MP_HOST`. For LAN testing, bind it to a reachable interface and open both the site and relay using that machine's LAN address from the phones. Use `wss://` for a remote relay from an HTTPS page.
 
 ## URL parameters
 | Param | Meaning |
@@ -49,7 +53,10 @@ The static site uses WebRTC with public Nostr signaling through Trystero. You ca
 | `?fps=1` | small FPS counter |
 | `?room=<room>` | multiplayer room name. Defaults to `main`. |
 | `?mp=off` | disable multiplayer, including loading its client code |
+| `?mp=relay` | diagnose multiplayer through public Nostr pose relays alone |
+| `?mp=rtc` | diagnose multiplayer through Trystero WebRTC alone |
 | `?mp=ws://host:port` | select a WebSocket relay. Set `VITE_MP_WS_URL` at build time or in the Vite dev environment to set the default relay. The URL parameter takes precedence. |
+| `?nostr=<url>` | override the Nostr pose relay pool with a single `wss://` relay or a `ws://localhost` / `ws://127.0.0.1` test relay |
 
 ## Data provenance (summary; full detail in `SOURCES.md`, `ARCHITECTURE.md`, `data/world/meta.json`)
 - **OpenStreetMap** (ODbL, © OpenStreetMap contributors, fetched through Overpass): building outlines/parts and their `height` / `building:levels` tags, roads and paths, areas, water, trees, street lamps, benches, bins, bike racks, entrances, fences/walls, pitches, parking, and 503 `highway=crossing` nodes plus 393 crossing-way segments. The committed derivative is `data/world/world.json.gz` (shared under ODbL). Attribution is shown bottom-right.
