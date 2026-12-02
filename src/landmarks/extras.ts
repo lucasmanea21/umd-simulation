@@ -29,7 +29,7 @@ export function frontEdge(b: Building, { from: [tx, tz] = [0, 0], anchor }: Fron
 
 
 const hex = (c: string | undefined, d: number) => c ? parseInt(c.slice(1), 16) : d;
-const MASS_COLOR = { brick: 0x9a5a45, stone: 0xcdc3ae, glass: 0x4a6577, white: 0xe6e4dc, panel: 0xc9c5ba, dark: 0x2f3236, metal: 0x8c959a } as const;
+const MASS_COLOR = { brick: 0x9a5a45, stone: 0xcdc3ae, glass: 0x4a6577, white: 0xe6e4dc, panel: 0xc9c5ba, dark: 0x2f3236, metal: 0x8c959a, open: 0xe2ddd1 } as const;
 
 /** Volume read from a photo (see MassExtra). Local frame: +z is the front (outward), x along the wall, y up from the base. */
 function massVolume(group: THREE.Group, x: MassExtra) {
@@ -51,7 +51,7 @@ function massVolume(group: THREE.Group, x: MassExtra) {
       for (let k = 1; k < Math.round(len / 1.6); k++) box(g, 0x55636a, .07, h, .08, -len / 2 + k * len / Math.round(len / 1.6), h / 2, .16);
       group.add(g);
     }
-  } else {
+  } else if (x.material !== 'open') {
     box(group, color, w, h, d, 0, h / 2, 0);
     if (x.material === 'stone' || x.material === 'panel') {
       const courses = Math.floor(h / .6);
@@ -68,11 +68,10 @@ function massVolume(group: THREE.Group, x: MassExtra) {
     box(group, 0xd7cfbe, w * 1.21, .22, d * 1.21, 0, -.11, 0);
   }
   if (x.columns) {
-    const canopy = box(group, color, w + .45, .34, d + .5, 0, h, 0);
-    if (x.roof === 'flat') canopy.position.y -= .17;
-    for (let i = 0; i < x.columns; i++) {
+    box(group, color, w + .45, .34, d + .5, 0, h - .17, 0);
+    for (const z of x.material === 'open' ? [-1, 1] : [1]) for (let i = 0; i < x.columns; i++) {
       const px = ((i / Math.max(1, x.columns - 1)) - .5) * (w - .5);
-      box(group, trim, .28, h, .34, px, h / 2, d / 2 - .18);
+      box(group, trim, .32, h, .36, px, h / 2, z * (d / 2 - .23));
     }
   }
   const doorXs = Array.from({ length: x.doors ?? 0 }, (_, i) =>
@@ -269,7 +268,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
           bay.position.set(x.radius * Math.sin(angle), 0, x.radius * Math.cos(angle));
           bay.rotation.y = angle;
           curtainWall(bay, chord, x.height, x.floors, 'far');
-          box(bay, 0xd0cec2, .14, x.height, .25, -chord / 2, x.height / 2, .14);
+          box(bay, 0xd9d8cc, x.piers ? .42 : .14, x.height, x.piers ? .48 : .25, -chord / 2, x.height / 2, .16);
           group.add(bay);
         }
         piece(group, new THREE.CylinderGeometry(x.radius * 1.04, x.radius * 1.04, .5, sides), 0xdedbcf, 0, x.height + .23, 0);
@@ -314,7 +313,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
       }
       const batch = batchFacade(group, false, undefined, x.type === 'upper-block' || x.type === 'mass' || x.type === 'stair' ? shader : undefined);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
-      batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || x.type === 'stair' || (x.type === 'mass' && x.width * x.height < 90);
+      batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || x.type === 'stair' || (x.type === 'mass' && (x.width * x.height < 90 || x.onGrade));
       root.add(batch); pickables.push(batch);
     }
   }

@@ -30,13 +30,13 @@ function testudoInscription(group: THREE.Group, x: number, y: number) {
 /** Anatomical forms and scute relief use the bronze casts as reference. Dimensions are estimated. */
 function testudo(detailed: boolean) {
   const pedestal = new THREE.Group(), group = new THREE.Group();
-  const bronze = 0x625e4e, skin = 0x686a54, shadow = 0x443f34, polished = 0xa1845b;
+  const bronze = 0x55544b, skin = 0x425955, shadow = 0x393c35, polished = 0x9a7751;
   // Rusticated footing, recessed joints, tall dressed stone courses and a projecting bevelled cap.
   const stone = [
     [2.35, .11, 1.66, 0x77736a], [2.19, .16, 1.54, 0x8f8a7c],
     [2.06, .13, 1.44, 0x817a6c], [1.89, .17, 1.20, 0x918575],
-    [1.80, .56, 1.12, 0x847861], [1.91, .07, 1.22, 0x6a6357],
-    [2.03, .11, 1.31, 0x9d9483], [1.98, .075, 1.26, 0xaca394],
+    [1.80, .56, 1.12, 0xaaa090], [1.91, .07, 1.22, 0x888178],
+    [2.03, .11, 1.31, 0xb7ae9d], [1.98, .075, 1.26, 0xbfb5a4],
   ];
   let top = 0;
   for (const [w, h, d, color] of stone) {
@@ -51,12 +51,13 @@ function testudo(detailed: boolean) {
   }
   for (const z of [-.3, .3]) box(pedestal, 0x6f6655, .008, .43, .012, .902, .82, z);
   box(pedestal, 0x3f3931, .008, .25, .46, .905, .82, 0);
-  box(pedestal, 0x9c917e, .014, .128, .91, 1.022, top - .124, 0);
+  box(pedestal, 0xb5ab9b, .014, .128, .91, 1.022, top - .124, 0);
   if (detailed) testudoInscription(pedestal, 1.033, top - .175);
   // Flattened rear, high central scutes, and a swept-down front over the neck.
-  const A = .76, C = .53, H = .47, shellX = -.18, shellY = top + .12;
-  const dome = new THREE.SphereGeometry(1, detailed ? 52 : 20, detailed ? 20 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
+  const A = .80, C = .55, H = .45, shellX = -.18, shellY = top + .13;
+  const dome = new THREE.SphereGeometry(1, detailed ? 84 : 20, detailed ? 30 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
   const pos = dome.getAttribute('position'), colors: number[] = [], tint = new THREE.Color();
+  const patina = new THREE.Color(0x577672);
   const centers = [
     ...[-.82, -.47, -.09, .30, .68].map(x => [x, 0]),
     ...[-1, 1].flatMap(side => [-.66, -.27, .15, .57].map(x => [x, side * .49])),
@@ -70,10 +71,11 @@ function testudo(detailed: boolean) {
       if (d < inner) { outer = inner; inner = d; cell = k; }
       else if (d < outer) outer = d;
     });
-    const seam = 1 - THREE.MathUtils.smoothstep(outer - inner, 0, .029);
-    const rings = Math.cos(Math.sqrt(inner) * 72) * .5 + .5;
-    pos.setXYZ(i, A * u, H * h * (1 - u * .16) - seam * .013, C * v * (1 + u * .06));
-    tint.setHex(bronze).multiplyScalar(.66 + .49 * h + .09 * Math.sin(cell * 1.6) + .13 * rings - seam * .28);
+    const seam = 1 - THREE.MathUtils.smoothstep(outer - inner, 0, .048);
+    const rings = .5 + .5 * Math.cos(Math.sqrt(inner) * 65);
+    pos.setXYZ(i, A * u, H * h * (1 - u * .20) - seam * .009, C * v * (1 + u * .06));
+    tint.setHex(bronze).lerp(patina, Math.min(.9, .18 + seam * .53 + (1 - h) * .24));
+    tint.multiplyScalar(.72 + .26 * h + .09 * Math.sin(cell * 1.6) + .22 * rings);
     colors.push(tint.r, tint.g, tint.b);
   }
   dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -87,15 +89,20 @@ function testudo(detailed: boolean) {
     mesh.rotation.set(0, yaw, pitch);
   };
   form(shadow, shellX, .103, 0, A * .96, .095, C * .95);
-  form(skin, .50, .205, 0, .27, .14, .135, .38);
-  form(bronze, .68, .32, 0, .26, .125, .132, .49);
-  form(polished, .85, .417, 0, .123, .082, .119, .44);
-  form(0x9d8560, .73, .285, 0, .22, .059, .112, .53);
+  form(skin, .52, .23, 0, .32, .135, .14, .62);
+  form(0x75624b, .718, .377, 0, .244, .119, .127, .64);
+  form(polished, .842, .467, 0, .11, .081, .112, .58);
+  form(0x857052, .743, .326, 0, .186, .056, .112, .62);
+  if (detailed) for (let i = 0; i < 6; i++) {
+    const groove = piece(group, new THREE.TorusGeometry(.125 - i * .003, .005, 4, 17)
+      .rotateY(Math.PI / 2).rotateZ(.62), i % 2 ? 0x546a61 : 0x4a5c51, .49 + .031 * i, top + .213 + .021 * i, 0);
+    groove.scale.z = 1.1;
+  }
   for (const side of [-1, 1]) {
-    form(shadow, .77, .375, side * .113, .045, .042, .019, .34);
-    form(0x231f19, .78, .388, side * .127, .024, .022, .011, .34);
-    form(polished, .77, .415, side * .105, .053, .023, .029, .34);
-    form(bronze, .31, .118, side * .38, .18, .121, .135, 0, side * -.4);
+    form(shadow, .797, .425, side * .113, .047, .041, .019, .55);
+    form(0x2a231b, .806, .429, side * .127, .023, .023, .011, .55);
+    form(polished, .791, .454, side * .105, .056, .021, .029, .55);
+    form(skin, .31, .118, side * .40, .18, .121, .135, 0, side * -.4);
     form(skin, .38, .075, side * .51, .173, .072, .113, -.27, side * -.46);
     form(bronze, -.63, .073, side * .33, .21, .071, .12, -.13, side * .52);
     if (detailed) for (let toe = 0; toe < 4; toe++) {
@@ -104,7 +111,7 @@ function testudo(detailed: boolean) {
   }
   form(shadow, -.91, .045, 0, .16, .042, .059, .2);
   const statuary = batchFacade(group, false);
-  const material = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x9d8b63, shininess: 28 });
+  const material = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x72654e, shininess: 23 });
   for (const mesh of statuary.children as THREE.Mesh[]) mesh.material = material;
   const model = batchFacade(pedestal, false);
   model.add(statuary);

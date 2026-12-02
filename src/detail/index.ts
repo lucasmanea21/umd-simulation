@@ -367,6 +367,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     contactShadows.push({ x, z, radius: 2.0 });
   };
   for (const a of world.areas) {
+    if (a.id === 143300298) continue; // SECU has its own field striping.
     const ring = a.poly.outer; if (ring.length < 6) continue;
     if ((a.kind === 'pitch' || a.kind === 'court' || a.kind === 'track') && (a.lei === 'pitch' || a.lei === 'track')) {
       const b = obb(ring); let lines: number[][] | null = null;

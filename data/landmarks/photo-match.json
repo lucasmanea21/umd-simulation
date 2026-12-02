@@ -38,16 +38,17 @@
    "chimneys": 0,
    "quoins": false,
    "lintel": "flat",
-   "base": 3.45,
+   "base": 6.4,
    "portico": {
     "columns": 6,
     "order": "corinthian",
     "pediment": true,
     "oculus": true,
     "width": 19,
-    "height": 12,
+    "height": 8.6,
     "depth": 4.8,
-    "stepRise": 1.08
+    "stepRise": 1.08,
+    "arcade": true
    },
    "cupola": false,
    "brickColor": "#98523f",
@@ -67,9 +68,10 @@
   ],
   "estimated": [
    "bay count of the wings (11 total; ends hidden by trees)",
-   "all dimensions"
+   "all dimensions",
+   "Arcade height includes the part buried by the existing grade. Arches and portico dimensions are visual estimates."
   ],
-  "changed": "Adjusted the front sash scale, stone and stepped portico proportions against the oblique front photograph.",
+  "changed": "Raised the Corinthian columns above three arches in a projecting limestone arcade and resized the upper entry and cornice.",
   "confidence": "medium"
  },
  {
@@ -188,20 +190,20 @@
     "order": "tuscan",
     "pediment": true,
     "oculus": true,
-    "width": 10.5,
+    "width": 12.1,
     "height": 9.2,
-    "depth": 3,
-    "stepRise": 1.6
+    "depth": 3.2,
+    "stepRise": 1.3
    },
    "cupola": {
     "type": "steeple",
     "roof": "spire",
     "finish": "slate",
-    "width": 4.4,
-    "height": 17.8,
+    "width": 4.5,
+    "height": 22.1,
     "offsetTowardFront": 19,
     "clock": true,
-    "brickBase": 5
+    "brickBase": 5.8
    },
    "brickColor": "#aa603f",
    "trimColor": "#ebe5d6",
@@ -223,10 +225,53 @@
   "estimated": [
    "nave roof (gable behind the pediment)",
    "column order",
-   "steeple proportions and all dimensions"
+   "steeple proportions and all dimensions",
+   "Step levels, rail spacing and spire proportions were estimated from photos and the mapped hill."
   ],
-  "changed": "Calibrated the steeple-front contrast, nave glazing proportions and lower roof slope.",
-  "confidence": "high"
+  "changed": "Added the paired entrance stair flights with brick cheeks, widened the portico and raised the spire.",
+  "confidence": "high",
+  "extras": [
+   {
+    "type": "stair",
+    "width": 13.9,
+    "out": 4.6,
+    "run": 4.2,
+    "top": 0.55,
+    "onGrade": true,
+    "landing": 2.1,
+    "anchor": [
+     154.9,
+     192.8
+    ],
+    "from": [
+     183,
+     193
+    ],
+    "color": "#ac9c86",
+    "cheekColor": "#9b5f48",
+    "rails": 2
+   },
+   {
+    "type": "stair",
+    "width": 16.2,
+    "out": 11.8,
+    "run": 4.4,
+    "top": 0.4,
+    "onGrade": true,
+    "landing": 3.1,
+    "anchor": [
+     154.9,
+     192.8
+    ],
+    "from": [
+     183,
+     193
+    ],
+    "color": "#b5a28a",
+    "cheekColor": "#9b5f48",
+    "rails": 2
+   }
+  ]
  },
  {
   "id": "rossborough-inn",
@@ -340,10 +385,33 @@
    "13 bays",
    "column order",
    "forward-angled wings are not modelled",
-   "all dimensions"
+   "all dimensions",
+   "The court grading and stair rise are estimated from the north elevation photo."
   ],
-  "changed": "Matched the recessed north court front, low hip and tall narrow sash pattern.",
-  "confidence": "medium"
+  "changed": "Articulated the approach through the central court with a stone flight and handrails.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "stair",
+    "width": 8.4,
+    "out": 9,
+    "run": 7.5,
+    "top": 1.15,
+    "onGrade": true,
+    "landing": 1.6,
+    "anchor": [
+     -150.9,
+     109.6
+    ],
+    "from": [
+     -151,
+     68
+    ],
+    "color": "#bdb6a7",
+    "cheekColor": "#b9aa94",
+    "rails": 2
+   }
+  ]
  },
  {
   "id": "shoemaker-building",
@@ -403,10 +471,33 @@
   "estimated": [
    "fluting not modelled",
    "stone centre pavilion is the whole front wing here",
-   "all dimensions"
+   "all dimensions",
+   "Step alignment and the front grading are estimated."
   ],
-  "changed": "Matched the temple front material and window dimensions to the close facade photo.",
-  "confidence": "high"
+  "changed": "Emphasized the steps beneath the pilastered front.",
+  "confidence": "high",
+  "extras": [
+   {
+    "type": "stair",
+    "width": 9.3,
+    "out": 3.4,
+    "run": 4.3,
+    "top": 1.1,
+    "onGrade": true,
+    "landing": 1.6,
+    "anchor": [
+     -20,
+     218
+    ],
+    "from": [
+     11,
+     217
+    ],
+    "rails": 2,
+    "color": "#c8beaa",
+    "cheekColor": "#a7876d"
+   }
+  ]
  },
  {
   "id": "jimenez-hall",
@@ -426,8 +517,8 @@
    "bays": 7,
    "floors": 3,
    "roofType": "hip",
-   "roofRise": 2.8,
-   "dormers": 5,
+   "roofRise": 3.8,
+   "dormers": 6,
    "chimneys": 1,
    "base": 2.6,
    "portico": {
@@ -457,9 +548,10 @@
    "bay count",
    "portico column count (distant photo)",
    "facing toward the Mall",
-   "all dimensions"
+   "all dimensions",
+   "The primary photo shows Jimenez in the background. Bay placement and roof dimensions rely on this partial evidence."
   ],
-  "changed": "Adjusted sash scale and the warm stone/brick palette on the entrance elevation.",
+  "changed": "Increased the roof run and dormer rhythm around the two-column entry.",
   "confidence": "low"
  },
  {
@@ -496,21 +588,13 @@
    "bays": 7,
    "floors": 3,
    "roofType": "mansard",
-   "roofRise": 3.9,
-   "dormers": 3,
+   "roofRise": 5.3,
+   "dormers": 5,
    "chimneys": 2,
    "portico": false,
    "lintel": "flat",
-   "base": 1.0,
-   "cupola": {
-    "type": "square",
-    "roof": "bell",
-    "finish": "slate",
-    "width": 3.7,
-    "height": 4.2,
-    "offsetTowardFront": 6,
-    "brickBase": 2.5
-   },
+   "base": 0.6,
+   "cupola": false,
    "brickColor": "#8a513f",
    "trimColor": "#d8d1c0",
    "frontBearing": 90,
@@ -528,9 +612,10 @@
   "estimated": [
    "tower cap is approximated by a square cupola",
    "bay count",
-   "all dimensions"
+   "all dimensions",
+   "The thin center roof projection and faint stair surround remain simplified."
   ],
-  "changed": "Emphasized the square slate tower and the original narrow two-over-two opening proportions.",
+  "changed": "Replaced the broad pale roof turret with a taller mansard and continuous row of front dormers.",
   "confidence": "medium"
  },
  {
@@ -804,7 +889,7 @@
    "floors": 3,
    "windowSpacing": 3.9,
    "roofType": "hip",
-   "roofRise": 3.0
+   "roofRise": 4.8
   },
   "seen": [
    "Central white entrance framed by long stepped brick wings",
@@ -816,10 +901,71 @@
   ],
   "estimated": [
    "wing lengths follow the OSM footprint",
-   "all dimensions"
+   "all dimensions",
+   "Slate ridge positions and forecourt dimensions are estimated along the mapped road and entrance face."
   ],
-  "changed": "Set low hipped wing roofs, warm brick, grouped front sashes and a clear portico sightline.",
-  "confidence": "medium"
+  "changed": "Carried the slate roof and dormers through the central Campus Drive elevation and paved the forecourt beneath the cleared portico sightline.",
+  "confidence": "medium",
+  "roofWings": [
+   {
+    "center": [
+     -211,
+     -214.6
+    ],
+    "length": 96,
+    "width": 19.5,
+    "bearing": -0.4,
+    "type": "hip"
+   },
+   {
+    "center": [
+     -244,
+     -254.8
+    ],
+    "length": 94.5,
+    "width": 25,
+    "bearing": 89.6,
+    "type": "hip"
+   },
+   {
+    "center": [
+     -193,
+     -273
+    ],
+    "length": 61,
+    "width": 24,
+    "type": "hip"
+   },
+   {
+    "center": [
+     -179,
+     -244
+    ],
+    "length": 60,
+    "width": 37,
+    "bearing": 89.8,
+    "type": "hip"
+   }
+  ],
+  "extras": [
+   {
+    "type": "mass",
+    "width": 13.8,
+    "depth": 5.6,
+    "height": 0.24,
+    "material": "panel",
+    "center": [
+     -215,
+     -199.6
+    ],
+    "facing": [
+     -215,
+     -162
+    ],
+    "onGrade": true,
+    "color": "#a9755d"
+   }
+  ]
  },
  {
   "id": "hornbake-library",
@@ -960,12 +1106,13 @@
    }
   ],
   "shader": {
-   "style": 11,
-   "wallHex": "#7896ac",
+   "style": 3,
+   "wallHex": "#799cad",
    "floors": 6,
    "bayTarget": 1.9,
    "roof": "flat",
-   "parapet": 0.48
+   "parapet": 0.48,
+   "pattern": "glass-fins"
   },
   "seen": [
    "Long narrow research block with a large glazed corner over brick podium",
@@ -978,10 +1125,66 @@
   "estimated": [
    "louvers drawn as copper bands",
    "brick end wing not modelled separately",
-   "all dimensions"
+   "all dimensions",
+   "Fin spacing, podium openings and the side panels are estimated."
   ],
-  "changed": "Tightened the curtain wall rhythm and corrected the glass and pale cap tone.",
-  "confidence": "medium"
+  "changed": "Switched the long glass facade to fine horizontal shading fins and emphasized the pale upper band and brick base.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "width": 25,
+    "depth": 0.8,
+    "height": 4.4,
+    "material": "panel",
+    "anchor": [
+     397,
+     -626
+    ],
+    "from": [
+     431,
+     -592
+    ],
+    "out": -0.3,
+    "bottom": 24.2,
+    "color": "#c4c0b4"
+   },
+   {
+    "type": "mass",
+    "width": 2.2,
+    "depth": 1.8,
+    "height": 25.1,
+    "material": "brick",
+    "center": [
+     405.7,
+     -626.8
+    ],
+    "facing": [
+     440,
+     -610
+    ],
+    "onGrade": true,
+    "color": "#b4775e"
+   },
+   {
+    "type": "mass",
+    "width": 29,
+    "depth": 1.0,
+    "height": 3.5,
+    "material": "brick",
+    "anchor": [
+     403.4,
+     -625.1
+    ],
+    "from": [
+     430,
+     -604
+    ],
+    "out": -0.24,
+    "bottom": 2.4,
+    "color": "#ad6a50"
+   }
+  ]
  },
  {
   "id": "thurgood-marshall-hall",
@@ -1007,11 +1210,12 @@
   ],
   "shader": {
    "style": 3,
-   "wallHex": "#75928e",
+   "wallHex": "#739285",
    "floors": 4,
    "bayTarget": 1.85,
    "roof": "flat",
-   "parapet": 0.34
+   "parapet": 0.24,
+   "height": 14.3
   },
   "seen": [
    "Wide dark glass body with a recessed upper terrace and brick side wing",
@@ -1024,23 +1228,126 @@
   "estimated": [
    "old Georgian hall at one end is not separately modelled",
    "pergola not modelled",
-   "all dimensions"
+   "all dimensions",
+   "Plaza slope, glass tint, column spacing, canopy depth and roof terrace silhouette are estimated from the exterior views."
   ],
-  "changed": "Refit the vertical glazing rhythm and added the projecting pale canopy at the glazed entrance.",
+  "changed": "Recessed the upper glazed room under a white column-supported canopy and articulated the projecting glass box over the entrance plaza.",
   "confidence": "medium",
   "extras": [
    {
-    "type": "glazed-entry",
-    "from": [
-     369,
-     104
+    "type": "mass",
+    "width": 18.9,
+    "depth": 3.0,
+    "height": 8.8,
+    "material": "glass",
+    "center": [
+     341.9,
+     91.4
     ],
-    "width": 23,
-    "height": 11.4,
-    "depth": 1.6,
-    "rows": 3,
-    "canopy": 1.8,
-    "color": "#e0ddd0"
+    "facing": [
+     365,
+     96
+    ],
+    "bottom": 3.3
+   },
+   {
+    "type": "mass",
+    "width": 20.1,
+    "depth": 3.3,
+    "height": 0.52,
+    "material": "white",
+    "center": [
+     341.9,
+     91.4
+    ],
+    "facing": [
+     365,
+     96
+    ],
+    "bottom": 12.1
+   },
+   {
+    "type": "mass",
+    "width": 20.1,
+    "depth": 3.3,
+    "height": 0.46,
+    "material": "white",
+    "center": [
+     341.9,
+     91.4
+    ],
+    "facing": [
+     365,
+     96
+    ],
+    "bottom": 2.9
+   },
+   {
+    "type": "mass",
+    "width": 20.3,
+    "depth": 9.7,
+    "height": 4.1,
+    "material": "open",
+    "center": [
+     338.3,
+     90.8
+    ],
+    "facing": [
+     362,
+     95
+    ],
+    "bottom": 12.6,
+    "columns": 7
+   },
+   {
+    "type": "mass",
+    "width": 16.2,
+    "depth": 3.2,
+    "height": 4.0,
+    "material": "glass",
+    "center": [
+     332.9,
+     89.8
+    ],
+    "facing": [
+     362,
+     95
+    ],
+    "bottom": 12.5
+   },
+   {
+    "type": "mass",
+    "width": 12.8,
+    "depth": 2.7,
+    "height": 3.2,
+    "material": "glass",
+    "center": [
+     341.4,
+     91
+    ],
+    "facing": [
+     364,
+     95
+    ],
+    "bottom": 0,
+    "columns": 6
+   },
+   {
+    "type": "mass",
+    "width": 20,
+    "depth": 12,
+    "height": 0.32,
+    "material": "panel",
+    "center": [
+     349,
+     92.9
+    ],
+    "facing": [
+     369,
+     97
+    ],
+    "onGrade": true,
+    "color": "#c5c2b9"
    }
   ]
  },
@@ -1085,21 +1392,62 @@
   ],
   "estimated": [
    "natatorium wing windows not modelled",
-   "all dimensions"
+   "all dimensions",
+   "The extent of the hardscape and glazing bay spacing are estimated."
   ],
-  "changed": "Limited the large glass grid to the entrance elevation and restored brick to the main wings.",
+  "changed": "Extended the tall glazing across both entrance blocks and set a pale apron below the main doors.",
   "confidence": "medium",
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
+    "width": 35.9,
+    "height": 10.5,
+    "depth": 0.9,
+    "rows": 4,
+    "anchor": [
      -240,
+     -836.7
+    ],
+    "from": [
+     -239,
+     -795
+    ],
+    "surround": "#bcc7c6",
+    "door": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 33,
+    "height": 11.1,
+    "depth": 0.85,
+    "rows": 4,
+    "anchor": [
+     -200.5,
+     -826.2
+    ],
+    "from": [
+     -190,
+     -788
+    ],
+    "surround": "#ced3cb",
+    "door": true
+   },
+   {
+    "type": "mass",
+    "width": 25,
+    "depth": 11,
+    "height": 0.24,
+    "material": "panel",
+    "center": [
+     -238,
+     -829
+    ],
+    "facing": [
+     -238,
      -807
     ],
-    "width": 34,
-    "height": 10.2,
-    "depth": 0.7,
-    "rows": 3
+    "onGrade": true,
+    "color": "#bcbab2"
    }
   ]
  },
@@ -1136,9 +1484,10 @@
   ],
   "estimated": [
    "drum atrium not modelled",
-   "all dimensions"
+   "all dimensions",
+   "The turn of the drum, the entry bays and projected height are estimates."
   ],
-  "changed": "Modelled the glazed cylindrical atrium with a pale rim and divided glass panels between the brick wings.",
+  "changed": "Extended the pale, vertically articulated rotunda above the adjacent brick and differentiated the low glazed link.",
   "confidence": "medium",
   "extras": [
    {
@@ -1148,8 +1497,25 @@
      -559
     ],
     "radius": 10.5,
-    "height": 15.8,
-    "floors": 3
+    "height": 19.7,
+    "floors": 4,
+    "piers": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 20,
+    "height": 10.3,
+    "depth": 1.0,
+    "rows": 3,
+    "anchor": [
+     331,
+     -541
+    ],
+    "from": [
+     353,
+     -494
+    ],
+    "surround": "#d6d3c8"
    }
   ]
  },
@@ -1185,13 +1551,14 @@
   ],
   "shader": {
    "style": 13,
-   "wallHex": "#9d5c49",
+   "wallHex": "#8d5544",
    "floors": 3,
    "bayTarget": 4.9,
    "roof": "flat",
    "parapet": 0.65,
    "blankEndsBelow": 10,
-   "pattern": "paired-sash"
+   "pattern": "paired-sash",
+   "height": 14.5
   },
   "seen": [
    "Low sprawling brick arts complex with higher theatre blocks and recessed wings",
@@ -1203,46 +1570,106 @@
   ],
   "estimated": [
    "volume heights follow the OSM footprint and inferred height",
-   "all dimensions"
+   "all dimensions",
+   "The university room map gives relative venue locations. Tower footprints, individual heights and roof pitches are photo-based estimates."
   ],
-  "changed": "Modelled theatre blocks above the flat wings and fitted the recessed glazed entrance.",
+  "changed": "Separated the mass of the raised performance halls from the low classroom wings and strengthened the masonry and glazed lobby surrounds.",
   "confidence": "low",
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -598,
-     -487
-    ],
-    "width": 17,
-    "height": 9,
-    "depth": 1,
+    "width": 15.5,
+    "height": 10,
+    "depth": 1.2,
     "rows": 2,
-    "canopy": 3.5
+    "anchor": [
+     -638,
+     -515
+    ],
+    "from": [
+     -570,
+     -516
+    ],
+    "surround": "#cfc8ba",
+    "canopy": 4,
+    "door": true
    },
    {
-    "type": "upper-block",
+    "type": "mass",
+    "width": 23,
+    "depth": 29,
+    "height": 8.5,
+    "material": "brick",
     "center": [
-     -651,
-     -511
+     -649,
+     -510
     ],
+    "facing": [
+     -589,
+     -519
+    ],
+    "bottom": 12.8,
+    "color": "#946253",
+    "roof": "hip",
+    "roofRise": 3.4,
+    "roofColor": "#50565c",
+    "windows": [
+     1,
+     4
+    ]
+   },
+   {
+    "type": "mass",
+    "width": 22,
+    "depth": 25,
+    "height": 11,
+    "material": "brick",
+    "center": [
+     -650,
+     -476
+    ],
+    "facing": [
+     -586,
+     -472
+    ],
+    "bottom": 12.4,
+    "color": "#855244",
+    "cornice": true
+   },
+   {
+    "type": "mass",
     "width": 24,
-    "depth": 33,
-    "bottom": 15.7,
-    "height": 5.3,
-    "color": "#84604e"
+    "depth": 22,
+    "height": 10.6,
+    "material": "brick",
+    "center": [
+     -687,
+     -548
+    ],
+    "facing": [
+     -573,
+     -520
+    ],
+    "bottom": 12.6,
+    "color": "#945e49",
+    "cornice": true
    },
    {
-    "type": "upper-block",
-    "center": [
-     -704,
-     -453
+    "type": "glazed-entry",
+    "width": 7.8,
+    "height": 9,
+    "depth": 0.48,
+    "rows": 2,
+    "anchor": [
+     -630.3,
+     -483.9
     ],
-    "width": 28,
-    "depth": 18,
-    "bottom": 15.9,
-    "height": 6.6,
-    "color": "#995b43"
+    "from": [
+     -586,
+     -479
+    ],
+    "surround": "#d6cdbb",
+    "door": true
    }
   ]
  },
@@ -1280,9 +1707,10 @@
    "roof span, rise and eave height",
    "column and stair dimensions",
    "which side is the front (assumed to face the nearest road toward the Mall)",
-   "drum stair tower seen in one photo is not modelled"
+   "drum stair tower seen in one photo is not modelled",
+   "South Gate A documented by Maryland Athletics. Stair width, tread elevations, plaza and concrete pier offsets are estimated."
   ],
-  "changed": "Matched podium, cream pylons and canopy, roof louvers and the depth of the entry glazing to Comcast Center photographs.",
+  "changed": "Placed the canopied entry at south Gate A with a broad, terrain-fitted stair and handrails under the louvered arena cap.",
   "confidence": "medium"
  },
  {
@@ -1359,9 +1787,10 @@
    "bowl size and deck heights",
    "M logo size and position",
    "tower length and height",
-   "light tower positions (not drawn)"
+   "light tower positions (not drawn)",
+   "Seating chart establishes deck and suite relationships. Exact row counts, chair geometry, seating colours by section and flag-pattern paint are approximations."
   ],
-  "changed": "Rebuilt the bowl into asymmetric decks, aluminum and red seating sections and structural club tiers.",
+  "changed": "Articulated red chair backs in the near bowl, rebuilt the ribbed Westgate approach and removed the separate extrusion that obscured the south suite galleries.",
   "confidence": "medium"
  },
  {
@@ -1419,9 +1848,10 @@
   "estimated": [
    "all dimensions (no scale reference in photos)",
    "tail (not visible)",
-   "plinth proportions"
+   "plinth proportions",
+   "The shell pattern and weathering vary across the real casting. The procedural scutes and the exact colors are estimates."
   ],
-  "changed": "Recreated the anatomical silhouette and diamondback scutes with a bronze finish and a bevelled, inscribed stone pedestal.",
+  "changed": "Added readable scute sutures, turquoise bronze patina and neck grooves, refined the raised head and lightened the incised limestone cap.",
   "confidence": "medium"
  },
  {
@@ -1440,26 +1870,72 @@
   ],
   "shader": {
    "style": 13,
-   "wallHex": "#985c47",
+   "wallHex": "#a16a55",
    "floors": 5,
-   "bayTarget": 3.6,
+   "bayTarget": 3.7,
    "roof": "flat",
    "height": 22.5,
-   "pattern": "paired-sash",
+   "pattern": "tall-sash",
    "parapet": 0.45
   },
   "extras": [
    {
-    "type": "glazed-entry",
-    "from": [
-     -265,
-     -199
+    "type": "mass",
+    "width": 29,
+    "depth": 2.0,
+    "height": 5.9,
+    "material": "dark",
+    "anchor": [
+     -306.5,
+     -201.4
     ],
-    "width": 17,
-    "height": 16,
-    "depth": 1.5,
-    "rows": 5,
-    "canopy": 2.5
+    "from": [
+     -273,
+     -175
+    ],
+    "out": -0.18,
+    "color": "#4c4a49",
+    "doors": 2,
+    "windows": [
+     1,
+     10
+    ],
+    "entrySashes": true,
+    "onGrade": true
+   },
+   {
+    "type": "mass",
+    "width": 9.2,
+    "depth": 6.8,
+    "height": 20.8,
+    "material": "glass",
+    "onGrade": true,
+    "anchor": [
+     -332.8,
+     -201.3
+    ],
+    "from": [
+     -326,
+     -173
+    ],
+    "out": -4.5
+   },
+   {
+    "type": "glazed-entry",
+    "width": 15.6,
+    "height": 15,
+    "depth": 1.1,
+    "rows": 4,
+    "anchor": [
+     -311.1,
+     -226
+    ],
+    "from": [
+     -266,
+     -230
+    ],
+    "canopy": 2,
+    "door": true
    },
    {
     "type": "barrel",
@@ -1483,9 +1959,10 @@
    "Long historic span behind the renewed lower approach"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Dimensions and which parts of the old span are visible from the photo are estimated."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added the tall glass stair link and the low charcoal base below the newer brick wing.",
   "confidence": "medium"
  },
  {
@@ -1504,9 +1981,9 @@
   ],
   "shader": {
    "style": 1,
-   "wallHex": "#a66450",
+   "wallHex": "#96604f",
    "floors": 4,
-   "bayTarget": 4.1,
+   "bayTarget": 3.5,
    "roof": "flat",
    "pattern": "stone-bands",
    "parapet": 0.65
@@ -1514,15 +1991,59 @@
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -348,
-     338
-    ],
-    "width": 14,
-    "height": 9,
-    "depth": 1.4,
+    "width": 13,
+    "height": 8,
+    "depth": 1.2,
     "rows": 2,
-    "canopy": 3
+    "anchor": [
+     -404.2,
+     355
+    ],
+    "from": [
+     -352,
+     356
+    ],
+    "surround": "#d1c9b8",
+    "canopy": 2,
+    "door": true
+   },
+   {
+    "type": "mass",
+    "width": 2.5,
+    "depth": 2.4,
+    "height": 12.4,
+    "material": "brick",
+    "center": [
+     -385,
+     307
+    ],
+    "facing": [
+     -350,
+     324
+    ],
+    "onGrade": true,
+    "bottom": 0.9,
+    "plinth": 1.8,
+    "clock": true,
+    "cornice": true,
+    "color": "#99604a"
+   },
+   {
+    "type": "mass",
+    "width": 17,
+    "depth": 10,
+    "height": 0.34,
+    "material": "panel",
+    "center": [
+     -385,
+     309
+    ],
+    "facing": [
+     -350,
+     320
+    ],
+    "onGrade": true,
+    "color": "#a96954"
    }
   ],
   "seen": [
@@ -1531,12 +2052,14 @@
    "Dusky brick alternating with pale stone horizontal bands",
    "Wide ribbon openings broken by cream grids",
    "Recessed doors around the circular approach",
-   "Strong white banding over brick pavilion ends"
+   "Strong white banding over brick pavilion ends",
+   "Coastal Clock & Chime identifies the brick and sandstone obelisk as a two-face clock."
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "The tower placement within the plaza, clock dimensions and height are estimates from the front photo and mapped frontage."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added a freestanding two-faced clock obelisk with a masonry shaft, sandstone cap and plinth on the entrance plaza.",
   "confidence": "medium"
  },
  {
@@ -1559,23 +2082,160 @@
    "floors": 3,
    "bayTarget": 3.7,
    "roof": "gable",
-   "height": 17.0,
-   "roofRise": 3.3,
+   "height": 19.5,
+   "roofRise": 4.4,
    "pattern": "tall-sash",
-   "dormers": false
+   "dormers": false,
+   "roofWings": [
+    {
+     "center": [
+      32,
+      -126.5
+     ],
+     "length": 62,
+     "width": 46.9,
+     "bearing": 88.3,
+     "type": "hip"
+    },
+    {
+     "center": [
+      80.6,
+      -135
+     ],
+     "length": 70,
+     "width": 20.2,
+     "bearing": 88.3,
+     "type": "hip"
+    },
+    {
+     "center": [
+      62,
+      -149
+     ],
+     "length": 35,
+     "width": 32,
+     "bearing": -1.7,
+     "type": "hip"
+    },
+    {
+     "center": [
+      33.6,
+      -101.4
+     ],
+     "length": 22.3,
+     "width": 12.5,
+     "bearing": 88.3,
+     "type": "gable"
+    }
+   ]
   },
   "extras": [
    {
     "type": "glazed-entry",
+    "width": 15,
+    "height": 13,
+    "depth": 1.1,
+    "rows": 3,
+    "anchor": [
+     80.9,
+     -99.1
+    ],
     "from": [
      83,
-     -63
+     -72
     ],
-    "width": 16,
-    "height": 11.3,
-    "depth": 2,
-    "rows": 3,
-    "canopy": 1
+    "surround": "#e2e0d7",
+    "door": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 15,
+    "height": 12.3,
+    "depth": 0.38,
+    "rows": 4,
+    "anchor": [
+     62,
+     -131.9
+    ],
+    "from": [
+     68,
+     -106
+    ],
+    "surround": "#e2e0d7",
+    "door": true
+   },
+   {
+    "type": "mass",
+    "width": 17,
+    "depth": 7.4,
+    "height": 3.15,
+    "material": "stone",
+    "center": [
+     56.5,
+     -95.6
+    ],
+    "facing": [
+     63,
+     -77
+    ],
+    "onGrade": true,
+    "color": "#d1cbbd",
+    "cornice": true,
+    "glassFront": true
+   },
+   {
+    "type": "mass",
+    "width": 18,
+    "depth": 1.0,
+    "height": 1.1,
+    "material": "white",
+    "center": [
+     55.5,
+     -91.7
+    ],
+    "facing": [
+     64,
+     -76
+    ],
+    "onGrade": true,
+    "bottom": 3.0
+   },
+   {
+    "type": "mass",
+    "width": 17,
+    "depth": 1.6,
+    "height": 1.0,
+    "material": "stone",
+    "center": [
+     74,
+     -91.5
+    ],
+    "facing": [
+     70,
+     -82
+    ],
+    "onGrade": true,
+    "color": "#c5beaa"
+   },
+   {
+    "type": "stair",
+    "width": 7,
+    "out": 4.7,
+    "run": 6,
+    "top": 2.4,
+    "onGrade": true,
+    "landing": 1.8,
+    "anchor": [
+     59.5,
+     -97
+    ],
+    "from": [
+     70,
+     -72
+    ],
+    "color": "#ccc9bf",
+    "cheekColor": "#c2baa7",
+    "rails": 2
    }
   ],
   "seen": [
@@ -1587,9 +2247,10 @@
    "Bright concrete court wall below the glazed atrium"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Roof joins, courtyard wall locations, grade offsets and dimensions are visual estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Fitted a long gable and lower cross roofs, framed the main glazed bays, and modeled the two levels visible at the courtyard edge.",
   "confidence": "medium"
  },
  {
@@ -1671,14 +2332,35 @@
    "height": 16.3,
    "roofRise": 3.1,
    "dormers": true,
-   "dormerSpacing": 5
+   "dormerSpacing": 5,
+   "roofWings": [
+    {
+     "center": [
+      125,
+      81
+     ],
+     "length": 53.8,
+     "width": 21.1,
+     "bearing": -1.9,
+     "type": "hip"
+    },
+    {
+     "center": [
+      136,
+      111.7
+     ],
+     "length": 47,
+     "width": 38,
+     "type": "hip"
+    }
+   ]
   },
   "extras": [
    {
     "type": "portico",
     "columns": 4,
     "order": "tuscan",
-    "width": 13,
+    "width": 12,
     "height": 9,
     "depth": 3.8,
     "pediment": true,
@@ -1688,7 +2370,31 @@
      15
     ],
     "oculus": true,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     130.1,
+     69.2
+    ]
+   },
+   {
+    "type": "stair",
+    "width": 10.7,
+    "out": 3.9,
+    "run": 5.5,
+    "top": 2.3,
+    "onGrade": true,
+    "landing": 1.6,
+    "anchor": [
+     130.1,
+     69.2
+    ],
+    "from": [
+     132,
+     30
+    ],
+    "color": "#bdbaa9",
+    "cheekColor": "#9b6250",
+    "rails": 2
    }
   ],
   "seen": [
@@ -1700,9 +2406,10 @@
    "Half-round tympanum and unusually tall stair cheekwalls"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Lateral roof joints and grades under the entrance flight are estimated."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Aligned the pediment and sashes above the broad front stair on the mapped north entrance.",
   "confidence": "medium"
  },
  {
@@ -1725,8 +2432,8 @@
    "floors": 2,
    "bayTarget": 4,
    "roof": "hip",
-   "height": 13.7,
-   "roofRise": 2.2,
+   "height": 14.5,
+   "roofRise": 2.1,
    "pattern": "tall-sash"
   },
   "extras": [
@@ -1734,9 +2441,9 @@
     "type": "portico",
     "columns": 6,
     "order": "square",
-    "width": 23,
+    "width": 20,
     "height": 8.1,
-    "depth": 1.2,
+    "depth": 1.5,
     "pediment": true,
     "stepRise": 0.43,
     "from": [
@@ -1756,9 +2463,10 @@
    "Inset dark door bays and pale paving terrace"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Pilaster details and the window grid are estimated."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebalanced the low gable pediment and stone pilasters against the long brick frontage.",
   "confidence": "medium"
  },
  {
@@ -1799,7 +2507,31 @@
      22
     ],
     "oculus": false,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     -71.7,
+     72.4
+    ]
+   },
+   {
+    "type": "stair",
+    "width": 14,
+    "out": 2.5,
+    "run": 5.0,
+    "top": 1.9,
+    "onGrade": true,
+    "landing": 1.6,
+    "anchor": [
+     -71.7,
+     72.4
+    ],
+    "from": [
+     -72,
+     20
+    ],
+    "color": "#c8c0af",
+    "cheekColor": "#b6aa94",
+    "rails": 2
    }
   ],
   "seen": [
@@ -1811,9 +2543,10 @@
    "Raised landing between curved low stair walls"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "The entrance rise and stair dimensions are estimated from the frontage photo."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Aligned the Ionic front and added the broad low steps across the center pavilion.",
   "confidence": "medium"
  },
  {
@@ -1891,17 +2624,40 @@
    "floors": 3,
    "bayTarget": 3.6,
    "roof": "hip",
-   "height": 15.1,
-   "roofRise": 2.6
+   "height": 16.1,
+   "roofRise": 3.4,
+   "roofWings": [
+    {
+     "center": [
+      239,
+      -89
+     ],
+     "length": 64,
+     "width": 18.3,
+     "bearing": -0.6,
+     "type": "hip"
+    },
+    {
+     "center": [
+      238,
+      -96
+     ],
+     "length": 15,
+     "width": 12,
+     "bearing": 89,
+     "type": "hip",
+     "dormers": false
+    }
+   ]
   },
   "extras": [
    {
     "type": "portico",
     "columns": 4,
     "order": "tuscan",
-    "width": 13,
+    "width": 11.2,
     "height": 9.2,
-    "depth": 3.2,
+    "depth": 2.65,
     "pediment": true,
     "stepRise": 1.2,
     "from": [
@@ -1909,7 +2665,11 @@
      -138
     ],
     "oculus": true,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     237.4,
+     -103.3
+    ]
    }
   ],
   "seen": [
@@ -1921,9 +2681,10 @@
    "Dark round oculus and heavy masonry end chimney"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Entrance projection, roof pitch and eave offsets estimated from the Facilities Management photo."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Recentered the portico on the mapped north entrance and carried a hipped slate roof across the main frontage.",
   "confidence": "medium"
  },
  {
@@ -1998,15 +2759,110 @@
   "extras": [
    {
     "type": "glazed-entry",
+    "width": 7.4,
+    "height": 15.2,
+    "depth": 0.9,
+    "rows": 4,
+    "anchor": [
+     179.6,
+     -385.5
+    ],
     "from": [
      143,
-     -359
+     -394
     ],
-    "width": 13,
-    "height": 10,
+    "surround": "#a9b5b6"
+   },
+   {
+    "type": "mass",
+    "width": 9.8,
+    "depth": 3.4,
+    "height": 8.4,
+    "material": "stone",
+    "anchor": [
+     179.7,
+     -378.3
+    ],
+    "from": [
+     143,
+     -377
+    ],
+    "out": -0.16,
+    "doors": 1,
+    "windows": [
+     1,
+     3
+    ],
+    "glassFront": true,
+    "cornice": true,
+    "onGrade": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 48.8,
+    "height": 16,
+    "depth": 0.68,
+    "rows": 4,
+    "anchor": [
+     182,
+     -461
+    ],
+    "from": [
+     181,
+     -493
+    ],
+    "surround": "#c3c5bf",
+    "door": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 24.5,
+    "height": 15.8,
+    "depth": 0.72,
+    "rows": 4,
+    "anchor": [
+     157,
+     -447.4
+    ],
+    "from": [
+     136,
+     -448
+    ],
+    "surround": "#c3c5bf"
+   },
+   {
+    "type": "mass",
+    "width": 48.5,
+    "depth": 12.5,
+    "height": 4.4,
+    "material": "brick",
+    "center": [
+     181.1,
+     -454.6
+    ],
+    "facing": [
+     182,
+     -490
+    ],
+    "bottom": 15.7,
+    "color": "#a4604b"
+   },
+   {
+    "type": "mass",
+    "width": 48.7,
     "depth": 1.2,
-    "rows": 3,
-    "canopy": 2
+    "height": 0.45,
+    "material": "metal",
+    "center": [
+     181.1,
+     -461.7
+    ],
+    "facing": [
+     182,
+     -490
+    ],
+    "bottom": 15.25,
+    "color": "#b5b6ae"
    }
   ],
   "seen": [
@@ -2015,12 +2871,14 @@
    "Deep brown-red brick, light stone base and glazed connectors",
    "Large multi-light rectangular lab openings",
    "Pale squared entry surround below vertical glass link",
-   "Distinct masonry bays beside glass circulation"
+   "Distinct masonry bays beside glass circulation",
+   "The replacement of Chemistry Wing 1 was dedicated in April 2024 and is visibly distinct from the older entrance."
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Replacement-wing footprint is interpreted within the existing mapped outline. Setbacks, roof height and the distribution of glazing are schematic."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the older glass link and pale Regents Drive entrance, and added the Stadium Drive research wing’s transparent skin and brick crown.",
   "confidence": "medium"
  },
  {
@@ -2048,16 +2906,44 @@
   "extras": [
    {
     "type": "glazed-entry",
+    "width": 10.7,
+    "height": 7.2,
+    "depth": 1.3,
+    "rows": 2,
+    "anchor": [
+     -119.6,
+     -813
+    ],
     "from": [
-     -119,
+     -118,
      -775
     ],
-    "width": 12,
-    "height": 8.6,
-    "depth": 1.0,
-    "rows": 2,
-    "canopy": 5,
-    "color": "#82644c"
+    "canopy": 4.6,
+    "canopyRise": 2.5,
+    "color": "#785031",
+    "surround": "#c9c2b0",
+    "door": true
+   },
+   {
+    "type": "stair",
+    "width": 9.5,
+    "out": 1.3,
+    "run": 3.8,
+    "top": 0.72,
+    "onGrade": true,
+    "landing": 1.5,
+    "anchor": [
+     -119.6,
+     -813
+    ],
+    "from": [
+     -118,
+     -775
+    ],
+    "color": "#c5bbaa",
+    "cheekColor": "#9b6250",
+    "rails": 3,
+    "cheeks": false
    }
   ],
   "seen": [
@@ -2069,9 +2955,10 @@
    "Dark diagonal canopy edges frame the stair"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Timber colour, canopy slope and stair heights are read visually."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Replaced the flat lip with a deep pitched entrance canopy over stone piers and a broad stair.",
   "confidence": "medium"
  },
  {
@@ -2167,7 +3054,35 @@
      -268
     ],
     "oculus": false,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     337.4,
+     -320.4
+    ]
+   },
+   {
+    "type": "mass",
+    "width": 18.7,
+    "depth": 0.45,
+    "height": 10.5,
+    "material": "panel",
+    "anchor": [
+     337.4,
+     -320.4
+    ],
+    "from": [
+     339,
+     -276
+    ],
+    "out": -0.08,
+    "windows": [
+     2,
+     4
+    ],
+    "doors": 1,
+    "color": "#cec6b7",
+    "cornice": true,
+    "onGrade": true
    }
   ],
   "seen": [
@@ -2179,9 +3094,10 @@
    "Simple broad shallow stone frame dominates the lawn elevation"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Two levels of openings, portico proportions and pylons are estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Set a pale entrance wall behind the original square piers on the main mapped bay.",
   "confidence": "medium"
  },
  {
@@ -2267,14 +3183,21 @@
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -271,
-     254
+    "width": 7.9,
+    "height": 21,
+    "depth": 0.75,
+    "rows": 6,
+    "anchor": [
+     -306.4,
+     310.9
     ],
-    "width": 7.8,
-    "height": 17.5,
-    "depth": 0.45,
-    "rows": 6
+    "from": [
+     -306,
+     355
+    ],
+    "surround": "#bd8e72",
+    "door": true,
+    "canopy": 2.7
    }
   ],
   "seen": [
@@ -2286,9 +3209,10 @@
    "Glazed vertical bays interrupt the otherwise brick upper walls"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Curtain wall dimensions, panel module and canopy projection are estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Moved the distinctive glazed entrance and vertical stack to the mapped entrance wall and differentiated the surround and canopy palette.",
   "confidence": "medium"
  },
  {
@@ -2355,14 +3279,21 @@
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -626,
-     -820
+    "width": 10.4,
+    "height": 24,
+    "depth": 0.75,
+    "rows": 7,
+    "anchor": [
+     -641.2,
+     -880.9
     ],
-    "width": 10,
-    "height": 25,
-    "depth": 0.45,
-    "rows": 8
+    "from": [
+     -625,
+     -837
+    ],
+    "surround": "#e1d6c4",
+    "door": true,
+    "canopy": 1.1
    }
   ],
   "seen": [
@@ -2374,9 +3305,10 @@
    "Continuous pale shaft separates the wings"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Curtain wall dimensions, panel module and canopy projection are estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Moved the distinctive glazed entrance and vertical stack to the mapped entrance wall and differentiated the surround and canopy palette.",
   "confidence": "medium"
  },
  {
@@ -2496,16 +3428,38 @@
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -209,
-     -607
+    "width": 13.2,
+    "height": 16.9,
+    "depth": 0.55,
+    "rows": 5,
+    "anchor": [
+     -233.5,
+     -667.1
     ],
-    "width": 13,
-    "height": 5.4,
-    "depth": 0.6,
+    "from": [
+     -231,
+     -645
+    ],
+    "surround": "#e1ded1",
+    "door": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 13.3,
+    "height": 3.8,
+    "depth": 0.92,
     "rows": 1,
-    "canopy": 3.8,
-    "color": "#363941"
+    "anchor": [
+     -233.5,
+     -667.1
+    ],
+    "from": [
+     -231,
+     -645
+    ],
+    "canopy": 3.9,
+    "color": "#333638",
+    "door": true
    }
   ],
   "seen": [
@@ -2517,9 +3471,10 @@
    "Dark entry canopy offsets the light rainscreen"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Curtain wall dimensions, panel module and canopy projection are estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Moved the distinctive glazed entrance and vertical stack to the mapped entrance wall and differentiated the surround and canopy palette.",
   "confidence": "medium"
  },
  {
@@ -3044,16 +3999,38 @@
   "extras": [
    {
     "type": "glazed-entry",
-    "from": [
-     -220,
-     -574
+    "width": 7.9,
+    "height": 17.4,
+    "depth": 0.48,
+    "rows": 5,
+    "anchor": [
+     -257.3,
+     -576.9
     ],
-    "width": 13,
-    "height": 5.2,
-    "depth": 0.5,
+    "from": [
+     -239,
+     -598
+    ],
+    "surround": "#dbd6ca",
+    "door": true
+   },
+   {
+    "type": "glazed-entry",
+    "width": 11.6,
+    "height": 3.8,
+    "depth": 0.92,
     "rows": 1,
-    "canopy": 3.3,
-    "color": "#39373b"
+    "anchor": [
+     -257.3,
+     -576.9
+    ],
+    "from": [
+     -239,
+     -598
+    ],
+    "canopy": 3.9,
+    "color": "#333638",
+    "door": true
    }
   ],
   "seen": [
@@ -3065,9 +4042,10 @@
    "Tightly spaced vertical slot rhythm and accented corner stacks"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Curtain wall dimensions, panel module and canopy projection are estimates."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Moved the distinctive glazed entrance and vertical stack to the mapped entrance wall and differentiated the surround and canopy palette.",
   "confidence": "medium"
  },
  {
@@ -3089,25 +4067,61 @@
    "floors": 3,
    "bayTarget": 3.05,
    "roof": "gable",
-   "roofRise": 4.3,
-   "dormers": true
+   "roofRise": 4.8,
+   "dormers": true,
+   "roofWings": [
+    {
+     "center": [
+      -337,
+      67.4
+     ],
+     "length": 43,
+     "width": 14.4,
+     "bearing": -0.9,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -322.6,
+      80
+     ],
+     "length": 34.9,
+     "width": 13.2,
+     "bearing": 89.2,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -351.5,
+      64
+     ],
+     "length": 21.8,
+     "width": 11,
+     "bearing": 89.2,
+     "type": "gable"
+    }
+   ]
   },
   "extras": [
    {
     "type": "portico",
     "columns": 4,
     "order": "tuscan",
-    "width": 11,
+    "width": 9.7,
     "height": 7.2,
     "depth": 2.6,
-    "pediment": true,
+    "pediment": false,
     "stepRise": 0.52,
     "from": [
-     -329,
-     125
+     -351,
+     107
     ],
     "oculus": false,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     -348.9,
+     74.6
+    ]
    }
   ],
   "seen": [
@@ -3119,9 +4133,10 @@
    "Small roof dormers and light eave band"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "The exact ridge intersection and relation of the portico to the brick gable are estimated."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Used the lower square portico at the planned walk and steep gables with dormers above the brick ends.",
   "confidence": "medium"
  },
  {
@@ -3152,7 +4167,7 @@
     "type": "portico",
     "columns": 6,
     "order": "square",
-    "width": 20,
+    "width": 16.2,
     "height": 6.8,
     "depth": 2.9,
     "pediment": false,
@@ -3162,7 +4177,11 @@
      -715
     ],
     "oculus": false,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     -65.4,
+     -655
+    ]
    }
   ],
   "seen": [
@@ -3174,9 +4193,10 @@
    "Shallow stone entry beam and window headers"
   ],
   "estimated": [
-   "Metric dimensions, colour calibration and elevations outside the source view"
+   "Metric dimensions, colour calibration and elevations outside the source view",
+   "Pier spacing and portico dimensions are estimated."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Centered the six narrow piers between mapped entries and photographed the facade from an unobstructed angle.",
   "confidence": "medium"
  },
  {
@@ -3415,11 +4435,11 @@
     },
     {
      "center": [
-      219.8,
-      493
+      219.5,
+      491.8
      ],
-     "length": 49,
-     "width": 17,
+     "length": 46.8,
+     "width": 16.8,
      "bearing": 89,
      "type": "gable"
     },
@@ -3435,11 +4455,11 @@
     },
     {
      "center": [
-      200,
-      510.3
+      201.3,
+      510.7
      ],
-     "length": 18.3,
-     "width": 8.5,
+     "length": 15.3,
+     "width": 8.0,
      "bearing": 90,
      "type": "gable",
      "dormers": false
@@ -3579,21 +4599,21 @@
     },
     {
      "center": [
-      -197,
-      331.6
+      -196.8,
+      332.1
      ],
-     "length": 35,
-     "width": 18.2,
+     "length": 31.6,
+     "width": 16.3,
      "bearing": -2,
-     "type": "gable"
+     "type": "hip"
     },
     {
      "center": [
-      -190.1,
-      365.5
+      -189.7,
+      365
      ],
-     "length": 51.4,
-     "width": 19.5,
+     "length": 47.1,
+     "width": 17.8,
      "bearing": -2,
      "type": "gable"
     },
@@ -3666,23 +4686,23 @@
     },
     {
      "center": [
-      -188.1,
-      397.6
+      -187.9,
+      397.5
      ],
-     "length": 50.2,
-     "width": 19.5,
+     "length": 46.4,
+     "width": 17.4,
      "bearing": -2,
      "type": "gable"
     },
     {
      "center": [
-      -194.8,
-      432.2
+      -194.4,
+      431.8
      ],
-     "length": 36.1,
-     "width": 19.3,
+     "length": 33.2,
+     "width": 17.3,
      "bearing": -2,
-     "type": "gable"
+     "type": "hip"
     },
     {
      "center": [

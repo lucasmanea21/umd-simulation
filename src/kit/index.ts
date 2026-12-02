@@ -30,7 +30,7 @@ export interface FacadeParams extends SurfaceOptions {
   frontEdge?: number;
   /** Tie-break/select an outward-facing edge by north-based azimuth in degrees (x east, z south). */
   frontBearing?: number;
-  portico?: false | (Pick<PorticoOptions, 'columns'> & Partial<Omit<PorticoOptions, 'columns'>>);
+  portico?: false | (Pick<PorticoOptions, 'columns'> & Partial<Omit<PorticoOptions, 'columns'>> & { arcade?: boolean });
   cupola?: false | CupolaOptions;
   roofType?: RoofType;
   roofRise?: number;
@@ -192,17 +192,29 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
         const portico = p.portico;
         if (portico) {
           const width = Math.min(portico.width ?? Math.max(3, edge.length * .32), edge.length * .95);
+          const depth = portico.depth ?? Math.max(1.8, width * .25);
+          const assembly = { ...portico, width, height: portico.height ?? height * .72, depth };
           if (p.base && p.base > 1) { // arcade under the portico: three dark arched openings in the stone base
-            const aw = Math.min(2.6, width / 4);
+            const aw = Math.min(2.6, width / 4), openingZ = portico.arcade ? depth + .092 : .075;
+            if (portico.arcade) {
+              box(wall, m.stone, width + .28, p.base, depth + .1, 0, p.base / 2, depth / 2);
+              box(wall, m.trim, width + .46, .28, depth + .38, 0, p.base - .16, depth / 2);
+            }
             for (let a = -1; a <= 1; a++) {
-              box(wall, m.glass, aw, p.base * .6, .05, a * aw * 1.5, p.base * .4, .075);
-              const arch = new Mesh(new CircleGeometry(aw / 2, 14, 0, Math.PI), m.glass); arch.position.set(a * aw * 1.5, p.base * .7, .076); wall.add(arch);
+              const x = a * aw * 1.5, top = portico.arcade ? p.base - aw / 2 - .46 : p.base * .7;
+              const openingHeight = Math.max(.25, portico.arcade ? top : p.base * .6);
+              box(wall, m.glass, aw, openingHeight, .04, x, portico.arcade ? openingHeight / 2 : p.base * .4, openingZ);
+              const arch = new Mesh(new CircleGeometry(aw / 2, 14, 0, Math.PI), m.glass);
+              arch.position.set(x, top, openingZ + .022);
+              wall.add(arch);
             }
           }
-          wall.add(columnedFront({
-            ...portico, width, height: portico.height ?? height * .72,
-            depth: portico.depth ?? Math.max(1.8, width * .25),
-          }, m));
+          if (portico.arcade && p.base) {
+            wall.add(entrancePortico({ ...assembly, stepRise: p.base }, m));
+            const upperDoor = fanlightDoor(2.1, 2.6, m);
+            upperDoor.position.y = p.base;
+            wall.add(upperDoor);
+          } else wall.add(columnedFront(assembly, m));
         } else {
           const doorHeight = Math.min(2.6, height * .9);
           const doorWidth = Math.min(1.6, edge.length * .57, doorHeight);

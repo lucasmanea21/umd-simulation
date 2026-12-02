@@ -558,7 +558,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           if (georgian && floors > 1 && usable > 4.9) {
             band(bottom + plinth + floorH - 0.085, bottom + plinth + floorH + 0.025, 0.085, stone, trimFac, true);
           }
-          if (georgian) {
+          if (georgian || (pitched && ov?.roofWings)) {
             band(wallTop - 0.57, wallTop - 0.37, 0.12, stone, trimFac, true, undefined, false);
             band(wallTop - 0.37, wallTop - 0.03, pitched ? 0.20 : 0.30, white, trimFac, true, undefined, !pitched);
           } else if (parapet && style !== S.garage) {

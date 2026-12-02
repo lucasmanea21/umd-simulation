@@ -119,6 +119,8 @@ export function stadiumStands(group: THREE.Group, inner: THREE.Vector2[], outer:
   const rows = near ? profile.rows : Math.ceil(profile.rows / 4);
   const concrete = new THREE.Color(0x99968e), riser = new THREE.Color(0x736f67);
   const aluminum = new THREE.Color(0xaaa9a6), red = new THREE.Color(0x9e242e);
+  const chairFaces = [0x9f2732, 0x95222e, 0xac2b33].map(color => new THREE.Color(color));
+  const chairBack = new THREE.Color(0x76232b);
   const deckPoint = (i: number, t: number) => inner[i].clone().lerp(outer[i], t);
   const point = (i: number, t: number, u: number, y: number): Point => {
     const p = deckPoint(i, t).lerp(deckPoint(i + 1, t), u);
@@ -129,7 +131,9 @@ export function stadiumStands(group: THREE.Group, inner: THREE.Vector2[], outer:
   for (let i = 0; i < inner.length - 1; i++) {
     const length = (inner[i].distanceTo(inner[i + 1]) + outer[i].distanceTo(outer[i + 1])) / 2;
     const aisle = Math.min(.22, .62 / length);
-    const seat = profile.redSections.includes(i) ? red : aluminum;
+    const chairSection = profile.redSections.includes(i);
+    const seat = chairSection ? red : aluminum;
+    const chairs = Math.max(1, Math.round((length - 1.24) / .56));
     const cross = profile.concourse === undefined ? -1 : Math.floor(rows * profile.concourse);
     const step = profile.rise / (rows - (cross >= 0 ? 1 : 0));
     let y = base;
@@ -142,9 +146,22 @@ export function stadiumStands(group: THREE.Group, inner: THREE.Vector2[], outer:
         const t = THREE.MathUtils.lerp(t0, t1, near ? .44 : .18);
         const end = THREE.MathUtils.lerp(t0, t1, .93);
         const seatY = y + (near ? .36 : .08);
-        tread(i, t, end, aisle, 1 - aisle, seatY, seat);
-        if (near) quad(soup, point(i, t, aisle, y + .23), point(i, t, 1 - aisle, y + .23),
-          point(i, t, 1 - aisle, seatY), point(i, t, aisle, seatY), seat);
+        if (near && chairSection) {
+          const span = (1 - 2 * aisle) / chairs;
+          for (let j = 0; j < chairs; j++) {
+            const u0 = aisle + (j + .07) * span, u1 = aisle + (j + .93) * span;
+            const tint = chairFaces[(i + 2 * row + j * 7) % chairFaces.length];
+            tread(i, t, end, u0, u1, seatY, tint);
+            const a = point(i, end, u0, seatY), b = point(i, end, u1, seatY);
+            const c = point(i, t1, u1, seatY + .32), d = point(i, t1, u0, seatY + .32);
+            quad(soup, b, a, d, c, tint);
+            quad(soup, a, b, c, d, chairBack);
+          }
+        } else {
+          tread(i, t, end, aisle, 1 - aisle, seatY, seat);
+          if (near) quad(soup, point(i, t, 1 - aisle, y + .23), point(i, t, aisle, y + .23),
+            point(i, t, aisle, seatY), point(i, t, 1 - aisle, seatY), seat);
+        }
         quad(soup, point(i, t1, 1, y), point(i, t1, 0, y), point(i, t1, 0, y1), point(i, t1, 1, y1), riser);
       }
       y = y1;

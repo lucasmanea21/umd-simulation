@@ -19,14 +19,14 @@ export interface PhotoExtra extends FrontAnchor { type: 'portico'; columns: 2 | 
 export interface GlazedEntry extends FrontAnchor { type: 'glazed-entry'; width: number; height: number; depth: number; rows: number; canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean }
 export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
 export interface UpperBlock { type: 'upper-block'; center: [number, number]; width: number; depth: number; bottom: number; height: number; color: string }
-export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; radius: number; height: number; floors: number }
+export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; radius: number; height: number; floors: number; piers?: boolean }
 /** A photo-read volume beside or in front of the mapped walls: limestone entrance pavilions, glass stair towers, clock towers,
  *  theatre fly towers. Placed on the wall that faces `from` (offset `along` the wall, back face `out` m from it) or at `center`
  *  facing `facing`. All sizes are estimates read from the credited photos. */
 export interface MassExtra extends FrontAnchor {
   type: 'mass'; along?: number; out?: number; center?: [number, number]; facing?: [number, number];
   width: number; depth: number; height: number; bottom?: number; onGrade?: boolean;
-  material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal'; color?: string;
+  material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal' | 'open'; color?: string;
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
   entrySashes?: boolean; doorSpan?: number; plinth?: number; columns?: number;
   roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; clock?: boolean; band?: boolean;

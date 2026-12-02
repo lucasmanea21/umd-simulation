@@ -552,3 +552,17 @@ The [photo batch manifest](data/buildings/refs/photo-batch1.json) records each m
 | [File:UMD Testudo Statue.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG>) | Bgervais | [Public domain](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG#Licensing>) | Testudo at McKeldin Library |
 | [File:Testudo 2.jpg](<https://commons.wikimedia.org/wiki/File:Testudo_2.jpg>) | Mark Zimmermann | [CC BY 2.0](<https://creativecommons.org/licenses/by/2.0>) | Testudo at McKeldin Library |
 | [File:UMD Testudo McKeldin.jpg](<https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg>) | Bgervais | [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0>) | Testudo at McKeldin Library |
+
+### Batch 1 follow-up references
+
+| Source | Credit | Applied evidence |
+| --- | --- | --- |
+| [Edward St. John landscape project](https://www.jonathanceci.com/umd-cp-edward-st-john-teaching-learning-center) | Jonathan Ceci Landscape Architects | Grade changes, courtyard edges and planted roof areas. The model estimates their dimensions and roof junctions. |
+| [Edward St. John design brief, p. 12](https://www.usmd.edu/BORPortal/Materials/2015/EDC/20150611/3-UniversityofMarylandInnovationDistrict.pdf#page=12) | University System of Maryland Board of Regents | Long main roof and historic brick relationship. The Facilities Management photo remains the comparison image. |
+| [Clarice floor plan](https://theclarice.umd.edu/sites/default/files/files/Clarice-Smith-Center-Building-Map.pdf) | The Clarice Smith Performing Arts Center | Relative arrangement of performance spaces and the main pavilion. Exterior heights are estimated from the credited exterior photo. |
+| [Van Munching clock installation](https://www.coastalclockandchime.com/university_maryland_campus) | Coastal Clock & Chime | Freestanding brick and sandstone obelisk with two clock faces. The plaza position is inferred. |
+| [Thurgood Marshall Hall](https://dgi.umd.edu/news/architectural-excellence-takes-center-stage-thurgood-marshall-hall) | University of Maryland School of Public Policy | Rooftop terrace and upper reading room. The Commons exterior photos supply the canopy profile. |
+| [Chemistry Research Building](https://customertools.ballinger.com/design/chemistry-research-building/) and [Wing 1 approach from Stadium Drive](https://science.umd.edu/newsletters/chem-biochem/2021-05.html) | Ballinger and University of Maryland College of Computer, Mathematical, and Natural Sciences | Research addition massing and street orientation. The credited April 2024 exterior shows the completed wing. |
+| [SECU seating chart, p. 2](https://static.umterps.com/custompages/perseat/examples/demo/images/2025-26_Benefits.pdf#page=2) and [Maryland Athletics gameday guide](https://umterps.com/sports/2018/8/17/football-game-day-info-guide) | Maryland Athletics and Terrapin Club | Deck and suite relationships, end-zone color blocks, and XFINITY's south Gate A. Photographs supply visual evidence for seat finishes and west gate. |
+
+These references informed procedural geometry. Their photographs, floor plans and diagrams were used for visual comparison only. Mapped footprints, entrance nodes and the existing terrain anchor the estimates. The terrace levels, stair dimensions and roof layouts were inferred from visible features.

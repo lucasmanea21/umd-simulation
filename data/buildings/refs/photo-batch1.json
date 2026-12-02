@@ -25,14 +25,14 @@
     },
     "shot": {
       "pos": [
-        -260,
-        -157
+        -271,
+        -181
       ],
       "look": [
-        -325,
-        -218
+        -314,
+        -211
       ],
-      "pitch": 0.15,
+      "pitch": 0.23,
       "fov": 63
     },
     "referenceThumbnail": "jones-umd"
@@ -72,15 +72,15 @@
     },
     "shot": {
       "pos": [
-        -20,
-        -1114
+        31,
+        -994
       ],
       "look": [
-        -2,
-        -1099
+        62,
+        -1011
       ],
-      "pitch": 0.22,
-      "fov": 70
+      "pitch": 0.25,
+      "fov": 73
     },
     "referenceThumbnail": "xfinity-center-0"
   },
@@ -110,15 +110,15 @@
     },
     "shot": {
       "pos": [
-        -356,
-        369
+        -355,
+        334
       ],
       "look": [
-        -413,
-        328
+        -403,
+        320
       ],
-      "pitch": 0.12,
-      "fov": 61
+      "pitch": 0.15,
+      "fov": 59
     },
     "referenceThumbnail": "fm-van-munching"
   },
@@ -165,15 +165,15 @@
     },
     "shot": {
       "pos": [
-        -592,
+        -594,
         -523
       ],
       "look": [
-        -638,
-        -516
+        -656,
+        -508
       ],
-      "pitch": 0.13,
-      "fov": 65
+      "pitch": 0.14,
+      "fov": 66
     },
     "referenceThumbnail": "clarice-exterior"
   },
@@ -220,15 +220,15 @@
     },
     "shot": {
       "pos": [
-        -178,
-        -24
+        -186,
+        -28
       ],
       "look": [
         -205,
-        -7
+        -8
       ],
-      "pitch": 0.24,
-      "fov": 66
+      "pitch": 0.34,
+      "fov": 64
     },
     "referenceThumbnail": "mckeldin-library-1"
   },
@@ -313,15 +313,15 @@
     },
     "shot": {
       "pos": [
-        -238,
-        -808
+        -219,
+        -795
       ],
       "look": [
-        -240,
-        -836
+        -223,
+        -834
       ],
-      "pitch": 0.17,
-      "fov": 64
+      "pitch": 0.18,
+      "fov": 69
     },
     "referenceThumbnail": "eppley-recreation-center-0"
   },
@@ -352,14 +352,14 @@
     },
     "shot": {
       "pos": [
-        379,
-        -526
+        377,
+        -510
       ],
       "look": [
-        378,
-        -551
+        375,
+        -553
       ],
-      "pitch": 0.2,
+      "pitch": 0.18,
       "fov": 61
     },
     "referenceThumbnail": "jeong-h-kim-engineering-building-0"
@@ -390,15 +390,15 @@
     },
     "shot": {
       "pos": [
-        85,
-        -73
+        78,
+        -79
       ],
       "look": [
-        65,
-        -111
+        54,
+        -106
       ],
-      "pitch": 0.14,
-      "fov": 63
+      "pitch": 0.25,
+      "fov": 66
     },
     "referenceThumbnail": "fm-esj"
   },
@@ -513,14 +513,14 @@
     },
     "shot": {
       "pos": [
-        128,
+        129,
         43
       ],
       "look": [
         130,
-        71
+        69
       ],
-      "pitch": 0.17,
+      "pitch": 0.19,
       "fov": 56
     },
     "referenceThumbnail": "fm-marie"
@@ -637,14 +637,14 @@
     },
     "shot": {
       "pos": [
-        375,
-        106
+        368,
+        120
       ],
       "look": [
-        337,
-        93
+        335,
+        91
       ],
-      "pitch": 0.19,
+      "pitch": 0.22,
       "fov": 57
     },
     "referenceThumbnail": "thurgood-marshall-hall-1"
@@ -778,14 +778,14 @@
     },
     "shot": {
       "pos": [
-        183,
-        193
+        185,
+        192.9
       ],
       "look": [
         154,
-        193
+        192.8
       ],
-      "pitch": 0.26,
+      "pitch": 0.36,
       "fov": 62
     },
     "referenceThumbnail": "memorial-chapel-1"
@@ -816,15 +816,15 @@
     },
     "shot": {
       "pos": [
-        -80,
-        48
+        -72,
+        44
       ],
       "look": [
-        -52,
-        75
+        -71.7,
+        72.4
       ],
-      "pitch": 0.15,
-      "fov": 57
+      "pitch": 0.17,
+      "fov": 58
     },
     "referenceThumbnail": "fm-fsk"
   },
@@ -939,15 +939,15 @@
     },
     "shot": {
       "pos": [
-        231,
-        -130
+        234,
+        -133
       ],
       "look": [
-        218,
+        238,
         -101
       ],
-      "pitch": 0.15,
-      "fov": 58
+      "pitch": 0.14,
+      "fov": 56
     },
     "referenceThumbnail": "fm-mitchell"
   },
@@ -978,15 +978,15 @@
     },
     "shot": {
       "pos": [
-        444,
-        -612
+        441,
+        -608
       ],
       "look": [
-        410,
-        -647
+        409,
+        -642
       ],
-      "pitch": 0.18,
-      "fov": 63
+      "pitch": 0.24,
+      "fov": 62
     },
     "referenceThumbnail": "a-james-clark-hall-0"
   },
@@ -1261,13 +1261,13 @@
     "shot": {
       "pos": [
         -533,
-        -552
+        -553
       ],
       "look": [
-        -514,
-        -551
+        -511,
+        -550
       ],
-      "pitch": 0.28,
+      "pitch": 0.27,
       "fov": 68,
       "extraViews": [
         {
@@ -1288,17 +1288,17 @@
         {
           "name": "secu-inner",
           "pos": [
-            -480,
-            -526
+            -474,
+            -523
           ],
           "look": [
-            -399,
+            -397,
             -466
           ],
-          "pitch": -0.13,
+          "pitch": -0.24,
           "fov": 67,
           "referenceThumbnail": "secu-lower",
-          "fly": 9
+          "fly": 15
         }
       ]
     },
@@ -1330,15 +1330,31 @@
     },
     "shot": {
       "pos": [
-        141,
-        -357
+        145,
+        -393
       ],
       "look": [
-        180,
-        -379
+        179,
+        -382
       ],
-      "pitch": 0.16,
-      "fov": 62
+      "pitch": 0.2,
+      "fov": 61,
+      "extraViews": [
+        {
+          "name": "chemistry-wing-1",
+          "pos": [
+            159,
+            -472
+          ],
+          "look": [
+            186,
+            -460
+          ],
+          "pitch": 0.25,
+          "fov": 72,
+          "referenceThumbnail": "chemistry-2024"
+        }
+      ]
     },
     "referenceThumbnail": "fm-chemistry"
   },
@@ -1368,15 +1384,15 @@
     },
     "shot": {
       "pos": [
-        -114,
-        -772
+        -123,
+        -791
       ],
       "look": [
-        -120,
-        -815
+        -119,
+        -813
       ],
-      "pitch": 0.14,
-      "fov": 58
+      "pitch": 0.21,
+      "fov": 56
     },
     "referenceThumbnail": "fm-sph"
   },
@@ -1444,15 +1460,15 @@
     },
     "shot": {
       "pos": [
-        -297,
-        371
+        -298,
+        349
       ],
       "look": [
-        -285,
-        330
+        -306,
+        312
       ],
-      "pitch": 0.18,
-      "fov": 63
+      "pitch": 0.26,
+      "fov": 65
     },
     "referenceThumbnail": "prince-frederick-card"
   },
@@ -1482,15 +1498,15 @@
     },
     "shot": {
       "pos": [
-        357,
-        -277
+        339,
+        -283
       ],
       "look": [
-        346,
+        338,
         -320
       ],
-      "pitch": 0.1,
-      "fov": 61
+      "pitch": 0.11,
+      "fov": 58
     },
     "referenceThumbnail": "fm-martin"
   },
@@ -1520,15 +1536,15 @@
     },
     "shot": {
       "pos": [
-        168,
-        445
+        181.5,
+        489.2
       ],
       "look": [
-        177,
-        479
+        218,
+        502
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.24,
+      "fov": 70
     },
     "referenceThumbnail": "fm-scc3"
   },
@@ -1596,15 +1612,15 @@
     },
     "shot": {
       "pos": [
-        -115,
-        455
+        -105,
+        468
       ],
       "look": [
-        -75,
-        427
+        -66,
+        442
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.18,
+      "fov": 64
     },
     "referenceThumbnail": "fm-scc1"
   },
@@ -1672,15 +1688,15 @@
     },
     "shot": {
       "pos": [
-        -238,
-        348
+        -228,
+        389
       ],
       "look": [
-        -214,
-        350
+        -200,
+        360
       ],
-      "pitch": 0.27,
-      "fov": 61
+      "pitch": 0.24,
+      "fov": 62
     },
     "referenceThumbnail": "fm-scc5"
   },
@@ -1710,15 +1726,15 @@
     },
     "shot": {
       "pos": [
-        -148,
-        440
+        -231,
+        371
       ],
       "look": [
-        -175,
-        416
+        -198,
+        400
       ],
-      "pitch": 0.21,
-      "fov": 61
+      "pitch": 0.23,
+      "fov": 62
     },
     "referenceThumbnail": "fm-scc6"
   },
@@ -1748,15 +1764,15 @@
     },
     "shot": {
       "pos": [
-        -602,
-        -812
+        -625,
+        -844
       ],
       "look": [
-        -613,
-        -872
+        -637,
+        -883
       ],
-      "pitch": 0.19,
-      "fov": 66
+      "pitch": 0.21,
+      "fov": 62
     },
     "referenceThumbnail": "oakland-hall-card"
   },
@@ -1786,15 +1802,15 @@
     },
     "shot": {
       "pos": [
-        -137,
-        477
+        -225,
+        436
       ],
       "look": [
-        -172,
-        479
+        -202,
+        467
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.28,
+      "fov": 60
     },
     "referenceThumbnail": "fm-scc7"
   },
@@ -1824,15 +1840,15 @@
     },
     "shot": {
       "pos": [
-        -269,
-        -727
+        -282,
+        -718
       ],
       "look": [
         -303,
         -729
       ],
-      "pitch": 0.25,
-      "fov": 65
+      "pitch": 0.22,
+      "fov": 64
     },
     "referenceThumbnail": "la-plata-hall-card"
   },
@@ -1862,15 +1878,15 @@
     },
     "shot": {
       "pos": [
-        -217,
-        -705
+        -223,
+        -640
       ],
       "look": [
-        -236,
-        -663
+        -233.5,
+        -667.1
       ],
-      "pitch": 0.22,
-      "fov": 64
+      "pitch": 0.28,
+      "fov": 62
     },
     "referenceThumbnail": "pyon-chen-hall-card"
   },
@@ -1900,15 +1916,15 @@
     },
     "shot": {
       "pos": [
-        -382,
-        -701
+        -383,
+        -692
       ],
       "look": [
         -379,
-        -668
+        -669
       ],
-      "pitch": 0.24,
-      "fov": 67
+      "pitch": 0.26,
+      "fov": 64
     },
     "referenceThumbnail": "ellicott-hall-exterior-front"
   },
@@ -2014,15 +2030,15 @@
     },
     "shot": {
       "pos": [
-        -41,
-        397
+        -10,
+        379
       ],
       "look": [
-        -57,
-        367
+        -50,
+        363
       ],
-      "pitch": 0.19,
-      "fov": 62
+      "pitch": 0.23,
+      "fov": 63
     },
     "referenceThumbnail": "fm-scc2"
   },
@@ -2052,15 +2068,15 @@
     },
     "shot": {
       "pos": [
-        -548,
-        -746
+        -553,
+        -720
       ],
       "look": [
-        -578,
-        -738
+        -573,
+        -731
       ],
-      "pitch": 0.24,
-      "fov": 65
+      "pitch": 0.25,
+      "fov": 62
     },
     "referenceThumbnail": "elkton-hall-card"
   },
@@ -2090,15 +2106,15 @@
     },
     "shot": {
       "pos": [
-        -648,
-        -646
+        -645,
+        -667
       ],
       "look": [
-        -657,
-        -690
+        -669,
+        -699
       ],
-      "pitch": 0.25,
-      "fov": 66
+      "pitch": 0.22,
+      "fov": 63
     },
     "referenceThumbnail": "denton-hall-card"
   },
@@ -2129,14 +2145,14 @@
     "shot": {
       "pos": [
         -659,
-        -785
+        -778
       ],
       "look": [
         -679,
         -792
       ],
-      "pitch": 0.32,
-      "fov": 68
+      "pitch": 0.25,
+      "fov": 62
     },
     "referenceThumbnail": "easton-hall-card"
   },
@@ -2166,15 +2182,15 @@
     },
     "shot": {
       "pos": [
-        -412,
-        -735
+        -410,
+        -739
       ],
       "look": [
         -435,
-        -726
+        -727
       ],
-      "pitch": 0.27,
-      "fov": 61
+      "pitch": 0.26,
+      "fov": 62
     },
     "referenceThumbnail": "hagerstown-hall-card"
   },
@@ -2204,15 +2220,15 @@
     },
     "shot": {
       "pos": [
-        -219,
-        -586
+        -238,
+        -600
       ],
       "look": [
-        -254,
-        -580
+        -257,
+        -577
       ],
-      "pitch": 0.24,
-      "fov": 62
+      "pitch": 0.26,
+      "fov": 64
     },
     "referenceThumbnail": "johnson-whittle-hall-card"
   },
@@ -2242,15 +2258,15 @@
     },
     "shot": {
       "pos": [
-        -329,
-        111
+        -357,
+        104
       ],
       "look": [
-        -330,
-        78
+        -348,
+        72
       ],
-      "pitch": 0.16,
-      "fov": 60
+      "pitch": 0.18,
+      "fov": 62
     },
     "referenceThumbnail": "queen-annes-hall-card"
   },
@@ -2280,11 +2296,11 @@
     },
     "shot": {
       "pos": [
-        -51,
-        -678
+        -102,
+        -676
       ],
       "look": [
-        -47,
+        -66,
         -655
       ],
       "pitch": 0.2,
@@ -2362,15 +2378,15 @@
         {
           "name": "testudo-profile",
           "pos": [
-            -194.2,
-            -3.6
+            -194.4,
+            -11.6
           ],
           "look": [
             -196.4,
             -7.9
           ],
-          "pitch": -0.06,
-          "fov": 44,
+          "pitch": -0.04,
+          "fov": 42,
           "referenceThumbnail": "testudo-umd"
         }
       ]
