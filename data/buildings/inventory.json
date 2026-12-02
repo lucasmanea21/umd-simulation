@@ -1207,13 +1207,13 @@
     "rank": 87,
     "osmId": 23899291,
     "osmType": "way",
-    "name": null,
+    "name": "251 North",
     "type": "university",
     "position": {
       "lat": 38.992738,
       "lon": -76.94964
     },
-    "category": "academic",
+    "category": "dining",
     "priority": "high",
     "photoStatus": "pending"
   },

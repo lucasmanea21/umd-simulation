@@ -10,6 +10,10 @@ closer to McKeldin Mall tend to rank earlier. Small outbuildings and anonymous b
 `skip-or-simple`. Categories use OSM tags and names, with UMD's [residence hall list](https://reslife.umd.edu/explore-halls/residence-halls)
 to identify halls mapped with a generic building tag.
 
+The OSM footprint for 251 North is unnamed and carries `place_number=251`. The 251 North name and
+dining category follow [UMD Dining Services](https://dining.umd.edu/hours/dining-halls/251-north)
+and the [UMD facilities directory](https://facilities.umd.edu/info-resources/building-inventory?page=7).
+
 The manifest includes building outlines replaced by rendered parts. Attached parts and duplicate
 outlines share the main building's photo work. Orphaned parts have their own entries. All entries start
 with `photoStatus: pending`. The footprint data inherits the OSM attribution and license in [SOURCES.md](../../SOURCES.md).

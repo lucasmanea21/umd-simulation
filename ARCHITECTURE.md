@@ -14,6 +14,7 @@
 pipeline/        data pipeline (fetch → cache → build); raw downloads go to pipeline/cache/ (gitignored)
 scripts/         pipeline.mjs (entry), eval.mjs (headless evaluation)
 data/world/      compact committed world file(s) loaded by the app, plus meta.json (bbox, origin, counts, fetch dates)
+data/buildings/  ranked building inventory for photo recreation
 data/landmarks/  landmark metadata JSON (Codex slice): names, years, contents, source URLs, reference photos + licenses
 src/             app: main.ts (bootstrap), world loading/meshing, controls, inspect panel, HUD
 src/input/       pointer-based touch controls and mobile layout

@@ -9,6 +9,8 @@ import { loadWorld } from './terrain-audit.mjs';
 const landmarkIds = new Set(JSON.parse(readFileSync(join(ROOT, 'data/landmarks/landmarks.json'), 'utf8'))
   .flatMap(landmark => landmark.osmIds ?? []));
 const key = b => b.osm + '/' + b.id;
+// OSM place_number=251 maps to the Denton Area Dining Hall in UMD's directory.
+const names = new Map([['way/23899291', '251 North']]);
 const residenceHalls = /^(allegany|anne arundel|baltimore|bel air|calvert|cambridge|caroline|carroll|cecil|centreville|charles|chestertown|cumberland|denton|dorchester|easton|elkton|ellicott|frederick|garrett|hagerstown|harford|howard|johnson whittle|kent|la ?plata|montgomery|oakland|prince frederick|prince george'?s|pyon chen|queen anne'?s|somerset|st mary'?s|talbot|washington|wicomico|worchester|worcester) hall$/;
 const firstPass = new Set(['landmark', 'academic', 'residence', 'athletic', 'dining']);
 
@@ -16,7 +18,7 @@ function categoryOf(b) {
   const name = (b.name ?? '').toLowerCase().replace(/[.-]/g, ' ');
   if (/fraternity house|sorority house|^fraternity row|^graham cracker/.test(name) ||
       /^\d+ Fraternity Row,/.test(b.addr ?? '')) return 'greek';
-  if (/dining hall|^the diner$/.test(name)) return 'dining';
+  if (/dining hall|^the diner$|^251 north$/.test(name)) return 'dining';
   if (/^stadium$|^sports_hall$|^grandstand$/.test(b.type) ||
       /stadium|coliseum|xfinity center|recreation center|athletic|field ?house|team ?house|ludwig field|field hockey and lacrosse/.test(name) &&
         !/maintenance|parking garage|ticket booth/.test(name) ||
@@ -34,7 +36,8 @@ function categoryOf(b) {
 
 const world = loadWorld(join(OUT, 'world.json.gz'));
 const buildings = new Set(world.buildings.filter(b => !b.part && !b.dupOf).map(b => b.id));
-const entries = world.buildings.filter(b => !b.dupOf && !(b.part && buildings.has(b.parent))).map(b => {
+const entries = world.buildings.filter(b => !b.dupOf && !(b.part && buildings.has(b.parent))).map(record => {
+  const b = { ...record, name: record.name ?? names.get(key(record)) };
   const polys = decodePolys(b.fp);
   const [x, z] = footprintCenter(polys);
   const [lon, lat] = unproject(x, z);
