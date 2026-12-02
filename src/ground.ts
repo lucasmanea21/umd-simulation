@@ -9,12 +9,12 @@ import { clipEdge, makeTiles } from './perf/tiles';
 import { GROUND_FLAG, GROUND_KIND as K, isRibbonKind } from './materials/ground';
 
 const C = (hex: number) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
-const AREA_KIND: Record<string, number> = { grass: K.grass, park: K.grass, wood: K.forest, scrub: K.forest, wetland: K.forest, farm: K.bare, bare: K.bare, golf: K.grass, pitch: K.pitch, track: K.track, court: K.concrete, playground: K.bare, parking: K.parking, water: K.water, pool: K.water };
+const AREA_KIND: Record<string, number> = { grass: K.grass, park: K.grass, wood: K.forest, scrub: K.forest, wetland: K.forest, farm: K.bare, bare: K.bare, golf: K.grass, pitch: K.pitch, track: K.track, court: K.concrete, playground: K.bare, parking: K.parking, plaza: K.concrete, water: K.water, pool: K.water };
 const AREA_STYLE: Record<string, { col: number; lift: number }> = {
   grass: { col: 0x69914c, lift: 0.04 }, park: { col: 0x6b934f, lift: 0.045 }, wood: { col: 0x506f40, lift: 0.05 }, scrub: { col: 0x647e4a, lift: 0.05 },
   wetland: { col: 0x6f9a70, lift: 0.055 }, farm: { col: 0xb2b36a, lift: 0.04 }, bare: { col: 0xb9a888, lift: 0.04 }, golf: { col: 0x6c964e, lift: 0.045 },
   pitch: { col: 0x5fae4e, lift: 0.08 }, track: { col: 0xb5603f, lift: 0.085 }, court: { col: 0x4f7f9a, lift: 0.09 }, playground: { col: 0xc2a77a, lift: 0.085 },
-  parking: { col: 0x56585c, lift: 0.1 }, water: { col: 0x3f7fb5, lift: 0.07 }, pool: { col: 0x58b4d8, lift: 0.09 },
+  parking: { col: 0x56585c, lift: 0.1 }, plaza: { col: 0xc5c0b4, lift: 0.12 }, water: { col: 0x3f7fb5, lift: 0.07 }, pool: { col: 0x58b4d8, lift: 0.09 },
 };
 const ROAD_STYLE: Record<string, { col: number; lift: number }> = {
   motorway: { col: 0x4b4d51, lift: 0.14 }, trunk: { col: 0x4b4d51, lift: 0.14 }, primary: { col: 0x4b4d51, lift: 0.14 }, secondary: { col: 0x494c50, lift: 0.14 },

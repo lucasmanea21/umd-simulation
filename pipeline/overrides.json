@@ -1,0 +1,20 @@
+{
+  "description": "Deterministic OSM corrections applied by pipeline/build.mjs so a world regen keeps them. Coordinates stay in the local frame (metres, x east, z south).",
+  "hideBuildings": [
+    {
+      "osmType": "way",
+      "osmId": 697457106,
+      "reason": "Underground wing of the Edward St. John Learning and Teaching Center. OSM tags are building:part=yes, location=underground, layer=-1, and building:levels:underground=1. John Kastner added it on 2019-06-15 in changeset 71288499 with the comment “Update ESJ. Tried to show that part of the building is underground with foot paths overtop.” It is a part of relation 9692491 (outline way 476961971). The pipeline used to infer a 10.5 m surface height because the part’s centroid sits west of the ESJ outline, so it was never parented and was drawn as a two-storey brick block in the plaza at the McKeldin-side entrance."
+    }
+  ],
+  "areas": [
+    {
+      "id": 697457106,
+      "kind": "plaza",
+      "name": "Edward St. John Learning and Teaching Center plaza",
+      "fromHiddenBuilding": 697457106,
+      "cutKinds": ["grass"],
+      "note": "Paved forecourt on the surface of the underground ESJ wing, west of the McKeldin-side entrance (node 6550152629). UMD’s 2017–2030 Facilities Master Plan (p. accomplishments, 2011–2017) says the yard east of H.J. Patterson Hall was transformed into a plaza when ESJ opened in spring 2017. OSM grass islands that overlap the footprint are kept as holes."
+    }
+  ]
+}

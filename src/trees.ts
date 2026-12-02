@@ -128,7 +128,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
   const C = 2, key = (x: number, z: number) => (Math.floor(x / C) + 5000) * 10000 + (Math.floor(z / C) + 5000);
   const blocked = new Set<number>();
   for (const a of world.areas) {
-    if (!/^(pitch|track|court|playground|parking|water|pool|bare)$/.test(a.kind)) continue;
+    if (!/^(pitch|track|court|playground|parking|plaza|water|pool|bare)$/.test(a.kind)) continue;
     const [x0, z0, x1, z1] = bboxOf(a.poly.outer);
     for (let x = Math.floor(x0 / C) * C; x <= x1; x += C) for (let z = Math.floor(z0 / C) * C; z <= z1; z += C) if (inPoly(x + 1, z + 1, a.poly)) blocked.add(key(x, z));
   }

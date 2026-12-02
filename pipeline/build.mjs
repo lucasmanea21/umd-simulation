@@ -10,6 +10,7 @@ import { readTiff } from './tiff.mjs';
 const rd = (n) => JSON.parse(readFileSync(join(CACHE, 'osm', n + '.json'), 'utf8'));
 const dm = (v) => Math.round(v * 10);
 const r1 = (v) => Math.round(v * 10) / 10;
+const OVERRIDES = JSON.parse(readFileSync(join(ROOT, 'pipeline/overrides.json'), 'utf8'));
 const boundarySource = rd('campus-boundary');
 const { campus, buffered, info } = selectCampus(boundarySource);
 const campusMask = polygonMask(campus);
@@ -119,6 +120,7 @@ function buildBuildings(osm, stadiums) {
     if (t.building == null && t['building:part'] == null) continue;
     if (t.building === 'no' || t['building:part'] === 'no') continue;
     if (t.disused || t.abandoned || t.construction === 'yes' && t.building === 'construction') {/* keep construction */}
+    const underground = t.location === 'underground' || t.location === 'underwater' || (num(t.layer) != null && num(t.layer) < 0);
     const polys = polysOf(el).map(normalise);
     if (!polys.length) continue;
     const c = footprintCenter(polys);
@@ -138,6 +140,7 @@ function buildBuildings(osm, stadiums) {
       height: hh.height, heightSource: hh.src, levels: hh.lv ?? undefined, roofLevels: hh.rl ?? undefined, minHeight: hh.mh != null ? r1(hh.mh) : undefined,
       defaultNote: hh.note, colour: col, material: t['building:material'], roof: Object.keys(roof).length ? roof : undefined,
       operator: t.operator, wikidata: t.wikidata, polys, area: Math.round(a), c,
+      hidden: underground || undefined, underground: underground || undefined,
     });
   }
   // unnamed buildings inside a named leisure=stadium outline (e.g. SECU Stadium stands) inherit the stadium's name
@@ -154,6 +157,10 @@ function buildBuildings(osm, stadiums) {
     for (const k of ['name', 'ref', 'addr']) if (!p[k] && parent[k]) { p[k] = parent[k]; (p.inherited ??= []).push(k); }
   }
   for (const [w, ca] of covered) if (ca / Math.max(w.area, 1) > 0.7) w.hidden = true; // outline replaced by its parts
+  for (const o of OVERRIDES.hideBuildings ?? []) {
+    const b = raw.find((x) => x.id === o.osmId && (o.osmType == null || x.osm === o.osmType));
+    if (b) b.hidden = true;
+  }
   return raw;
 }
 
@@ -241,8 +248,43 @@ function areaKind(t) {
   if (na === 'grassland' || lu === 'grass' || lu === 'meadow' || lu === 'village_green' || lu === 'recreation_ground' || lu === 'cemetery' || am === 'grave_yard') return 'grass';
   if (lu === 'farmland' || lu === 'farmyard' || lu === 'orchard') return 'farm';
   if (lu === 'construction' || lu === 'brownfield') return 'bare';
+  if (t.place === 'square' || le === 'plaza' || am === 'plaza' || (t.highway === 'pedestrian' && t.area === 'yes')) return 'plaza';
   return null;
 }
+
+/** Decode a delta-encoded ring (decimetres) to [x,z] metre pairs. */
+function decRing(flat) {
+  const pts = [];
+  let x = 0, z = 0;
+  for (let i = 0; i < flat.length; i += 2) { x += flat[i]; z += flat[i + 1]; pts.push([x / 10, z / 10]); }
+  return pts;
+}
+
+/** Append override plazas (e.g. the paved surface over an underground wing). Grass islands become holes. */
+function applyAreaOverrides(areas, buildings) {
+  for (const o of OVERRIDES.areas ?? []) {
+    const src = buildings.find((b) => b.id === (o.fromHiddenBuilding ?? o.osmId));
+    if (!src?.polys?.length) continue;
+    const outer = src.polys[0].outer.map((p) => p.slice());
+    const holes = [];
+    for (const a of areas) {
+      if (!(o.cutKinds ?? []).includes(a.kind) || !a.poly?.[0]) continue;
+      const ring = decRing(a.poly[0]);
+      if (ring.length < 3) continue;
+      const c = centroid(ring);
+      if (!(pip(c, outer) || ring.some((p) => pip(p, outer)))) continue;
+      const h = ring.map((p) => p.slice());
+      if (area2(h) > 0) h.reverse();
+      holes.push(h);
+    }
+    const poly = encPoly(normalise({ outer, holes }));
+    const rec = { id: o.id ?? src.id, kind: o.kind ?? 'plaza', name: o.name, poly };
+    const i = areas.findIndex((a) => a.id === rec.id && a.kind === rec.kind);
+    if (i >= 0) areas[i] = rec; else areas.push(rec);
+  }
+  return areas;
+}
+
 function buildAreas(...sets) {
   const out = []; const seen = new Set();
   for (const osm of sets) for (const el of osm.elements) {
@@ -330,7 +372,7 @@ function buildDetail(nodes, ways, bld) {
   const out = { lamps: [], benches: [], bins: [], bikeRacks: [], fountains: [], artworks: [], flagpoles: [], picnic: [], bollards: [], entrances: [], crossings: [], crossingNodes: [], lines: [] };
   const stats = { entrancesSeen: 0, entrancesOnBuildings: 0, crossingNodesSeen: 0 };
   // building rings for entrance snapping (all building outlines + parts, local metres)
-  const rings = bld.map((b) => ({ b, rs: b.polys.map((p) => p.outer), bb: (() => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of b.polys) for (const q of p.outer) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); } return [x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5]; })() }));
+  const rings = bld.filter((b) => !b.hidden).map((b) => ({ b, rs: b.polys.map((p) => p.outer), bb: (() => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of b.polys) for (const q of p.outer) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); } return [x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5]; })() }));
   const crossNodes = [];
   for (const el of [...nodes.elements, ...ways.elements]) {
     const t = el.tags ?? {};
@@ -473,7 +515,7 @@ export function build() {
     return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
   });
   const roads = buildHighways(osm.highways);
-  const areas = buildAreas(osm.areas, osm.parking, osm.water);
+  const areas = applyAreaOverrides(buildAreas(osm.areas, osm.parking, osm.water), b);
   const waterways = buildWaterways(osm.waterways);
   const tr = buildTrees(osm.trees);
   const rails = [];

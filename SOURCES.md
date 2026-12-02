@@ -614,3 +614,49 @@ to verify the recessed entrance and angular roof. [UMD Facilities building inven
 
 The Facilities exterior photo for building 297 shows the Stadium Drive booth with red-brick piers,
 white painted infill and a dark gable. [UMD Facilities West Gate listing](https://facilities.umd.edu/info-resources/building-inventory?page=10)
+
+## Edward St. John plaza (2026-12-02 ET)
+
+A two-storey brick mass was being drawn in the paved forecourt at the McKeldin-side
+entrance of the Edward St. John Learning and Teaching Center. It was OSM
+[way 697457106](https://www.openstreetmap.org/way/697457106), a `building:part`
+tagged `location=underground`, `layer=-1`, and `building:levels:underground=1`.
+John Kastner added it on 2019-06-15 in
+[changeset 71288499](https://www.openstreetmap.org/changeset/71288499) with the
+comment “Update ESJ. Tried to show that part of the building is underground with
+foot paths overtop.” It is a member of
+[relation 9692491](https://www.openstreetmap.org/relation/9692491) (outline
+[way 476961971](https://www.openstreetmap.org/way/476961971), the named ESJ
+building; the above-ground massing is
+[way 697457105](https://www.openstreetmap.org/way/697457105)).
+
+The pipeline treated that part as a free-standing 10.5 m building because its
+centroid sits west of the ESJ outline, so it was never parented. It is now
+hidden, and the footprint is a paved `plaza` (OSM grass islands kept as holes).
+The west entrance [node 6550152629](https://www.openstreetmap.org/node/6550152629)
+already faces that plaza.
+
+Sources for the open plaza, and for ESJ replacing older buildings on this site
+around 2017:
+
+- UMD Facilities Master Plan 2017–2030, accomplishments 2011–2017: “The yard east
+  of H.J. Patterson Hall has been transformed into a plaza as part of the Edward
+  St. John Learning and Teaching Center, which opened in spring, 2017.”
+  [PDF](https://facilities.umd.edu/sites/default/files/2023-01/Master%20Plan%20Update%202017.pdf)
+- [Ayers Saint Gross](https://ayerssaintgross.com/work/project/university-of-maryland-edward-st-john-learning-and-teaching-center/):
+  the center stands on the former site of Shriver Hall, between Holzapfel Hall,
+  Symons Hall, and Campus Drive (completed 2017).
+- [TCT Cost Consultants](https://www.tctcost.com/projects/umd-edward/): demolition
+  of the 30,000 GSF Shriver Laboratory and a 6,200 GSF portion of Holzapfel Hall;
+  renovation of the remaining Holzapfel Hall.
+- [The Diamondback, 12 August 2016](https://dbknews.com/2016/08/12/article_8f0cfcd2-8c5b-11e2-b745-0019bb30f31a-html/):
+  the new building was to be constructed between Campus Drive and the historic
+  front of Holzapfel facing McKeldin Mall; Shriver Hall was to be demolished.
+- [UMD Provost, ESJ photos](https://provost.umd.edu/resources/esjphotos)
+- [UMD Arboretum, pollinator garden](https://arboretum.umd.edu/pollinator-garden-edward-st-john-learning-and-teaching-center):
+  the garden is at the southwest corner of the building, facing H.J. Patterson
+  Hall and McKeldin Mall.
+
+The correction is recorded in `pipeline/overrides.json` so a world regen keeps it.
+The pipeline also hides any other `location=underground` or negative-`layer`
+building or part, and no longer snaps entrance nodes to hidden footprints.
