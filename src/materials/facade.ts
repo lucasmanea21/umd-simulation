@@ -230,7 +230,7 @@ const FRAG_COLOR = /* glsl */ `
           } else if (pattern < 5.5) {
             bool stack = mod(bay, 4.0) == 1.0 || mod(bay, 4.0) == 2.0;
             wl = bayW * (stack ? 0.79 : 0.46);
-            wh = floorH * (stack ? 0.86 : 0.49);
+            wh = floorH * (stack ? 0.81 : 0.49);
             panes = 2.0;
             if (base || stack) wallCol = mix(wallCol, vec3(0.51, 0.46, 0.39), base ? 0.87 : 0.35);
           } else if (pattern < 6.5) {
@@ -249,7 +249,7 @@ const FRAG_COLOR = /* glsl */ `
         float sill = (floorH - wh) * (fl < 0.5 ? 0.48 : 0.53);
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (hasWin && !isDoorBay && floorH >= wh + 0.46 && q.y - fv + sill > vGround + 0.18) {
-          if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, vec2(panes, dorm ? 2.0 : 4.0), 1.0,
+          if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, vec2(panes, dorm ? (pattern > 0.5 ? 2.0 : 1.0) : 4.0), 1.0,
                         dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist);
           if (pattern == 3.0 && fl < 0.5 && wc.y > hs.y - hs.x)
             win.a *= fCov(length(vec2(wc.x, wc.y - hs.y + hs.x)) - hs.x, fw);

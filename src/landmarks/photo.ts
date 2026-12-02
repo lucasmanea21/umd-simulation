@@ -34,7 +34,7 @@ export function photoIndex(world: World, matches: LandmarkMatch[]) {
   for (const e of PHOTO_ENTRIES) {
     if (e.landmarkId) byLandmark.set(e.landmarkId, e);
     const targets = new Map<number, Building>();
-    for (const m of matches) if (e.landmarkId && m.landmark.id === e.landmarkId && m.building) targets.set(m.building.idx, m.building);
+    for (const m of matches) if (e.landmarkId && m.landmark.id === e.landmarkId && m.building && m.primary) targets.set(m.building.idx, m.building);
     for (const w of [e.osmWay, ...(e.osmWays ?? [])]) { const b = w != null ? byWay.get(w) : undefined; if (b) targets.set(b.idx, b); }
     if (e.osmRelation != null) {
       const b = byRelation.get(e.osmRelation);

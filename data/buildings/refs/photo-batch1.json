@@ -1,0 +1,2376 @@
+[
+  {
+    "osmId": 23502754,
+    "osmType": "way",
+    "name": "Jones-Hill House",
+    "status": "matched",
+    "model": "jones-hill-house",
+    "photos": [
+      {
+        "title": "Photos from Facility Detail Photos at University of Maryland Campus in College Park, MD on Tuesday, Jun. 9, 2026. \nMackenzie Miles/Maryland Terrapins",
+        "pageUrl": "https://umterps.com/facilities/jones-hill-house/1072",
+        "author": "Mackenzie Miles / Maryland Terrapins",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://images.sidearmdev.com/resize?url=https%3A%2F%2Fdxbhsrqyrr690.cloudfront.net%2Fsidearm.nextgen.sites%2Fumterps.com%2Fimages%2F2026%2F7%2F27%2Fjhh1.jpg&height=300&type=webp"
+      }
+    ],
+    "features": {
+      "massing": "Historic arena volume with lower additions to the east and south",
+      "floors": "Three floors of offices over a lower plinth",
+      "roof": "Long shallow barrel over arena and flat additions",
+      "walls": "Red-brown brick above charcoal and pale wall panels",
+      "windows": "Paired office punched windows and tall glazed stair link",
+      "entrance": "Glazed portal at the new terraced addition",
+      "distinctive": "Long historic span behind the renewed lower approach"
+    },
+    "shot": {
+      "pos": [
+        -260,
+        -157
+      ],
+      "look": [
+        -325,
+        -218
+      ],
+      "pitch": 0.15,
+      "fov": 63
+    },
+    "referenceThumbnail": "jones-umd"
+  },
+  {
+    "osmId": 23544340,
+    "osmType": "way",
+    "name": "XFINITY Center",
+    "status": "matched",
+    "model": "xfinity-center",
+    "photos": [
+      {
+        "title": "File:Comcast Center OUTSIDE.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg",
+        "author": "Greenstrat at English Wikipedia",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg#Licensing",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Comcast_Center_OUTSIDE.jpg/500px-Comcast_Center_OUTSIDE.jpg"
+      },
+      {
+        "title": "File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg",
+        "author": "User:Tomf688",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Comcast_Center_at_UMCP%2C_main_entrance%2C_August_21%2C_2006.jpg/500px-Comcast_Center_at_UMCP%2C_main_entrance%2C_August_21%2C_2006.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Broad arena hall over brick base with recessed entrance bays",
+      "floors": "Two exposed podium tiers and a tall arena volume",
+      "roof": "Curved gray metal cap over stepped metal clerestory",
+      "walls": "Warm red-brown brick alternating with cream precast pylons",
+      "windows": "Narrow dark glass slots and full-height entrance glazing",
+      "entrance": "Broad stairs ascend to cream columns and a deep flat canopy",
+      "distinctive": "Pale vertical pylons and layered louvered roof"
+    },
+    "shot": {
+      "pos": [
+        -51,
+        -1094
+      ],
+      "look": [
+        -5,
+        -1077
+      ],
+      "pitch": 0.15,
+      "fov": 61
+    },
+    "referenceThumbnail": "xfinity-center-0"
+  },
+  {
+    "osmId": 24006939,
+    "osmType": "way",
+    "name": "Van Munching Hall",
+    "status": "matched",
+    "model": "van-munching-hall",
+    "photos": [
+      {
+        "title": "Van Munching Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-039",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/039.jpg?itok=IPehC8zj"
+      }
+    ],
+    "features": {
+      "massing": "Long terraced academic complex with curved bays and square ends",
+      "floors": "Four main storeys over partly exposed stone base",
+      "roof": "Flat roofs behind broad concrete cap",
+      "walls": "Dusky brick alternating with pale stone horizontal bands",
+      "windows": "Wide ribbon openings broken by cream grids",
+      "entrance": "Recessed doors around the circular approach",
+      "distinctive": "Strong white banding over brick pavilion ends"
+    },
+    "shot": {
+      "pos": [
+        -356,
+        369
+      ],
+      "look": [
+        -413,
+        328
+      ],
+      "pitch": 0.12,
+      "fov": 61
+    },
+    "referenceThumbnail": "fm-van-munching"
+  },
+  {
+    "osmId": 9660599,
+    "osmType": "relation",
+    "name": "Clarice Smith Performing Arts Center",
+    "status": "matched",
+    "model": "clarice-smith-performing-arts-center",
+    "photos": [
+      {
+        "title": "File:Clarice Smith Performing Arts Center.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+        "author": "Bpaulh ( talk )",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Clarice_Smith_Performing_Arts_Center.jpg/500px-Clarice_Smith_Performing_Arts_Center.jpg"
+      },
+      {
+        "title": "File:Clarice Smith Performing Arts Center.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+        "author": "Bpaulh ( talk )",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Clarice_Smith_Performing_Arts_Center.jpg/500px-Clarice_Smith_Performing_Arts_Center.jpg"
+      },
+      {
+        "title": "File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg",
+        "author": "Ser Amantio di Nicolao",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg/500px-Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Low sprawling brick arts complex with higher theatre blocks and recessed wings",
+      "floors": "Two principal levels with tall theatre stacks",
+      "roof": "Flat behind parapets with a shallow pitched hall in the exterior view",
+      "walls": "Russet brick and pale stone trim",
+      "windows": "Large grouped multi-light bays separated by extensive blind walls",
+      "entrance": "Glazed openings within the entrance recess under projecting canopy",
+      "distinctive": "Wing height breaks define the elevation"
+    },
+    "shot": {
+      "pos": [
+        -599,
+        -485
+      ],
+      "look": [
+        -650,
+        -490
+      ],
+      "pitch": 0.09,
+      "fov": 67
+    },
+    "referenceThumbnail": "clarice-exterior"
+  },
+  {
+    "osmId": 23408799,
+    "osmType": "way",
+    "name": "Theodore R. McKeldin Library",
+    "status": "matched",
+    "model": "mckeldin-library",
+    "photos": [
+      {
+        "title": "File:UMD McKeldin Library.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/UMD_McKeldin_Library.JPG/500px-UMD_McKeldin_Library.JPG"
+      },
+      {
+        "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
+        "author": "User:Tomf688",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/McKeldin_Library%2C_front_view%2C_mid-afternoon_light%2C_August_21%2C_2006.jpg/500px-McKeldin_Library%2C_front_view%2C_mid-afternoon_light%2C_August_21%2C_2006.jpg"
+      },
+      {
+        "title": "File:McKeldin Library Jan 2019.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg",
+        "author": "Meihe Chen",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/McKeldin_Library_Jan_2019.jpg/500px-McKeldin_Library_Jan_2019.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Tall central brick block between recessed annexes overlooking the Mall",
+      "floors": "Three brick storeys above a tall limestone arcade base",
+      "roof": "Low hipped dark gray slate profile",
+      "walls": "Deep red masonry with warm limestone and off-white cornice",
+      "windows": "Tall white multi-light sash windows and three base arches",
+      "entrance": "East facing six-column Corinthian portico and short, broad terrace steps",
+      "distinctive": "Framed tympanum oculus above the colossal columns"
+    },
+    "shot": {
+      "pos": [
+        -150,
+        -3
+      ],
+      "look": [
+        -205,
+        -7
+      ],
+      "pitch": 0.1,
+      "fov": 60
+    },
+    "referenceThumbnail": "mckeldin-library-1"
+  },
+  {
+    "osmId": 23543832,
+    "osmType": "way",
+    "name": "Adele H. Stamp Student Union",
+    "status": "matched",
+    "model": "stamp-student-union",
+    "photos": [
+      {
+        "title": "Stamp Student Union exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-163",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/163.jpg?itok=MOKZU7BD"
+      },
+      {
+        "title": "File:UMD Stamp.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/UMD_Stamp.JPG/500px-UMD_Stamp.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Central white entrance framed by long stepped brick wings",
+      "floors": "Two tall brick floors in the front photo above a lower level exposed downhill",
+      "roof": "Low gray hipped wings with small gabled dormers",
+      "walls": "Warm red brick and deep off-white projecting cornice",
+      "windows": "Tall white multi-light sashes in grouped elevations",
+      "entrance": "Four tall round columns and multiple doors up a broad straight stair",
+      "distinctive": "Flat inscribed entablature and roof balustrade"
+    },
+    "shot": {
+      "pos": [
+        -211,
+        -167
+      ],
+      "look": [
+        -215,
+        -207
+      ],
+      "pitch": 0.11,
+      "fov": 56
+    },
+    "referenceThumbnail": "fm-stamp"
+  },
+  {
+    "osmId": 23545077,
+    "osmType": "way",
+    "name": "Eppley Recreation Center",
+    "status": "matched",
+    "model": "eppley-recreation-center",
+    "photos": [
+      {
+        "title": "File:Eppley.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Eppley.jpg",
+        "author": "Bknyterp",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Eppley.jpg/500px-Eppley.jpg"
+      },
+      {
+        "title": "File:ERC Natatorium.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:ERC_Natatorium.jpg",
+        "author": "Bknyterp",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/ERC_Natatorium.jpg/500px-ERC_Natatorium.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Large rec-center volumes with broad glazed entry, brick side wings and high gym halls",
+      "floors": "Two large glazed levels and tall gym volumes",
+      "roof": "Flat roof and high parapet",
+      "walls": "Red brick with steel and aluminum trim",
+      "windows": "Broad blue-green window grids on main front, narrow opening runs on short returns",
+      "entrance": "Double glass doors in wide curtain wall facing campus",
+      "distinctive": "Brick piers bookend the tall glass panels"
+    },
+    "shot": {
+      "pos": [
+        -124,
+        -852
+      ],
+      "look": [
+        -185,
+        -861
+      ],
+      "pitch": 0.12,
+      "fov": 61
+    },
+    "referenceThumbnail": "eppley-recreation-center-0"
+  },
+  {
+    "osmId": 23937556,
+    "osmType": "way",
+    "name": "Jeong H Kim Engineering Building",
+    "status": "matched",
+    "model": "jeong-h-kim-engineering-building",
+    "photos": [
+      {
+        "title": "File:2010 02 03 - 0866-0868 - College Park - Jeong H Kim Engineering Bldg (4342883632).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg",
+        "author": "thisisbossi from Washington, DC, USA",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_%284342883632%29.jpg/500px-2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_%284342883632%29.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Two rectilinear engineering wings meet at curved glazed atrium",
+      "floors": "Three principal exposed rows",
+      "roof": "Flat behind cream parapet",
+      "walls": "Red brick fields with pale structural frame and glass",
+      "windows": "Large horizontal strip windows in wing, vertical atrium glazing",
+      "entrance": "Cylindrical south-facing glazed entry between wings",
+      "distinctive": "Prominent round white-headed atrium"
+    },
+    "shot": {
+      "pos": [
+        376,
+        -487
+      ],
+      "look": [
+        377,
+        -552
+      ],
+      "pitch": 0.12,
+      "fov": 58
+    },
+    "referenceThumbnail": "jeong-h-kim-engineering-building-0"
+  },
+  {
+    "osmId": 476961971,
+    "osmType": "way",
+    "name": "Edward St. John Learning and Teaching Center",
+    "status": "matched",
+    "model": "edward-st-john-learning-and-teaching-center",
+    "photos": [
+      {
+        "title": "Edward St. John Learning And Teaching Center exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-226",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/226.jpg?itok=Bi726qb1"
+      }
+    ],
+    "features": {
+      "massing": "Varying brick wings beside a set-back glazed teaching core",
+      "floors": "Three floors above the lower court",
+      "roof": "Dark pitched roofs on traditional elevations, flat at glazing",
+      "walls": "Muted red brick, white courtyard stone and glass",
+      "windows": "Traditional sash openings and full-height modern grid",
+      "entrance": "Wide glazed court doors and an upper glazed lobby",
+      "distinctive": "Bright concrete court wall below the glazed atrium"
+    },
+    "shot": {
+      "pos": [
+        85,
+        -73
+      ],
+      "look": [
+        65,
+        -111
+      ],
+      "pitch": 0.14,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-esj"
+  },
+  {
+    "osmId": 23580263,
+    "osmType": "way",
+    "name": "Hornbake Library",
+    "status": "matched",
+    "model": "hornbake-library",
+    "photos": [
+      {
+        "title": "File:UMD Hornbake Library.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/UMD_Hornbake_Library.JPG/500px-UMD_Hornbake_Library.JPG"
+      },
+      {
+        "title": "File:Hornbake Library, main entrance, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg",
+        "author": "User:Tomf688",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Hornbake_Library%2C_main_entrance%2C_August_21%2C_2006.jpg/500px-Hornbake_Library%2C_main_entrance%2C_August_21%2C_2006.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Rectangular brick library behind deep entry loggia",
+      "floors": "Four brick floors above a raised plaza with lower-level arcade",
+      "roof": "Flat deep stone cornice",
+      "walls": "Buff-red brick and light cream stone",
+      "windows": "Narrow tall rectangular punched sashes along wings",
+      "entrance": "West six-column portico with straight beam at upper plaza",
+      "distinctive": "Raised base and full height repeated columns"
+    },
+    "shot": {
+      "pos": [
+        1,
+        -246
+      ],
+      "look": [
+        39,
+        -248
+      ],
+      "pitch": 0.12,
+      "fov": 59
+    },
+    "referenceThumbnail": "hornbake-library-0"
+  },
+  {
+    "osmId": 23937007,
+    "osmType": "way",
+    "name": "Symons Hall",
+    "status": "matched",
+    "model": "symons-hall",
+    "photos": [
+      {
+        "title": "Symons Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-076",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/076.jpg?itok=yyhCzFVf"
+      }
+    ],
+    "features": {
+      "massing": "Long Georgian block with projecting central entrance and flanking brick wings",
+      "floors": "Three principal brick stories",
+      "roof": "Broad hipped gray roof with dormers and brick chimney stacks",
+      "walls": "Brown-red brick, pale cream trim and cornice",
+      "windows": "Slim six-over-six openings in regular rows",
+      "entrance": "East six-column temple front with low pediment and broad stair",
+      "distinctive": "Dormered roof and central oculus"
+    },
+    "shot": {
+      "pos": [
+        193,
+        -125
+      ],
+      "look": [
+        152,
+        -134
+      ],
+      "pitch": 0.1,
+      "fov": 61
+    },
+    "referenceThumbnail": "fm-symons"
+  },
+  {
+    "osmId": 23544831,
+    "osmType": "way",
+    "name": "Marie Mount Hall",
+    "status": "matched",
+    "model": "marie-mount-hall",
+    "photos": [
+      {
+        "title": "Marie Mount Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-046",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/046.jpg?itok=Uzxgpss7"
+      }
+    ],
+    "features": {
+      "massing": "Central portico projects from long brick wings on slope",
+      "floors": "Two principal brick stories on raised basement",
+      "roof": "Low hipped slate roof with dormers and chimneys",
+      "walls": "Muted brown brick and white trim over limestone base",
+      "windows": "Tall divided sash, short basement openings",
+      "entrance": "North-facing four columns, low pediment, long central stair",
+      "distinctive": "Half-round tympanum and unusually tall stair cheekwalls"
+    },
+    "shot": {
+      "pos": [
+        130,
+        25
+      ],
+      "look": [
+        130,
+        70
+      ],
+      "pitch": 0.1,
+      "fov": 56
+    },
+    "referenceThumbnail": "fm-marie"
+  },
+  {
+    "osmId": 314901003,
+    "osmType": "way",
+    "name": "LeFrak Hall",
+    "status": "matched",
+    "model": "lefrak-hall",
+    "photos": [
+      {
+        "title": "Lefrak Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-038",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/038.jpg?itok=SJqZ6JoR"
+      }
+    ],
+    "features": {
+      "massing": "Long symmetrical former dining hall joined by a compact recessed link",
+      "floors": "Two tall brick floors above a short court base",
+      "roof": "Low roof behind pediment with low hipped wings",
+      "walls": "Warm brick and pale grey stone lintels and loggia",
+      "windows": "Tall rectangular multi-light sash bays in brick panels",
+      "entrance": "Six square engaged shafts beneath broad low pediment at the court",
+      "distinctive": "Inset dark door bays and pale paving terrace"
+    },
+    "shot": {
+      "pos": [
+        -117,
+        197
+      ],
+      "look": [
+        -116,
+        227
+      ],
+      "pitch": 0.09,
+      "fov": 60
+    },
+    "referenceThumbnail": "fm-lefrak"
+  },
+  {
+    "osmId": 684949095,
+    "osmType": "way",
+    "name": "Brendan Iribe Center for Computer Science and Engineering",
+    "status": "matched",
+    "model": "brendan-iribe-center",
+    "photos": [
+      {
+        "title": "File:Iribe Center UMD College Park MD.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg",
+        "author": "Blacktupelo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Iribe_Center_UMD_College_Park_MD.jpg/500px-Iribe_Center_UMD_College_Park_MD.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Cantilevered glass volumes and a low auditorium under the east face",
+      "floors": "Around seven main levels with tall ground-level openings",
+      "roof": "Flat wings and low curved auditorium cover",
+      "walls": "Blue glass, warm copper-edge bands and darker auditorium panels",
+      "windows": "Close spaced metal mullions over large reflected glazing",
+      "entrance": "Recessed glazed doors under the upper block",
+      "distinctive": "Copper slab edges accentuate the cantilever"
+    },
+    "shot": {
+      "pos": [
+        509,
+        -309
+      ],
+      "look": [
+        536,
+        -350
+      ],
+      "pitch": 0.18,
+      "fov": 65
+    },
+    "referenceThumbnail": "brendan-iribe-center-0"
+  },
+  {
+    "osmId": 958049551,
+    "osmType": "way",
+    "name": "Thurgood Marshall Hall",
+    "status": "matched",
+    "model": "thurgood-marshall-hall",
+    "photos": [
+      {
+        "title": "File:TMH West Entrance.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg",
+        "author": "UMDCommsSpecialistSPP",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/TMH_West_Entrance.jpg/500px-TMH_West_Entrance.jpg"
+      },
+      {
+        "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
+        "author": "UMDCommsSpecialistSPP",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Thurgood_Marshall_Hall%2C_University_of_Maryland_School_of_Public_Policy.jpg/500px-Thurgood_Marshall_Hall%2C_University_of_Maryland_School_of_Public_Policy.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Wide dark glass body with a recessed upper terrace and brick side wing",
+      "floors": "Three large glazed floors and a recessed top level",
+      "roof": "Flat overhanging pale canopy",
+      "walls": "Green-blue curtain wall and aluminum fins with brick returns",
+      "windows": "Narrow mullions, large transparent entrance doors",
+      "entrance": "Broad glazing at the path and terrace below the overhang",
+      "distinctive": "Light vertical metal fins mark the long return"
+    },
+    "shot": {
+      "pos": [
+        342,
+        140
+      ],
+      "look": [
+        311,
+        109
+      ],
+      "pitch": 0.14,
+      "fov": 57
+    },
+    "referenceThumbnail": "thurgood-marshall-hall-1"
+  },
+  {
+    "osmId": 23578622,
+    "osmType": "way",
+    "name": "Jimenez Hall",
+    "status": "matched",
+    "model": "jimenez-hall",
+    "photos": [
+      {
+        "title": "File:UMD McKeldin Jiminez.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_McKeldin_Jiminez.JPG/500px-UMD_McKeldin_Jiminez.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Brick block with raised limestone portico foundation and side wings",
+      "floors": "Three principal red-brick levels",
+      "roof": "Gray hipped slate with small dormers",
+      "walls": "Dark red brick and white columns on a buff stone base",
+      "windows": "Tall divided-light sash",
+      "entrance": "East-facing pedimented entrance on arched limestone base",
+      "distinctive": "Arcaded grade below the projecting pavilion"
+    },
+    "shot": {
+      "pos": [
+        -152,
+        -83
+      ],
+      "look": [
+        -178,
+        -101
+      ],
+      "pitch": 0.12,
+      "fov": 58
+    },
+    "referenceThumbnail": "jimenez-hall-0"
+  },
+  {
+    "osmId": 23546167,
+    "osmType": "way",
+    "name": "Tydings Hall",
+    "status": "matched",
+    "model": "tydings-hall",
+    "photos": [
+      {
+        "title": "File:UMD Tydings North.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_Tydings_North.JPG/500px-UMD_Tydings_North.JPG"
+      },
+      {
+        "title": "File:UMD Tydings South.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/UMD_Tydings_South.JPG/500px-UMD_Tydings_South.JPG"
+      }
+    ],
+    "features": {
+      "massing": "U-shaped court with central portico and forward brick wings",
+      "floors": "Four brick rows above exposed gray base",
+      "roof": "Low slate hipped roof and pale cornice",
+      "walls": "Warm muted red brick and limestone base",
+      "windows": "Tall evenly spaced multi-light sashes and lower foundation openings",
+      "entrance": "Four giant white columns under a flat beam facing the court",
+      "distinctive": "Broad terraced front steps with side wings enclosing the walkway"
+    },
+    "shot": {
+      "pos": [
+        -151,
+        61
+      ],
+      "look": [
+        -150,
+        109
+      ],
+      "pitch": 0.1,
+      "fov": 61
+    },
+    "referenceThumbnail": "tydings-hall-0"
+  },
+  {
+    "osmId": 23579314,
+    "osmType": "way",
+    "name": "Memorial Chapel",
+    "status": "matched",
+    "model": "memorial-chapel",
+    "photos": [
+      {
+        "title": "File:Memorial Chapel - University of Maryland (52853210926).jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_-_University_of_Maryland_(52853210926).jpg",
+        "author": "Andrew Parlette from Elkridge,MD, US",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Memorial_Chapel_-_University_of_Maryland_%2852853210926%29.jpg/500px-Memorial_Chapel_-_University_of_Maryland_%2852853210926%29.jpg"
+      },
+      {
+        "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
+        "author": "User:Tomf688",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Memorial_Chapel_at_UMCP%2C_front_view_off-center%2C_August_21%2C_2006.jpg/500px-Memorial_Chapel_at_UMCP%2C_front_view_off-center%2C_August_21%2C_2006.jpg"
+      },
+      {
+        "title": "File:UMD Chapel Steeple.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/UMD_Chapel_Steeple.JPG/500px-UMD_Chapel_Steeple.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Cross-plan brick nave with east temple entrance and brick steeple base",
+      "floors": "One tall nave storey plus tower stages",
+      "roof": "Steep dark gable and thin slate spire",
+      "walls": "Muted orange-red brick and ivory painted trim",
+      "windows": "Tall round-headed nave windows",
+      "entrance": "Four columns under an oculus and broad brick stairs",
+      "distinctive": "Clock, louvered belfry and octagonal spire"
+    },
+    "shot": {
+      "pos": [
+        196,
+        203
+      ],
+      "look": [
+        151,
+        193
+      ],
+      "pitch": 0.21,
+      "fov": 62
+    },
+    "referenceThumbnail": "memorial-chapel-1"
+  },
+  {
+    "osmId": 23544871,
+    "osmType": "way",
+    "name": "Francis Scott Key Hall",
+    "status": "matched",
+    "model": "francis-scott-key-hall",
+    "photos": [
+      {
+        "title": "Francis Scott Key Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-048",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/048.jpg?itok=q_O6Rz_A"
+      }
+    ],
+    "features": {
+      "massing": "Symmetric brick wings with a deep projecting center facing the Mall",
+      "floors": "Three exposed brick rows on tall gray lower foundation",
+      "roof": "Low roof partly screened by parapet",
+      "walls": "Red-brown brick with white cornice, cream limestone base",
+      "windows": "Rectangular divided sashes and small basement lights",
+      "entrance": "Broad stone stair to deep six-column portico and triangular pediment",
+      "distinctive": "Raised landing between curved low stair walls"
+    },
+    "shot": {
+      "pos": [
+        -71,
+        39
+      ],
+      "look": [
+        -71,
+        73
+      ],
+      "pitch": 0.11,
+      "fov": 56
+    },
+    "referenceThumbnail": "fm-fsk"
+  },
+  {
+    "osmId": 24942053,
+    "osmType": "way",
+    "name": "Taliaferro Hall",
+    "status": "matched",
+    "model": "taliaferro-hall",
+    "photos": [
+      {
+        "title": "Taliaferro Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-043",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/043.jpg?itok=Oxx4jEj3"
+      }
+    ],
+    "features": {
+      "massing": "Early brick academic building with prominent flat-front center and long flanking walls",
+      "floors": "Two brick floors in wings plus raised central attic",
+      "roof": "Low gray roof largely behind a flat projecting cornice",
+      "walls": "Rust red brick and warm cream trim",
+      "windows": "Tall white multi-light sashes in narrow bays",
+      "entrance": "South-facing round-column portico under a flat beam",
+      "distinctive": "Attic row and wide entablature sit above the columns"
+    },
+    "shot": {
+      "pos": [
+        -64,
+        168
+      ],
+      "look": [
+        -70,
+        130
+      ],
+      "pitch": 0.12,
+      "fov": 54
+    },
+    "referenceThumbnail": "fm-taliaferro"
+  },
+  {
+    "osmId": 23544752,
+    "osmType": "way",
+    "name": "Thomas V. Miller, Jr. Administration Building",
+    "status": "matched",
+    "model": "main-administration",
+    "photos": [
+      {
+        "title": "File:McKeldin Mall sunset University Maryland College Park.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Mall_sunset_University_Maryland_College_Park.jpg",
+        "author": "Blacktupelo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/McKeldin_Mall_sunset_University_Maryland_College_Park.jpg/500px-McKeldin_Mall_sunset_University_Maryland_College_Park.jpg"
+      },
+      {
+        "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+        "author": "User:Tomf688",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg/500px-UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Wide Mall-facing block with pedimented end pavilions",
+      "floors": "Three principal levels and a raised stone base",
+      "roof": "Low hipped slate roof on the main range",
+      "walls": "Warm orange-brown brick with pale stone",
+      "windows": "Tall multi-light sashes on the principal front",
+      "entrance": "Four Corinthian columns and a broad central stair facing the Mall",
+      "distinctive": "Round tympanum opening and paired wing pavilions"
+    },
+    "shot": {
+      "pos": [
+        156,
+        -13
+      ],
+      "look": [
+        205,
+        -13
+      ],
+      "pitch": 0.09,
+      "fov": 62
+    },
+    "referenceThumbnail": "main-administration-1"
+  },
+  {
+    "osmId": 23970685,
+    "osmType": "way",
+    "name": "Mitchell Building",
+    "status": "matched",
+    "model": "mitchell-building",
+    "photos": [
+      {
+        "title": "Clarence M. Mitchell, Jr. Building exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-052",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/052.jpg?itok=JiOJqgxE"
+      }
+    ],
+    "features": {
+      "massing": "Wide Georgian block with central temple front and low lawn approach",
+      "floors": "Three brick storeys above visible foundation",
+      "roof": "Low hipped gray roof with end chimneys",
+      "walls": "Brown-red brick and warm white trim",
+      "windows": "Regular narrow sash openings below a light cornice",
+      "entrance": "Four-column pedimented center approached by rising path",
+      "distinctive": "Dark round oculus and heavy masonry end chimney"
+    },
+    "shot": {
+      "pos": [
+        242,
+        -115
+      ],
+      "look": [
+        242,
+        -97
+      ],
+      "pitch": 0.12,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-mitchell"
+  },
+  {
+    "osmId": 363185813,
+    "osmType": "way",
+    "name": "A. James Clark Hall",
+    "status": "matched",
+    "model": "a-james-clark-hall",
+    "photos": [
+      {
+        "title": "File:A. James Clark Hall at street level.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg",
+        "author": "WrenFalcon",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/A._James_Clark_Hall_at_street_level.jpg/500px-A._James_Clark_Hall_at_street_level.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Long narrow research block with a large glazed corner over brick podium",
+      "floors": "Five prominent glass rows above base",
+      "roof": "Flat pale parapet cap",
+      "walls": "Deep blue glass, muted brick and cream precast framing",
+      "windows": "Fine horizontal glass grid and closely spaced vertical fins",
+      "entrance": "Ground entry recessed below the upper glazed block",
+      "distinctive": "Tall band of red brick near the base and a pale outer frame"
+    },
+    "shot": {
+      "pos": [
+        444,
+        -612
+      ],
+      "look": [
+        410,
+        -647
+      ],
+      "pitch": 0.18,
+      "fov": 63
+    },
+    "referenceThumbnail": "a-james-clark-hall-0"
+  },
+  {
+    "osmId": 23579330,
+    "osmType": "way",
+    "name": "Shoemaker Building",
+    "status": "matched",
+    "model": "shoemaker-building",
+    "photos": [
+      {
+        "title": "File:UMD Shoemaker.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/UMD_Shoemaker.JPG/500px-UMD_Shoemaker.JPG"
+      },
+      {
+        "title": "File:Shoemaker building snow University Maryland College Park.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg",
+        "author": "Blacktupelo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Shoemaker_building_snow_University_Maryland_College_Park.jpg/500px-Shoemaker_building_snow_University_Maryland_College_Park.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Low temple-front brick hall with long flanks",
+      "floors": "Two tall brick floors over a raised base",
+      "roof": "Flat behind heavy stone cornice",
+      "walls": "Dark red brick and warm buff stone temple front",
+      "windows": "Tall second-storey divided sash openings",
+      "entrance": "Broad stair, six Ionic columns and a stone pediment",
+      "distinctive": "Pediment medallion and substantial lintel"
+    },
+    "shot": {
+      "pos": [
+        -6,
+        197
+      ],
+      "look": [
+        -29,
+        216
+      ],
+      "pitch": 0.12,
+      "fov": 57
+    },
+    "referenceThumbnail": "shoemaker-building-0"
+  },
+  {
+    "osmId": 24306090,
+    "osmType": "way",
+    "name": "Morrill Hall",
+    "status": "matched",
+    "model": "morrill-hall",
+    "photos": [
+      {
+        "title": "File:Morrill Hall in the Winter.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Morrill_Hall_in_the_Winter.jpg",
+        "author": "Bluesnote",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Morrill_Hall_in_the_Winter.jpg/500px-Morrill_Hall_in_the_Winter.jpg"
+      },
+      {
+        "title": "File:UMD Morrill.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/UMD_Morrill.jpg/500px-UMD_Morrill.jpg"
+      },
+      {
+        "title": "File:UMD Morrill Hall.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/UMD_Morrill_Hall.JPG/500px-UMD_Morrill_Hall.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Compact Second Empire block with higher projecting center pavilion",
+      "floors": "Three brick levels plus roof dormers",
+      "roof": "Slate mansard and tall square tower roof",
+      "walls": "Deep brown brick with subdued ivory trim",
+      "windows": "Tall narrow two-over-two openings and roof dormers",
+      "entrance": "Arched brick entrance up a short stair",
+      "distinctive": "Tall slate-clad tower crown and pale tower window"
+    },
+    "shot": {
+      "pos": [
+        -134,
+        176
+      ],
+      "look": [
+        -156,
+        176
+      ],
+      "pitch": 0.22,
+      "fov": 53
+    },
+    "referenceThumbnail": "morrill-hall-2"
+  },
+  {
+    "osmId": 23988920,
+    "osmType": "way",
+    "name": "Rossborough Inn",
+    "status": "matched",
+    "model": "rossborough-inn",
+    "photos": [
+      {
+        "title": "File:UMD Rossborough Inn.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/UMD_Rossborough_Inn.JPG/500px-UMD_Rossborough_Inn.JPG"
+      },
+      {
+        "title": "File:Rossborough Inn in College Park, MD.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg",
+        "author": "Blacktupelo",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Rossborough_Inn_in_College_Park%2C_MD.jpg/500px-Rossborough_Inn_in_College_Park%2C_MD.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Compact Federal central brick house with smaller attached range",
+      "floors": "Two brick floors and attic",
+      "roof": "Gray side-gable, narrow white dormers and brick end chimneys",
+      "walls": "Brown brick with dark shutters and off-white trim",
+      "windows": "Tall divided sash with black shutters",
+      "entrance": "Single dark fanlight door approached by short steps",
+      "distinctive": "High gable chimneys and symmetrical five-bay face"
+    },
+    "shot": {
+      "pos": [
+        433,
+        74
+      ],
+      "look": [
+        408,
+        66
+      ],
+      "pitch": 0.12,
+      "fov": 55
+    },
+    "referenceThumbnail": "rossborough-inn-0"
+  },
+  {
+    "osmId": 1499355407,
+    "osmType": "way",
+    "name": "Rossborough Inn",
+    "status": "matched",
+    "model": "rossborough-inn-annex",
+    "photos": [
+      {
+        "title": "Rossborough Inn exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-080",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/080.jpg?itok=2gumA2zF"
+      },
+      {
+        "title": "File:UMD Rossborough Inn.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/UMD_Rossborough_Inn.JPG/500px-UMD_Rossborough_Inn.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Low attached historic brick annex extending behind the principal house",
+      "floors": "One brick storey with dormered upper roof",
+      "roof": "Gray side-gable and small dormers",
+      "walls": "Warm brown brick and cream sash trim",
+      "windows": "Short multi-light windows with dark shutters visible from the side",
+      "entrance": "Small grade-level side opening",
+      "distinctive": "Lower ridge, white dormers and short chimney"
+    },
+    "shot": {
+      "pos": [
+        381,
+        90
+      ],
+      "look": [
+        391,
+        68
+      ],
+      "pitch": 0.11,
+      "fov": 55
+    },
+    "referenceThumbnail": "fm-ross-annex"
+  },
+  {
+    "osmId": 980371045,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "status": "matched",
+    "model": "secu-stadium",
+    "photos": [
+      {
+        "title": "File:Westgate entrance, SECU Stadium.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
+        "author": "Ser Amantio di Nicolao",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Westgate_entrance%2C_SECU_Stadium.jpg/500px-Westgate_entrance%2C_SECU_Stadium.jpg"
+      },
+      {
+        "title": "File:View of the lower bowl of SECU stadium at night 2023.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg",
+        "author": "Crazycat8590",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg/500px-View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg"
+      },
+      {
+        "title": "File:View from the upper deck of SECU stadium at night 2023.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg",
+        "author": "Crazycat8590",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg/500px-View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg"
+      },
+      {
+        "title": "File:Pano of Maryland Stadium.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg",
+        "author": "Bluesnote",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Pano_of_Maryland_Stadium.jpg/500px-Pano_of_Maryland_Stadium.jpg"
+      },
+      {
+        "title": "File:Byrd Stadium outside.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg",
+        "author": "Greenstrat at English Wikipedia",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg#Licensing",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Byrd_Stadium_outside.jpg/500px-Byrd_Stadium_outside.jpg"
+      },
+      {
+        "title": "File:UMD Byrd luxury.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/UMD_Byrd_luxury.JPG/500px-UMD_Byrd_luxury.JPG"
+      },
+      {
+        "title": "File:Tyser Tower.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Tyser_Tower.JPG",
+        "author": "NT1952",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Tyser_Tower.JPG/500px-Tyser_Tower.JPG"
+      }
+    ],
+    "features": {
+      "massing": "Open-ended football bowl with rounded west corners, asymmetric decks and Tyser Tower",
+      "floors": "Lower bowl, high exposed sideline upper deck and stacked club tiers",
+      "roof": "Flat suite roof, no bowl cover",
+      "walls": "Gray concrete and aluminum mixed with coherent red chair sections",
+      "windows": "Long glazed suite bands and open support bays behind upper deck",
+      "entrance": "Metal-clad west gate and open east scoreboard end",
+      "distinctive": "Concrete radial aisles, mid-bowl cross aisles and floodlights"
+    },
+    "shot": {
+      "pos": [
+        -348,
+        -446
+      ],
+      "look": [
+        -375,
+        -468
+      ],
+      "pitch": 0.1,
+      "fov": 65,
+      "extraViews": [
+        {
+          "name": "secu-bowl",
+          "pos": [
+            -378,
+            -590
+          ],
+          "look": [
+            -436,
+            -486
+          ],
+          "pitch": -0.49,
+          "fov": 66,
+          "fly": 55
+        },
+        {
+          "name": "secu-inner",
+          "pos": [
+            -476,
+            -523
+          ],
+          "look": [
+            -423,
+            -474
+          ],
+          "pitch": 0.1,
+          "fov": 69
+        }
+      ]
+    },
+    "referenceThumbnail": "secu-stadium-0"
+  },
+  {
+    "osmId": 2063641,
+    "osmType": "relation",
+    "name": "Chemistry Building",
+    "status": "matched",
+    "model": "chemistry-building",
+    "photos": [
+      {
+        "title": "Chemistry Building exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-091",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/091.jpg?itok=9PFqeOH0"
+      }
+    ],
+    "features": {
+      "massing": "Angular lab wings arranged around deep recesses",
+      "floors": "Three visible brick lab floors in the older entry wing",
+      "roof": "Flat roofs with high parapets",
+      "walls": "Deep brown-red brick, light stone base and glazed connectors",
+      "windows": "Large multi-light rectangular lab openings",
+      "entrance": "Pale squared entry surround below vertical glass link",
+      "distinctive": "Distinct masonry bays beside glass circulation"
+    },
+    "shot": {
+      "pos": [
+        141,
+        -357
+      ],
+      "look": [
+        180,
+        -379
+      ],
+      "pitch": 0.16,
+      "fov": 62
+    },
+    "referenceThumbnail": "fm-chemistry"
+  },
+  {
+    "osmId": 23545670,
+    "osmType": "way",
+    "name": "School of Public Health",
+    "status": "matched",
+    "model": "school-of-public-health",
+    "photos": [
+      {
+        "title": "School Of Public Health Building exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-255",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/255.jpg?itok=Om_s9GcR"
+      }
+    ],
+    "features": {
+      "massing": "Brick blocks framing a narrow recessed entry volume",
+      "floors": "Two visible large-scale levels around the glass entry",
+      "roof": "Flat brick volumes and thin timber-faced canopy",
+      "walls": "Orange-red brick with dark canopy steel and glass",
+      "windows": "Long opening runs on occupied wings, large blank flank beside entrance",
+      "entrance": "Tall glazed opening under deep projecting timber canopy",
+      "distinctive": "Dark diagonal canopy edges frame the stair"
+    },
+    "shot": {
+      "pos": [
+        -114,
+        -772
+      ],
+      "look": [
+        -120,
+        -815
+      ],
+      "pitch": 0.14,
+      "fov": 58
+    },
+    "referenceThumbnail": "fm-sph"
+  },
+  {
+    "osmId": 23888747,
+    "osmType": "way",
+    "name": "John S. Toll Physics",
+    "status": "matched",
+    "model": "john-s-toll-physics",
+    "photos": [
+      {
+        "title": "John S. Toll Physics Building exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-082",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/082.jpg?itok=B2oCG4LB"
+      }
+    ],
+    "features": {
+      "massing": "Long brick teaching block with pale central portal and slight setbacks",
+      "floors": "Four masonry rows with smaller top openings",
+      "roof": "Flat with low brick parapet",
+      "walls": "Warm brown-red brick and off-white stone surround",
+      "windows": "Divided sash and broad short top-row openings",
+      "entrance": "Square white columns under flat inscribed stone beam",
+      "distinctive": "Ground-floor rectangular stone panels and wide lawn approach"
+    },
+    "shot": {
+      "pos": [
+        185,
+        -213
+      ],
+      "look": [
+        186,
+        -254
+      ],
+      "pitch": 0.13,
+      "fov": 58
+    },
+    "referenceThumbnail": "fm-toll"
+  },
+  {
+    "osmId": 238683607,
+    "osmType": "way",
+    "name": "Prince Frederick Hall",
+    "status": "matched",
+    "model": "prince-frederick-hall",
+    "photos": [
+      {
+        "title": "Exterior of Prince Frederick Hall, a modern, multi-story brick residence hall with large windows and a lawn.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/prince-frederick-card.jpg?itok=JrbMxzKA"
+      }
+    ],
+    "features": {
+      "massing": "Inward-turning wings and glazed stair hinge",
+      "floors": "Seven visible rows on courtyard side",
+      "roof": "Low flat roof with light cap",
+      "walls": "Orange-brown brick over a tall cream base",
+      "windows": "Alternating stacks of tall paired gray windows and narrow punched bays",
+      "entrance": "Transparent stair and recessed entry at wing junction",
+      "distinctive": "Glazed vertical bays interrupt the otherwise brick upper walls"
+    },
+    "shot": {
+      "pos": [
+        -287,
+        247
+      ],
+      "look": [
+        -288,
+        294
+      ],
+      "pitch": 0.18,
+      "fov": 62
+    },
+    "referenceThumbnail": "prince-frederick-card"
+  },
+  {
+    "osmId": 23546641,
+    "osmType": "way",
+    "name": "Glenn L. Martin Hall",
+    "status": "matched",
+    "model": "glenn-l-martin-hall",
+    "photos": [
+      {
+        "title": "Martin Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-088",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/088.jpg?itok=0NtTUPyw"
+      }
+    ],
+    "features": {
+      "massing": "Long brick academic wings with broad projecting stone portal",
+      "floors": "Three principal rows, with higher rooms behind the approach",
+      "roof": "Low flat roof behind pale cap",
+      "walls": "Warm brown brick and pale limestone center",
+      "windows": "Grouped tall rectangular windows and glazing between entrance piers",
+      "entrance": "Large horizontal lintel and squared stone columns facing Campus Drive",
+      "distinctive": "Simple broad shallow stone frame dominates the lawn elevation"
+    },
+    "shot": {
+      "pos": [
+        357,
+        -277
+      ],
+      "look": [
+        346,
+        -320
+      ],
+      "pitch": 0.1,
+      "fov": 61
+    },
+    "referenceThumbnail": "fm-martin"
+  },
+  {
+    "osmId": 23987843,
+    "osmType": "way",
+    "name": "South Campus Commons 3",
+    "status": "matched",
+    "model": "south-campus-commons-3",
+    "photos": [
+      {
+        "title": "South Campus Commons 3 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-998",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/998.jpg?itok=rEMxgT08"
+      }
+    ],
+    "features": {
+      "massing": "Folded courtyard enclosure with two tower end bays",
+      "floors": "Four brick levels and dormered top",
+      "roof": "Dark side gables with closely spaced dormers",
+      "walls": "Russet brick, cream gable ends and bay trim",
+      "windows": "Paired sashes and narrow tall tower windows",
+      "entrance": "Entry along the inner court",
+      "distinctive": "Pale projecting dormer trim and taller gabled caps"
+    },
+    "shot": {
+      "pos": [
+        168,
+        445
+      ],
+      "look": [
+        177,
+        479
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc3"
+  },
+  {
+    "osmId": 23543131,
+    "osmType": "way",
+    "name": "Tawes Fine Arts Building",
+    "status": "matched",
+    "model": "tawes-fine-arts-building",
+    "photos": [
+      {
+        "title": "Tawes Hall exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-141",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/141.jpg?itok=mtxMLGEJ"
+      }
+    ],
+    "features": {
+      "massing": "Brick academic ranges with a projecting central gable facing the formal court",
+      "floors": "Three floors appear above the entrance court",
+      "roof": "Low gray hipped roof with projecting white front pediment",
+      "walls": "Muted reddish brown brick and pale trim",
+      "windows": "Tall divided-light windows, regularly spaced",
+      "entrance": "Central double doors below low white pediment",
+      "distinctive": "Shallow front projection and gray roof above the courtyard"
+    },
+    "shot": {
+      "pos": [
+        -437,
+        9
+      ],
+      "look": [
+        -476,
+        -7
+      ],
+      "pitch": 0.12,
+      "fov": 60
+    },
+    "referenceThumbnail": "fm-tawes"
+  },
+  {
+    "osmId": 9681950,
+    "osmType": "relation",
+    "name": "South Campus Commons 1",
+    "status": "matched",
+    "model": "south-campus-commons-1",
+    "photos": [
+      {
+        "title": "South Campus Commons 1 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-996",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/996.jpg?itok=YY-mlSqA"
+      }
+    ],
+    "features": {
+      "massing": "Interlocking block wings with a projecting corner tower",
+      "floors": "Five brick floors and lighter attic",
+      "roof": "Dark hipped wings and pale flat tower head",
+      "walls": "Warm red brick and pale precast trim",
+      "windows": "Tall paired sash stacks at chamfered corner",
+      "entrance": "Corner approach at sloped brick retaining court",
+      "distinctive": "Thin belt courses and stacked projecting bays"
+    },
+    "shot": {
+      "pos": [
+        -115,
+        455
+      ],
+      "look": [
+        -75,
+        427
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc1"
+  },
+  {
+    "osmId": 23543957,
+    "osmType": "way",
+    "name": "Centreville Hall",
+    "status": "matched",
+    "model": "centreville-hall",
+    "photos": [
+      {
+        "title": "Exterior of large brick Centreville Hall next to a grassy lawn and winding sidewalk.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/centreville-hall-card.jpg?itok=0thspFBw"
+      }
+    ],
+    "features": {
+      "massing": "Long slab with slightly projected drop ends and narrow entrance",
+      "floors": "Eight upper rows and base depending on grade",
+      "roof": "Flat within a dark shallow cornice",
+      "walls": "Dark warm red-brown brick",
+      "windows": "Closely spaced small light-framed sash windows",
+      "entrance": "Low single-storey stone entry",
+      "distinctive": "Solid end edges and tiny rooftop service core"
+    },
+    "shot": {
+      "pos": [
+        69,
+        -727
+      ],
+      "look": [
+        25,
+        -710
+      ],
+      "pitch": 0.2,
+      "fov": 65
+    },
+    "referenceThumbnail": "centreville-hall-card"
+  },
+  {
+    "osmId": 23891608,
+    "osmType": "way",
+    "name": "South Campus Commons 5",
+    "status": "matched",
+    "model": "south-campus-commons-5",
+    "photos": [
+      {
+        "title": "South Campus Commons 5 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-974",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/974.jpg?itok=WYqmI5Rj"
+      }
+    ],
+    "features": {
+      "massing": "Chamfered corner turret at the end of a long wing",
+      "floors": "Five main rows and a dormered attic",
+      "roof": "Shallow dark gable and hipped corner",
+      "walls": "Deep russet brick with ivory upper stone band",
+      "windows": "Tall paired window groups on pale stacked bays",
+      "entrance": "Corner approach at side path",
+      "distinctive": "Dormer strip and full cream corner cap"
+    },
+    "shot": {
+      "pos": [
+        -127,
+        344
+      ],
+      "look": [
+        -163,
+        349
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc5"
+  },
+  {
+    "osmId": 23891618,
+    "osmType": "way",
+    "name": "South Campus Commons 6",
+    "status": "matched",
+    "model": "south-campus-commons-6",
+    "photos": [
+      {
+        "title": "South Campus Commons 6 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-975",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/975.jpg?itok=uDkEU9Tf"
+      }
+    ],
+    "features": {
+      "massing": "Prominent angled corner and long stepped wings",
+      "floors": "Five main rows and roof dormers",
+      "roof": "Dark gable with hipped tower, white cornice",
+      "walls": "Brown-red brick and cream upper storey",
+      "windows": "Tall paired glazing in pale vertical bay frames",
+      "entrance": "Square tall sign portal at corner facing the intersection",
+      "distinctive": "Pale corner tower and lighter projecting bays"
+    },
+    "shot": {
+      "pos": [
+        -132,
+        422
+      ],
+      "look": [
+        -163,
+        413
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc6"
+  },
+  {
+    "osmId": 120379719,
+    "osmType": "way",
+    "name": "Oakland Hall",
+    "status": "matched",
+    "model": "oakland-hall",
+    "photos": [
+      {
+        "title": "Exterior of large modern brick and stone Oakland Hall with a paved walkway and clear blue sky.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/oakland-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/oakland-hall-card.jpeg.jpg?itok=qAcf1y1R"
+      }
+    ],
+    "features": {
+      "massing": "Two broad wings around a right-angle lawn and stair tower",
+      "floors": "Eight visible levels",
+      "roof": "Flat roof framed by light stone cornice",
+      "walls": "Red-brown brick and two-storey light stone base zone",
+      "windows": "Punched square windows and glass stair windows stacked vertically",
+      "entrance": "Cream stone glazed entry link at interior corner",
+      "distinctive": "Continuous pale shaft separates the wings"
+    },
+    "shot": {
+      "pos": [
+        -602,
+        -812
+      ],
+      "look": [
+        -613,
+        -872
+      ],
+      "pitch": 0.19,
+      "fov": 66
+    },
+    "referenceThumbnail": "oakland-hall-card"
+  },
+  {
+    "osmId": 24942304,
+    "osmType": "way",
+    "name": "South Campus Commons 7",
+    "status": "matched",
+    "model": "south-campus-commons-7",
+    "photos": [
+      {
+        "title": "South Campus Commons 7 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-981",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/981.jpg?itok=8AwWg8Oq"
+      }
+    ],
+    "features": {
+      "massing": "Tall rectilinear corner mass with stepped shoulders",
+      "floors": "Seven rows plus top cream band",
+      "roof": "Flat stepped parapets",
+      "walls": "Red brick and narrow pale cornice strips",
+      "windows": "Wide paired sashes and projecting light bay frames",
+      "entrance": "Tall squared stone door surround",
+      "distinctive": "Buff cap and corner bays read above the brick mass"
+    },
+    "shot": {
+      "pos": [
+        -137,
+        477
+      ],
+      "look": [
+        -172,
+        479
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc7"
+  },
+  {
+    "osmId": 23543912,
+    "osmType": "way",
+    "name": "LaPlata Hall",
+    "status": "matched",
+    "model": "la-plata-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick La Plata Hall with white door frame and people walking up the steps.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/la-plata-hall-card.jpg?itok=WrOEvz8Y"
+      }
+    ],
+    "features": {
+      "massing": "Tall broad slab with shallow center projection",
+      "floors": "Nine visible levels including base",
+      "roof": "Flat roof with thin pale coping",
+      "walls": "Warm tan-red brick over off-white base",
+      "windows": "Small rectangular gridded sashes on broad brick piers",
+      "entrance": "Stone surround framing double entry beside high stair",
+      "distinctive": "Continuous white base zone and capped center volume"
+    },
+    "shot": {
+      "pos": [
+        -269,
+        -727
+      ],
+      "look": [
+        -303,
+        -729
+      ],
+      "pitch": 0.25,
+      "fov": 65
+    },
+    "referenceThumbnail": "la-plata-hall-card"
+  },
+  {
+    "osmId": 964453319,
+    "osmType": "way",
+    "name": "Pyon Chen Hall",
+    "status": "matched",
+    "model": "pyon-chen-hall",
+    "photos": [
+      {
+        "title": "Modern, multi-story Pyon-Chen Hall with white siding, large windows, and autumn leaves in foreground.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/heritage-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/pyon-chen-hall-card.png.jpg?itok=PPspYDQP"
+      }
+    ],
+    "features": {
+      "massing": "Folded white-panel residential block around an entry court",
+      "floors": "Six principal levels",
+      "roof": "Flat roof and narrow dark coping",
+      "walls": "Ivory cladding panels and dark trim over ground return",
+      "windows": "Thin dark window slots and broader glazed common-room columns",
+      "entrance": "Glazed double doors beneath projecting canopy",
+      "distinctive": "Dark entry canopy offsets the light rainscreen"
+    },
+    "shot": {
+      "pos": [
+        -199,
+        -599
+      ],
+      "look": [
+        -222,
+        -639
+      ],
+      "pitch": 0.21,
+      "fov": 64
+    },
+    "referenceThumbnail": "pyon-chen-hall-card"
+  },
+  {
+    "osmId": 23502767,
+    "osmType": "way",
+    "name": "Ellicott Hall",
+    "status": "matched",
+    "model": "ellicott-hall",
+    "photos": [
+      {
+        "title": "Exterior of Ellicott Hall, a multi-story brick building with stone entrances.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-03/ellicott-hall-exterior-front.jpg?itok=vTsS8j0D"
+      }
+    ],
+    "features": {
+      "massing": "Long slab with central shallow projection and articulated end returns",
+      "floors": "Eight principal stories with some lower grade exposure",
+      "roof": "Flat roof and low dark coping",
+      "walls": "Medium warm red brick over coursed pale stone entry base",
+      "windows": "Small white six-light sashes with widely spaced brick piers",
+      "entrance": "White doorways set into the continuous pale entrance band",
+      "distinctive": "Continuous masonry seam above the ground windows"
+    },
+    "shot": {
+      "pos": [
+        -380,
+        -611
+      ],
+      "look": [
+        -378,
+        -650
+      ],
+      "pitch": 0.25,
+      "fov": 65
+    },
+    "referenceThumbnail": "ellicott-hall-exterior-front"
+  },
+  {
+    "osmId": 23543927,
+    "osmType": "way",
+    "name": "Cumberland Hall",
+    "status": "matched",
+    "model": "cumberland-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Cumberland Hall with white pillars and autumn trees in the foreground.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/cumberland-hall-card.jpeg.jpg?itok=9IzVldHH"
+      }
+    ],
+    "features": {
+      "massing": "Thin slab with shallow projections along long elevations",
+      "floors": "Eight regular brick levels",
+      "roof": "Flat behind a shallow coping lip",
+      "walls": "Red brick over gray lower stone",
+      "windows": "Narrow white gridded sashes with tall proportions",
+      "entrance": "Small pale columned surround on grade-level door",
+      "distinctive": "Strong horizontal foundation band and largely solid end walls"
+    },
+    "shot": {
+      "pos": [
+        -203,
+        -714
+      ],
+      "look": [
+        -154,
+        -712
+      ],
+      "pitch": 0.2,
+      "fov": 62
+    },
+    "referenceThumbnail": "cumberland-hall-card"
+  },
+  {
+    "osmId": 23987842,
+    "osmType": "way",
+    "name": "South Campus Commons 4",
+    "status": "matched",
+    "model": "south-campus-commons-4",
+    "photos": [
+      {
+        "title": "South Campus Commons 4 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-999",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/999.jpg?itok=DqK7qk5m"
+      }
+    ],
+    "features": {
+      "massing": "Long narrow wing with alternating projections along court",
+      "floors": "Four main rows plus dormered upper floor",
+      "roof": "Dark gray hip with gabled dormers",
+      "walls": "Red-orange brick with pale precast bay sides",
+      "windows": "Alternating paired and individual sash openings",
+      "entrance": "Recessed side doors on the lawn path",
+      "distinctive": "Upper belt courses and pale corner stacks"
+    },
+    "shot": {
+      "pos": [
+        72,
+        470
+      ],
+      "look": [
+        74,
+        503
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc4"
+  },
+  {
+    "osmId": 23972962,
+    "osmType": "way",
+    "name": "South Campus Commons 2",
+    "status": "matched",
+    "model": "south-campus-commons-2",
+    "photos": [
+      {
+        "title": "South Campus Commons 2 exterior",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-997",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/997.jpg?itok=pNPwx7Hj"
+      }
+    ],
+    "features": {
+      "massing": "Long straight wing linked to raised projecting corner",
+      "floors": "Five rows and a pale cap storey",
+      "roof": "Mixed low hipped slate and flat tower cap",
+      "walls": "Deep red brick and ivory trim",
+      "windows": "Paired sash groups in the projecting ends",
+      "entrance": "Main doors beside the landscaped pavement",
+      "distinctive": "Pale cornice and bay stacks emphasize the ends"
+    },
+    "shot": {
+      "pos": [
+        -118,
+        340
+      ],
+      "look": [
+        -88,
+        345
+      ],
+      "pitch": 0.19,
+      "fov": 63
+    },
+    "referenceThumbnail": "fm-scc2"
+  },
+  {
+    "osmId": 23502736,
+    "osmType": "way",
+    "name": "Elkton Hall",
+    "status": "matched",
+    "model": "elkton-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Elkton Hall with arched white windows and green bushes in the foreground.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/elkton-hall-card.jpg?itok=iDzWPRzK"
+      }
+    ],
+    "features": {
+      "massing": "Long eight-level slab with shallow forward center segment",
+      "floors": "Eight visibly grouped rows",
+      "roof": "Flat roof with a thin squared cornice",
+      "walls": "Reddish brick with thin stone string above lower row",
+      "windows": "Rows of small square sashes and much taller arched first floor openings",
+      "entrance": "Tall arched white-trim glazed doors",
+      "distinctive": "Arched base band distinguishes the approach"
+    },
+    "shot": {
+      "pos": [
+        -548,
+        -746
+      ],
+      "look": [
+        -578,
+        -738
+      ],
+      "pitch": 0.24,
+      "fov": 65
+    },
+    "referenceThumbnail": "elkton-hall-card"
+  },
+  {
+    "osmId": 23545038,
+    "osmType": "way",
+    "name": "Denton Hall",
+    "status": "matched",
+    "model": "denton-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Denton Hall with gray stone entryways and steps leading to the entrance.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/denton-hall-card.jpg?itok=cz45qYOl"
+      }
+    ],
+    "features": {
+      "massing": "Long slab with returns and a low projecting entry bay",
+      "floors": "Eight principal stories",
+      "roof": "Flat roof and dark horizontal cap",
+      "walls": "Variegated brown clay brick with a pale entry bridge",
+      "windows": "Small square sash over segmental ground openings",
+      "entrance": "Stone portal and stairs in front of dark recessed entry",
+      "distinctive": "Substantial vertical piers between the small sashes"
+    },
+    "shot": {
+      "pos": [
+        -648,
+        -646
+      ],
+      "look": [
+        -657,
+        -690
+      ],
+      "pitch": 0.25,
+      "fov": 66
+    },
+    "referenceThumbnail": "denton-hall-card"
+  },
+  {
+    "osmId": 23545068,
+    "osmType": "way",
+    "name": "Easton Hall",
+    "status": "matched",
+    "model": "easton-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Easton Hall with stone entryways and steps leading to the main entrance.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/easton-hall-card.jpg?itok=kxd0Vf78"
+      }
+    ],
+    "features": {
+      "massing": "Long slab with center and end setbacks",
+      "floors": "Eight upper rows including partly exposed base from approach",
+      "roof": "Flat roof with thin projecting pale coping",
+      "walls": "Warm buff-red brick and pale stone entry",
+      "windows": "Small white square divided windows above a tall base sash",
+      "entrance": "Stone pedestal entrance with small pediment",
+      "distinctive": "Light mullions are high contrast against darker window openings"
+    },
+    "shot": {
+      "pos": [
+        -628,
+        -793
+      ],
+      "look": [
+        -661,
+        -792
+      ],
+      "pitch": 0.26,
+      "fov": 65
+    },
+    "referenceThumbnail": "easton-hall-card"
+  },
+  {
+    "osmId": 23502732,
+    "osmType": "way",
+    "name": "Hagerstown Hall",
+    "status": "matched",
+    "model": "hagerstown-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Hagerstown Hall with stone entryways and small green trees in the foreground.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/hagerstown-hall-card.jpg?itok=BHyJh1Zt"
+      }
+    ],
+    "features": {
+      "massing": "Long red-brown slab with slight central projection",
+      "floors": "Eight rows including coursed base",
+      "roof": "Flat with a shallow pale cornice",
+      "walls": "Darker brown-red brick and narrow limestone base ribbon",
+      "windows": "Small gridded sashes above wider ground lights",
+      "entrance": "Multiple square glazed doors along the white-trim entry bay",
+      "distinctive": "Brick wings and white base above a terraced slope"
+    },
+    "shot": {
+      "pos": [
+        -400,
+        -719
+      ],
+      "look": [
+        -435,
+        -725
+      ],
+      "pitch": 0.25,
+      "fov": 66
+    },
+    "referenceThumbnail": "hagerstown-hall-card"
+  },
+  {
+    "osmId": 964453320,
+    "osmType": "way",
+    "name": "Johnson-Whittle Hall",
+    "status": "matched",
+    "model": "johnson-whittle-hall",
+    "photos": [
+      {
+        "title": "Low angle of modern white Johnson-Whittle Hall with large sign above glass entrance.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/heritage-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/johnson-whittle-hall-card.jpg?itok=0L6KhJFA"
+      }
+    ],
+    "features": {
+      "massing": "Angular light-panel residence with brick return volumes",
+      "floors": "Six visible rows",
+      "roof": "Flat and shallow parapet",
+      "walls": "Off-white panels and dark charcoal details with brick at returns",
+      "windows": "Dark narrow near-full-height windows and wide corner glazing",
+      "entrance": "Dark deep projecting entry canopy",
+      "distinctive": "Tightly spaced vertical slot rhythm and accented corner stacks"
+    },
+    "shot": {
+      "pos": [
+        -219,
+        -586
+      ],
+      "look": [
+        -254,
+        -580
+      ],
+      "pitch": 0.24,
+      "fov": 62
+    },
+    "referenceThumbnail": "johnson-whittle-hall-card"
+  },
+  {
+    "osmId": 23891414,
+    "osmType": "way",
+    "name": "Queen Anne's Hall",
+    "status": "matched",
+    "model": "queen-annes-hall",
+    "photos": [
+      {
+        "title": "Exterior of Queen Anne's Hall, a brick residence hall with white columns and students sitting on the front lawn.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/queen-annes-hall-card.jpg?itok=8p0e9nos"
+      }
+    ],
+    "features": {
+      "massing": "Georgian residence with offset wings below hipped roof",
+      "floors": "Three brick floors including partly exposed foundation",
+      "roof": "Dark pitched slate with dormers",
+      "walls": "Red brick and warm white trim",
+      "windows": "Repeated divided sash with dark frames at base",
+      "entrance": "White columns and pediment face the green",
+      "distinctive": "Small roof dormers and light eave band"
+    },
+    "shot": {
+      "pos": [
+        -301,
+        106
+      ],
+      "look": [
+        -331,
+        94
+      ],
+      "pitch": 0.11,
+      "fov": 62
+    },
+    "referenceThumbnail": "queen-annes-hall-card"
+  },
+  {
+    "osmId": 23543940,
+    "osmType": "way",
+    "name": "Cambridge Hall",
+    "status": "matched",
+    "model": "cambridge-hall",
+    "photos": [
+      {
+        "title": "Exterior of brick Cambridge Hall with white pillars under a clear blue sky.",
+        "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+        "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/cambridge-hall-card.png.jpg?itok=xbfgezTW"
+      }
+    ],
+    "features": {
+      "massing": "Long, low rectangular brick residence",
+      "floors": "Four exposed levels including the lower colonnade",
+      "roof": "Low flat roof and gray stone cornice",
+      "walls": "Medium orange brick and cream cast stone",
+      "windows": "Tall-ish divided sash rows above lower openings",
+      "entrance": "Wide square column arcade and central entrance",
+      "distinctive": "Shallow stone entry beam and window headers"
+    },
+    "shot": {
+      "pos": [
+        -68,
+        -697
+      ],
+      "look": [
+        -68,
+        -655
+      ],
+      "pitch": 0.13,
+      "fov": 62
+    },
+    "referenceThumbnail": "cambridge-hall-card"
+  },
+  {
+    "osmId": 259042342,
+    "osmType": "node",
+    "name": "Testudo at McKeldin Library",
+    "status": "matched",
+    "model": "testudo-mckeldin",
+    "photos": [
+      {
+        "title": "Bronze status of Testudo turtle in front of McKeldin Library",
+        "pageUrl": "https://umd.edu/student-life",
+        "author": "University of Maryland (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://umd-main.transforms.svdcdn.com/production/umd/images/default/Large-_web-Testudo_09132022_JC_9780.jpg?w=1120&h=629&auto=compress&fit=crop&dm=1729784063&s=af1ae6ec53194e1558fad115cc443644"
+      },
+      {
+        "title": "A fearlessly bronze statue of Testudo the Diamondback Turtle raises their polished nose proudly to any student looking for a little luck on their next exam.",
+        "pageUrl": "https://umd.edu/about/landmarks",
+        "author": "University of Maryland (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://umd-main.transforms.svdcdn.com/production/umd/images/default/Testudo_Students_SC_10102019_6651-1.jpg?w=1024&h=1024&q=80&fm=webp&fit=max&dm=1730822444&s=29516818e625edb6c87f29eef5158635"
+      },
+      {
+        "title": "File:UMD Testudo Statue.JPG",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG",
+        "author": "Bgervais",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG#Licensing",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/UMD_Testudo_Statue.JPG/500px-UMD_Testudo_Statue.JPG"
+      },
+      {
+        "title": "File:Testudo 2.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:Testudo_2.jpg",
+        "author": "Mark Zimmermann",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Testudo_2.jpg/500px-Testudo_2.jpg"
+      },
+      {
+        "title": "File:UMD Testudo McKeldin.jpg",
+        "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg",
+        "author": "Bgervais",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/UMD_Testudo_McKeldin.jpg/500px-UMD_Testudo_McKeldin.jpg"
+      }
+    ],
+    "features": {
+      "massing": "Low, long bronze terrapin with broad domed shell and splayed forelimbs",
+      "floors": "Pedestal and raised shell",
+      "roof": "No roof; engraved cap and stepped foot",
+      "walls": "Dark weathered bronze, bright nose and warm gray stone",
+      "windows": "Raised eye ridges and incised diamondback shell scutes",
+      "entrance": "Broad engraved TESTUDO stone cap faces the Mall",
+      "distinctive": "Lifted head, blunt nose, low claws and plaque"
+    },
+    "shot": {
+      "pos": [
+        -192.1,
+        -5.0
+      ],
+      "look": [
+        -196.4,
+        -7.9
+      ],
+      "pitch": -0.06,
+      "fov": 43,
+      "extraViews": [
+        {
+          "name": "testudo-profile",
+          "pos": [
+            -194.2,
+            -3.6
+          ],
+          "look": [
+            -196.4,
+            -7.9
+          ],
+          "pitch": -0.06,
+          "fov": 44
+        }
+      ]
+    },
+    "referenceThumbnail": "testudo-student"
+  }
+]

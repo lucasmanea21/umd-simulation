@@ -5,37 +5,40 @@
   "landmarkId": "mckeldin-library",
   "photos": [
    {
-    "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
-    "author": "User:Tomf688",
-    "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
-   },
-   {
     "title": "File:UMD McKeldin Library.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Library.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/UMD_McKeldin_Library.JPG/500px-UMD_McKeldin_Library.JPG"
+   },
+   {
+    "title": "File:McKeldin Library, front view, mid-afternoon light, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library,_front_view,_mid-afternoon_light,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/McKeldin_Library%2C_front_view%2C_mid-afternoon_light%2C_August_21%2C_2006.jpg/500px-McKeldin_Library%2C_front_view%2C_mid-afternoon_light%2C_August_21%2C_2006.jpg"
    },
    {
     "title": "File:McKeldin Library Jan 2019.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Library_Jan_2019.jpg",
     "author": "Meihe Chen",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/McKeldin_Library_Jan_2019.jpg/500px-McKeldin_Library_Jan_2019.jpg"
    }
   ],
   "params": {
    "bays": 11,
    "floors": 3,
    "roofType": "hip",
-   "roofRise": 2.2,
+   "roofRise": 1.95,
    "dormers": 0,
    "chimneys": 0,
    "quoins": false,
    "lintel": "flat",
-   "base": 3.6,
+   "base": 3.45,
    "portico": {
     "columns": 6,
     "order": "corinthian",
@@ -47,22 +50,26 @@
     "stepRise": 1.08
    },
    "cupola": false,
-   "brickColor": "#8e3b2f",
-   "trimColor": "#f4f1ea",
-   "frontBearing": 90
+   "brickColor": "#98523f",
+   "trimColor": "#e4dfd1",
+   "frontBearing": 90,
+   "windowSpacing": 3.7,
+   "windowWidth": 1.35,
+   "windowHeight": 2.35
   },
   "seen": [
-   "6 colossal Corinthian columns with pediment and oculus",
-   "raised limestone base with 3 arched openings under the portico",
-   "3 brick floors under a heavy white cornice",
-   "low hipped grey roof",
-   "no cupola visible"
+   "Tall central brick block between recessed annexes overlooking the Mall",
+   "Low hipped dark gray slate profile",
+   "Deep red masonry with warm limestone and off-white cornice",
+   "Tall white multi-light sash windows and three base arches",
+   "East facing six-column Corinthian portico and short, broad terrace steps",
+   "Framed tympanum oculus above the colossal columns"
   ],
   "estimated": [
    "bay count of the wings (11 total; ends hidden by trees)",
    "all dimensions"
   ],
-  "changed": "Removed the earlier design cupola (no cupola in the photos); Corinthian order; limestone base with arches.",
+  "changed": "Adjusted the front sash scale, stone and stepped portico proportions against the oblique front photograph.",
   "confidence": "medium"
  },
  {
@@ -71,25 +78,27 @@
   "landmarkId": "main-administration",
   "photos": [
    {
-    "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
-    "author": "User:Tomf688",
-    "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
-   },
-   {
     "title": "File:McKeldin Mall sunset University Maryland College Park.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:McKeldin_Mall_sunset_University_Maryland_College_Park.jpg",
     "author": "Blacktupelo",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/McKeldin_Mall_sunset_University_Maryland_College_Park.jpg/500px-McKeldin_Mall_sunset_University_Maryland_College_Park.jpg"
+   },
+   {
+    "title": "File:UMCP Administration building, seen from end of reflecting pool at morning, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMCP_Administration_building,_seen_from_end_of_reflecting_pool_at_morning,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg/500px-UMCP_Administration_building%2C_seen_from_end_of_reflecting_pool_at_morning%2C_August_21%2C_2006.jpg"
    }
   ],
   "params": {
    "bays": 11,
    "floors": 3,
    "roofType": "hip",
-   "roofRise": 2.5,
+   "roofRise": 2.35,
    "dormers": 0,
    "chimneys": 0,
    "quoins": false,
@@ -113,16 +122,19 @@
     "pediment": true,
     "order": "corinthian"
    },
-   "brickColor": "#b0593b",
-   "trimColor": "#f1ead8",
-   "frontBearing": 270
+   "brickColor": "#ad684b",
+   "trimColor": "#ded4bd",
+   "frontBearing": 270,
+   "windowWidth": 1.24,
+   "windowHeight": 2.15
   },
   "seen": [
-   "central pedimented portico of 4 tall round columns spanning 3 bays",
-   "globe oculus in the pediment",
-   "two pedimented end pavilions",
-   "stone base with broad central stair",
-   "red-orange brick, cream trim"
+   "Wide Mall-facing block with pedimented end pavilions",
+   "Low hipped slate roof on the main range",
+   "Warm orange-brown brick with pale stone",
+   "Tall multi-light sashes on the principal front",
+   "Four Corinthian columns and a broad central stair facing the Mall",
+   "Round tympanum opening and paired wing pavilions"
   ],
   "estimated": [
    "column order (corinthian-like, unconfirmed)",
@@ -130,7 +142,7 @@
    "wing bay count",
    "all dimensions"
   ],
-  "changed": "4 columns instead of 6; no cupola; end pavilions; stone base.",
+  "changed": "Matched front brick and trim tones and tall sash proportions while preserving the end pavilions.",
   "confidence": "medium"
  },
  {
@@ -139,25 +151,28 @@
   "landmarkId": "memorial-chapel",
   "photos": [
    {
-    "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
-    "author": "User:Tomf688",
-    "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
-   },
-   {
     "title": "File:Memorial Chapel - University of Maryland (52853210926).jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_-_University_of_Maryland_(52853210926).jpg",
     "author": "Andrew Parlette from Elkridge,MD, US",
     "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Memorial_Chapel_-_University_of_Maryland_%2852853210926%29.jpg/500px-Memorial_Chapel_-_University_of_Maryland_%2852853210926%29.jpg"
+   },
+   {
+    "title": "File:Memorial Chapel at UMCP, front view off-center, August 21, 2006.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Memorial_Chapel_at_UMCP,_front_view_off-center,_August_21,_2006.jpg",
+    "author": "User:Tomf688",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Memorial_Chapel_at_UMCP%2C_front_view_off-center%2C_August_21%2C_2006.jpg/500px-Memorial_Chapel_at_UMCP%2C_front_view_off-center%2C_August_21%2C_2006.jpg"
    },
    {
     "title": "File:UMD Chapel Steeple.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Chapel_Steeple.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/UMD_Chapel_Steeple.JPG/500px-UMD_Chapel_Steeple.JPG"
    }
   ],
   "params": {
@@ -165,7 +180,7 @@
    "floors": 1,
    "height": 10.8,
    "roofType": "gable",
-   "roofRise": 4.8,
+   "roofRise": 4.9,
    "dormers": 0,
    "chimneys": 0,
    "portico": {
@@ -188,27 +203,29 @@
     "clock": true,
     "brickBase": 5
    },
-   "brickColor": "#a8512e",
-   "trimColor": "#ffffff",
+   "brickColor": "#aa603f",
+   "trimColor": "#ebe5d6",
    "frontBearing": 90,
-   "windowWidth": 1.7,
-   "windowHeight": 5.2,
+   "windowWidth": 1.61,
+   "windowHeight": 5.45,
    "arched": true,
    "quoins": false,
    "lintel": "keystone"
   },
   "seen": [
-   "4 plain white columns, pediment with oculus",
-   "very wide brick stair",
-   "white clock steeple on a brick tower base with louvred belfry and slate octagonal spire",
-   "red-orange brick"
+   "Cross-plan brick nave with east temple entrance and brick steeple base",
+   "Steep dark gable and thin slate spire",
+   "Muted orange-red brick and ivory painted trim",
+   "Tall round-headed nave windows",
+   "Four columns under an oculus and broad brick stairs",
+   "Clock, louvered belfry and octagonal spire"
   ],
   "estimated": [
    "nave roof (gable behind the pediment)",
    "column order",
    "steeple proportions and all dimensions"
   ],
-  "changed": "4 Tuscan columns (was 6 Doric); wide stair; steeple retained. Quality pass (2026-12-01): round-headed nave windows, steeple on a brick tower base with a slate spire (per the steeple photo); portico and steeple placed on the east end of the nave (front bearing). Window sizes and tower height are estimates. Portico raised to 9.2 m so it reaches toward the eave as in the front-view photo (estimate).",
+  "changed": "Calibrated the steeple-front contrast, nave glazing proportions and lower roof slope.",
   "confidence": "high"
  },
  {
@@ -221,14 +238,16 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/UMD_Rossborough_Inn.JPG/500px-UMD_Rossborough_Inn.JPG"
    },
    {
     "title": "File:Rossborough Inn in College Park, MD.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Rossborough_Inn_in_College_Park,_MD.jpg",
     "author": "Blacktupelo",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Rossborough_Inn_in_College_Park%2C_MD.jpg/500px-Rossborough_Inn_in_College_Park%2C_MD.jpg"
    }
   ],
   "params": {
@@ -240,22 +259,26 @@
    "portico": false,
    "shutters": "black",
    "lintel": "flat",
-   "brickColor": "#a4492f",
+   "brickColor": "#9b6048",
    "trimColor": "#f4f1ea",
-   "frontBearing": 90
+   "frontBearing": 90,
+   "roofRise": 3.1,
+   "windowWidth": 1.05,
+   "windowHeight": 1.65
   },
   "seen": [
-   "5 bays, 2 floors",
-   "side-gabled slate roof with 2-3 small dormers",
-   "large chimney at each gable end",
-   "black shutters, fanlight door under a brick arch",
-   "low brick wings both sides"
+   "Compact Federal central brick house with smaller attached range",
+   "Gray side-gable, narrow white dormers and brick end chimneys",
+   "Brown brick with dark shutters and off-white trim",
+   "Tall divided sash with black shutters",
+   "Single dark fanlight door approached by short steps",
+   "High gable chimneys and symmetrical five-bay face"
   ],
   "estimated": [
    "side wings are not modelled as separate volumes",
    "all dimensions"
   ],
-  "changed": "Black shutters (were green); flat stone lintels.",
+  "changed": "Adjusted dormer and sash scale for the small Federal front and matched the separated annex footprint.",
   "confidence": "high"
  },
  {
@@ -268,21 +291,23 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_North.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_Tydings_North.JPG/500px-UMD_Tydings_North.JPG"
    },
    {
     "title": "File:UMD Tydings South.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Tydings_South.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/UMD_Tydings_South.JPG/500px-UMD_Tydings_South.JPG"
    }
   ],
   "params": {
    "bays": 13,
    "floors": 4,
    "roofType": "hip",
-   "roofRise": 2,
+   "roofRise": 1.9,
    "dormers": 0,
    "chimneys": 0,
    "quoins": false,
@@ -297,14 +322,19 @@
     "depth": 3,
     "stepRise": 1.2
    },
-   "brickColor": "#9c4636",
-   "trimColor": "#f1efe9"
+   "brickColor": "#a35948",
+   "trimColor": "#e6dfce",
+   "frontBearing": 0,
+   "windowWidth": 1.21,
+   "windowHeight": 1.95
   },
   "seen": [
-   "4 brick floors on a grey stone base",
-   "4 giant white columns under a flat entablature",
-   "low hipped grey roof",
-   "wings angle forward"
+   "U-shaped court with central portico and forward brick wings",
+   "Low slate hipped roof and pale cornice",
+   "Warm muted red brick and limestone base",
+   "Tall evenly spaced multi-light sashes and lower foundation openings",
+   "Four giant white columns under a flat beam facing the court",
+   "Broad terraced front steps with side wings enclosing the walkway"
   ],
   "estimated": [
    "13 bays",
@@ -312,7 +342,7 @@
    "forward-angled wings are not modelled",
    "all dimensions"
   ],
-  "changed": "4 floors, flat-entablature portico, stone base (was the generic academic preset).",
+  "changed": "Matched the recessed north court front, low hip and tall narrow sash pattern.",
   "confidence": "medium"
  },
  {
@@ -325,14 +355,16 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Shoemaker.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/UMD_Shoemaker.JPG/500px-UMD_Shoemaker.JPG"
    },
    {
     "title": "File:Shoemaker building snow University Maryland College Park.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Shoemaker_building_snow_University_Maryland_College_Park.jpg",
     "author": "Blacktupelo",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Shoemaker_building_snow_University_Maryland_College_Park.jpg/500px-Shoemaker_building_snow_University_Maryland_College_Park.jpg"
    }
   ],
   "params": {
@@ -354,21 +386,26 @@
     "depth": 3.4,
     "stepRise": 1.4
    },
-   "brickColor": "#a24b38",
-   "trimColor": "#d9cfb8"
+   "brickColor": "#a05844",
+   "trimColor": "#c6b9a0",
+   "windowWidth": 1.19,
+   "windowHeight": 2.28,
+   "frontBearing": 90
   },
   "seen": [
-   "buff-stone temple front, 6 Ionic columns, pediment with medallion",
-   "red-brick flanking wings, flat roofs",
-   "2 floors with tall upper windows",
-   "stepped stair"
+   "Low temple-front brick hall with long flanks",
+   "Flat behind heavy stone cornice",
+   "Dark red brick and warm buff stone temple front",
+   "Tall second-storey divided sash openings",
+   "Broad stair, six Ionic columns and a stone pediment",
+   "Pediment medallion and substantial lintel"
   ],
   "estimated": [
    "fluting not modelled",
    "stone centre pavilion is the whole front wing here",
    "all dimensions"
   ],
-  "changed": "Ionic 6-column portico, stone-coloured trim, flat roof (was the generic academic preset).",
+  "changed": "Matched the temple front material and window dimensions to the close facade photo.",
   "confidence": "high"
  },
  {
@@ -381,14 +418,15 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_McKeldin_Jiminez.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_McKeldin_Jiminez.JPG/500px-UMD_McKeldin_Jiminez.JPG"
    }
   ],
   "params": {
    "bays": 7,
    "floors": 3,
    "roofType": "hip",
-   "roofRise": 3,
+   "roofRise": 2.8,
    "dormers": 5,
    "chimneys": 1,
    "base": 2.6,
@@ -401,14 +439,19 @@
     "depth": 2.6,
     "stepRise": 1.0
    },
-   "brickColor": "#9c4a36",
-   "trimColor": "#f3f1ea",
-   "frontBearing": 90
+   "brickColor": "#955342",
+   "trimColor": "#e3ddd2",
+   "frontBearing": 90,
+   "windowWidth": 1.23,
+   "windowHeight": 2.12
   },
   "seen": [
-   "red brick, hipped slate-grey roof with ~5 dormers",
-   "pedimented central pavilion",
-   "arcaded stone base"
+   "Brick block with raised limestone portico foundation and side wings",
+   "Gray hipped slate with small dormers",
+   "Dark red brick and white columns on a buff stone base",
+   "Tall divided-light sash",
+   "East-facing pedimented entrance on arched limestone base",
+   "Arcaded grade below the projecting pavilion"
   ],
   "estimated": [
    "bay count",
@@ -416,7 +459,7 @@
    "facing toward the Mall",
    "all dimensions"
   ],
-  "changed": "New kit facade (was a plain extrusion).",
+  "changed": "Adjusted sash scale and the warm stone/brick palette on the entrance elevation.",
   "confidence": "low"
  },
  {
@@ -425,32 +468,35 @@
   "landmarkId": "morrill-hall",
   "photos": [
    {
+    "title": "File:Morrill Hall in the Winter.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Morrill_Hall_in_the_Winter.jpg",
+    "author": "Bluesnote",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Morrill_Hall_in_the_Winter.jpg/500px-Morrill_Hall_in_the_Winter.jpg"
+   },
+   {
     "title": "File:UMD Morrill.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill.jpg",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/UMD_Morrill.jpg/500px-UMD_Morrill.jpg"
    },
    {
     "title": "File:UMD Morrill Hall.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Morrill_Hall.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
-   },
-   {
-    "title": "File:Morrill Hall in the Winter.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Morrill_Hall_in_the_Winter.jpg",
-    "author": "Bluesnote",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/UMD_Morrill_Hall.JPG/500px-UMD_Morrill_Hall.JPG"
    }
   ],
   "params": {
    "bays": 7,
    "floors": 3,
    "roofType": "mansard",
-   "roofRise": 3.4,
+   "roofRise": 3.9,
    "dormers": 3,
    "chimneys": 2,
    "portico": false,
@@ -459,25 +505,30 @@
    "cupola": {
     "type": "square",
     "roof": "bell",
-    "finish": "copper",
-    "width": 5.2,
-    "height": 5.5
+    "finish": "slate",
+    "width": 4.6,
+    "height": 5.6
    },
-   "brickColor": "#9c4a35",
-   "trimColor": "#e8e8e0"
+   "brickColor": "#8a513f",
+   "trimColor": "#d8d1c0",
+   "frontBearing": 90,
+   "windowWidth": 1.1,
+   "windowHeight": 2.12
   },
   "seen": [
-   "Second Empire mansard roof in grey slate with dormers",
-   "central tower pavilion one stage taller",
-   "round-arched brick entrance with steps",
-   "3 brick floors, tall 2-over-2 windows"
+   "Compact Second Empire block with higher projecting center pavilion",
+   "Slate mansard and tall square tower roof",
+   "Deep brown brick with subdued ivory trim",
+   "Tall narrow two-over-two openings and roof dormers",
+   "Arched brick entrance up a short stair",
+   "Tall slate-clad tower crown and pale tower window"
   ],
   "estimated": [
    "tower cap is approximated by a square cupola",
    "bay count",
    "all dimensions"
   ],
-  "changed": "New kit facade (was a plain extrusion).",
+  "changed": "Emphasized the square slate tower and the original narrow two-over-two opening proportions.",
   "confidence": "medium"
  },
  {
@@ -719,11 +770,19 @@
   "landmarkId": "stamp-student-union",
   "photos": [
    {
+    "title": "Stamp Student Union exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-163",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/163.jpg?itok=MOKZU7BD"
+   },
+   {
     "title": "File:UMD Stamp.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Stamp.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/UMD_Stamp.JPG/500px-UMD_Stamp.JPG"
    }
   ],
   "params": {
@@ -738,21 +797,26 @@
     "balustrade": true
    },
    "dormers": 2,
-   "brickColor": "#b5533c",
-   "trimColor": "#f2efe8"
+   "brickColor": "#a95e4b",
+   "trimColor": "#e3dccf",
+   "floors": 3,
+   "windowSpacing": 3.9,
+   "roofType": "hip",
+   "roofRise": 3.0
   },
   "seen": [
-   "3-storey red-orange brick with white trim and slate roof",
-   "4 round columns two storeys high under a flat entablature (no pediment)",
-   "2 gabled dormers on the visible face",
-   "6-8 step stair",
-   "UMD Stamp.JPG: four tall white columns carrying a flat entablature with the name and a balustrade (no pediment), broad stone steps, dormers on the slate roof, white cornice"
+   "Central white entrance framed by long stepped brick wings",
+   "Low gray hipped wings with small gabled dormers",
+   "Warm red brick and deep off-white projecting cornice",
+   "Tall white multi-light sashes in grouped elevations",
+   "Four tall round columns and multiple doors up a broad straight stair",
+   "Flat inscribed entablature and roof balustrade"
   ],
   "estimated": [
    "wing lengths follow the OSM footprint",
    "all dimensions"
   ],
-  "changed": "Flat entablature + Tuscan columns (was pediment), 2 dormers. Quality pass (2026-12-01): drawn by the generic building path on the whole outline (no flat filler walls) with a portico attachment and balustrade; no cupola (none visible in the photos).",
+  "changed": "Set low hipped wing roofs, warm brick, grouped front sashes and a clear portico sightline.",
   "confidence": "medium"
  },
  {
@@ -766,47 +830,61 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Hornbake_Library.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/UMD_Hornbake_Library.JPG/500px-UMD_Hornbake_Library.JPG"
    },
    {
     "title": "File:Hornbake Library, main entrance, August 21, 2006.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Hornbake_Library,_main_entrance,_August_21,_2006.jpg",
     "author": "User:Tomf688",
     "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Hornbake_Library%2C_main_entrance%2C_August_21%2C_2006.jpg/500px-Hornbake_Library%2C_main_entrance%2C_August_21%2C_2006.jpg"
    }
   ],
   "shader": {
    "style": 0,
-   "wallHex": "#b86a4b",
+   "wallHex": "#a9684c",
    "floors": 4,
-   "flat": true
+   "flat": true,
+   "bayTarget": 3.55,
+   "roof": "flat",
+   "height": 18.5,
+   "parapet": 0.55,
+   "pattern": "tall-sash"
   },
   "extras": [
    {
     "type": "portico",
     "columns": 6,
     "order": "tuscan",
-    "width": 22,
-    "height": 11,
+    "width": 25,
+    "height": 12.6,
     "depth": 4.5,
     "pediment": false,
-    "balustrade": true,
-    "stepRise": 1.2
+    "stepRise": 1.05,
+    "from": [
+     0,
+     -249
+    ],
+    "oculus": false,
+    "trimColor": "#c6bcaa"
    }
   ],
   "seen": [
-   "4-storey red-orange brick with limestone trim and floor string courses",
-   "monumental 6-column portico with entablature and balustrade",
-   "flat roof with stone cornice",
-   "regular punched 6/6 windows"
+   "Rectangular brick library behind deep entry loggia",
+   "Flat deep stone cornice",
+   "Buff-red brick and light cream stone",
+   "Narrow tall rectangular punched sashes along wings",
+   "West six-column portico with straight beam at upper plaza",
+   "Raised base and full height repeated columns"
   ],
   "estimated": [
    "which face is the front (assumed to face the Mall)",
    "portico dimensions",
    "all dimensions"
   ],
-  "changed": "Photo-matched façade parameters + portico (was a plain extrusion).",
+  "changed": "Reoriented the entry to the west plaza, tightened the brick sash rhythm and raised the loggia to the referenced height.",
   "confidence": "high"
  },
  {
@@ -824,20 +902,25 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Iribe_Center_UMD_College_Park_MD.jpg",
     "author": "Blacktupelo",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Iribe_Center_UMD_College_Park_MD.jpg/500px-Iribe_Center_UMD_College_Park_MD.jpg"
    }
   ],
   "shader": {
    "style": 11,
-   "wallHex": "#6f8fb0",
+   "wallHex": "#8aa8b7",
    "floors": null,
-   "bayTarget": 2.4
+   "bayTarget": 1.75,
+   "roof": "flat",
+   "parapet": 0.22
   },
   "seen": [
-   "tall glass curtain-wall slab (~8 floors)",
-   "continuous projecting rust/copper spandrel bands at each floor",
-   "flat roof with a pale metal mechanical screen",
-   "Iribe Center UMD College Park MD.jpg: projecting copper/terracotta-coloured slab edges at every floor wrap the glass curtain wall of the tall wing; vertical fins on the glazed end"
+   "Cantilevered glass volumes and a low auditorium under the east face",
+   "Flat wings and low curved auditorium cover",
+   "Blue glass, warm copper-edge bands and darker auditorium panels",
+   "Close spaced metal mullions over large reflected glazing",
+   "Recessed glazed doors under the upper block",
+   "Copper slab edges accentuate the cantilever"
   ],
   "estimated": [
    "floor height 4.3 m",
@@ -845,7 +928,7 @@
    "end-wall fins not modelled",
    "all dimensions"
   ],
-  "changed": "Glass curtain wall with copper bands (was a plain extrusion). Quality pass (2026-12-01): projecting copper floor bands from the second floor up (depth and colour estimated from the photo).",
+  "changed": "Tightened mullion spacing and brightened head-on glass reflection under the copper floor bands.",
   "confidence": "medium",
   "extras": [
    {
@@ -870,25 +953,32 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:A._James_Clark_Hall_at_street_level.jpg",
     "author": "WrenFalcon",
     "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/A._James_Clark_Hall_at_street_level.jpg/500px-A._James_Clark_Hall_at_street_level.jpg"
    }
   ],
   "shader": {
    "style": 11,
-   "wallHex": "#5d7ea0",
-   "floors": null,
-   "bayTarget": 2.6
+   "wallHex": "#7896ac",
+   "floors": 6,
+   "bayTarget": 1.9,
+   "roof": "flat",
+   "parapet": 0.48
   },
   "seen": [
-   "6-storey block, glass curtain wall with horizontal copper-brown louver screens",
-   "brick spine at one end"
+   "Long narrow research block with a large glazed corner over brick podium",
+   "Flat pale parapet cap",
+   "Deep blue glass, muted brick and cream precast framing",
+   "Fine horizontal glass grid and closely spaced vertical fins",
+   "Ground entry recessed below the upper glazed block",
+   "Tall band of red brick near the base and a pale outer frame"
   ],
   "estimated": [
    "louvers drawn as copper bands",
    "brick end wing not modelled separately",
    "all dimensions"
   ],
-  "changed": "Glass + copper louver bands.",
+  "changed": "Tightened the curtain wall rhythm and corrected the glass and pale cap tone.",
   "confidence": "medium"
  },
  {
@@ -897,36 +987,44 @@
   "landmarkId": "thurgood-marshall-hall",
   "photos": [
    {
-    "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
-    "pageUrl": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
-    "author": "UMDCommsSpecialistSPP",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-   },
-   {
     "title": "File:TMH West Entrance.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:TMH_West_Entrance.jpg",
     "author": "UMDCommsSpecialistSPP",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/TMH_West_Entrance.jpg/500px-TMH_West_Entrance.jpg"
+   },
+   {
+    "title": "File:Thurgood Marshall Hall, University of Maryland School of Public Policy.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Thurgood_Marshall_Hall,_University_of_Maryland_School_of_Public_Policy.jpg",
+    "author": "UMDCommsSpecialistSPP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Thurgood_Marshall_Hall%2C_University_of_Maryland_School_of_Public_Policy.jpg/500px-Thurgood_Marshall_Hall%2C_University_of_Maryland_School_of_Public_Policy.jpg"
    }
   ],
   "shader": {
    "style": 3,
-   "wallHex": "#3d5b4a",
-   "floors": null,
-   "bayTarget": 3.0
+   "wallHex": "#75928e",
+   "floors": 4,
+   "bayTarget": 1.85,
+   "roof": "flat",
+   "parapet": 0.34
   },
   "seen": [
-   "3-storey white-framed volume with dark-green tinted glass curtain wall",
-   "pilotis ground floor, roof pergola"
+   "Wide dark glass body with a recessed upper terrace and brick side wing",
+   "Flat overhanging pale canopy",
+   "Green-blue curtain wall and aluminum fins with brick returns",
+   "Narrow mullions, large transparent entrance doors",
+   "Broad glazing at the path and terrace below the overhang",
+   "Light vertical metal fins mark the long return"
   ],
   "estimated": [
    "old Georgian hall at one end is not separately modelled",
    "pergola not modelled",
    "all dimensions"
   ],
-  "changed": "Tinted curtain wall (was a plain extrusion).",
+  "changed": "Refit the vertical glazing rhythm, flat canopy line and green-blue glass tint.",
   "confidence": "medium"
  },
  {
@@ -939,32 +1037,54 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Eppley.jpg",
     "author": "Bknyterp",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Eppley.jpg/500px-Eppley.jpg"
    },
    {
     "title": "File:ERC Natatorium.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:ERC_Natatorium.jpg",
     "author": "Bknyterp",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/ERC_Natatorium.jpg/500px-ERC_Natatorium.jpg"
    }
   ],
   "shader": {
-   "style": 3,
-   "wallHex": "#35527a",
-   "floors": null,
-   "bayTarget": 2.4
+   "style": 13,
+   "wallHex": "#a05e4e",
+   "floors": 3,
+   "bayTarget": 5.2,
+   "roof": "flat",
+   "blankEndsBelow": 7,
+   "pattern": "paired-sash"
   },
   "seen": [
-   "dark-blue mirrored glass curtain wall in a grid of ~14 bays x 3 rows",
-   "brick piers, flat roof"
+   "Large rec-center volumes with broad glazed entry, brick side wings and high gym halls",
+   "Flat roof and high parapet",
+   "Red brick with steel and aluminum trim",
+   "Broad blue-green window grids on main front, narrow opening runs on short returns",
+   "Double glass doors in wide curtain wall facing campus",
+   "Brick piers bookend the tall glass panels"
   ],
   "estimated": [
    "natatorium wing windows not modelled",
    "all dimensions"
   ],
-  "changed": "Mirrored blue curtain wall.",
-  "confidence": "medium"
+  "changed": "Limited the large glass grid to the entrance elevation and restored brick to the main wings.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -133,
+     -847
+    ],
+    "width": 26,
+    "height": 11,
+    "depth": 0.7,
+    "rows": 2
+   }
+  ]
  },
  {
   "id": "jeong-h-kim-engineering-building",
@@ -976,25 +1096,46 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_(4342883632).jpg",
     "author": "thisisbossi from Washington, DC, USA",
     "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_%284342883632%29.jpg/500px-2010_02_03_-_0866-0868_-_College_Park_-_Jeong_H_Kim_Engineering_Bldg_%284342883632%29.jpg"
    }
   ],
   "shader": {
    "style": 1,
-   "wallHex": "#a45240",
-   "floors": null,
-   "bayTarget": 3.2
+   "wallHex": "#a65945",
+   "floors": 3,
+   "bayTarget": 3.45,
+   "roof": "flat",
+   "pattern": "stone-bands",
+   "blankEndsBelow": 4
   },
   "seen": [
-   "red brick wings with white precast trim and large glazed bays",
-   "white drum atrium at the centre"
+   "Two rectilinear engineering wings meet at curved glazed atrium",
+   "Flat behind cream parapet",
+   "Red brick fields with pale structural frame and glass",
+   "Large horizontal strip windows in wing, vertical atrium glazing",
+   "Cylindrical south-facing glazed entry between wings",
+   "Prominent round white-headed atrium"
   ],
   "estimated": [
    "drum atrium not modelled",
    "all dimensions"
   ],
-  "changed": "Brick with ribbon glazing (was a plain extrusion).",
-  "confidence": "medium"
+  "changed": "Defined the wing ribbons and glazed atrium approach on the curved south entry footprint.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     379,
+     -512
+    ],
+    "width": 13,
+    "height": 13.5,
+    "depth": 1.1,
+    "rows": 3
+   }
+  ]
  },
  {
   "id": "clarice-smith-performing-arts-center",
@@ -1004,34 +1145,66 @@
    {
     "title": "File:Clarice Smith Performing Arts Center.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
-    "author": "Bpaulh (talk)",
+    "author": "Bpaulh ( talk )",
     "license": "Public domain",
-    "licenseUrl": ""
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Clarice_Smith_Performing_Arts_Center.jpg/500px-Clarice_Smith_Performing_Arts_Center.jpg"
+   },
+   {
+    "title": "File:Clarice Smith Performing Arts Center.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg",
+    "author": "Bpaulh ( talk )",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Clarice_Smith_Performing_Arts_Center.jpg#Licensing",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Clarice_Smith_Performing_Arts_Center.jpg/500px-Clarice_Smith_Performing_Arts_Center.jpg"
    },
    {
     "title": "File:Renovations at the entrance to the Clarice Smith Performing Arts Center 1.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg",
     "author": "Ser Amantio di Nicolao",
     "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg/500px-Renovations_at_the_entrance_to_the_Clarice_Smith_Performing_Arts_Center_1.jpg"
    }
   ],
   "shader": {
-   "style": 12,
-   "wallHex": "#8d4a38",
-   "floors": null,
-   "bayTarget": 3.6
+   "style": 13,
+   "wallHex": "#9d5c49",
+   "floors": 3,
+   "bayTarget": 4.9,
+   "roof": "flat",
+   "parapet": 0.65,
+   "blankEndsBelow": 10,
+   "pattern": "paired-sash"
   },
   "seen": [
-   "red-brown brick with cream brick bands",
-   "mostly windowless stepped volumes, flat parapets"
+   "Low sprawling brick arts complex with higher theatre blocks and recessed wings",
+   "Flat behind parapets with a shallow pitched hall in the exterior view",
+   "Russet brick and pale stone trim",
+   "Large grouped multi-light bays separated by extensive blind walls",
+   "Glazed openings within the entrance recess under projecting canopy",
+   "Wing height breaks define the elevation"
   ],
   "estimated": [
    "volume heights follow the OSM footprint and inferred height",
    "all dimensions"
   ],
-  "changed": "Brick with cream bands (was a plain extrusion).",
-  "confidence": "low"
+  "changed": "Added the exterior photo, spaced paired windows and set an entrance glazing recess against the red brick volumes.",
+  "confidence": "low",
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -598,
+     -487
+    ],
+    "width": 17,
+    "height": 9,
+    "depth": 1,
+    "rows": 2,
+    "canopy": 3.5
+   }
+  ]
  },
  {
   "id": "xfinity-center",
@@ -1043,21 +1216,25 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg",
     "author": "Greenstrat at English Wikipedia",
     "license": "Public domain",
-    "licenseUrl": ""
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg#Licensing",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Comcast_Center_OUTSIDE.jpg/500px-Comcast_Center_OUTSIDE.jpg"
    },
    {
     "title": "File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg",
     "author": "User:Tomf688",
     "license": "CC BY-SA 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Comcast_Center_at_UMCP%2C_main_entrance%2C_August_21%2C_2006.jpg/500px-Comcast_Center_at_UMCP%2C_main_entrance%2C_August_21%2C_2006.jpg"
    }
   ],
   "seen": [
-   "red-brown brick body with cream/buff precast piers and dark tall glass slots",
-   "curved grey louvered metal roof over the arena hall",
-   "4 round cream columns forming a deep canopied entrance",
-   "broad white concrete stair up the hillside"
+   "Broad arena hall over brick base with recessed entrance bays",
+   "Curved gray metal cap over stepped metal clerestory",
+   "Warm red-brown brick alternating with cream precast pylons",
+   "Narrow dark glass slots and full-height entrance glazing",
+   "Broad stairs ascend to cream columns and a deep flat canopy",
+   "Pale vertical pylons and layered louvered roof"
   ],
   "estimated": [
    "roof span, rise and eave height",
@@ -1065,7 +1242,7 @@
    "which side is the front (assumed to face the nearest road toward the Mall)",
    "drum stair tower seen in one photo is not modelled"
   ],
-  "changed": "Brick and cream precast walls, colonnade and stair added to the arena model.",
+  "changed": "Matched podium and canopy trim, roof louvers and the depth of the entry glazing to Comcast Center photographs.",
   "confidence": "medium"
  },
  {
@@ -1078,42 +1255,65 @@
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
     "author": "Ser Amantio di Nicolao",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Westgate_entrance%2C_SECU_Stadium.jpg/500px-Westgate_entrance%2C_SECU_Stadium.jpg"
+   },
+   {
+    "title": "File:View of the lower bowl of SECU stadium at night 2023.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg",
+    "author": "Crazycat8590",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg/500px-View_of_the_lower_bowl_of_SECU_stadium_at_night_2023.jpg"
+   },
+   {
+    "title": "File:View from the upper deck of SECU stadium at night 2023.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg",
+    "author": "Crazycat8590",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg/500px-View_from_the_upper_deck_of_SECU_stadium_at_night_2023.jpg"
    },
    {
     "title": "File:Pano of Maryland Stadium.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Pano_of_Maryland_Stadium.jpg",
     "author": "Bluesnote",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Pano_of_Maryland_Stadium.jpg/500px-Pano_of_Maryland_Stadium.jpg"
    },
    {
     "title": "File:Byrd Stadium outside.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg",
     "author": "Greenstrat at English Wikipedia",
     "license": "Public domain",
-    "licenseUrl": ""
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg#Licensing",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Byrd_Stadium_outside.jpg/500px-Byrd_Stadium_outside.jpg"
    },
    {
     "title": "File:UMD Byrd luxury.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/UMD_Byrd_luxury.JPG/500px-UMD_Byrd_luxury.JPG"
    },
    {
     "title": "File:Tyser Tower.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Tyser_Tower.JPG",
     "author": "NT1952",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Tyser_Tower.JPG/500px-Tyser_Tower.JPG"
    }
   ],
   "seen": [
-   "open-ended bowl of red seats on two decks",
-   "black corrugated-metal west end wall with a large red M",
-   "home-side brick tower with white precast bays and suites",
-   "four corner light towers"
+   "Open-ended football bowl with rounded west corners, asymmetric decks and Tyser Tower",
+   "Flat suite roof, no bowl cover",
+   "Gray concrete and aluminum mixed with coherent red chair sections",
+   "Long glazed suite bands and open support bays behind upper deck",
+   "Metal-clad west gate and open east scoreboard end",
+   "Concrete radial aisles, mid-bowl cross aisles and floodlights"
   ],
   "estimated": [
    "bowl size and deck heights",
@@ -1121,7 +1321,7 @@
    "tower length and height",
    "light tower positions (not drawn)"
   ],
-  "changed": "Black M end wall, brick home-side tower colours.",
+  "changed": "Rebuilt the bowl into asymmetric decks, aluminum and red seating sections and structural club tiers.",
   "confidence": "medium"
  },
  {
@@ -1130,39 +1330,1789 @@
   "landmarkId": "testudo-mckeldin",
   "photos": [
    {
+    "title": "Bronze status of Testudo turtle in front of McKeldin Library",
+    "pageUrl": "https://umd.edu/student-life",
+    "author": "University of Maryland (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://umd-main.transforms.svdcdn.com/production/umd/images/default/Large-_web-Testudo_09132022_JC_9780.jpg?w=1120&h=629&auto=compress&fit=crop&dm=1729784063&s=af1ae6ec53194e1558fad115cc443644"
+   },
+   {
+    "title": "A fearlessly bronze statue of Testudo the Diamondback Turtle raises their polished nose proudly to any student looking for a little luck on their next exam.",
+    "pageUrl": "https://umd.edu/about/landmarks",
+    "author": "University of Maryland (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://umd-main.transforms.svdcdn.com/production/umd/images/default/Testudo_Students_SC_10102019_6651-1.jpg?w=1024&h=1024&q=80&fm=webp&fit=max&dm=1730822444&s=29516818e625edb6c87f29eef5158635"
+   },
+   {
     "title": "File:UMD Testudo Statue.JPG",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG",
     "author": "Bgervais",
     "license": "Public domain",
-    "licenseUrl": ""
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_Statue.JPG#Licensing",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/UMD_Testudo_Statue.JPG/500px-UMD_Testudo_Statue.JPG"
    },
    {
     "title": "File:Testudo 2.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:Testudo_2.jpg",
     "author": "Mark Zimmermann",
     "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Testudo_2.jpg/500px-Testudo_2.jpg"
    },
    {
     "title": "File:UMD Testudo McKeldin.jpg",
     "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg",
     "author": "Bgervais",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/UMD_Testudo_McKeldin.jpg/500px-UMD_Testudo_McKeldin.jpg"
    }
   ],
   "seen": [
-   "low domed bronze shell with concentric-ring scutes (5 vertebral, 4 costal pairs, marginals)",
-   "raised forward-thrust head with blunt snout",
-   "splayed scaled forelegs with claws",
-   "stepped sandstone-coloured plinth at McKeldin; polished dark granite block with a circular inset M at other sites"
+   "Low, long bronze terrapin with broad domed shell and splayed forelimbs",
+   "No roof; engraved cap and stepped foot",
+   "Dark weathered bronze, bright nose and warm gray stone",
+   "Raised eye ridges and incised diamondback shell scutes",
+   "Broad engraved TESTUDO stone cap faces the Mall",
+   "Lifted head, blunt nose, low claws and plaque"
   ],
   "estimated": [
    "all dimensions (no scale reference in photos)",
    "tail (not visible)",
    "plinth proportions"
   ],
-  "changed": "Rebuilt as a recognisable terrapin on a stepped plinth.",
+  "changed": "Improved anatomical silhouette and diamondback scutes, bevelled and inscribed the pedestal, and gave the head a polished bronze tone.",
+  "confidence": "medium"
+ },
+ {
+  "id": "jones-hill-house",
+  "kind": "shader",
+  "osmWay": 23502754,
+  "landmarkId": "cole-field-house",
+  "photos": [
+   {
+    "title": "Photos from Facility Detail Photos at University of Maryland Campus in College Park, MD on Tuesday, Jun. 9, 2026. \nMackenzie Miles/Maryland Terrapins",
+    "pageUrl": "https://umterps.com/facilities/jones-hill-house/1072",
+    "author": "Mackenzie Miles / Maryland Terrapins",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://images.sidearmdev.com/resize?url=https%3A%2F%2Fdxbhsrqyrr690.cloudfront.net%2Fsidearm.nextgen.sites%2Fumterps.com%2Fimages%2F2026%2F7%2F27%2Fjhh1.jpg&height=300&type=webp"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#985c47",
+   "floors": 5,
+   "bayTarget": 3.6,
+   "roof": "flat",
+   "height": 22.5,
+   "pattern": "paired-sash",
+   "parapet": 0.45
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -265,
+     -199
+    ],
+    "width": 17,
+    "height": 16,
+    "depth": 1.5,
+    "rows": 5,
+    "canopy": 2.5
+   },
+   {
+    "type": "barrel",
+    "width": 104,
+    "length": 150,
+    "spring": 22.4,
+    "rise": 10.4,
+    "center": [
+     -395,
+     -248
+    ],
+    "bearing": 0
+   }
+  ],
+  "seen": [
+   "Historic arena volume with lower additions to the east and south",
+   "Long shallow barrel over arena and flat additions",
+   "Red-brown brick above charcoal and pale wall panels",
+   "Paired office punched windows and tall glazed stair link",
+   "Glazed portal at the new terraced addition",
+   "Long historic span behind the renewed lower approach"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "van-munching-hall",
+  "kind": "shader",
+  "osmWay": 24006939,
+  "landmarkId": "van-munching-hall",
+  "photos": [
+   {
+    "title": "Van Munching Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-039",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/039.jpg?itok=IPehC8zj"
+   }
+  ],
+  "shader": {
+   "style": 1,
+   "wallHex": "#a66450",
+   "floors": 4,
+   "bayTarget": 4.1,
+   "roof": "flat",
+   "pattern": "stone-bands",
+   "parapet": 0.65
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -348,
+     338
+    ],
+    "width": 14,
+    "height": 9,
+    "depth": 1.4,
+    "rows": 2,
+    "canopy": 3
+   }
+  ],
+  "seen": [
+   "Long terraced academic complex with curved bays and square ends",
+   "Flat roofs behind broad concrete cap",
+   "Dusky brick alternating with pale stone horizontal bands",
+   "Wide ribbon openings broken by cream grids",
+   "Recessed doors around the circular approach",
+   "Strong white banding over brick pavilion ends"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "edward-st-john-learning-and-teaching-center",
+  "kind": "shader",
+  "osmWay": 476961971,
+  "landmarkId": "edward-st-john-learning-and-teaching-center",
+  "photos": [
+   {
+    "title": "Edward St. John Learning And Teaching Center exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-226",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/226.jpg?itok=Bi726qb1"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#985640",
+   "floors": 3,
+   "bayTarget": 3.7,
+   "roof": "gable",
+   "height": 17.0,
+   "roofRise": 3.3,
+   "pattern": "tall-sash",
+   "dormers": false
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     83,
+     -63
+    ],
+    "width": 16,
+    "height": 11.3,
+    "depth": 2,
+    "rows": 3,
+    "canopy": 1
+   }
+  ],
+  "seen": [
+   "Varying brick wings beside a set-back glazed teaching core",
+   "Dark pitched roofs on traditional elevations, flat at glazing",
+   "Muted red brick, white courtyard stone and glass",
+   "Traditional sash openings and full-height modern grid",
+   "Wide glazed court doors and an upper glazed lobby",
+   "Bright concrete court wall below the glazed atrium"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "symons-hall",
+  "kind": "shader",
+  "osmWay": 23937007,
+  "landmarkId": "symons-hall",
+  "photos": [
+   {
+    "title": "Symons Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-076",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/076.jpg?itok=yyhCzFVf"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#9e5b4b",
+   "floors": 3,
+   "bayTarget": 3.15,
+   "roof": "hip",
+   "roofRise": 4.2,
+   "dormers": true,
+   "dormerSpacing": 4.8
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 6,
+    "order": "tuscan",
+    "width": 17,
+    "height": 10.2,
+    "depth": 3.3,
+    "pediment": true,
+    "stepRise": 1.0,
+    "from": [
+     208,
+     -134
+    ],
+    "oculus": true,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Long Georgian block with projecting central entrance and flanking brick wings",
+   "Broad hipped gray roof with dormers and brick chimney stacks",
+   "Brown-red brick, pale cream trim and cornice",
+   "Slim six-over-six openings in regular rows",
+   "East six-column temple front with low pediment and broad stair",
+   "Dormered roof and central oculus"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "marie-mount-hall",
+  "kind": "shader",
+  "osmWay": 23544831,
+  "landmarkId": "marie-mount-hall",
+  "photos": [
+   {
+    "title": "Marie Mount Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-046",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/046.jpg?itok=Uzxgpss7"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#8d5547",
+   "floors": 3,
+   "bayTarget": 3.5,
+   "roof": "hip",
+   "height": 16.3,
+   "roofRise": 3.1,
+   "dormers": true,
+   "dormerSpacing": 5
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "tuscan",
+    "width": 13,
+    "height": 9,
+    "depth": 3.8,
+    "pediment": true,
+    "stepRise": 2.4,
+    "from": [
+     130,
+     15
+    ],
+    "oculus": true,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Central portico projects from long brick wings on slope",
+   "Low hipped slate roof with dormers and chimneys",
+   "Muted brown brick and white trim over limestone base",
+   "Tall divided sash, short basement openings",
+   "North-facing four columns, low pediment, long central stair",
+   "Half-round tympanum and unusually tall stair cheekwalls"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "lefrak-hall",
+  "kind": "shader",
+  "osmWay": 314901003,
+  "landmarkId": "lefrak-hall",
+  "photos": [
+   {
+    "title": "Lefrak Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-038",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/038.jpg?itok=SJqZ6JoR"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#a36952",
+   "floors": 2,
+   "bayTarget": 4,
+   "roof": "hip",
+   "height": 13.7,
+   "roofRise": 2.2,
+   "pattern": "tall-sash"
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 6,
+    "order": "square",
+    "width": 23,
+    "height": 8.1,
+    "depth": 1.2,
+    "pediment": true,
+    "stepRise": 0.43,
+    "from": [
+     -116,
+     187
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Long symmetrical former dining hall joined by a compact recessed link",
+   "Low roof behind pediment with low hipped wings",
+   "Warm brick and pale grey stone lintels and loggia",
+   "Tall rectangular multi-light sash bays in brick panels",
+   "Six square engaged shafts beneath broad low pediment at the court",
+   "Inset dark door bays and pale paving terrace"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "francis-scott-key-hall",
+  "kind": "shader",
+  "osmWay": 23544871,
+  "landmarkId": "francis-scott-key-hall",
+  "photos": [
+   {
+    "title": "Francis Scott Key Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-048",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/048.jpg?itok=q_O6Rz_A"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#985645",
+   "floors": 3,
+   "bayTarget": 3.5,
+   "roof": "hip",
+   "height": 16.5,
+   "roofRise": 2.3
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 6,
+    "order": "ionic",
+    "width": 16,
+    "height": 9.4,
+    "depth": 3.1,
+    "pediment": true,
+    "stepRise": 2.2,
+    "from": [
+     -72,
+     22
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Symmetric brick wings with a deep projecting center facing the Mall",
+   "Low roof partly screened by parapet",
+   "Red-brown brick with white cornice, cream limestone base",
+   "Rectangular divided sashes and small basement lights",
+   "Broad stone stair to deep six-column portico and triangular pediment",
+   "Raised landing between curved low stair walls"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "taliaferro-hall",
+  "kind": "shader",
+  "osmWay": 24942053,
+  "landmarkId": "taliaferro-hall",
+  "photos": [
+   {
+    "title": "Taliaferro Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-043",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/043.jpg?itok=Oxx4jEj3"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#a86349",
+   "floors": 3,
+   "bayTarget": 3.28,
+   "roof": "flat",
+   "height": 13.2,
+   "parapet": 0.55
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "tuscan",
+    "width": 13,
+    "height": 8.8,
+    "depth": 2.9,
+    "pediment": false,
+    "stepRise": 0.35,
+    "from": [
+     -70,
+     175
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Early brick academic building with prominent flat-front center and long flanking walls",
+   "Low gray roof largely behind a flat projecting cornice",
+   "Rust red brick and warm cream trim",
+   "Tall white multi-light sashes in narrow bays",
+   "South-facing round-column portico under a flat beam",
+   "Attic row and wide entablature sit above the columns"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "mitchell-building",
+  "kind": "shader",
+  "osmWay": 23970685,
+  "landmarkId": "mitchell-building",
+  "photos": [
+   {
+    "title": "Clarence M. Mitchell, Jr. Building exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-052",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/052.jpg?itok=JiOJqgxE"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#96624d",
+   "floors": 3,
+   "bayTarget": 3.6,
+   "roof": "hip",
+   "height": 15.1,
+   "roofRise": 2.6
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "tuscan",
+    "width": 13,
+    "height": 9.2,
+    "depth": 3.2,
+    "pediment": true,
+    "stepRise": 1.2,
+    "from": [
+     241,
+     -138
+    ],
+    "oculus": true,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Wide Georgian block with central temple front and low lawn approach",
+   "Low hipped gray roof with end chimneys",
+   "Brown-red brick and warm white trim",
+   "Regular narrow sash openings below a light cornice",
+   "Four-column pedimented center approached by rising path",
+   "Dark round oculus and heavy masonry end chimney"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "rossborough-inn-annex",
+  "kind": "shader",
+  "osmWay": 1499355407,
+  "photos": [
+   {
+    "title": "Rossborough Inn exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-080",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/080.jpg?itok=2gumA2zF"
+   },
+   {
+    "title": "File:UMD Rossborough Inn.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Rossborough_Inn.JPG",
+    "author": "Bgervais",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/UMD_Rossborough_Inn.JPG/500px-UMD_Rossborough_Inn.JPG"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#a16b51",
+   "floors": 1,
+   "bayTarget": 3.1,
+   "roof": "gable",
+   "height": 7,
+   "roofRise": 2.8,
+   "dormers": true,
+   "dormerSpacing": 4.2
+  },
+  "seen": [
+   "Low attached historic brick annex extending behind the principal house",
+   "Gray side-gable and small dormers",
+   "Warm brown brick and cream sash trim",
+   "Short multi-light windows with dark shutters visible from the side",
+   "Small grade-level side opening",
+   "Lower ridge, white dormers and short chimney"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "chemistry-building",
+  "kind": "shader",
+  "osmRelation": 2063641,
+  "photos": [
+   {
+    "title": "Chemistry Building exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-091",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/091.jpg?itok=9PFqeOH0"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#985b49",
+   "floors": 3,
+   "bayTarget": 4.9,
+   "roof": "flat",
+   "height": 17.1,
+   "pattern": "tall-sash",
+   "parapet": 0.7
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     143,
+     -359
+    ],
+    "width": 13,
+    "height": 10,
+    "depth": 1.2,
+    "rows": 3,
+    "canopy": 2
+   }
+  ],
+  "seen": [
+   "Angular lab wings arranged around deep recesses",
+   "Flat roofs with high parapets",
+   "Deep brown-red brick, light stone base and glazed connectors",
+   "Large multi-light rectangular lab openings",
+   "Pale squared entry surround below vertical glass link",
+   "Distinct masonry bays beside glass circulation"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "school-of-public-health",
+  "kind": "shader",
+  "osmWay": 23545670,
+  "photos": [
+   {
+    "title": "School Of Public Health Building exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-255",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/255.jpg?itok=Om_s9GcR"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#b17655",
+   "floors": 3,
+   "bayTarget": 4.05,
+   "roof": "flat",
+   "pattern": "paired-sash",
+   "blankEndsBelow": 13
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -119,
+     -775
+    ],
+    "width": 12,
+    "height": 8.6,
+    "depth": 1.0,
+    "rows": 2,
+    "canopy": 5,
+    "color": "#82644c"
+   }
+  ],
+  "seen": [
+   "Brick blocks framing a narrow recessed entry volume",
+   "Flat brick volumes and thin timber-faced canopy",
+   "Orange-red brick with dark canopy steel and glass",
+   "Long opening runs on occupied wings, large blank flank beside entrance",
+   "Tall glazed opening under deep projecting timber canopy",
+   "Dark diagonal canopy edges frame the stair"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "john-s-toll-physics",
+  "kind": "shader",
+  "osmWay": 23888747,
+  "photos": [
+   {
+    "title": "John S. Toll Physics Building exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-082",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/082.jpg?itok=B2oCG4LB"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#a3654d",
+   "floors": 4,
+   "bayTarget": 3.5,
+   "roof": "flat",
+   "height": 16.2,
+   "pattern": "paired-sash",
+   "parapet": 0.4
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "square",
+    "width": 14,
+    "height": 10.5,
+    "depth": 2.9,
+    "pediment": false,
+    "stepRise": 0.6,
+    "from": [
+     185,
+     -203
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Long brick teaching block with pale central portal and slight setbacks",
+   "Flat with low brick parapet",
+   "Warm brown-red brick and off-white stone surround",
+   "Divided sash and broad short top-row openings",
+   "Square white columns under flat inscribed stone beam",
+   "Ground-floor rectangular stone panels and wide lawn approach"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "glenn-l-martin-hall",
+  "kind": "shader",
+  "osmWay": 23546641,
+  "photos": [
+   {
+    "title": "Martin Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-088",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/088.jpg?itok=0NtTUPyw"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#9d624e",
+   "floors": 3,
+   "bayTarget": 4.35,
+   "roof": "flat",
+   "height": 16.7,
+   "pattern": "tall-sash",
+   "parapet": 0.55
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "square",
+    "width": 20,
+    "height": 10.7,
+    "depth": 1.5,
+    "pediment": false,
+    "stepRise": 0.65,
+    "from": [
+     338,
+     -268
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Long brick academic wings with broad projecting stone portal",
+   "Low flat roof behind pale cap",
+   "Warm brown brick and pale limestone center",
+   "Grouped tall rectangular windows and glazing between entrance piers",
+   "Large horizontal lintel and squared stone columns facing Campus Drive",
+   "Simple broad shallow stone frame dominates the lawn elevation"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "tawes-fine-arts-building",
+  "kind": "shader",
+  "osmWay": 23543131,
+  "photos": [
+   {
+    "title": "Tawes Hall exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-141",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/141.jpg?itok=mtxMLGEJ"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#ad765f",
+   "floors": 3,
+   "bayTarget": 3.45,
+   "roof": "hip",
+   "height": 15.5,
+   "roofRise": 3.1,
+   "dormers": false,
+   "pattern": "tall-sash"
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "square",
+    "width": 17,
+    "height": 9.3,
+    "depth": 0.35,
+    "pediment": true,
+    "stepRise": 0.2,
+    "from": [
+     -424,
+     -2
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Brick academic ranges with a projecting central gable facing the formal court",
+   "Low gray hipped roof with projecting white front pediment",
+   "Muted reddish brown brick and pale trim",
+   "Tall divided-light windows, regularly spaced",
+   "Central double doors below low white pediment",
+   "Shallow front projection and gray roof above the courtyard"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "prince-frederick-hall",
+  "kind": "shader",
+  "osmWay": 238683607,
+  "photos": [
+   {
+    "title": "Exterior of Prince Frederick Hall, a modern, multi-story brick residence hall with large windows and a lawn.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/prince-frederick-card.jpg?itok=JrbMxzKA"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#b46b50",
+   "floors": 7,
+   "bayTarget": 3.75,
+   "roof": "flat",
+   "pattern": "vertical-glass",
+   "height": 27.6,
+   "parapet": 0.35,
+   "blankEndsBelow": 4
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -271,
+     254
+    ],
+    "width": 7.8,
+    "height": 17.5,
+    "depth": 0.45,
+    "rows": 6
+   }
+  ],
+  "seen": [
+   "Inward-turning wings and glazed stair hinge",
+   "Low flat roof with light cap",
+   "Orange-brown brick over a tall cream base",
+   "Alternating stacks of tall paired gray windows and narrow punched bays",
+   "Transparent stair and recessed entry at wing junction",
+   "Glazed vertical bays interrupt the otherwise brick upper walls"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "centreville-hall",
+  "kind": "shader",
+  "osmWay": 23543957,
+  "photos": [
+   {
+    "title": "Exterior of large brick Centreville Hall next to a grassy lawn and winding sidewalk.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/centreville-hall-card.jpg?itok=0thspFBw"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#946253",
+   "floors": 8,
+   "bayTarget": 3.05,
+   "roof": "flat",
+   "pattern": "small-sash",
+   "height": 28.9,
+   "parapet": 0.36,
+   "blankEndsBelow": 11
+  },
+  "seen": [
+   "Long slab with slightly projected drop ends and narrow entrance",
+   "Flat within a dark shallow cornice",
+   "Dark warm red-brown brick",
+   "Closely spaced small light-framed sash windows",
+   "Low single-storey stone entry",
+   "Solid end edges and tiny rooftop service core"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "oakland-hall",
+  "kind": "shader",
+  "osmWay": 120379719,
+  "photos": [
+   {
+    "title": "Exterior of large modern brick and stone Oakland Hall with a paved walkway and clear blue sky.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/oakland-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/oakland-hall-card.jpeg.jpg?itok=qAcf1y1R"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a36655",
+   "floors": 8,
+   "bayTarget": 3.35,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 29,
+   "parapet": 0.36
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -626,
+     -820
+    ],
+    "width": 10,
+    "height": 25,
+    "depth": 0.45,
+    "rows": 8
+   }
+  ],
+  "seen": [
+   "Two broad wings around a right-angle lawn and stair tower",
+   "Flat roof framed by light stone cornice",
+   "Red-brown brick and two-storey light stone base zone",
+   "Punched square windows and glass stair windows stacked vertically",
+   "Cream stone glazed entry link at interior corner",
+   "Continuous pale shaft separates the wings"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "la-plata-hall",
+  "kind": "shader",
+  "osmWay": 23543912,
+  "photos": [
+   {
+    "title": "Exterior of brick La Plata Hall with white door frame and people walking up the steps.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/la-plata-hall-card.jpg?itok=WrOEvz8Y"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#ad7259",
+   "floors": 9,
+   "bayTarget": 3.1,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 30,
+   "parapet": 0.34,
+   "blankEndsBelow": 9
+  },
+  "seen": [
+   "Tall broad slab with shallow center projection",
+   "Flat roof with thin pale coping",
+   "Warm tan-red brick over off-white base",
+   "Small rectangular gridded sashes on broad brick piers",
+   "Stone surround framing double entry beside high stair",
+   "Continuous white base zone and capped center volume"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "pyon-chen-hall",
+  "kind": "shader",
+  "osmWay": 964453319,
+  "photos": [
+   {
+    "title": "Modern, multi-story Pyon-Chen Hall with white siding, large windows, and autumn leaves in foreground.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/heritage-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/pyon-chen-hall-card.png.jpg?itok=PPspYDQP"
+   }
+  ],
+  "shader": {
+   "style": 2,
+   "wallHex": "#d2ccc0",
+   "floors": 6,
+   "bayTarget": 2.65,
+   "roof": "flat",
+   "height": 22.6,
+   "pattern": "panel-slots",
+   "parapet": 0.37
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -209,
+     -607
+    ],
+    "width": 13,
+    "height": 5.4,
+    "depth": 0.6,
+    "rows": 1,
+    "canopy": 3.8,
+    "color": "#363941"
+   }
+  ],
+  "seen": [
+   "Folded white-panel residential block around an entry court",
+   "Flat roof and narrow dark coping",
+   "Ivory cladding panels and dark trim over ground return",
+   "Thin dark window slots and broader glazed common-room columns",
+   "Glazed double doors beneath projecting canopy",
+   "Dark entry canopy offsets the light rainscreen"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "ellicott-hall",
+  "kind": "shader",
+  "osmWay": 23502767,
+  "photos": [
+   {
+    "title": "Exterior of Ellicott Hall, a multi-story brick building with stone entrances.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-03/ellicott-hall-exterior-front.jpg?itok=vTsS8j0D"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a66c57",
+   "floors": 8,
+   "bayTarget": 3.25,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 27.6,
+   "parapet": 0.38,
+   "blankEndsBelow": 11
+  },
+  "seen": [
+   "Long slab with central shallow projection and articulated end returns",
+   "Flat roof and low dark coping",
+   "Medium warm red brick over coursed pale stone entry base",
+   "Small white six-light sashes with widely spaced brick piers",
+   "White doorways set into the continuous pale entrance band",
+   "Continuous masonry seam above the ground windows"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "cumberland-hall",
+  "kind": "shader",
+  "osmWay": 23543927,
+  "photos": [
+   {
+    "title": "Exterior of brick Cumberland Hall with white pillars and autumn trees in the foreground.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/cumberland-hall-card.jpeg.jpg?itok=9IzVldHH"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#925b50",
+   "floors": 8,
+   "bayTarget": 3.45,
+   "roof": "flat",
+   "pattern": "small-sash",
+   "height": 28.4,
+   "parapet": 0.39,
+   "blankEndsBelow": 10
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "tuscan",
+    "width": 6,
+    "height": 3.6,
+    "depth": 1.6,
+    "pediment": false,
+    "stepRise": 0.4,
+    "from": [
+     -219,
+     -724
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Thin slab with shallow projections along long elevations",
+   "Flat behind a shallow coping lip",
+   "Red brick over gray lower stone",
+   "Narrow white gridded sashes with tall proportions",
+   "Small pale columned surround on grade-level door",
+   "Strong horizontal foundation band and largely solid end walls"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "elkton-hall",
+  "kind": "shader",
+  "osmWay": 23502736,
+  "photos": [
+   {
+    "title": "Exterior of brick Elkton Hall with arched white windows and green bushes in the foreground.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/elkton-hall-card.jpg?itok=iDzWPRzK"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a36851",
+   "floors": 8,
+   "bayTarget": 3.35,
+   "roof": "flat",
+   "pattern": "arched-base",
+   "height": 27.8,
+   "parapet": 0.36,
+   "blankEndsBelow": 10
+  },
+  "seen": [
+   "Long eight-level slab with shallow forward center segment",
+   "Flat roof with a thin squared cornice",
+   "Reddish brick with thin stone string above lower row",
+   "Rows of small square sashes and much taller arched first floor openings",
+   "Tall arched white-trim glazed doors",
+   "Arched base band distinguishes the approach"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "denton-hall",
+  "kind": "shader",
+  "osmWay": 23545038,
+  "photos": [
+   {
+    "title": "Exterior of brick Denton Hall with gray stone entryways and steps leading to the entrance.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/denton-hall-card.jpg?itok=cz45qYOl"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#9a654c",
+   "floors": 8,
+   "bayTarget": 3.7,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 28.4,
+   "parapet": 0.49,
+   "blankEndsBelow": 11
+  },
+  "seen": [
+   "Long slab with returns and a low projecting entry bay",
+   "Flat roof and dark horizontal cap",
+   "Variegated brown clay brick with a pale entry bridge",
+   "Small square sash over segmental ground openings",
+   "Stone portal and stairs in front of dark recessed entry",
+   "Substantial vertical piers between the small sashes"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "easton-hall",
+  "kind": "shader",
+  "osmWay": 23545068,
+  "photos": [
+   {
+    "title": "Exterior of brick Easton Hall with stone entryways and steps leading to the main entrance.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/denton-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/easton-hall-card.jpg?itok=kxd0Vf78"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#b07b61",
+   "floors": 8,
+   "bayTarget": 3.45,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 28.9,
+   "parapet": 0.33,
+   "blankEndsBelow": 9
+  },
+  "seen": [
+   "Long slab with center and end setbacks",
+   "Flat roof with thin projecting pale coping",
+   "Warm buff-red brick and pale stone entry",
+   "Small white square divided windows above a tall base sash",
+   "Stone pedestal entrance with small pediment",
+   "Light mullions are high contrast against darker window openings"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "hagerstown-hall",
+  "kind": "shader",
+  "osmWay": 23502732,
+  "photos": [
+   {
+    "title": "Exterior of brick Hagerstown Hall with stone entryways and small green trees in the foreground.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/ellicott-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/hagerstown-hall-card.jpg?itok=BHyJh1Zt"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a26d59",
+   "floors": 8,
+   "bayTarget": 3.05,
+   "roof": "flat",
+   "pattern": "limestone-base",
+   "height": 27.1,
+   "parapet": 0.4,
+   "blankEndsBelow": 10
+  },
+  "seen": [
+   "Long red-brown slab with slight central projection",
+   "Flat with a shallow pale cornice",
+   "Darker brown-red brick and narrow limestone base ribbon",
+   "Small gridded sashes above wider ground lights",
+   "Multiple square glazed doors along the white-trim entry bay",
+   "Brick wings and white base above a terraced slope"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "johnson-whittle-hall",
+  "kind": "shader",
+  "osmWay": 964453320,
+  "photos": [
+   {
+    "title": "Low angle of modern white Johnson-Whittle Hall with large sign above glass entrance.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/heritage-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_2_column/public/2026-02/johnson-whittle-hall-card.jpg?itok=0L6KhJFA"
+   }
+  ],
+  "shader": {
+   "style": 2,
+   "wallHex": "#ded8cd",
+   "floors": 6,
+   "bayTarget": 2.8,
+   "roof": "flat",
+   "height": 22.5,
+   "pattern": "panel-slots",
+   "parapet": 0.41
+  },
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     -220,
+     -574
+    ],
+    "width": 13,
+    "height": 5.2,
+    "depth": 0.5,
+    "rows": 1,
+    "canopy": 3.3,
+    "color": "#39373b"
+   }
+  ],
+  "seen": [
+   "Angular light-panel residence with brick return volumes",
+   "Flat and shallow parapet",
+   "Off-white panels and dark charcoal details with brick at returns",
+   "Dark narrow near-full-height windows and wide corner glazing",
+   "Dark deep projecting entry canopy",
+   "Tightly spaced vertical slot rhythm and accented corner stacks"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "queen-annes-hall",
+  "kind": "shader",
+  "osmWay": 23891414,
+  "photos": [
+   {
+    "title": "Exterior of Queen Anne's Hall, a brick residence hall with white columns and students sitting on the front lawn.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/queen-annes-hall-card.jpg?itok=8p0e9nos"
+   }
+  ],
+  "shader": {
+   "style": 0,
+   "wallHex": "#a46753",
+   "floors": 3,
+   "bayTarget": 3.05,
+   "roof": "hip",
+   "roofRise": 3.4,
+   "dormers": true
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 4,
+    "order": "tuscan",
+    "width": 11,
+    "height": 7.2,
+    "depth": 2.6,
+    "pediment": true,
+    "stepRise": 0.52,
+    "from": [
+     -329,
+     125
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Georgian residence with offset wings below hipped roof",
+   "Dark pitched slate with dormers",
+   "Red brick and warm white trim",
+   "Repeated divided sash with dark frames at base",
+   "White columns and pediment face the green",
+   "Small roof dormers and light eave band"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "cambridge-hall",
+  "kind": "shader",
+  "osmWay": 23543940,
+  "photos": [
+   {
+    "title": "Exterior of brick Cambridge Hall with white pillars under a clear blue sky.",
+    "pageUrl": "https://reslife.umd.edu/explore-halls/residence-halls/cambridge-community",
+    "author": "University of Maryland Resident Life (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://reslife.umd.edu/sites/default/files/styles/umd_terp_card_3_column/public/2026-02/cambridge-hall-card.png.jpg?itok=xbfgezTW"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#ac6954",
+   "floors": 4,
+   "bayTarget": 3.2,
+   "roof": "flat",
+   "height": 14.8,
+   "pattern": "small-sash",
+   "parapet": 0.5
+  },
+  "extras": [
+   {
+    "type": "portico",
+    "columns": 6,
+    "order": "square",
+    "width": 20,
+    "height": 6.8,
+    "depth": 2.9,
+    "pediment": false,
+    "stepRise": 0.45,
+    "from": [
+     -66,
+     -715
+    ],
+    "oculus": false,
+    "trimColor": "#d9d4c6"
+   }
+  ],
+  "seen": [
+   "Long, low rectangular brick residence",
+   "Low flat roof and gray stone cornice",
+   "Medium orange brick and cream cast stone",
+   "Tall-ish divided sash rows above lower openings",
+   "Wide square column arcade and central entrance",
+   "Shallow stone entry beam and window headers"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-1",
+  "kind": "shader",
+  "osmRelation": 9681950,
+  "photos": [
+   {
+    "title": "South Campus Commons 1 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-996",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/996.jpg?itok=YY-mlSqA"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a26148",
+   "floors": 5,
+   "bayTarget": 3.1,
+   "roof": "hip",
+   "height": 20.5,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.3
+  },
+  "seen": [
+   "Interlocking block wings with a projecting corner tower",
+   "Dark hipped wings and pale flat tower head",
+   "Warm red brick and pale precast trim",
+   "Tall paired sash stacks at chamfered corner",
+   "Corner approach at sloped brick retaining court",
+   "Thin belt courses and stacked projecting bays"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-2",
+  "kind": "shader",
+  "osmWay": 23972962,
+  "photos": [
+   {
+    "title": "South Campus Commons 2 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-997",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/997.jpg?itok=pNPwx7Hj"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a46850",
+   "floors": 5,
+   "bayTarget": 3.05,
+   "roof": "hip",
+   "height": 20.4,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.2
+  },
+  "seen": [
+   "Long straight wing linked to raised projecting corner",
+   "Mixed low hipped slate and flat tower cap",
+   "Deep red brick and ivory trim",
+   "Paired sash groups in the projecting ends",
+   "Main doors beside the landscaped pavement",
+   "Pale cornice and bay stacks emphasize the ends"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-3",
+  "kind": "shader",
+  "osmWay": 23987843,
+  "photos": [
+   {
+    "title": "South Campus Commons 3 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-998",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/998.jpg?itok=rEMxgT08"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a76650",
+   "floors": 4,
+   "bayTarget": 3.34,
+   "roof": "gable",
+   "height": 19.8,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.45
+  },
+  "seen": [
+   "Folded courtyard enclosure with two tower end bays",
+   "Dark side gables with closely spaced dormers",
+   "Russet brick, cream gable ends and bay trim",
+   "Paired sashes and narrow tall tower windows",
+   "Entry along the inner court",
+   "Pale projecting dormer trim and taller gabled caps"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-4",
+  "kind": "shader",
+  "osmWay": 23987842,
+  "photos": [
+   {
+    "title": "South Campus Commons 4 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-999",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/999.jpg?itok=DqK7qk5m"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#ab6b50",
+   "floors": 4,
+   "bayTarget": 3.05,
+   "roof": "hip",
+   "height": 18.1,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.0
+  },
+  "seen": [
+   "Long narrow wing with alternating projections along court",
+   "Dark gray hip with gabled dormers",
+   "Red-orange brick with pale precast bay sides",
+   "Alternating paired and individual sash openings",
+   "Recessed side doors on the lawn path",
+   "Upper belt courses and pale corner stacks"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-5",
+  "kind": "shader",
+  "osmWay": 23891608,
+  "photos": [
+   {
+    "title": "South Campus Commons 5 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-974",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/974.jpg?itok=WYqmI5Rj"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#9d604c",
+   "floors": 5,
+   "bayTarget": 3.0,
+   "roof": "gable",
+   "height": 22,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.2
+  },
+  "seen": [
+   "Chamfered corner turret at the end of a long wing",
+   "Shallow dark gable and hipped corner",
+   "Deep russet brick with ivory upper stone band",
+   "Tall paired window groups on pale stacked bays",
+   "Corner approach at side path",
+   "Dormer strip and full cream corner cap"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-6",
+  "kind": "shader",
+  "osmWay": 23891618,
+  "photos": [
+   {
+    "title": "South Campus Commons 6 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-975",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/975.jpg?itok=uDkEU9Tf"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a06349",
+   "floors": 5,
+   "bayTarget": 3.36,
+   "roof": "gable",
+   "height": 22.2,
+   "dormers": true,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic",
+   "roofRise": 3.05
+  },
+  "seen": [
+   "Prominent angled corner and long stepped wings",
+   "Dark gable with hipped tower, white cornice",
+   "Brown-red brick and cream upper storey",
+   "Tall paired glazing in pale vertical bay frames",
+   "Square tall sign portal at corner facing the intersection",
+   "Pale corner tower and lighter projecting bays"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "confidence": "medium"
+ },
+ {
+  "id": "south-campus-commons-7",
+  "kind": "shader",
+  "osmWay": 24942304,
+  "photos": [
+   {
+    "title": "South Campus Commons 7 exterior",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-981",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/981.jpg?itok=8AwWg8Oq"
+   }
+  ],
+  "shader": {
+   "style": 13,
+   "wallHex": "#a4634f",
+   "floors": 8,
+   "bayTarget": 3.23,
+   "roof": "flat",
+   "height": 27.3,
+   "dormers": false,
+   "parapet": 0.35,
+   "dormerSpacing": 4.1,
+   "pattern": "cream-attic"
+  },
+  "seen": [
+   "Tall rectilinear corner mass with stepped shoulders",
+   "Flat stepped parapets",
+   "Red brick and narrow pale cornice strips",
+   "Wide paired sashes and projecting light bay frames",
+   "Tall squared stone door surround",
+   "Buff cap and corner bays read above the brick mass"
+  ],
+  "estimated": [
+   "Metric dimensions, colour calibration and elevations outside the source view"
+  ],
+  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
   "confidence": "medium"
  }
 ]
