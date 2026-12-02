@@ -20,7 +20,7 @@ await testApp(async ({ newClient, load, check }) => {
   function controlsFit() {
     return page.evaluate(() => {
       const bounds = [...document.querySelectorAll(
-        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel]'
+        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], [data-jet-fuel], #attribution, canvas[aria-label=minimap]'
       )].filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return bounds.every((a, i) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
         bounds.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
@@ -60,14 +60,14 @@ await testApp(async ({ newClient, load, check }) => {
   }
 
   const view = page.getByRole('button', { name: 'Third-person camera' });
-  const fly = page.getByRole('button', { name: 'Fly', exact: true });
-  const up = page.locator('.touch-altitude-button[aria-label="Fly up"]');
-  const down = page.locator('.touch-altitude-button[aria-label="Fly down"]');
-  const [flyBox, viewBox] = await Promise.all([fly.boundingBox(), view.boundingBox()]);
-  check('Fly is visible next to View and starts unpressed with altitude controls hidden',
-    flyBox && viewBox && viewBox.x - flyBox.x - flyBox.width >= 0 && viewBox.x - flyBox.x - flyBox.width <= 8 &&
-    flyBox.y === viewBox.y && await fly.getAttribute('aria-pressed') === 'false' &&
-    await up.isHidden() && await down.isHidden() && await page.evaluate(() => !window.__umdDebug.player.fly));
+  const jet = page.getByRole('button', { name: 'Jet', exact: true });
+  const meter = page.getByRole('meter', { name: 'Jet fuel' });
+  const [jetBox, viewBox] = await Promise.all([jet.boundingBox(), view.boundingBox()]);
+  check('unpressed Jet replaces Fly and the altitude controls beside View',
+    jetBox && viewBox && viewBox.x - jetBox.x - jetBox.width >= 0 && viewBox.x - jetBox.x - jetBox.width <= 8 &&
+    jetBox.y === viewBox.y && await jet.getAttribute('aria-pressed') === 'false' &&
+    await page.getByRole('button', { name: 'Fly', exact: true, includeHidden: true }).count() === 0 &&
+    await page.locator('.touch-altitude-button, [aria-label="Fly up"], [aria-label="Fly down"]').count() === 0);
   await tapControl(view);
   await waitFor(page, () => window.__umdDebug.player.cameraMode === 'fp');
   check('the View button switches to first person and hides the avatar', await page.evaluate(() =>
@@ -138,81 +138,36 @@ await testApp(async ({ newClient, load, check }) => {
   }, look));
 
   await page.evaluate(() => window.__umdDebug.player.spawn(0, 0, Math.PI / 2));
-  await tapControl(fly);
-  await waitFor(page, () => window.__umdDebug.player.fly);
-  check('tapping Fly enters first-person flight and shows the pressed toggle and altitude controls',
-    await page.evaluate(() => window.__umdDebug.player.cameraMode === 'fp') &&
-    await fly.getAttribute('aria-pressed') === 'true' && await up.isVisible() && await down.isVisible());
-  check('the desktop fly hint is hidden on mobile', await page.locator('[data-nav-fly-hint]').isHidden());
-
-  const flightHeight = () => page.evaluate(() => {
-    const { player, hf } = window.__umdDebug;
-    return { y: player.pos.y, floor: hf.heightAt(player.pos.x, player.pos.z) + 0.5, up: player.touchUp };
-  });
-  for (const [control, direction] of [[up, 1], [down, -1]]) {
-    const before = await flightHeight();
-    await finger('touchStart', ...await controlCenter(control));
-    await page.waitForTimeout(1000);
-    const held = await flightHeight();
-    const label = direction === 1 ? 'Fly up' : 'Fly down';
-    check(`holding ${label} for one second changes altitude and respects the terrain floor`,
-      held.up === direction && (held.y - before.y) * direction > 0.5 && held.y >= held.floor);
-    await finger('touchEnd');
-    const released = await flightHeight();
-    await page.waitForTimeout(300);
-    const settled = await flightHeight();
-    check(`releasing ${label} stops vertical motion`, released.up === 0 && settled.up === 0 && settled.y === released.y);
-  }
-  await tapControl(up);
-  check('a quick tap on Fly up leaves no vertical input', (await flightHeight()).up === 0);
-  await finger('touchStart', ...await controlCenter(up));
-  check('window blur clears a held altitude control', await page.evaluate(() => {
+  const flight = () => page.evaluate(() => {
     const { player } = window.__umdDebug;
-    const held = player.touchUp === 1;
+    return { y: player.pos.y, ...player.jet, held: player.touchJet, camera: player.cameraMode };
+  });
+  const start = await flight();
+  await finger('touchStart', ...await controlCenter(jet));
+  await waitFor(page, before => {
+    const { player } = window.__umdDebug;
+    return player.pos.y > before.y + 0.5 && player.jet.fuel < before.fuel - 0.02;
+  }, start);
+  const held = await flight();
+  check('holding Jet raises the player, drains fuel, and keeps third person',
+    held.held && held.jetting && held.camera === 'tp' && await jet.getAttribute('aria-pressed') === 'true' &&
+    await meter.isVisible() && await controlsFit());
+  await finger('touchMove', 265, 530); // release away from the captured button
+  await finger('touchEnd');
+  await waitFor(page, () => !window.__umdDebug.player.jet.jetting);
+  check('release clears Jet even after dragging off the button',
+    !(await flight()).held && await jet.getAttribute('aria-pressed') === 'false');
+
+  await finger('touchStart', ...await controlCenter(jet));
+  check('window blur clears a held Jet control', await page.evaluate(() => {
+    const { player } = window.__umdDebug;
+    const held = player.touchJet;
     window.dispatchEvent(new Event('blur'));
-    return held && player.touchUp === 0;
+    return held && !player.touchJet;
   }));
   await finger('touchEnd');
-
-  await finger('touchStart', ...await controlCenter(up));
-  await waitFor(page, () => window.__umdDebug.player.touchUp === 1);
-  await page.keyboard.press('KeyF');
-  check('turning flight off with F clears a held altitude control and updates Fly',
-    (await flightHeight()).up === 0 && await up.isHidden() && await fly.getAttribute('aria-pressed') === 'false');
-  await finger('touchEnd');
-  await tapControl(fly);
-  await waitFor(page, () => window.__umdDebug.player.fly);
-
-  const flyLook = await page.evaluate(() => {
-    const { yaw, pitch } = window.__umdDebug.player;
-    return { yaw, pitch };
-  });
-  await finger('touchStart', 285, 515);
-  await finger('touchMove', 345, 475);
-  await finger('touchEnd');
-  check('right-side drag still changes look in flight', await page.evaluate(before => {
-    const { yaw, pitch } = window.__umdDebug.player;
-    return Math.abs(yaw - before.yaw + 0.27) < 0.02 && Math.abs(pitch - before.pitch - 0.18) < 0.01;
-  }, flyLook));
-
+  await waitFor(page, () => window.__umdDebug.player.grounded);
   const position = () => page.evaluate(() => window.__umdDebug.player.pos.toArray());
-  const flyStart = await position();
-  await finger('touchStart', 90, 610);
-  await finger('touchMove', 90, 550);
-  await waitFor(page, ([x, y, z]) => {
-    const { pos } = window.__umdDebug.player;
-    return Math.hypot(pos.x - x, pos.z - z) > 1 && pos.y > y + 0.1;
-  }, flyStart);
-  await finger('touchEnd');
-  check('the left joystick moves horizontally and follows camera pitch in flight', true);
-
-  await tapControl(fly);
-  await waitFor(page, () => !window.__umdDebug.player.fly);
-  check('tapping Fly again restores the preferred camera and hides the altitude controls',
-    await page.evaluate(() => {
-      const { player } = window.__umdDebug;
-      return player.cameraMode === 'tp' && player.cameraMode === player.preferredCamera && player.touchUp === 0;
-    }) && await fly.getAttribute('aria-pressed') === 'false' && await up.isHidden() && await down.isHidden());
   const walkStart = await position();
   await finger('touchStart', 90, 610);
   await finger('touchMove', 90, 550);
@@ -228,7 +183,7 @@ await testApp(async ({ newClient, load, check }) => {
   await tapControl(page.locator('.touch-map'));
   const minimap = page.locator('canvas[aria-label=minimap]');
   await minimap.waitFor({ state: 'visible' });
-  check('Map opens the minimap', true);
+  check('Map opens the minimap without overlapping the controls', await controlsFit());
   await tapControl(page.locator('.touch-map'));
   await minimap.waitFor({ state: 'hidden' });
   await tapControl(page.locator('.touch-places'));
@@ -246,20 +201,16 @@ await testApp(async ({ newClient, load, check }) => {
   const panel = page.locator('[data-inspect-panel]');
   await panel.getByText('McKeldin Library', { exact: true }).waitFor({ timeout: 10_000 });
   check('an off-center building tap opens the existing inspect panel', await panel.isVisible());
-  await tapControl(fly);
-  await up.waitFor({ state: 'visible' });
-  check('flight controls fit in portrait with the location, presence, and inspect panel visible',
-    await panel.isVisible() && await controlsFit());
+  await finger('touchStart', ...await controlCenter(jet));
+  await waitFor(page, () => window.__umdDebug.player.jet.jetting);
+  check('Jet stays in first person and the meter fits with the location, presence, and inspect panel',
+    (await flight()).camera === 'fp' && await panel.isVisible() && await meter.isVisible() && await controlsFit());
+  await finger('touchEnd');
   await page.setViewportSize({ width: 844, height: 390 });
   await waitFor(page, () => Math.abs(window.__umdDebug.camera.aspect - 844 / 390) < 0.01);
-  check('rotation resizes the view and keeps flight controls visible without overlap',
-    await run.isVisible() && await up.isVisible() && await down.isVisible() && await panel.isVisible() && await controlsFit());
-  await tapControl(fly);
-  await up.waitFor({ state: 'hidden' });
-  check('leaving flight also restores a first-person preference', await page.evaluate(() => {
-    const { player } = window.__umdDebug;
-    return !player.fly && player.cameraMode === 'fp';
-  }));
+  check('rotation resizes the view and keeps Jet and the meter visible without overlap',
+    await run.isVisible() && await jet.isVisible() && await meter.isVisible() &&
+    await panel.isVisible() && await controlsFit());
   await tapControl(panel.getByRole('button', { name: 'Close inspection' }));
   await panel.waitFor({ state: 'hidden' });
   check('the inspect panel closes on touch', !await panel.isVisible());

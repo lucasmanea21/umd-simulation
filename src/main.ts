@@ -45,7 +45,8 @@ declare global {
 const params = new URLSearchParams(location.search);
 const quality = readQuality(params.get('q'));
 setSurfaceLite(true, quality.name === 'high');
-const ui = new UI(params.get('fps') === '1');
+const debugFly = params.get('fly') === '1';
+const ui = new UI(params.get('fps') === '1', debugFly);
 let frames = 0;
 let renderer: THREE.WebGLRenderer;
 let extra: Record<string, unknown> = {};
@@ -117,9 +118,12 @@ async function main() {
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
   const litKitMaterials = installKitWindowGlow(lm.root, daylight.night);
-  const grid = playerCollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
+  for (const collider of bld.colliders) {
+    if (lm.skip.has(collider.b.idx)) collider.topY = bld.geom.get(collider.b.idx)?.topY ?? collider.topY;
+  }
+  const grid = playerCollisionGrid(bld.colliders);
   // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
-  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l), params.get('cam'));
+  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l), params.get('cam'), debugFly);
   scene.add(player.avatarRoot);
   player.spawn(0, 0, Math.PI / 2);
   const nav = new Nav(world, lm, grid, player);
@@ -212,7 +216,9 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
+    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick();
+    ui.setJetFuel(player.jet.fuel, player.fuelVisible);
+    updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
     if (now >= nextLight) {
       nextLight = now + 2000;
       const next = simTime();

@@ -13,18 +13,27 @@ export class UI {
   private loading = el('div', 'position:fixed;inset:0;background:#0d1520;color:#cfe;font:16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:9', 'Loading campus data…');
   private cross = el('div', 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:4;pointer-events:none');
   private location = el('div', '');
+  private fuel = el('div', '', '<span></span>');
+  private fuelFill = this.fuel.firstElementChild as HTMLElement;
+  private lastFuel = -1;
   private locationName = document.createElement('div');
   private locationTime = document.createElement('time');
   private locationMinute = NaN;
   private fps: HTMLElement | null = null;
   private frames = 0; private last = performance.now();
   onInspectClose?: () => void;
-  constructor(showFps: boolean) {
+  constructor(showFps: boolean, debugFly: boolean) {
     this.location.dataset.walkLocation = '';
     this.location.append(this.locationName, this.locationTime);
     this.panel.dataset.inspectPanel = '';
     this.cross.dataset.walkCrosshair = '';
     this.help.dataset.walkHelp = '';
+    this.fuel.dataset.jetFuel = '';
+    this.fuel.hidden = true;
+    this.fuel.setAttribute('role', 'meter');
+    this.fuel.setAttribute('aria-label', 'Jet fuel');
+    this.fuel.setAttribute('aria-valuemin', '0');
+    this.fuel.setAttribute('aria-valuemax', '100');
     this.panel.addEventListener('click', event => {
       if ((event.target as HTMLElement).closest('[data-inspect-close]')) {
         this.hideInspect();
@@ -35,7 +44,9 @@ export class UI {
       <h2 style="margin:0 0 8px">UMD College Park – true-scale walk</h2>
       <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (5.5 m/s) · <b>Shift</b> run (14 m/s)<br>
       <b>E</b> or <b>click</b> (while standing still) inspect the building under the crosshair<br>
-      <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> minimap · <b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br><b>V</b> switch camera · <b>H</b> toggle this help<br>
+      <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> minimap<br>
+      <b>Space</b> jetpack · <b>V</b> switch camera · <b>H</b> toggle this help<br>
+      ${debugFly ? '<b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br>' : ''}
       <small style="opacity:.75">URL: <code>?at=&lt;landmark-id&gt;</code> · <code>?pos=x,z,yaw</code> · <code>?q=low|med|high</code> · <code>?fps=1</code></small><br>
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;
     this.start.innerHTML = `<div><div style="font-size:26px;font-weight:600">UMD College Park</div>Click to start · press <b>H</b> for help</div>`;
@@ -44,6 +55,13 @@ export class UI {
     addEventListener('keydown', (e) => { if (e.code === 'KeyH' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') this.help.style.display = this.help.style.display === 'flex' ? 'none' : 'flex'; });
   }
   ready(autostart: boolean) { this.loading.style.display = 'none'; if (!autostart) this.start.style.display = 'flex'; }
+  setJetFuel(fuel: number, visible: boolean) {
+    if (this.fuel.hidden === visible) this.fuel.hidden = !visible;
+    if (fuel === this.lastFuel) return;
+    this.lastFuel = fuel;
+    this.fuelFill.style.transform = `scaleX(${fuel})`;
+    this.fuel.setAttribute('aria-valuenow', String(Math.round(fuel * 100)));
+  }
   setLocation(name: string, date: Date) {
     if (this.locationName.textContent !== name) this.locationName.textContent = name;
     const minute = Math.floor(date.getTime() / 60_000);

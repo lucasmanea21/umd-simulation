@@ -193,7 +193,7 @@ function place(v) {
     x = vx + ox / ol * (v.standOff ?? 15); z = vz + oz / ol * (v.standOff ?? 15); yaw = yawTo(x, z, best.cx, best.cz);
   } else { [x, z] = v.pos; yaw = yawTo(x, z, v.look[0], v.look[1]); }
   yaw += v.turn ?? 0;
-  player.fly = !!v.fly;
+  if (player.fly !== !!v.fly) player.toggleFly();
   player.spawn(x, z, yaw);
   if (v.look && Math.hypot(player.pos.x - x, player.pos.z - z) > 0.1) {
     player.yaw = yawTo(player.pos.x, player.pos.z, ...v.look) + (v.turn ?? 0);
@@ -287,7 +287,7 @@ function placeBatch2(v) {
   if (!candidates.length) throw new Error('No walk-height viewpoint outside the footprint');
   const { x, z, visibility } = candidates[0];
   const yaw = (x, z) => Math.atan2(x - tx, z - tz);
-  player.fly = false;
+  if (player.fly) player.toggleFly();
   player.spawn(x, z, yaw(x, z));
   const range = Math.hypot(player.pos.x - tx, player.pos.z - tz);
   player.yaw = yaw(player.pos.x, player.pos.z);
@@ -323,7 +323,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     const url = new URL(server.url);
-    url.search = new URLSearchParams({ autostart: '1', mp: 'off', ...(phone ? {} : { q: TIER }), ...(DRS === '0' ? { drs: '0' } : {}) });
+    url.search = new URLSearchParams({ autostart: '1', mp: 'off', fly: '1', ...(phone ? {} : { q: TIER }), ...(DRS === '0' ? { drs: '0' } : {}) });
     await page.goto(url.href, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: 120000 });
     const err = await page.evaluate(() => window.__umd.error);

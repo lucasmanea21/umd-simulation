@@ -15,7 +15,7 @@ npm run eval       # headless Chrome (SwiftShader) at q=low/med/high: load, cons
 npm run mp:server  # optional local WebSocket relay on 127.0.0.1:8787
 npm run mp:test    # built app: two-client multiplayer, isolation, leave, fallback
 npm run mobile:test # built app: iPhone-like Chromium touch and layout checks
-npm run smoke      # headless behaviour checks: spawn, collision, picking, teleport, deep links, minimap, fly, WebGL fallback
+npm run smoke      # headless behaviour checks: spawn, collision, jetpack, picking, teleport, minimap, debug fly, WebGL fallback
 npm run pipeline   # fetch (cached) + build + validate data/world/*  (add -- --refetch to redownload; needs network)
 ```
 The browser tests need system Chrome or Chromium (`CHROME=/path/to/chrome` to override). Build before running `mp:test` or `mobile:test`. Use Node 22 or later.
@@ -28,10 +28,12 @@ The browser tests need system Chrome or Chromium (`CHROME=/path/to/chrome` to ov
 | E, or click while standing still | inspect the building / street object under the crosshair (name, height and where it came from, OSM link, landmark sources) |
 | **T** | landmark list: type to filter, ↑↓ + Enter or click to teleport to a standing point outside it, facing it. Esc closes |
 | **M** | minimap on/off (off by default): north-up footprints, roads, paths, streams, landmark buildings in gold, red heading arrow |
-| **F** | Toggle fly / noclip at 30 m/s or hold **Shift** for 90 m/s. Forward follows your view. Use **Space** to rise and **C** to descend. |
+| **Space** | Hold to thrust with the jetpack. Release to coast and descend. Fuel refills on the ground or on roofs. |
+| **V** | Switch between third-person and first-person cameras. |
+| **F** (`?fly=1`) | Toggle debug noclip at 30 m/s or hold **Shift** for 90 m/s. Forward follows your view. **Space** rises and **C** descends. |
 | **H** | help overlay |
 
-On a phone, drag from anywhere on the left half of the view to walk. The joystick appears under your thumb. Partial deflection scales your speed, and full deflection reaches 5.5 m/s walking or 14 m/s with **Run** on. Drag on the right to look, or tap a building to inspect it. Tap **Run** to toggle running, **Places** to teleport, and **Map** to toggle the minimap.
+On a phone, drag from anywhere on the left half of the view to walk. The joystick appears under your thumb. Partial deflection scales your speed, and full deflection reaches 5.5 m/s walking or 14 m/s with **Run** on. Drag on the right to look, or tap a building to inspect it. Hold **Jet** to thrust and release to descend. Tap **View** to switch cameras, **Run** to toggle running, **Places** to teleport, and **Map** to toggle the minimap.
 If WebGL is unavailable the page says so in plain text instead of showing a blank screen.
 
 ## Multiplayer
@@ -51,6 +53,7 @@ For local multiplayer, run `npm run mp:server` in one terminal and `npm run dev`
 | `?pos=x,z,yaw` | spawn at local metres x (east), z (south) from McKeldin Mall centre; `yaw` in radians as in `player.yaw` (0 faces north, π/2 faces west), or degrees with a `d` suffix (`90d`). yaw optional. Moved out of a building if it lands inside one. `at` wins when both are valid. |
 | `?q=low\|med\|high` | quality tier (draw distance, shadows, detail). Defaults to `low` on coarse-pointer devices and `med` elsewhere. Mobile rendering is capped at 1.5× DPR. |
 | `?fps=1` | small FPS counter |
+| `?fly=1` | enable the F debug noclip shortcut |
 | `?room=<room>` | multiplayer room name. Defaults to `main`. |
 | `?mp=off` | disable multiplayer, including loading its client code |
 | `?mp=relay` | diagnose multiplayer through public Nostr pose relays alone |
@@ -70,7 +73,7 @@ For local multiplayer, run `npm run mp:server` in one terminal and `npm run dev`
 - Building shapes are OSM extrusions; façade detail (windows, doors, trim, roofs, hedges) is procedural and approximate everywhere, and photo-matched only for the buildings listed in `SOURCES.md`. Heights marked "inferred" are estimates.
 - OSM mapping gaps show through: only 23 tree nodes are mapped, so most trees are scattered; unmapped lamps/benches are absent.
 - Terrain is a 5 m grid; stairs, kerbs, ramps and bridge undersides are not modelled; bridges are straight interpolations; streams are flat ribbons.
-- Collision is a 2D footprint test (no interiors, no stairs). Fly mode ignores it.
+- Collision uses building footprints and approximate roof heights. Roof landings use a flat top for each footprint.
 - Crossing stripes are generic zebra bars; crossings without a mapped node/way are missing; the minimap is a north-up overview, not a navigation aid.
 - Frame rates have only been measured on a software renderer (SwiftShader); real-GPU performance is untested. Visuals were checked numerically, not by eye.
 - WebRTC connectivity depends on the public relays and the peers’ network routes. The campus does not run a TURN service.

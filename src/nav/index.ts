@@ -51,7 +51,7 @@ export class Nav extends EventTarget {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.tagName === 'INPUT') return;
       if (e.code === 'KeyT') { e.preventDefault(); this.setOpen(!this.open); }
       else if (e.code === 'KeyM') this.minimap.toggle();
-      else if (e.code === 'KeyF') this.toggleFly();
+      else if (e.code === 'KeyF' && !this.player.blocked) this.toggleFly();
     });
 
   }
@@ -76,7 +76,6 @@ export class Nav extends EventTarget {
   toggleFly() {
     const flying = this.player.toggleFly();
     this.tag.hidden = !flying;
-    this.dispatchEvent(new Event('flychange'));
     return flying;
   }
   setOpen(o: boolean, focus = true) {

@@ -3,6 +3,7 @@ import { Heightfield } from './heightfield';
 import { CollisionGrid } from './buildings';
 import { OrbitCamera } from './camera/orbit';
 import { Student } from './avatar/student';
+import { JetFlame } from './avatar/jet-flame';
 
 export const EYE = 1.7, RADIUS = 0.4;
 export const MOVEMENT_SPEED = {
@@ -12,19 +13,39 @@ export const MOVEMENT_SPEED = {
   fastFly: 90,
 } as const;
 
-// At running speed, one step travels less than the collision radius.
+// One horizontal step at full air speed travels less than the collision radius.
 const MAX_STEP = 1 / 60;
+const GRAVITY = 20;
+const THRUST = 54;
+const MAX_ASCENT_SPEED = 25;
+const MAX_FALL_SPEED = 42;
+const SOFT_CAP_START = 60;
+const SOFT_CAP_END = 70;
+const HARD_CAP = 80;
+const BURN_RATE = 1 / 6.5;
+const RECHARGE_RATE = 0.35;
+const RECHARGE_DELAY = 0.4;
 type CameraMode = 'fp' | 'tp';
 const CAMERA_KEY = 'umd.camera';
 
 export class Player {
   pos = new THREE.Vector3(); yaw = 0; pitch = 0; moving = false; locked = false;
-  /** Fly/noclip (F): no collision, no terrain following; Space up, C down, pitch-directed forward. */
-  fly = false;
+  private noclip = false;
+  get fly() { return this.noclip; }
+  readonly jet = { fuel: 1, vy: 0, jetting: false, alt: 0 };
+  grounded = true;
+  private readonly flame = new JetFlame();
+  private vx = 0; private vz = 0;
+  private stumble = 0;
+  private rechargeDelay = 0;
+  private fullGroundTime = 0;
+  private depleted = false;
+  private queuedJet = false;
+  touchJet = false;
   /** True while a menu/overlay owns the keyboard: movement keys are ignored and cleared. */
   blocked = false;
   /** Touch controls feed these (-1..1). */
-  touchFwd = 0; touchStrafe = 0; touchUp = 0; touchRun = false;
+  touchFwd = 0; touchStrafe = 0; touchRun = false;
   readonly avatar = new Student();
   readonly avatarRoot = new THREE.Group();
   facing = 0;
@@ -32,31 +53,44 @@ export class Player {
   private orbit: OrbitCamera;
   preferredCamera: CameraMode = 'tp';
   get cameraMode(): CameraMode { return this.fly ? 'fp' : this.preferredCamera; }
-  constructor(private cam: THREE.PerspectiveCamera, private dom: HTMLElement, private hf: Heightfield, private coll: CollisionGrid, public onLock: (locked: boolean) => void, cameraOverride: string | null) {
+  get fuelVisible() { return !this.fly && this.fullGroundTime <= 2; }
+  constructor(private cam: THREE.PerspectiveCamera, private dom: HTMLElement, private hf: Heightfield, private coll: CollisionGrid, public onLock: (locked: boolean) => void, cameraOverride: string | null, private debugFly: boolean) {
     this.orbit = new OrbitCamera(cam, hf, coll);
     this.avatarRoot.name = 'Local player';
+    this.avatar.mesh.add(this.flame);
     this.avatarRoot.add(this.avatar.mesh);
     if (cameraOverride === 'fp' || cameraOverride === 'tp') this.preferredCamera = cameraOverride;
     else {
       try { if (localStorage.getItem(CAMERA_KEY) === 'fp') this.preferredCamera = 'fp'; } catch { /* storage disabled */ }
     }
     addEventListener('keydown', (e) => {
-      if (this.blocked || e.target instanceof HTMLInputElement) return;
+      if (this.blocked || e.target instanceof HTMLInputElement ||
+          (e.code === 'Space' && e.target instanceof HTMLButtonElement)) return;
       this.keys.add(e.code);
+      if (e.code === 'Space' && !e.repeat && !this.fly) {
+        this.requestJet();
+        e.preventDefault();
+      }
       if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) this.toggleCamera();
     });
     addEventListener('keyup', (e) => { this.keys.delete(e.code); });
-    addEventListener('blur', () => this.keys.clear());
+    addEventListener('blur', () => this.clearKeys());
     addEventListener('mousemove', (e) => {
       if (!this.locked) return;
       this.yaw -= e.movementX * 0.0022; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch - e.movementY * 0.0022));
     });
-    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; if (!this.locked) this.keys.clear(); onLock(this.locked); });
+    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === dom; if (!this.locked) this.clearKeys(); onLock(this.locked); });
   }
   lock() { try { const p: any = this.dom.requestPointerLock(); p?.catch?.(() => {}); } catch { /* headless / denied */ } }
   isDown(code: string) { return this.keys.has(code); }
-  clearKeys() { this.keys.clear(); }
-  setBlocked(b: boolean) { this.blocked = b; if (b) this.keys.clear(); }
+  clearKeys() { this.keys.clear(); this.queuedJet = false; }
+  setBlocked(b: boolean) { this.blocked = b; if (b) this.clearKeys(); }
+  requestJet() {
+    if (this.blocked || this.fly) return;
+    this.depleted = false;
+    this.queuedJet = true;
+  }
+  cancelJetTap() { this.queuedJet = false; }
   look(dyaw: number, dpitch: number) { this.yaw += dyaw; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + dpitch)); }
   toggleCamera() {
     this.preferredCamera = this.preferredCamera === 'tp' ? 'fp' : 'tp';
@@ -64,16 +98,34 @@ export class Player {
     this.apply();
   }
   toggleFly() {
-    this.fly = !this.fly;
-    if (!this.fly) this.touchUp = 0;
+    if (!this.debugFly || this.blocked) return this.fly;
+    this.noclip = !this.noclip;
+    this.resetMotion(false);
+    if (!this.fly) {
+      const { x, z } = this.pos;
+      const ground = this.hf.heightAt(x, z);
+      this.pos.y = THREE.MathUtils.clamp(this.pos.y, ground + EYE, ground + HARD_CAP + EYE);
+      if (this.coll.hit(x, z, RADIUS, this.pos.y - EYE, this.pos.y)) this.spawn(x, z, this.yaw);
+    }
     this.apply();
     return this.fly;
   }
   spawn(x: number, z: number, yaw: number) {
     // nudge out of buildings if needed
-    let sx = x, sz = z;
-    for (let r = 0; r < 60 && this.coll.hit(sx, sz, RADIUS); r += 2) { const a = r * 2.4; sx = x + Math.cos(a) * r; sz = z + Math.sin(a) * r; }
-    this.pos.set(sx, this.hf.heightAt(sx, sz) + EYE, sz); this.yaw = this.facing = yaw; this.pitch = 0; this.apply();
+    let sx = x, sz = z, ground = this.hf.heightAt(x, z);
+    for (let r = 2; this.coll.hit(sx, sz, RADIUS) || this.coll.hit(sx, sz, RADIUS, ground, ground + EYE); r += 2) {
+      const a = r * 2.4;
+      sx = x + Math.cos(a) * r; sz = z + Math.sin(a) * r;
+      ground = this.hf.heightAt(sx, sz);
+    }
+    this.resetMotion(true);
+    this.pos.set(sx, ground + EYE, sz); this.yaw = this.facing = yaw; this.pitch = 0; this.apply();
+  }
+  private resetMotion(grounded: boolean) {
+    this.vx = this.vz = this.jet.vy = this.stumble = this.jet.alt = 0;
+    this.jet.jetting = this.queuedJet = false;
+    this.grounded = grounded;
+    this.flame.visible = false;
   }
   update(dt: number) {
     const startX = this.pos.x, startZ = this.pos.z;
@@ -90,7 +142,7 @@ export class Player {
     if (this.fly) {
       const travel = (running ? MOVEMENT_SPEED.fastFly : MOVEMENT_SPEED.fly) * step;
       const cp = Math.cos(this.pitch);
-      const up = Number(k.has('Space')) - Number(k.has('KeyC')) + (this.blocked ? 0 : this.touchUp);
+      const up = Number(k.has('Space')) - Number(k.has('KeyC'));
       const dx = (-sy * cp * fwd + cy * strafe) / magnitude * travel;
       const dz = (-cy * cp * fwd - sy * strafe) / magnitude * travel;
       const dy = (Math.sin(this.pitch) * fwd / magnitude + up) * travel;
@@ -99,15 +151,17 @@ export class Player {
         this.pos.z += dz;
         this.pos.y = Math.max(this.hf.heightAt(this.pos.x, this.pos.z) + 0.5, this.pos.y + dy);
       }
+      this.jet.alt = this.pos.y - EYE - this.hf.heightAt(this.pos.x, this.pos.z);
     } else {
-      const travel = (running ? MOVEMENT_SPEED.run : MOVEMENT_SPEED.walk) * step / magnitude;
-      const dx = (-sy * fwd + cy * strafe) * travel;
-      const dz = (-cy * fwd - sy * strafe) * travel;
-      const groundBlend = 1 - Math.exp(-12 * step);
+      const speed = (running ? MOVEMENT_SPEED.run : MOVEMENT_SPEED.walk) / magnitude;
+      const vx = (-sy * fwd + cy * strafe) * speed;
+      const vz = (-cy * fwd - sy * strafe) * speed;
+      const held = !this.blocked && (k.has('Space') || this.touchJet);
+      if (!held) this.depleted = false;
       for (let i = 0; i < steps; i++) {
-        if (this.moving) this.walkStep(dx, dz);
-        const target = this.hf.heightAt(this.pos.x, this.pos.z) + EYE;
-        this.pos.y += (target - this.pos.y) * groundBlend;
+        const thrust = !this.blocked && (held || this.queuedJet) && !this.depleted;
+        this.jetStep(step, vx, vz, thrust);
+        this.queuedJet = false;
       }
     }
     const dx = this.pos.x - startX, dz = this.pos.z - startZ;
@@ -117,15 +171,69 @@ export class Player {
       const turn = Math.atan2(-dx, -dz) - this.facing;
       this.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-16 * dt));
     }
-    this.avatar.animate(this.fly ? 0 : speed, dt);
+    this.avatar.animate(this.grounded ? speed : 0, dt);
+    this.flame.update(this.jet.jetting, this.jet.jetting ? performance.now() : 0);
     this.apply(dt);
   }
-  private walkStep(dx: number, dz: number) {
+  private jetStep(dt: number, vx: number, vz: number, thrust: boolean) {
+    const jet = this.jet;
+    const feet = this.pos.y - EYE;
+    const ground = this.hf.heightAt(this.pos.x, this.pos.z);
+    const altitude = feet - ground;
+    const fade = THREE.MathUtils.clamp((SOFT_CAP_END - altitude) / (SOFT_CAP_END - SOFT_CAP_START), 0, 1);
+    const burn = thrust && fade > 0 ? Math.min(dt, jet.fuel / BURN_RATE) : 0;
+    if (burn > 0) {
+      jet.fuel = Math.max(0, jet.fuel - burn * BURN_RATE);
+      if (jet.fuel <= 1e-8) { jet.fuel = 0; this.depleted = true; }
+      this.rechargeDelay = RECHARGE_DELAY;
+    }
+    jet.jetting = burn > 0 && jet.fuel > 0;
+
+    this.stumble = Math.max(0, this.stumble - dt);
+    const slow = this.stumble > 0 ? 0.65 : 1;
+    if (this.grounded && burn === 0) {
+      this.vx = vx * slow; this.vz = vz * slow;
+    } else {
+      const blend = 1 - Math.exp(-(vx || vz ? 4 : 1.8) * dt);
+      this.vx += (vx * 1.12 * slow - this.vx) * blend;
+      this.vz += (vz * 1.12 * slow - this.vz) * blend;
+    }
+
+    if (this.vx || this.vz) this.walkStep(this.vx * dt, this.vz * dt, feet);
+    const { x, z } = this.pos;
+    const terrain = this.vx || this.vz ? this.hf.heightAt(x, z) : ground;
+    jet.vy = THREE.MathUtils.clamp(jet.vy - GRAVITY * dt + THRUST * fade * burn, -MAX_FALL_SPEED, MAX_ASCENT_SPEED);
+    const followsTerrain = this.grounded && burn === 0 && feet <= ground + 1e-6;
+    const target = followsTerrain ? terrain : feet + jet.vy * dt;
+    const capped = Math.min(target, terrain + HARD_CAP);
+    const boundedFeet = Math.max(terrain, capped);
+    const roof = boundedFeet < feet ? this.coll.verticalSurface(x, z, RADIUS, feet, boundedFeet) : undefined;
+    const ceiling = boundedFeet > feet && !followsTerrain
+      ? this.coll.verticalSurface(x, z, RADIUS, feet + EYE, boundedFeet + EYE)
+      : undefined;
+    const nextFeet = ceiling !== undefined ? ceiling - EYE : roof ?? boundedFeet;
+    const landed = roof !== undefined || nextFeet <= terrain;
+    if (landed && !this.grounded && jet.vy < -12) this.stumble = 0.25;
+    if (landed || ceiling !== undefined || (target > capped && jet.vy > 0)) jet.vy = 0;
+    this.grounded = landed;
+    this.pos.y = nextFeet + EYE;
+    jet.alt = Math.max(0, nextFeet - terrain);
+    if (burn === 0) {
+      const rechargeTime = Math.max(0, dt - this.rechargeDelay);
+      this.rechargeDelay = Math.max(0, this.rechargeDelay - dt);
+      if (landed) jet.fuel = Math.min(1, jet.fuel + RECHARGE_RATE * rechargeTime);
+    }
+    this.fullGroundTime = landed && jet.fuel === 1 ? this.fullGroundTime + dt : 0;
+  }
+  private walkStep(dx: number, dz: number, feet: number) {
     const nx = this.pos.x + dx, nz = this.pos.z + dz;
-    const inside = this.coll.hit(this.pos.x, this.pos.z, 0); // already inside (e.g. teleported): allow leaving
-    if (inside || !this.coll.hit(nx, nz, RADIUS)) { this.pos.x = nx; this.pos.z = nz; }
-    else if (!this.coll.hit(nx, this.pos.z, RADIUS)) this.pos.x = nx;
-    else if (!this.coll.hit(this.pos.x, nz, RADIUS)) this.pos.z = nz;
+    if (this.canMove(nx, nz, feet)) { this.pos.x = nx; this.pos.z = nz; }
+    else if (dx && this.canMove(nx, this.pos.z, feet)) this.pos.x = nx;
+    else if (dz && this.canMove(this.pos.x, nz, feet)) this.pos.z = nz;
+  }
+  private canMove(x: number, z: number, feet: number) {
+    const terrain = this.hf.heightAt(x, z);
+    return !this.coll.hit(x, z, RADIUS, Math.min(feet, terrain + HARD_CAP), Math.max(feet, terrain) + EYE);
   }
   private apply(dt?: number) {
     const thirdPerson = this.cameraMode === 'tp';

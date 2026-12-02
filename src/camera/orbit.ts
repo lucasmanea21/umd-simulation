@@ -69,7 +69,7 @@ export class OrbitCamera {
       const along = i * desired / steps;
       const x = eye.x + this.ray.x * along, z = eye.z + this.ray.z * along;
       const y = eye.y + this.ray.y * along;
-      if (y < this.terrain.heightAt(x, z) + CLEARANCE || this.buildings.hit(x, z, CLEARANCE)) {
+      if (y < this.terrain.heightAt(x, z) + CLEARANCE || this.buildings.hit(x, z, CLEARANCE, y - CLEARANCE, y + CLEARANCE)) {
         return (i - 1) * desired / steps;
       }
     }

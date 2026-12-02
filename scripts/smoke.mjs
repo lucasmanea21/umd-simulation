@@ -56,6 +56,166 @@ async function checkAstroAndClock() {
     dstGap(Date.parse('2026-03-08T18:00:00Z')).hours === 3.5);
 }
 
+async function checkJetpack(page) {
+  const flight = await page.evaluate(() => {
+    const { player } = window.__umdDebug;
+    const step = 1 / 60;
+    const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code }));
+    const tick = (frames) => { for (let i = 0; i < frames; i++) player.update(step); };
+    const flame = player.avatarRoot.getObjectByName('Jet flame');
+    player.spawn(0, 0, 0);
+    tick(121);
+    const hiddenWhenFull = !player.fuelVisible;
+    player.preferredCamera = 'tp';
+    key('keydown', 'Space');
+    tick(40);
+    const thrust = { ...player.jet, flame: flame.visible, mode: player.cameraMode, meter: player.fuelVisible };
+    key('keyup', 'Space');
+    tick(12);
+    const coast = { ...player.jet, flame: flame.visible, grounded: player.grounded };
+    tick(400);
+
+    player.spawn(0, 0, 0);
+    player.preferredCamera = 'fp';
+    key('keydown', 'Space');
+    key('keyup', 'Space');
+    tick(1);
+    const tap = { alt: player.jet.alt, mode: player.cameraMode };
+    tick(17);
+    const beforeDelay = { fuel: player.jet.fuel, grounded: player.grounded };
+    tick(15);
+    const afterDelay = player.jet.fuel;
+
+    player.spawn(0, 0, 0);
+    tick(240);
+    key('keydown', 'Space');
+    let peak = 0, empty, emptyNext;
+    for (let i = 0; i < 30 * 60; i++) {
+      tick(1);
+      peak = Math.max(peak, player.jet.alt);
+      if (empty && !emptyNext) emptyNext = { ...player.jet, grounded: player.grounded };
+      if (!empty && player.jet.fuel === 0) empty = { ...player.jet };
+    }
+    key('keyup', 'Space');
+    const afterHold = { ...player.jet, grounded: player.grounded };
+
+    player.spawn(0, 0, 0);
+    player.pos.y += 72;
+    let descent = 0;
+    for (let i = 0; i < 600; i++) {
+      tick(1);
+      descent = Math.min(descent, player.jet.vy);
+      if (player.grounded) break;
+    }
+    const landed = { ...player.jet, x: player.pos.x, y: player.pos.y, z: player.pos.z, grounded: player.grounded };
+    key('keydown', 'KeyW');
+    tick(6);
+    const earlySpeed = (landed.z - player.pos.z) / 0.1;
+    tick(10);
+    const mid = player.pos.z;
+    tick(6);
+    const recoveredSpeed = (mid - player.pos.z) / 0.1;
+    key('keyup', 'KeyW');
+    return { hiddenWhenFull, thrust, coast, tap, beforeDelay, afterDelay, peak, empty, emptyNext, afterHold,
+      descent, landed, earlySpeed, recoveredSpeed };
+  });
+  const { thrust, coast, tap, beforeDelay, afterDelay, peak, empty, emptyNext, afterHold } = flight;
+  check('Space drains fuel, lifts the player and shows the third-person flame and fuel meter',
+    flight.hiddenWhenFull && thrust.fuel < 0.95 && thrust.alt > 5 && thrust.vy > 0 &&
+    thrust.jetting && thrust.flame && thrust.meter && thrust.mode === 'tp', JSON.stringify(thrust));
+  check('releasing Space clears the flame and preserves upward momentum without airborne recharge',
+    !coast.jetting && !coast.flame && !coast.grounded && coast.alt > thrust.alt &&
+    coast.vy < thrust.vy && coast.fuel === thrust.fuel, JSON.stringify(coast));
+  check('a quick Space tap hops in first person and ground recharge waits for the delay',
+    tap.alt > 0 && tap.mode === 'fp' && beforeDelay.grounded && beforeDelay.fuel < 1 &&
+    afterDelay === 1, JSON.stringify({ tap, beforeDelay, afterDelay }));
+  check('holding thrust for 30 s stays within the 80 m ceiling and returns to the ground',
+    peak >= 69 && peak <= 80.001 && afterHold.grounded && afterHold.alt === 0 && afterHold.fuel === 1,
+    JSON.stringify({ peak, afterHold }));
+  check('an airborne empty tank supplies no thrust or fuel until landing',
+    empty && emptyNext && emptyNext.fuel === 0 && !emptyNext.grounded && !emptyNext.jetting &&
+    emptyNext.vy < empty.vy, JSON.stringify({ empty, emptyNext }));
+  const { descent, landed, earlySpeed, recoveredSpeed } = flight;
+  check('a terminal-speed landing stops on the terrain and briefly slows walking',
+    descent <= -40 && descent >= -42 && landed.grounded && landed.vy === 0 && landed.alt === 0 && landed.y === 1.7 &&
+    Math.hypot(landed.x, landed.z) < 0.001 && earlySpeed >= 3 && earlySpeed < 5.5 &&
+    Math.abs(recoveredSpeed - 5.5) < 0.001, JSON.stringify({ descent, landed, earlySpeed, recoveredSpeed }));
+
+  const collision = await page.evaluate(() => {
+    const { player, camera, grid, nav } = window.__umdDebug;
+    const footprint = (minX, maxX, baseY, topY) => ({
+      b: {}, poly: { outer: [minX, -10, maxX, -10, maxX, 10, minX, 10], holes: [] },
+      x0: minX - 0.43, x1: maxX + 0.43, z0: -10.43, z1: 10.43, baseY, topY, walkUnder: baseY > 0,
+    });
+    const buildings = new grid.constructor([footprint(-10, 10, 0, 11), footprint(40, 60, 9, 12)]);
+    const jet = new player.constructor(camera.clone(), document.createElement('canvas'), { heightAt: () => 0 },
+      buildings, () => {}, 'fp', false);
+    const eye = 1.7, radius = 0.4;
+    function penetrates() {
+      const { x, y, z } = jet.pos;
+      return !!buildings.hit(x, z, radius, y - eye, y);
+    }
+    const approaches = [];
+    for (const fps of [5, 60]) {
+      for (const [x, z] of [[-12, 0], [12, 0], [0, -12], [0, 12]]) {
+        jet.spawn(x, z, Math.atan2(x, z));
+        jet.jet.fuel = 1;
+        jet.touchRun = jet.touchJet = true;
+        jet.touchFwd = 1;
+        jet.requestJet();
+        let wall = false, crossed = false, inside = false;
+        for (let i = 0; i < 2 * fps; i++) {
+          jet.update(1 / fps);
+          const edge = Math.max(Math.abs(jet.pos.x), Math.abs(jet.pos.z));
+          wall ||= jet.jet.alt < 11 && edge >= 10.4 - 1e-6 && edge < 11;
+          crossed ||= jet.jet.alt >= 11 && edge < 10;
+          inside ||= penetrates();
+        }
+        approaches.push({ x, z, fps, wall, crossed, inside });
+      }
+    }
+    jet.touchJet = false;
+    jet.touchFwd = 0;
+    jet.spawn(0, 0, 0);
+    jet.pos.set(0, 65, 0);
+    jet.jet.fuel = 0.3;
+    let roofInside = false;
+    for (let i = 0; i < 25; i++) { jet.update(0.2); roofInside ||= penetrates(); }
+    const roof = { y: jet.pos.y, fuel: jet.jet.fuel, grounded: jet.grounded, inside: roofInside };
+    jet.spawn(50, 0, 0);
+    jet.touchJet = true;
+    jet.requestJet();
+    let underside = 0, underInside = false;
+    for (let i = 0; i < 120; i++) {
+      jet.update(1 / 60);
+      underside = Math.max(underside, jet.pos.y);
+      underInside ||= penetrates();
+    }
+    const { cx, cz } = nav.spot('mckeldin-library');
+    const mappedRoof = grid.verticalSurface(cx, cz, radius, 80, -30);
+    player.spawn(0, 0, 0);
+    player.pos.set(cx, mappedRoof + 25 + eye, cz);
+    let mappedInside = false;
+    for (let i = 0; i < 15; i++) {
+      player.update(0.2);
+      mappedInside ||= !!grid.hit(cx, cz, radius, player.pos.y - eye, player.pos.y);
+    }
+    return { approaches, roof, underside, underInside, mappedRoof, mappedInside,
+      mappedFeet: player.pos.y - eye, mappedGrounded: player.grounded };
+  });
+  check('jetting toward all four walls at 5 and 60 fps blocks at the wall and clears above the roof',
+    collision.approaches.every(({ wall, crossed, inside }) => wall && crossed && !inside),
+    JSON.stringify(collision.approaches));
+  check('a high-speed roof landing stays outside the building and recharges the tank',
+    collision.roof.grounded && collision.roof.y === 12.7 && collision.roof.fuel === 1 && !collision.roof.inside,
+    JSON.stringify(collision.roof));
+  check('thrust from below stops at the underside of an elevated building',
+    Math.abs(collision.underside - 9) < 0.001 && !collision.underInside, JSON.stringify(collision.underside));
+  check('descending above McKeldin Library lands on the mapped roof without penetration',
+    collision.mappedGrounded && !collision.mappedInside && Math.abs(collision.mappedFeet - collision.mappedRoof) < 0.001,
+    JSON.stringify({ roof: collision.mappedRoof, feet: collision.mappedFeet, inside: collision.mappedInside }));
+}
+
 async function checkLiveWorld(base, errors) {
   const options = { viewport: { width: 800, height: 450 } };
   const average = grid => grid.flat().reduce((sum, rgb) => sum + (rgb[0] + rgb[1] + rgb[2]) / 3, 0) / grid.flat().length;
@@ -70,6 +230,14 @@ async function checkLiveWorld(base, errors) {
     return page;
   }
   const noon = await load('12:00', true);
+  check('F and C leave the plain-load player grounded in the default camera', await noon.evaluate(() => {
+    const { player, nav } = window.__umdDebug;
+    const y = player.pos.y;
+    for (const code of ['KeyF', 'KeyC']) window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+    player.update(0.2);
+    for (const code of ['KeyF', 'KeyC']) window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+    return !player.fly && !nav.toggleFly() && player.grounded && player.pos.y === y && player.cameraMode === 'tp';
+  }));
   const initial = await noon.evaluate(() => {
     const { player, camera, sampleGrid } = window.__umdDebug;
     return {
@@ -201,7 +369,7 @@ try {
   await checkAstroAndClock();
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
   const errors = []; page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${server.resolvedUrls.local[0]}?fps=1&mp=off&cam=fp&t=12:00&day=wed`);
+  await page.goto(`${server.resolvedUrls.local[0]}?fps=1&mp=off&cam=fp&fly=1&t=12:00&day=wed`);
   await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
   check('walk view opens directly', await page.getByText('Click to start', { exact: false }).isHidden());
   const spawn = await page.evaluate(() => { const d = window.__umdDebug; return { x: d.player.pos.x, y: d.player.pos.y, z: d.player.pos.z, yaw: d.player.yaw }; });
@@ -257,8 +425,8 @@ try {
         ['fly', true, false, 30],
         ['fast fly', true, true, 90],
       ]) {
+        if (player.fly !== fly) player.toggleFly();
         player.spawn(0, 0, Math.PI / 2);
-        player.fly = fly;
         const start = player.pos.clone();
         const keys = run ? ['KeyW', 'ShiftLeft'] : ['KeyW'];
         for (const code of keys) window.dispatchEvent(new KeyboardEvent('keydown', { code }));
@@ -268,7 +436,7 @@ try {
         cases.push({ mode, fps, speed, distance });
       }
     }
-    player.fly = false;
+    if (player.fly) player.toggleFly();
     return cases;
   });
   for (const { mode, fps, speed, distance } of distances) {
@@ -438,19 +606,28 @@ try {
   // fly / noclip
   const fly = await page.evaluate(() => {
     const d = window.__umdDebug, P = d.player, mck = d.nav.spot('mckeldin-library');
+    P.preferredCamera = 'tp';
     P.spawn(mck.cx, mck.cz - 100, 0); const ground = P.pos.y;
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); const on = P.fly;
+    const forced = P.cameraMode === 'fp';
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
     for (let i = 0; i < 40; i++) P.update(0.05);
     window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
     const climbed = P.pos.y - ground;
-    P.pos.set(mck.cx, P.pos.y, mck.cz); P.update(0.05); // straight over a building: no collision push
+    P.pos.set(mck.cx, d.hf.heightAt(mck.cx, mck.cz) + 1.7, mck.cz);
+    P.update(0.05); // inside a building in debug noclip
     const over = { x: P.pos.x - mck.cx, z: P.pos.z - mck.cz };
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' }));
-    return { on, off: !P.fly, climbed, over };
+    const restored = P.cameraMode === 'tp' && !d.grid.hit(P.pos.x, P.pos.z, 0);
+    P.preferredCamera = 'fp';
+    return { on, off: !P.fly, climbed, over, forced, restored };
   });
-  check('F toggles fly/noclip; Space climbs; no collision while flying', fly.on && fly.off && fly.climbed > 20 && Math.hypot(fly.over.x, fly.over.z) < 1, JSON.stringify(fly));
-  check('H help lists T / M / F', await page.evaluate(() => { const e = [...document.querySelectorAll('div')].find((x) => /fly\/noclip/.test(x.innerHTML) && x.innerHTML.includes('teleport')); return !!e && /minimap/.test(e.innerHTML); }));
+  check('debug F toggles noclip and first person, Space climbs and collision resumes on exit',
+    fly.on && fly.off && fly.forced && fly.restored && fly.climbed > 20 && Math.hypot(fly.over.x, fly.over.z) < 1,
+    JSON.stringify(fly));
+  check('H help lists Space, teleport, minimap and debug fly', await page.evaluate(() =>
+    /jetpack.*fly\/noclip/s.test(document.querySelector('[data-walk-help]').textContent)));
+  await checkJetpack(page);
   // crossing nodes
   const cn = await page.evaluate(() => { const c = window.__umd.extra().detail.counts; return { nodes: window.__umdDebug.world.detail.crossingNodes.length, drawn: c.crossingNode, covered: c.crossingNodeCovered, noRoad: c.crossingNodeNoRoad, unmarked: c.crossingNodeUnmarked, ways: c.crossing }; });
   console.log('  crossing nodes:', JSON.stringify(cn));

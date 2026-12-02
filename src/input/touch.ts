@@ -43,44 +43,34 @@ export function installTouch(
   camera.setAttribute('aria-label', 'Third-person camera');
   camera.setAttribute('aria-pressed', String(player.preferredCamera === 'tp'));
 
-  let verticalPointer: number | undefined;
-  function clearAltitude() {
-    verticalPointer = undefined;
-    player.touchUp = 0;
+  const jet = button('Jet', 'touch-jet');
+  jet.setAttribute('aria-pressed', 'false');
+  let jetPointer: number | undefined;
+  function releaseJet() {
+    jetPointer = undefined;
+    player.touchJet = false;
+    jet.setAttribute('aria-pressed', 'false');
   }
-  function altitudeButton(label: string, name: string, direction: -1 | 1) {
-    const control = button(label, 'touch-altitude-button');
-    control.setAttribute('aria-label', name);
-    control.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || !player.fly || verticalPointer !== undefined) return;
-      control.setPointerCapture(event.pointerId);
-      verticalPointer = event.pointerId;
-      player.touchUp = direction;
-    });
-    function release(event: PointerEvent) {
-      if (verticalPointer === event.pointerId) clearAltitude();
-    }
-    control.addEventListener('pointerup', release);
-    control.addEventListener('pointercancel', release);
-    control.addEventListener('lostpointercapture', release);
-    return control;
+  jet.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || player.fly || player.blocked || jetPointer !== undefined) return;
+    jet.setPointerCapture(event.pointerId);
+    jetPointer = event.pointerId;
+    player.touchJet = true;
+    player.requestJet();
+    jet.setAttribute('aria-pressed', 'true');
+  });
+  function endJet(event: PointerEvent) {
+    if (jetPointer !== event.pointerId) return;
+    if (event.type !== 'pointerup') player.cancelJetTap();
+    releaseJet();
   }
-
-  const fly = button('Fly', 'touch-fly', () => nav.toggleFly());
-  const altitude = document.createElement('div');
-  altitude.className = 'touch-altitude';
-  altitude.append(altitudeButton('↑', 'Fly up', 1), altitudeButton('↓', 'Fly down', -1));
-  function syncFly() {
-    fly.setAttribute('aria-pressed', String(player.fly));
-    altitude.hidden = !player.fly;
-    if (!player.fly) clearAltitude();
-  }
-  nav.addEventListener('flychange', syncFly);
-  syncFly();
+  jet.addEventListener('pointerup', endJet);
+  jet.addEventListener('pointercancel', endJet);
+  jet.addEventListener('lostpointercapture', endJet);
 
   const movement = document.createElement('div');
   movement.className = 'touch-movement';
-  movement.append(altitude, fly, camera, run);
+  movement.append(jet, camera, run);
   const stick = document.createElement('div');
   stick.className = 'touch-stick';
   stick.setAttribute('aria-hidden', 'true');
@@ -97,7 +87,8 @@ export function installTouch(
     move = look = undefined;
     stick.removeAttribute('data-active');
     player.touchFwd = player.touchStrafe = 0;
-    clearAltitude();
+    releaseJet();
+    player.cancelJetTap();
   }
   addEventListener('resize', reset);
   addEventListener('blur', reset);

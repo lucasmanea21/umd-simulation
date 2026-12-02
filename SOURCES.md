@@ -35,6 +35,11 @@ Node `ws` probes on 2026-12-02 used separate publisher and subscriber sockets wi
 
 ## ASSUMPTIONS (not verified)
 
+- Jetpack handling uses game tuning. Gravity is 20 m/s², full thrust adds 54 m/s², and vertical speed is limited to
+  25 m/s up and 42 m/s down. A tank provides 6.5 s of active thrust. Fuel refills at 35% per second on contact after a
+  0.4 s cooldown from the last burn, and empty tanks require a fresh press after recharging. Thrust fades from 60 to
+  70 m above local terrain, with an 80 m ceiling. Roof support uses approximate horizontal footprint envelopes.
+  An elevated cover without a mapped underside is treated as a thin roof.
 - Sky colours and atmospheric twilight use a clear-weather palette keyed to geometric solar altitude. Stars are a fixed procedural pattern, and the moon disc is enlarged for readability. The ephemeris omits local atmospheric refraction and observer elevation. Terrain and the existing procedural skyline shape the visible horizon.
 - Street-light operating hours, warm pool radius and brightness, and occupied windows are artistic estimates. Window selection uses a deterministic hash of facade bays and floors or nearby kit sash instances. Existing OSM and inferred Mall lamp positions supply the pool centres.
 - Ground shadows use the direction at load when the Sun is at least 8° above the horizon. The raster fades as the sun moves away from that direction and through twilight. A session loaded at night or with a low sun gets contact shadows through the next daylight period until reload. High quality also tracks daytime light using the existing real-time shadow map.

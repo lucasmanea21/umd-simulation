@@ -1,6 +1,6 @@
 // Extruded building footprints, merged per chunk with a per-vertex building index (`bid`) for picking.
 import * as THREE from 'three';
-import type { Building, Poly, World } from './world';
+import type { Building, Poly, Ring, World } from './world';
 import { Heightfield } from './heightfield';
 import { NearestLine } from './detail/layout';
 import { chunkKey, mulberry32, pip, triangulate } from './geo';
@@ -88,7 +88,7 @@ export const FACADE_PATTERNS = { 'small-sash': 1, 'limestone-base': 2, 'arched-b
 export type FacadePattern = keyof typeof FACADE_PATTERNS;
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
-export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
+export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number; walkUnder?: boolean }
 
 /** Facade style ids understood by src/materials/facade.ts. */
 const S = { trad: 0, modern: 1, precast: 2, glass: 3, garage: 4, flat: 5, shingle: 6, equip: 7, brick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trimStone: 14, siding: 15 } as const;
@@ -325,7 +325,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
         for (let i = 0; i < poly.outer.length; i += 2) { x0 = Math.min(x0, poly.outer[i]); x1 = Math.max(x1, poly.outer[i]); z0 = Math.min(z0, poly.outer[i + 1]); z1 = Math.max(z1, poly.outer[i + 1]); }
         if (!geom.has(b.idx)) geom.set(b.idx, { baseY: ground, topY: top });
-        colliders.push({ b, poly, x0, x1, z0, z1, baseY: ground, topY: top });
+        colliders.push({ b, poly, x0, x1, z0, z1, baseY: bottom, topY: top, walkUnder: (b.minHeight ?? 0) >= 2.5 });
         continue;
       }
       stats.styles[style]++;
@@ -713,10 +713,12 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       }
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let i = 0; i < poly.outer.length; i += 2) { x0 = Math.min(x0, poly.outer[i]); x1 = Math.max(x1, poly.outer[i]); z0 = Math.min(z0, poly.outer[i + 1]); z1 = Math.max(z1, poly.outer[i + 1]); }
-      geom.set(b.idx, { baseY: ground, topY: Math.max(top, roofRes?.ok ? roofRes.ridge : top) });
+      const topY = Math.max(top, roofRes?.ok ? roofRes.ridge : top);
+      geom.set(b.idx, { baseY: ground, topY });
       if (roofRes?.crown && !crowns.has(b.idx)) crowns.set(b.idx, roofRes.crown);
       const walkUnder = (b.minHeight ?? 0) >= 2.5 || b.type === 'roof' || b.type === 'carport';
-      if (!walkUnder) colliders.push({ b, poly, x0, x1, z0, z1, baseY: ground, topY: top });
+      const baseY = walkUnder && !b.minHeight ? Math.min(topY, Math.max(bottom + 2.5, top - 0.4)) : bottom;
+      colliders.push({ b, poly, x0, x1, z0, z1, baseY, topY, walkUnder });
       s.endFootprint();
     }
   }
@@ -745,6 +747,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
 }
 
 /** 2D collision grid over building footprints. */
+const VERTICAL_EPSILON = 1e-6;
+
 export class CollisionGrid {
   private cell = 32; private map = new Map<string, Collider[]>();
   constructor(cols: Collider[]) {
@@ -752,20 +756,50 @@ export class CollisionGrid {
       const k = gx + ',' + gz; (this.map.get(k) ?? this.map.set(k, []).get(k)!).push(c);
     }
   }
-  /** Building collider containing the point (or within r of its walls); null if free. */
-  hit(x: number, z: number, r: number): Collider | null {
-    const gx = Math.floor(x / this.cell), gz = Math.floor(z / this.cell);
-    for (const c of this.map.get(gx + ',' + gz) ?? []) {
-      if (x < c.x0 - r || x > c.x1 + r || z < c.z0 - r || z > c.z1 + r) continue;
-      const o = c.poly.outer;
-      if (pip(x, z, o) && !c.poly.holes.some((h) => pip(x, z, h))) return c;
-      for (const ring of [o, ...c.poly.holes]) for (let i = 0; i < ring.length; i += 2) {
-        const j = (i + 2) % ring.length, ax = ring[i], az = ring[i + 1], bx = ring[j], bz = ring[j + 1];
-        const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-        if (Math.hypot(x - (ax + t * dx), z - (az + t * dz)) < r) return c;
-      }
+  /** Footprint within r, optionally restricted to buildings intersecting a vertical span. */
+  hit(x: number, z: number, r: number, feet?: number, head = Infinity): Collider | null {
+    const colliders = this.at(x, z);
+    if (!colliders) return null;
+    for (const c of colliders) {
+      if (feet === undefined ? c.walkUnder : c.topY <= feet + VERTICAL_EPSILON || c.baseY >= head - VERTICAL_EPSILON) continue;
+      if (this.intersects(c, x, z, r)) return c;
     }
     return null;
+  }
+  /** Sweep down for the first roof or up for the first underside. */
+  verticalSurface(x: number, z: number, r: number, from: number, to: number) {
+    const down = from > to;
+    const colliders = this.at(x, z);
+    let hit: number | undefined;
+    if (colliders) {
+      for (const c of colliders) {
+        const surface = down ? c.topY : c.baseY;
+        if ((down ? surface <= from + VERTICAL_EPSILON && surface >= to : surface >= from - VERTICAL_EPSILON && surface <= to) &&
+            this.intersects(c, x, z, r)) hit = to = surface;
+      }
+    }
+    return hit;
+  }
+  private at(x: number, z: number) {
+    const gx = Math.floor(x / this.cell), gz = Math.floor(z / this.cell);
+    return this.map.get(gx + ',' + gz);
+  }
+  private intersects(c: Collider, x: number, z: number, r: number) {
+    if (x < c.x0 - r || x > c.x1 + r || z < c.z0 - r || z > c.z1 + r) return false;
+    const { outer, holes } = c.poly;
+    if (pip(x, z, outer) && !holes.some(h => pip(x, z, h))) return true;
+    if (r <= 0) return false;
+    return this.nearRing(outer, x, z, r * r) || holes.some(h => this.nearRing(h, x, z, r * r));
+  }
+  private nearRing(ring: Ring, x: number, z: number, radiusSquared: number) {
+    for (let i = 0; i < ring.length; i += 2) {
+      const j = (i + 2) % ring.length, ax = ring[i], az = ring[i + 1];
+      const dx = ring[j] - ax, dz = ring[j + 1] - az;
+      const length = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / length));
+      const ex = x - (ax + t * dx), ez = z - (az + t * dz);
+      if (ex * ex + ez * ez < radiusSquared) return true;
+    }
+    return false;
   }
 }
