@@ -471,8 +471,7 @@ The [photo batch manifest](data/buildings/refs/photo-batch1.json) records each m
 
 | Photo | Author or credited publisher | Licence | Used for |
 | --- | --- | --- | --- |
-| [Photos from Facility Detail Photos at University of Maryland Campus in College Park, MD on Tuesday, Jun. 9, 2026. 
-Mackenzie Miles/Maryland Terrapins](<https://umterps.com/facilities/jones-hill-house/1072>) | Mackenzie Miles / Maryland Terrapins | Copyright, visual reference only | Jones-Hill House |
+| [Jones-Hill House exterior (June 9, 2026)](<https://umterps.com/facilities/jones-hill-house/1072>) | Mackenzie Miles / Maryland Terrapins | Copyright, visual reference only | Jones-Hill House |
 | [File:Comcast Center OUTSIDE.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg>) | Greenstrat at English Wikipedia | [Public domain](<https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg#Licensing>) | XFINITY Center |
 | [File:Comcast Center at UMCP, main entrance, August 21, 2006.jpg](<https://commons.wikimedia.org/wiki/File:Comcast_Center_at_UMCP,_main_entrance,_August_21,_2006.jpg>) | User:Tomf688 | [CC BY-SA 2.5](<https://creativecommons.org/licenses/by-sa/2.5>) | XFINITY Center |
 | [Van Munching Hall exterior](<https://facilities.umd.edu/info-resources/building-inventory/bldg-039>) | University of Maryland Facilities Management (publisher, photographer uncredited) | Copyright, visual reference only | Van Munching Hall |

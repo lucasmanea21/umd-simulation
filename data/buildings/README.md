@@ -18,5 +18,15 @@ The manifest includes building outlines replaced by rendered parts. Attached par
 outlines share the main building's photo work. Orphaned parts have their own entries. All entries start
 with `photoStatus: pending`. The footprint data inherits the OSM attribution and license in [SOURCES.md](../../SOURCES.md).
 
+Batch 1's [reference manifest](refs/photo-batch1.json) records the source views, observed features and review
+camera poses for each completed footprint. Its `model` field identifies the corresponding entry in
+[`photo-match.json`](../landmarks/photo-match.json). Match future work by the typed OSM key, then take the
+next pending rank. Use `matched` after applying a photo-backed spec, or `no-photo` with a note about the search
+and the generic model retained. Keep reference thumbnails and rendered images outside the repo.
+
+`node scripts/shots.mjs --photo-batch 1` verifies that the referenced models load and captures the saved
+poses. Once the reference thumbnails are in the output directory's `compare/refs` folder, run
+`python3 scripts/photo-contact-sheet.py <shot-directory>` to regenerate the paired sheets.
+
 To seed a fresh manifest from the built world, run `node pipeline/inventory.mjs`. The script requires a
 new destination so it cannot overwrite photo research added to the manifest.

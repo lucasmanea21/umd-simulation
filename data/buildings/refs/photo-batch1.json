@@ -7,7 +7,7 @@
     "model": "jones-hill-house",
     "photos": [
       {
-        "title": "Photos from Facility Detail Photos at University of Maryland Campus in College Park, MD on Tuesday, Jun. 9, 2026. \nMackenzie Miles/Maryland Terrapins",
+        "title": "Jones-Hill House exterior (June 9, 2026)",
         "pageUrl": "https://umterps.com/facilities/jones-hill-house/1072",
         "author": "Mackenzie Miles / Maryland Terrapins",
         "license": "Copyright, visual reference only",
@@ -72,15 +72,15 @@
     },
     "shot": {
       "pos": [
-        -51,
-        -1094
+        -32,
+        -1049
       ],
       "look": [
-        -5,
-        -1077
+        -6,
+        -1070
       ],
       "pitch": 0.15,
-      "fov": 61
+      "fov": 65
     },
     "referenceThumbnail": "xfinity-center-0"
   },
@@ -165,15 +165,15 @@
     },
     "shot": {
       "pos": [
-        -599,
-        -485
+        -592,
+        -523
       ],
       "look": [
-        -650,
-        -490
+        -638,
+        -516
       ],
-      "pitch": 0.09,
-      "fov": 67
+      "pitch": 0.13,
+      "fov": 65
     },
     "referenceThumbnail": "clarice-exterior"
   },
@@ -220,15 +220,15 @@
     },
     "shot": {
       "pos": [
-        -150,
-        -3
+        -178,
+        -24
       ],
       "look": [
         -205,
         -7
       ],
-      "pitch": 0.1,
-      "fov": 60
+      "pitch": 0.24,
+      "fov": 66
     },
     "referenceThumbnail": "mckeldin-library-1"
   },
@@ -266,15 +266,15 @@
     },
     "shot": {
       "pos": [
-        -211,
-        -167
+        -218,
+        -165
       ],
       "look": [
         -215,
-        -207
+        -206
       ],
-      "pitch": 0.11,
-      "fov": 56
+      "pitch": 0.16,
+      "fov": 54
     },
     "referenceThumbnail": "fm-stamp"
   },
@@ -313,15 +313,15 @@
     },
     "shot": {
       "pos": [
-        -124,
-        -852
+        -238,
+        -808
       ],
       "look": [
-        -185,
-        -861
+        -240,
+        -836
       ],
-      "pitch": 0.12,
-      "fov": 61
+      "pitch": 0.17,
+      "fov": 64
     },
     "referenceThumbnail": "eppley-recreation-center-0"
   },
@@ -352,15 +352,15 @@
     },
     "shot": {
       "pos": [
-        376,
-        -487
+        379,
+        -526
       ],
       "look": [
-        377,
-        -552
+        378,
+        -551
       ],
-      "pitch": 0.12,
-      "fov": 58
+      "pitch": 0.2,
+      "fov": 61
     },
     "referenceThumbnail": "jeong-h-kim-engineering-building-0"
   },
@@ -513,14 +513,14 @@
     },
     "shot": {
       "pos": [
-        130,
-        25
+        128,
+        43
       ],
       "look": [
         130,
-        70
+        71
       ],
-      "pitch": 0.1,
+      "pitch": 0.17,
       "fov": 56
     },
     "referenceThumbnail": "fm-marie"
@@ -637,14 +637,14 @@
     },
     "shot": {
       "pos": [
-        342,
-        140
+        375,
+        106
       ],
       "look": [
-        311,
-        109
+        337,
+        93
       ],
-      "pitch": 0.14,
+      "pitch": 0.19,
       "fov": 57
     },
     "referenceThumbnail": "thurgood-marshall-hall-1"
@@ -723,15 +723,15 @@
     },
     "shot": {
       "pos": [
-        -151,
-        61
+        -146,
+        68
       ],
       "look": [
-        -150,
-        109
+        -151,
+        112
       ],
-      "pitch": 0.1,
-      "fov": 61
+      "pitch": 0.16,
+      "fov": 58
     },
     "referenceThumbnail": "tydings-hall-0"
   },
@@ -778,14 +778,14 @@
     },
     "shot": {
       "pos": [
-        196,
-        203
-      ],
-      "look": [
-        151,
+        183,
         193
       ],
-      "pitch": 0.21,
+      "look": [
+        154,
+        193
+      ],
+      "pitch": 0.26,
       "fov": 62
     },
     "referenceThumbnail": "memorial-chapel-1"
@@ -816,15 +816,15 @@
     },
     "shot": {
       "pos": [
-        -71,
-        39
+        -80,
+        48
       ],
       "look": [
-        -71,
-        73
+        -52,
+        75
       ],
-      "pitch": 0.11,
-      "fov": 56
+      "pitch": 0.15,
+      "fov": 57
     },
     "referenceThumbnail": "fm-fsk"
   },
@@ -854,15 +854,15 @@
     },
     "shot": {
       "pos": [
-        -64,
-        168
+        -83,
+        158
       ],
       "look": [
-        -70,
-        130
+        -89,
+        125
       ],
-      "pitch": 0.12,
-      "fov": 54
+      "pitch": 0.17,
+      "fov": 62
     },
     "referenceThumbnail": "fm-taliaferro"
   },
@@ -939,15 +939,15 @@
     },
     "shot": {
       "pos": [
-        242,
-        -115
+        231,
+        -130
       ],
       "look": [
-        242,
-        -97
+        218,
+        -101
       ],
-      "pitch": 0.12,
-      "fov": 63
+      "pitch": 0.15,
+      "fov": 58
     },
     "referenceThumbnail": "fm-mitchell"
   },
@@ -1025,15 +1025,15 @@
     },
     "shot": {
       "pos": [
-        -6,
-        197
+        8,
+        221
       ],
       "look": [
-        -29,
-        216
+        -26,
+        214
       ],
-      "pitch": 0.12,
-      "fov": 57
+      "pitch": 0.17,
+      "fov": 56
     },
     "referenceThumbnail": "shoemaker-building-0"
   },
@@ -1080,15 +1080,15 @@
     },
     "shot": {
       "pos": [
-        -134,
-        176
+        -140,
+        175
       ],
       "look": [
         -156,
         176
       ],
-      "pitch": 0.22,
-      "fov": 53
+      "pitch": 0.31,
+      "fov": 58
     },
     "referenceThumbnail": "morrill-hall-2"
   },
@@ -1260,42 +1260,45 @@
     },
     "shot": {
       "pos": [
-        -348,
-        -446
+        -555,
+        -562
       ],
       "look": [
-        -375,
-        -468
+        -514,
+        -550
       ],
-      "pitch": 0.1,
-      "fov": 65,
+      "pitch": 0.16,
+      "fov": 67,
       "extraViews": [
         {
           "name": "secu-bowl",
           "pos": [
-            -378,
-            -590
+            -410,
+            -565
           ],
           "look": [
-            -436,
-            -486
+            -429,
+            -485
           ],
-          "pitch": -0.49,
+          "pitch": -0.59,
           "fov": 66,
-          "fly": 55
+          "fly": 56,
+          "referenceThumbnail": "secu-stadium-1"
         },
         {
           "name": "secu-inner",
           "pos": [
-            -476,
-            -523
+            -480,
+            -526
           ],
           "look": [
-            -423,
-            -474
+            -399,
+            -466
           ],
-          "pitch": 0.1,
-          "fov": 69
+          "pitch": -0.13,
+          "fov": 67,
+          "referenceThumbnail": "secu-lower",
+          "fly": 9
         }
       ]
     },
@@ -1441,15 +1444,15 @@
     },
     "shot": {
       "pos": [
-        -287,
-        247
+        -297,
+        371
       ],
       "look": [
-        -288,
-        294
+        -285,
+        330
       ],
       "pitch": 0.18,
-      "fov": 62
+      "fov": 63
     },
     "referenceThumbnail": "prince-frederick-card"
   },
@@ -1631,15 +1634,15 @@
     },
     "shot": {
       "pos": [
-        69,
-        -727
+        48,
+        -694
       ],
       "look": [
-        25,
+        24,
         -710
       ],
-      "pitch": 0.2,
-      "fov": 65
+      "pitch": 0.22,
+      "fov": 66
     },
     "referenceThumbnail": "centreville-hall-card"
   },
@@ -1669,15 +1672,15 @@
     },
     "shot": {
       "pos": [
-        -127,
-        344
+        -145,
+        372
       ],
       "look": [
-        -163,
-        349
+        -170,
+        354
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.22,
+      "fov": 66
     },
     "referenceThumbnail": "fm-scc5"
   },
@@ -1707,15 +1710,15 @@
     },
     "shot": {
       "pos": [
-        -132,
-        422
+        -148,
+        440
       ],
       "look": [
-        -163,
-        413
+        -175,
+        416
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.21,
+      "fov": 61
     },
     "referenceThumbnail": "fm-scc6"
   },
@@ -1859,14 +1862,14 @@
     },
     "shot": {
       "pos": [
-        -199,
-        -599
+        -217,
+        -705
       ],
       "look": [
-        -222,
-        -639
+        -236,
+        -663
       ],
-      "pitch": 0.21,
+      "pitch": 0.22,
       "fov": 64
     },
     "referenceThumbnail": "pyon-chen-hall-card"
@@ -1897,15 +1900,15 @@
     },
     "shot": {
       "pos": [
-        -380,
-        -611
+        -382,
+        -701
       ],
       "look": [
-        -378,
-        -650
+        -379,
+        -668
       ],
-      "pitch": 0.25,
-      "fov": 65
+      "pitch": 0.24,
+      "fov": 67
     },
     "referenceThumbnail": "ellicott-hall-exterior-front"
   },
@@ -1973,15 +1976,15 @@
     },
     "shot": {
       "pos": [
-        72,
-        470
+        74,
+        548
       ],
       "look": [
-        74,
-        503
+        76,
+        520
       ],
-      "pitch": 0.19,
-      "fov": 63
+      "pitch": 0.23,
+      "fov": 66
     },
     "referenceThumbnail": "fm-scc4"
   },
@@ -2011,15 +2014,15 @@
     },
     "shot": {
       "pos": [
-        -118,
-        340
+        -41,
+        397
       ],
       "look": [
-        -88,
-        345
+        -57,
+        367
       ],
       "pitch": 0.19,
-      "fov": 63
+      "fov": 62
     },
     "referenceThumbnail": "fm-scc2"
   },
@@ -2125,15 +2128,15 @@
     },
     "shot": {
       "pos": [
-        -628,
-        -793
+        -748,
+        -794
       ],
       "look": [
-        -661,
-        -792
+        -714,
+        -789
       ],
       "pitch": 0.26,
-      "fov": 65
+      "fov": 62
     },
     "referenceThumbnail": "easton-hall-card"
   },
@@ -2163,15 +2166,15 @@
     },
     "shot": {
       "pos": [
-        -400,
-        -719
+        -412,
+        -735
       ],
       "look": [
         -435,
-        -725
+        -726
       ],
-      "pitch": 0.25,
-      "fov": 66
+      "pitch": 0.27,
+      "fov": 61
     },
     "referenceThumbnail": "hagerstown-hall-card"
   },
@@ -2239,15 +2242,15 @@
     },
     "shot": {
       "pos": [
-        -301,
-        106
+        -329,
+        111
       ],
       "look": [
-        -331,
-        94
+        -330,
+        78
       ],
-      "pitch": 0.11,
-      "fov": 62
+      "pitch": 0.16,
+      "fov": 60
     },
     "referenceThumbnail": "queen-annes-hall-card"
   },
@@ -2277,15 +2280,15 @@
     },
     "shot": {
       "pos": [
-        -68,
-        -697
+        -123,
+        -676
       ],
       "look": [
-        -68,
+        -83,
         -655
       ],
-      "pitch": 0.13,
-      "fov": 62
+      "pitch": 0.16,
+      "fov": 66
     },
     "referenceThumbnail": "cambridge-hall-card"
   },
@@ -2367,7 +2370,8 @@
             -7.9
           ],
           "pitch": -0.06,
-          "fov": 44
+          "fov": 44,
+          "referenceThumbnail": "testudo-umd"
         }
       ]
     },

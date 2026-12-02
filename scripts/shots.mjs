@@ -7,6 +7,7 @@
 //   node scripts/shots.mjs --views mall,phone-   comma-separated substrings of view names
 //   node scripts/shots.mjs --skip-build          reuse dist/ (or set UMD_URL to use a running server)
 //   node scripts/shots.mjs --drs 0               freeze dynamic resolution (default: on, i.e. the real path)
+//   node scripts/shots.mjs --photo-batch 1       use the Batch 1 building reference poses
 //
 // Desktop: 1600x900 CSS px, DPR 1. Phone: 390x844 CSS px, DPR 3, iPhone UA, touch, no ?q= (so the app picks its
 // own mobile tier, pixel-ratio cap and DRS floor exactly as on a real phone). Rendering is SwiftShader (same flags as
@@ -22,7 +23,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf('--' + name); return i >= 0 ? argv[i + 1] : def; };
 const flag = (name) => argv.includes('--' + name);
-const OUT = resolve(opt('out', '/home/box/agent-work/umd-shots/before'));
+const photoBatch = opt('photo-batch');
+if (photoBatch !== undefined && photoBatch !== '1') throw new Error('--photo-batch must be 1');
+const OUT = resolve(opt('out', photoBatch ? '/home/box/agent-work/umd-shots/photo-batch1' : '/home/box/agent-work/umd-shots/before'));
 const TIER = opt('tier', 'med');
 const FILTER = opt('views', '')?.split(',').filter(Boolean) ?? [];
 const DRS = opt('drs', '1');
@@ -103,6 +106,28 @@ const VIEWS = [
   { name: 'close-generic-woods-entry', pos: [37, 60], look: [37, 71], pitch: 0.15 },
   { name: 'phone-generic-academic', phone: true, building: 'Woods Hall', from: [37, 40], close: 20 },
 ];
+const photoRefs = photoBatch ? JSON.parse(readFileSync(join(ROOT, 'data/buildings/refs/photo-batch1.json'), 'utf8')) : [];
+const photoViews = photoRefs.flatMap(({ osmId, shot }) => shot
+  ? [{ ...shot, name: String(osmId) }, ...(shot.extraViews ?? [])]
+  : []);
+
+function checkPhotoModels(refs) {
+  const { world, lm, bld } = window.__umdDebug;
+  return refs.flatMap(({ osmId, osmType, name, model, status }) => {
+    if (osmType === 'node') return lm.props.some(p => p.id === model) ? [] : [name + ' has no rendered prop'];
+    const b = world.buildings.find(b => b.id === osmId && b.osm === osmType);
+    if (!b) return [name + ' has no mapped footprint'];
+    const photo = lm.photoFor(b);
+    if (status === 'no-photo') return photo ? [name + ' has photo provenance'] : [];
+    if (photo?.id !== model) return [name + ' has no matching reference spec'];
+    const parts = b.hidden ? world.buildings.filter(part => part.parent === b.id && !part.hidden) : [b];
+    if (!parts.length) return [name + ' has no rendered parts'];
+    const rendered = p => bld.info.has(p.idx) && lm.facadeOverrides.has(p.id)
+      || lm.facades.some(f => f.idx === p.idx && f.photo === model)
+      || lm.venues.some(v => v.idx === p.idx);
+    return parts.some(rendered) ? [] : [name + ' has no rendered photo model'];
+  });
+}
 
 const log = (...a) => console.log('[shots]', ...a);
 
@@ -116,7 +141,7 @@ async function startServer() {
 
 // Runs in the page: resolves a view spec to a pose and applies it. Returns the pose for the manifest.
 function place(v) {
-  const { player, nav, world, grid, hf } = window.__umdDebug;
+  const { player, nav, world, grid, hf, camera } = window.__umdDebug;
   const yawTo = (fx, fz, tx, tz) => Math.atan2(-(tx - fx), -(tz - fz));
   let x, z, yaw, note = '';
   // walk from (x,z) along yaw until a building is hit, then back off to `dist` metres from it
@@ -162,14 +187,23 @@ function place(v) {
   yaw += v.turn ?? 0;
   player.fly = !!v.fly;
   player.spawn(x, z, yaw);
-  if (v.fly) { player.pos.y = hf.heightAt(player.pos.x, player.pos.z) + v.fly; }
+  if (v.look && Math.hypot(player.pos.x - x, player.pos.z - z) > 0.1) {
+    player.yaw = yawTo(player.pos.x, player.pos.z, ...v.look) + (v.turn ?? 0);
+    note = 'standing point moved out of a mapped footprint';
+  }
+  if (v.fly) {
+    player.pos.set(x, hf.heightAt(x, z) + v.fly, z);
+    player.yaw = yaw;
+    note = '';
+  }
   if (v.pitch) player.pitch = v.pitch;
+  if (v.fov) { camera.fov = v.fov; camera.updateProjectionMatrix(); }
   player.update(0);
   return { x: +player.pos.x.toFixed(1), y: +player.pos.y.toFixed(1), z: +player.pos.z.toFixed(1), yaw: +player.yaw.toFixed(3), pitch: player.pitch, note };
 }
 
 mkdirSync(OUT, { recursive: true });
-const views = VIEWS.filter((v) => !FILTER.length || FILTER.some((f) => v.name.includes(f)));
+const views = (photoBatch ? photoViews : VIEWS).filter((v) => !FILTER.length || FILTER.some((f) => v.name.includes(f)));
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
 const manifest = { date: new Date().toISOString(), tier: TIER, drs: DRS, renderer: 'Chrome headless / SwiftShader', shots: [] };
@@ -188,6 +222,11 @@ try {
     const err = await page.evaluate(() => window.__umd.error);
     if (err) throw new Error(err);
     const quality = await page.evaluate(() => window.__umd.extra().quality);
+    if (photoBatch) {
+      const failures = await page.evaluate(checkPhotoModels, photoRefs);
+      if (failures.length) errors.push(...failures);
+      log('photo model coverage', photoRefs.length - failures.length, '/', photoRefs.length);
+    }
     log(phone ? 'phone' : 'desktop', 'quality', quality);
     await page.waitForTimeout(1500);
     for (const v of group) {

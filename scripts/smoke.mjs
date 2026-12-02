@@ -144,12 +144,17 @@ try {
     const genText = document.body.innerText;
     const hornbake = d.world.buildings.find((b) => b.name === 'Hornbake Library');
     const photos = new Set(entries.flatMap(([, e]) => e.photos.map((p) => p.title)));
-    const badPhoto = [...new Set(entries.map(([, e]) => e))].flatMap((e) => e.photos).filter((p) => !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.pageUrl) || !p.license || !p.author);
-    return { entries: entries.length, photos: photos.size, badPhoto: badPhoto.length, panelText, links: links.length, genText, species: x.species, stats: x.facadeStats, textures: x.textures, texMem: window.__umd.stats().textures, tex: d.scene.children.length,
+    const credits = [...new Set(entries.map(([, e]) => e))].flatMap((e) => e.photos);
+    const isCommons = p => /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.pageUrl);
+    const commons = new Set(credits.filter(isCommons).map(p => p.pageUrl));
+    const badPhoto = credits.filter(p => !p.author || !p.license ||
+      (isCommons(p) ? !p.licenseUrl : !/^https:\/\/(?:[\w-]+\.)*umd\.edu\/|^https:\/\/umterps\.com\//.test(p.pageUrl)
+        || p.license !== 'Copyright, visual reference only'));
+    return { entries: entries.length, photos: photos.size, commons: commons.size, badPhoto: badPhoto.length, panelText, links: links.length, genText, species: x.species, stats: x.facadeStats, textures: x.textures, texMem: window.__umd.stats().textures, tex: d.scene.children.length,
       extras: d.lm.root.children.some((c) => c.name === 'photo-extras' && c.children.length > 0), hornbakePhoto: !!d.lm.photoFor(hornbake),
       porticoOutside: (() => { const ex = d.lm.root.children.find((c) => c.name === 'photo-extras')?.children.find((c) => c.name === 'extra:hornbake-library'); if (!ex) return false; ex.updateMatrixWorld(true); const g = ex.children[0]?.geometry ?? ex.geometry; g.computeBoundingBox(); const b = g.boundingBox, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2; return !d.grid.hit(cx, cz, 0.5) && Math.hypot(cx, cz) < 700; })() };
   });
-  check('photo-matched provenance on landmarks (>= 18 buildings, >= 30 distinct Commons photos, each with author + licence)', dp.entries >= 18 && dp.photos >= 30 && dp.badPhoto === 0, `buildings=${dp.entries} photos=${dp.photos} bad=${dp.badPhoto}`);
+  check('photo-matched provenance has credited Commons and official exterior references', dp.entries >= 54 && dp.commons >= 30 && dp.badPhoto === 0, `buildings=${dp.entries} photos=${dp.photos} Commons=${dp.commons} bad=${dp.badPhoto}`);
   check('inspect panel shows photo-matched chip, estimated items and Commons links', /photo-matched/.test(dp.panelText) && /Still estimated/.test(dp.panelText) && dp.links >= 2, `links=${dp.links}`);
   check('generic building inspect shows procedural provenance', /procedural \(generic estimate\)/.test(dp.genText), '');
   check('procedural textures loaded (>= 8) and bound to materials', dp.textures.length >= 8 && dp.texMem >= 8, `${dp.textures.length} textures, ${dp.texMem} on GPU`);
