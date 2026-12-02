@@ -1,12 +1,36 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../heightfield';
 import type { Building, World } from '../world';
-import { pip } from '../geo';
+import { pip, TriSoup } from '../geo';
 import { batchFacade, type FacadeShaderOptions } from '../kit/batches';
 import { kitMaterials, masonryVolume } from '../kit';
 import { arenaRoof, box, curtainWall, onWall, piece, prism, ringPoints, stadiumStands, wallEdges, type Detail } from '../kit/bespoke';
 import { splitWings } from './facades';
 import type { LandmarkMatch } from './match';
+import { riggs, type RiggsSpec } from './riggs';
+import batch2Specs from '../../data/buildings/specs/photo-batch2.json';
+import { arcade, grandstand, openFrame, quadToward, rampDrum, type ArcadeSpec, type GrandstandSpec } from './stands';
+
+/** Batch 2 venue parts drawn as bespoke geometry. `venue` groups parts into one batch ('secu' joins the bowl). */
+type VenuePart = { osmId: number; venue: string; note?: string } & (
+  | { type: 'grandstand'; stand: GrandstandSpec }
+  | { type: 'arcade'; arcade: ArcadeSpec }
+  | { type: 'frame'; height: number; levels: number }
+  | { type: 'drum'; height: number }
+  | { type: 'riggs'; riggs: RiggsSpec });
+const VENUE_PARTS = (batch2Specs as unknown as { osmId: number; part?: Omit<VenuePart, 'osmId'> }[])
+  .filter(spec => spec.part).map(spec => ({ ...spec.part, osmId: spec.osmId }) as VenuePart);
+
+function buildPart(group: THREE.Group, part: VenuePart, b: Building, hf: Heightfield, detail: Detail) {
+  const ring = b.polys[0].outer;
+  switch (part.type) {
+    case 'grandstand': return grandstand(group, ring, hf, part.stand, detail).top;
+    case 'arcade': return arcade(group, ring, hf, part.arcade, detail).top;
+    case 'frame': return openFrame(group, ring, hf, part.height, part.levels, detail).top;
+    case 'drum': return rampDrum(group, ring, hf, part.height, detail).top;
+    case 'riggs': riggs(group, hf, part.riggs, detail); return undefined;
+  }
+}
 
 export interface VenueInfo {
   idx: number;
@@ -110,6 +134,54 @@ function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail, hf:
   }
 }
 
+/** North upper deck seen from Stadium Drive (Greenstrat, "Byrd Stadium outside", 2007): a raw concrete underside on raker
+ *  columns, two open concourse levels with parapet bands in front of a dark interior, and black steel stair towers.
+ *  Field-local coordinates (side -1 is negative z). Levels, spacing and tower positions are estimates. */
+function northDeckFrame(group: THREE.Group, terrain: (x: number, z: number) => number, baseline: number, width: number,
+  x0: number, x1: number, detail: Detail) {
+  const near = detail === 'near';
+  const deckBase = baseline + 17.2, deckRise = 14, front = width / 2 + 36, back = width / 2 + 63;
+  const under = (z: number) => deckBase - 1.1 + THREE.MathUtils.clamp((z - front) / (back - front), 0, 1) * (deckRise - 1.4);
+  const soup = new TriSoup();
+  const raw = new THREE.Color(0x8f8c85), dark = new THREE.Color(0x3a3d40);
+  const span = x1 - x0, mx = (x0 + x1) / 2;
+  quadToward(soup, [x0, under(front), -front], [x1, under(front), -front], [x1, under(back), -back], [x0, under(back), -back], raw, [0, -1, -.4]);
+  const grade = Math.min(terrain(mx, -back - 3), terrain(x0, -back - 3), terrain(x1, -back - 3));
+  // Dark interior behind the open concourses, then the slabs with their parapet bands.
+  const inside = back - 9.5;
+  quadToward(soup, [x0, grade - .5, -inside], [x1, grade - .5, -inside], [x1, under(inside), -inside], [x0, under(inside), -inside], dark, [0, 0, -1]);
+  piece(group, soup.build()!, 0xffffff);
+  for (const level of [5.3, 10.6]) {
+    const y = grade + level;
+    if (y > under(back - 10) - .6) continue;
+    box(group, 0x9b9891, span, .45, 10.6, mx, y, -(back - 4.2));
+    box(group, 0xa7a49c, span + .3, 1.1, .28, mx, y + .55, -(back + 1.05));
+  }
+  const bays = 10;
+  for (let i = 0; i <= bays; i++) {
+    const x = x0 + span * i / bays;
+    for (const z of near ? [front + 8, front + 17, back - .4] : [back - .4]) {
+      const foot = Math.min(terrain(x, -z), grade) - .5, top = under(z);
+      if (top - foot > 1) box(group, 0xa29f98, 1.05, top - foot, 1.25, x, (top + foot) / 2, -z);
+    }
+  }
+  // Two black steel stair towers against the back.
+  for (const x of [x0 + span * .28, x0 + span * .74]) {
+    const z = -(back + 4.4), top = deckBase + deckRise - 1.2, size = 4.6;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(group, 0x222528, .26, top - grade, .26, x + sx * size / 2, (top + grade) / 2, z + sz * size / 2);
+    const landing = near ? 3.3 : 6.6;
+    for (let y = grade + landing, k = 0; y < top; y += landing, k++) {
+      box(group, 0x2a2d30, size + .2, .2, size + .2, x, y, z);
+      if (near) {
+        box(group, 0x2a2d30, size + .2, .9, .06, x, y + .55, z - size / 2 - .1);
+        const flight = box(group, 0x2f3236, 1.3, .16, Math.hypot(size, landing), x + (k % 2 ? -1 : 1) * .9, y - landing / 2, z);
+        flight.rotation.x = (k % 2 ? 1 : -1) * Math.atan2(landing, size);
+      }
+    }
+    box(group, 0x2a2d30, 1.8, .3, 3.2, x, top, z + size / 2 + 1.5);
+  }
+}
+
 function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: Detail) {
   const corners = ringPoints(field);
   const along = corners[2].clone().sub(corners[1]);
@@ -128,7 +200,8 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   };
   const paint = (x: number, z: number, w: number, d: number, color: number, lift: number) => {
     // Sample the field in small patches so paint follows the existing terrain.
-    const nx = Math.ceil(w / 4), nz = Math.ceil(d / 4);
+    // The far batch follows the field with a coarser grid (it is only drawn beyond facade-detail range).
+    const cell = detail === 'near' ? 4 : 14, nx = Math.ceil(w / cell), nz = Math.ceil(d / cell);
     const geometry = new THREE.PlaneGeometry(w, d, nx, nz);
     geometry.rotateX(-Math.PI / 2);
     const vertices = geometry.getAttribute('position');
@@ -183,6 +256,7 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     { rows: 29, rise: 14, redSections: [], openBack: true }, detail);
   stadiumStands(fieldGroup, ...sideline(1, 41, 48, west + 12, east - 11), baseline + 15.6,
     { rows: 8, rise: 3.4, redSections: [2, 3, 4, 5, 6, 7] }, detail);
+  northDeckFrame(fieldGroup, terrain, baseline, width, west + 9, east - 8, detail);
 
   // Tyser Tower has three long glazed suite galleries and a shallow projecting roof.
   // The campus-side reference also shows five tall pale bays in an otherwise brick wall.
@@ -221,14 +295,14 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   }
   // West end wall (photo: black ribbed metal, huge red M with a yellow outline). Dimensions and placement are estimates.
   const wallX = west - 51, wallW = 2 * (width / 2 + 16) * .92;
-  box(fieldGroup, 0x4c5057, 1.6, 23, wallW, wallX, baseline + 11.5, 0);
-  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 24.8, 0);
-  const rib = near ? .53 : 2.65;
-  for (let yy = 2; yy < 27.1; yy += rib) {
-    box(fieldGroup, 0x56595d, 1.69, .07, wallW * (yy < 23 ? 1 : .72), wallX - .02, baseline + yy, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 33, wallW, wallX, baseline + 16.5, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 34.8, 0);
+  const rib = near ? .53 : 3.6;
+  for (let yy = 2; yy < 37.1; yy += rib) {
+    box(fieldGroup, 0x56595d, 1.69, .07, wallW * (yy < 33 ? 1 : .72), wallX - .02, baseline + yy, 0);
   }
   const logo = (color: number, grow: number, dz: number) => {
-    const t = .83 + grow, hgt = 5.4 + grow * 2, ym = baseline + 24;
+    const t = .83 + grow, hgt = 5.4 + grow * 2, ym = baseline + 34;
     for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 2.8 + dz);
     for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 1.38 + dz); m.rotation.x = s2 * .62; }
   };
@@ -263,9 +337,13 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
 }
 
 export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatch[], shader?: FacadeShaderOptions) {
-  const models: { near: THREE.Group; far: THREE.Group; bounds: THREE.Box3 }[] = [];
+  const models: { near: THREE.Group; far: THREE.Group; bounds: THREE.Box3; low?: boolean }[] = [];
   const infos: VenueInfo[] = [], skip = new Set<number>();
   const field = world.areas.find(area => area.id === 143300298)?.poly.outer;
+  const byWay = new Map(world.buildings.filter(b => b.osm === 'way' && !b.hidden).map(b => [b.id, b]));
+  const parts = VENUE_PARTS.flatMap(part => { const b = byWay.get(part.osmId); return b ? [[part, b] as const] : []; });
+  const secuParts = parts.filter(([part]) => part.venue === 'secu');
+  const partTops = new Map<number, number | undefined>();
   for (const m of matches) {
     const b = m.building, id = m.landmark.id as keyof typeof notes;
     if (!b || !m.primary || b.hidden || !Object.hasOwn(notes, id)) continue;
@@ -283,6 +361,7 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
         case 'xfinity-center': xfinity(group, b, y, detail, hf); break;
         case 'secu-stadium': stadium(group, field!, hf, detail); break;
       }
+      if (id === 'secu-stadium') for (const [part, building] of secuParts) partTops.set(building.idx, buildPart(group, part, building, hf, detail));
       const batch = batchFacade(group, false, undefined, shader && { ...shader, baseY: y });
       batch.name = `landmark:${id}:${b.id}:${detail}`;
       batch.userData.bid = b.idx;
@@ -294,6 +373,32 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
     infos.push({ idx: b.idx, kind, note: notes[id], topY: bounds.max.y });
     models.push({ near, far, bounds });
     skip.add(b.idx);
+    if (id === 'secu-stadium') for (const [part, building] of secuParts) {
+      infos.push({ idx: building.idx, kind: 'bespoke-facade', note: part.note ?? notes[id], topY: partTops.get(building.idx) ?? bounds.max.y });
+      skip.add(building.idx);
+    }
+  }
+  // Other venues: one batch per venue and LOD.
+  const venues = new Map<string, (typeof parts)[number][]>();
+  for (const entry of parts) if (entry[0].venue !== 'secu') venues.set(entry[0].venue, [...venues.get(entry[0].venue) ?? [], entry]);
+  for (const [venue, members] of venues) {
+    const baseY = Math.min(...members.map(([, b]) => hf.minUnder(b.polys[0].outer, () => true)));
+    const build = (detail: Detail) => {
+      const group = new THREE.Group();
+      for (const [part, building] of members) partTops.set(building.idx, buildPart(group, part, building, hf, detail));
+      const batch = batchFacade(group, false, undefined, shader && { ...shader, baseY });
+      batch.name = `venue:${venue}:${detail}`;
+      batch.userData.bid = members[0][1].idx;
+      return batch;
+    };
+    const near = build('near'), far = build('far');
+    const bounds = new THREE.Box3().setFromObject(near).expandByObject(far);
+    // Low stands and support buildings are culled at half the landmark range; buildings keep the full range.
+    models.push({ near, far, bounds, low: members.every(([part]) => part.type !== 'riggs') });
+    for (const [part, building] of members) {
+      infos.push({ idx: building.idx, kind: 'bespoke-facade', note: part.note ?? 'Photo batch 2 venue part. Rows, heights and bays are estimates.', topY: partTops.get(building.idx) ?? bounds.max.y });
+      skip.add(building.idx);
+    }
   }
   return { models, infos, skip };
 }

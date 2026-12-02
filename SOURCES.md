@@ -709,3 +709,22 @@ None of these are UMD data. They are plausible defaults chosen for this simulati
 - **Spawning.** Trips run from a door, lot or lawn to one of ~26 "hub" places near the player, or back. The hubs are
   a weighted random sample, and main entrances are weighted ×2. Crowds therefore reflect mapped doors near the
   player, not real building occupancy.
+
+### Batch 2 independent review and redo (2026-12-02 ET)
+
+The redo used only references already in the [Batch 2 manifest](data/buildings/refs/photo-batch2.json). No
+new photos were added, and none were copied into the repository.
+
+| Model | References compared | What the redo reads from them | Estimates |
+| --- | --- | --- | --- |
+| Samuel Riggs IV Alumni Center (`way/23972895`) | [File:UMD Riggs Alumni fountain.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Riggs_Alumni_fountain.JPG>), Bgervais, [CC BY 3.0 US](<https://creativecommons.org/licenses/by/3.0/us/>); UMD Facilities photo 407 (visual reference only) | Buff-brick four-storey administration wing with a steep grey roof, white dormers and a chimney; white rusticated entrance drum with arched openings; white temple-gabled alumni hall with a glazed loggia and slot windows; round fountain on brick paving | Which mapped block is the hall versus the wing (from floor area), wall heights, bay counts, court position |
+| SECU Stadium Westgate (`way/980371041`) | [File:Westgate entrance, SECU Stadium.jpg](<https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg>), Ser Amantio di Nicolao, [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>) | Brick arcade with arched gates and a metal roof below the black ribbed scoreboard wall, which now rises about 10 m higher with the red M on top | Bay width, arcade height, wall height |
+| SECU north upper deck (bowl `way/980371045`, framed by `way/980371039`) | [File:Byrd Stadium outside.jpg](<https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg>), Greenstrat, public domain | Raw concrete deck underside on raker columns, two open concourse levels with parapet bands, dark interior, two black steel stair towers, exposed end-zone frame | Column spacing, concourse levels, tower positions |
+| SECU Tyser base, gate, ramp (`way/980371044`, `980371040`, `1183444263`) | [File:UMD Byrd luxury.JPG](<https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG>), Bgervais, [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0/>) | Low brick base under the Tyser suites, a brick gate building and a concrete ramp drum | All three parts are outside the photo, so their form is inferred from the footprints |
+| Robert E. Taylor Stadium (5 ways) | [Commons panorama](<https://commons.wikimedia.org/wiki/File:Robert_E._Taylor_Stadium_at_Terrapin_Softball_Complex.jpg>), NT1952, [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0/>); UMD Facilities photo 409 (visual reference only) | Concrete bleachers with aluminum benches, red chairbacks behind home, black pipe rails, field wall, brick press box, light towers | Rows (10), rise, red-section extent, light-tower positions |
+| Bob "Turtle" Smith Stadium (`way/612768251`, `1499355469`) | [File:Shipley Field.jpg](<https://commons.wikimedia.org/wiki/File:Shipley_Field.jpg>), Billcasey905, [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0/>); UMD Facilities photo 159 (visual reference only) | Curved maroon-seat grandstand with a slate canopy on white columns; brick round-arch concourse with a slate roof | Rows, canopy height, number of arches |
+| Ludwig Field stands (`way/23546057`, `613935030`, `613935202`) | [File:Ludwig Field Panorama.jpg](<https://commons.wikimedia.org/wiki/File:Ludwig_Field_Panorama.jpg>), Gregory Koch, [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>) | Red-seat main grandstand with a rail; aluminum bleachers across the pitch | Row counts, stand depth |
+| Wicomico Hall (`way/23579433`) | UMD Facilities photo (visual reference only, already recorded) | Six-column pedimented portico centred on the hall | Portico height and depth |
+
+The Westgate comparison thumbnail was fetched at 640 px into the external review folder. Seat colours,
+row counts and every dimension listed above are estimates.

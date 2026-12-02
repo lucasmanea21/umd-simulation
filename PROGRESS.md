@@ -528,3 +528,46 @@ an underground `building:part` of ESJ (see SOURCES.md). The pipeline now hides
 underground parts, records that way in `pipeline/overrides.json`, paints the
 footprint as a paved plaza (keeping mapped grass islands as holes), and keeps the
 existing west entrance (node 6550152629, bearing ~178°, facing the plaza).
+
+## 2026-12-02 — Photo recreation Batch 2: independent review and redo (ET)
+
+- An independent reviewer (`opus-independent`) re-scored 59 Batch 2 comparisons on the same five-point rubric. These were
+  the 13 records Codex had scored 2, the 42 most visible records it had scored 3, and four stand records that were rebuilt.
+  Before the redo the counts were 0/0/32/17/10 (5/4/3/2/1), mean 2.37, against a self-score mean of about 2.8 for the same set.
+  After the redo the counts are 0/1/42/16/0, mean 2.75. Each record in the scores file keeps the original Codex
+  score and adds an `independent` block with before and after scores and notes.
+  [Scores](data/buildings/refs/photo-batch2-scores.json)
+- **21 records redone** (before → after mean 1.57 → 2.62):
+  - **SECU Stadium.** The five stand outlines had been shader walls that hid the bowl. They are now bespoke parts in the
+    stadium batch: the Westgate brick arcade under a scoreboard wall raised about 10 m, a low brick base under Tyser
+    Tower, a gate building, a concrete ramp drum and an exposed end-zone frame. From Stadium Drive, the north upper deck
+    shows a raw concrete underside on raker columns, two open concourse levels with a dark interior, and two black steel
+    stair towers.
+  - **Samuel Riggs IV Alumni Center.** Rebuilt as a bespoke model: buff-brick administration wing with dormers, white
+    rusticated drum, temple-gabled alumni hall and fountain court.
+  - **Ballpark stands.** Taylor (softball), Bob "Turtle" Smith (baseball) and Ludwig Field stands are raked grandstands
+    built from the mapped outlines (`src/landmarks/stands.ts`), with benches or red chairbacks, rails, field walls, a
+    slate canopy, light towers and brick concourse arcades.
+  - **Other buildings.** Wicomico Hall gained its six-column portico. Comparison cameras for Atlantic, Yahentamitsi,
+    Tyser and several stand parts now face the photographed elevation.
+  - [Sources and estimates](SOURCES.md#batch-2-independent-review-and-redo-2026-12-02-et)
+- **Still weak (score 2).**
+  - Stand support buildings whose references show only the field: three Taylor support buildings, the Shipley concourse,
+    two Ludwig bleachers and Ludwig's brick building.
+  - SECU's gate building and ramp drum.
+  - Art-Sociology (ground-floor colonnade missing), Architecture (angular monopitch volumes), Turner Hall (gable parapet
+    and pergola), Patuxent, the IDEA Factory, the Regents Drive Garage helix and the Manufacturing Building roof.
+- Captures and paired sheets are under `/home/box/agent-work/umd-shots/photo-batch2-redo/final/` and `compare/`.
+  Before/after sheets are `before-after-*.png` in `/home/box/agent-work/umd-shots/photo-batch2-redo/`.
+
+Mall spawn in headless Chrome SwiftShader at 1280 × 720. The parent is `ad789cd`.
+
+| Tier | Parent | Redo |
+| --- | ---: | ---: |
+| Medium | 76 calls / 122,652 tris | 75 calls / 122,610 tris |
+| High | 120 calls / 225,072 tris | 120 calls / 225,112 tris |
+
+Medium FPS was sampled in seven alternating 10-second pairs while other sessions loaded the machine (load average 9–11).
+The median was 5.9 FPS for the parent and 6.0 FPS for the redo. The parent's earlier 7.45 FPS figure could not be
+reproduced under this load. Low stand venues are culled at half the landmark range, and the far stadium batch uses a
+coarser field-paint grid and fewer frame members, so the high tier stays at its 120-call cap.
