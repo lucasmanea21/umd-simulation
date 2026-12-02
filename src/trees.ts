@@ -136,14 +136,17 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
     const ax = w.pts[i], az = w.pts[i + 1], bx = w.pts[i + 2], bz = w.pts[i + 3], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5)), rad = w.w / 2 + 2;
     for (let k = 0; k <= n; k++) for (let dx = -rad; dx <= rad; dx += C) for (let dz = -rad; dz <= rad; dz += C) blocked.add(key(ax + ((bx - ax) * k) / n + dx, az + ((bz - az) * k) / n + dz));
   }
-  const clearSightLine = (x: number, z: number) => {
+  const clearSightLine = (x: number, z: number, surveyed = false) => {
     if (x * x + z * z < 36 || (x < 0 && x > -48 && Math.abs(z) < 6)) return false;
     return spots.every(spot => {
       const dx = x - spot.x, dz = z - spot.z;
       if (dx * dx + dz * dz < 36) return false;
       const along = -dx * Math.sin(spot.yaw) - dz * Math.cos(spot.yaw);
-      return along < 0 || along > Math.min(20, Math.hypot(spot.cx - spot.x, spot.cz - spot.z))
-        || Math.abs(dx * Math.cos(spot.yaw) - dz * Math.sin(spot.yaw)) > 3.5;
+      const across = Math.abs(dx * Math.cos(spot.yaw) - dz * Math.sin(spot.yaw));
+      if (!surveyed && spot.entranceClearance !== undefined) {
+        return along < -3 || along > spot.entranceClearance || across > spot.radius + 4;
+      }
+      return along < 0 || along > Math.min(20, Math.hypot(spot.cx - spot.x, spot.cz - spot.z)) || across > 3.5;
     });
   };
   const free = (x: number, z: number) => {
@@ -166,7 +169,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
   // 1. surveyed OSM trees (kept unless inside a building)
   const r0 = mulberry32(12345);
   for (const t of world.trees) {
-    if (coll.hit(t.x, t.z, 0.3) || !clearSightLine(t.x, t.z)) continue;
+    if (coll.hit(t.x, t.z, 0.3) || !clearSightLine(t.x, t.z, true)) continue;
     add({ x: t.x, z: t.z, h: t.h > 2 ? t.h : 7 + r0() * 9, sp: t.conifer ? 4 : pick(t.x, t.z, 3, r0()), prov: 0, ctx: 0, r: r0() });
   }
   // 2. natural=tree_row ways: one tree every 6-10 m along the line, 'inferred' (the way is surveyed, the individual positions are not)

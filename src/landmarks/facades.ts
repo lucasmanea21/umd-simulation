@@ -120,7 +120,7 @@ function triangles(group: THREE.Group) {
 export function facadeKind(m: LandmarkMatch, photo?: PhotoIndex): FacadeKind | null {
   const l = m.landmark;
   if (!m.building || !m.primary || m.building.hidden || l.kind !== 'building') return null;
-  if (GENERIC_PATH.has(l.id)) return null;
+  if (GENERIC_PATH.has(l.id) || photo?.byBuilding.get(m.building.idx)?.kind === 'shader') return null;
   if (photo?.kit.has(m.building.idx)) return 'landmark-hints';
   if (l.facadeHints && (l.facadeHints.bays || PRESET_BY_ID[l.id])) return 'landmark-hints';
   if (GENERIC_ACADEMIC.has(l.id)) return 'generic-academic';

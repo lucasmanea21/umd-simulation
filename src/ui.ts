@@ -85,7 +85,7 @@ export class UI {
       add('Model provenance', 'photo-matched' + chip('photo-matched', '#9be37d') + chip(photo.confidence + ' confidence', '#ffc857'));
       add('Seen in photos', photo.seen.map(esc).join('; '));
       add('Still estimated', photo.estimated.map(esc).join('; '));
-      add('Photo sources', photo.photos.map((p) => `${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${a(p.licenseUrl, p.license)}`).join('<br>'));
+      add('Photo sources', photo.photos.map((p) => `${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${p.licenseUrl ? a(p.licenseUrl, p.license) : esc(p.license)}`).join('<br>'));
     } else if (info) {
       const names = ['brick, traditional trim', 'brick, modern bands', 'precast panels', 'glass curtain wall', 'open parking structure', '', '', '', '', 'plain wall'];
       add('Model provenance', 'procedural (generic estimate)' + chip('procedural', '#ffc857'));
@@ -95,7 +95,7 @@ export class UI {
   }
   private photoHtml(photo: PhotoEntry): string {
     const a = (u: string, t: string) => `<a style="color:#8cf" target="_blank" rel="noopener" href="${esc(u)}">${esc(t)}</a>`;
-    return `<div style="margin:8px 0 4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Model provenance</b> <span style="background:#9be37d;color:#222;border-radius:3px;padding:0 4px;font-size:11px">photo-matched</span> <span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">${photo.confidence} confidence</span><div style="font-size:12px;margin-top:4px"><b>Seen in photos:</b> ${photo.seen.map(esc).join('; ')}<br><b>Still estimated:</b> ${photo.estimated.map(esc).join('; ')}</div><ul style="margin:4px 0;padding-left:16px;font-size:12px">${photo.photos.map((p) => `<li>${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${a(p.licenseUrl, p.license)}</li>`).join('')}</ul></div>`;
+    return `<div style="margin:8px 0 4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Model provenance</b> <span style="background:#9be37d;color:#222;border-radius:3px;padding:0 4px;font-size:11px">photo-matched</span> <span style="background:#ffc857;color:#222;border-radius:3px;padding:0 4px;font-size:11px">${photo.confidence} confidence</span><div style="font-size:12px;margin-top:4px"><b>Seen in photos:</b> ${photo.seen.map(esc).join('; ')}<br><b>Still estimated:</b> ${photo.estimated.map(esc).join('; ')}</div><ul style="margin:4px 0;padding-left:16px;font-size:12px">${photo.photos.map((p) => `<li>${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${p.licenseUrl ? a(p.licenseUrl, p.license) : esc(p.license)}</li>`).join('')}</ul></div>`;
   }
   showProp(m: LandmarkMatch, label: string, hit?: { distance: number }, photo?: PhotoEntry | null) {
     const info: LandmarkInfo = { match: m, model: { kind: 'bespoke-arena-roof', note: label } };

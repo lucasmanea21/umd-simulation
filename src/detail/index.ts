@@ -157,6 +157,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   const addLampH = (x: number, z: number) => { const k = sk(x, z); (lampHash.get(k) ?? lampHash.set(k, []).get(k)!).push([x, z]); };
   const lampNear = (x: number, z: number, r: number) => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const q of lampHash.get(sk(x + i * SC, z + j * SC)) ?? []) if (Math.hypot(q[0] - x, q[1] - z) < r) return true; return false; };
   D.lamps.forEach((p) => addLampH(p.x, p.z));
+  const testudo = spots.find(spot => spot.id === 'testudo-mckeldin');
   let scatter = 0;
   if (mall) {
     const spacing = low ? 42 : 30;
@@ -170,6 +171,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
           const px = ax + tx * acc, pz = az + tz * acc, off = r.w / 2 + 0.9, x = px - tz * off * side, z = pz + tx * off * side;
           acc += spacing; side = -side;
           if (distToRing(px, pz, mall) > 25 || lampNear(x, z, 20) || grid.hit(x, z, 1.5)) continue;
+          if (testudo && Math.hypot(x - testudo.cx, z - testudo.cz) < 6) continue;
           addLampH(x, z); scatter++;
           const item: DetailItem = { kind: 'lamp', label: 'Street lamp (synthetic)', prov: 'inferred:scatter', notes: [`Placed by a deterministic scatter every ~${spacing} m along McKeldin Mall paths where OSM maps no lamp within 20 m. Not surveyed.`, `Nearest mapped path: OSM way ${r.id}`], x, z };
           addInst('lamp', x, z, Math.atan2(tz * side, -tx * side) /* arm reaches back over the path */, item); bump('lampScatter');

@@ -17,7 +17,7 @@ export interface VenueInfo {
 
 const notes = {
   'xfinity-center': 'Photo-matched: brick body with cream precast piers, grey louvered barrel roof, four-column canopied entrance and broad stair. Roof form, height and all dimensions are estimates.',
-  'secu-stadium': 'Photo-matched details: red seat decks, black west end wall with the red M, brick home-side tower. Stepped horseshoe stands, press box and scoreboard are schematic. All their dimensions and placements are estimates. The field follows the mapped Capital One Field outline.',
+  'secu-stadium': 'Photo-matched bowl: aluminum bleachers and red chair sections, concrete cross-aisles, exposed upper-deck supports and glazed Tyser Tower suites. Dimensions and section boundaries are estimates on the mapped Capital One Field outline.',
 };
 
 function mainEntrance(edges: ReturnType<typeof wallEdges>, heading: THREE.Vector2) {
@@ -125,59 +125,63 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   }
   for (const side of [-1, 1]) paint(0, side * (width / 2 - .18), length, .22, 0xe6e5d7, .33);
 
-  const inner: THREE.Vector2[] = [], outer: THREE.Vector2[] = [];
   const near = detail === 'near';
-  const sections = near ? 12 : 4;
   const baseline = terrain(0, 0);
-  const west = -length / 2 + 11, east = length / 2 + 3;
-  for (let i = 0; i <= sections; i++) {
-    const x = THREE.MathUtils.lerp(east, west, i / sections);
-    inner.push(new THREE.Vector2(x, -width / 2 - 7));
-    outer.push(new THREE.Vector2(x, -width / 2 - 40));
-  }
-  for (let i = 1; i < sections; i++) {
-    const angle = Math.PI * i / sections;
-    inner.push(new THREE.Vector2(west - 24 * Math.sin(angle), -(width / 2 + 7) * Math.cos(angle)));
-    outer.push(new THREE.Vector2(west - 60 * Math.sin(angle), -(width / 2 + 40) * Math.cos(angle)));
-  }
-  for (let i = 0; i <= sections; i++) {
-    const x = THREE.MathUtils.lerp(west, east, i / sections);
-    inner.push(new THREE.Vector2(x, width / 2 + 7));
-    outer.push(new THREE.Vector2(x, width / 2 + 40));
-  }
-  stadiumStands(fieldGroup, inner, outer, baseline + 1.2, 18, detail);
-  for (const side of [-1, 1]) {
-    const a = [], b = [];
+  const west = -length / 2 + 3, east = length / 2 + 4;
+  const sections = 10;
+  const sideline = (side: number, innerDepth: number, outerDepth: number, from = west, to = east) => {
+    const inner: THREE.Vector2[] = [], outer: THREE.Vector2[] = [];
     for (let i = 0; i <= sections; i++) {
-      const x = THREE.MathUtils.lerp(east, west, (side < 0 ? i : sections - i) / sections);
-      a.push(new THREE.Vector2(x, side * (width / 2 + 42)));
-      b.push(new THREE.Vector2(x, side * (width / 2 + (side < 0 ? 70 : 71))));
+      const x = THREE.MathUtils.lerp(side < 0 ? to : from, side < 0 ? from : to, i / sections);
+      inner.push(new THREE.Vector2(x, side * (width / 2 + innerDepth)));
+      outer.push(new THREE.Vector2(x, side * (width / 2 + outerDepth)));
     }
-    stadiumStands(fieldGroup, a, b, baseline + 20, side < 0 ? 10 : 7, detail);
-  }
-  const pressZ = width / 2 + 66, pressY = baseline + 30;
-  box(fieldGroup, 0xb5553b, 62, 5, 9, 5, pressY, pressZ);
-  for (let i = 0; i < 9; i++) box(fieldGroup, 0xe8e6e0, 2.2, 5.2, 9.2, -21 + i * 8, pressY, pressZ);
-  for (const x of [-21, -4, 14, 31]) {
-    box(fieldGroup, 0xa39e92, 1.65, 5, 5, x, pressY - 5, pressZ);
-  }
+    return [inner, outer] as const;
+  };
+  stadiumStands(fieldGroup, ...sideline(-1, 7, 37), baseline + 1.2,
+    { rows: 32, rise: 13.8, concourse: .62, redSections: [3, 4, 5, 6] }, detail);
+  stadiumStands(fieldGroup, ...sideline(1, 7, 39), baseline + 1.2,
+    { rows: 34, rise: 14.4, concourse: .62, redSections: [2, 3, 4, 5, 6, 7] }, detail);
+  const turn = (depth: number, radius: number) => Array.from({ length: 11 }, (_, i) => {
+    const angle = Math.PI * i / 10;
+    return new THREE.Vector2(west - radius * Math.sin(angle), -(width / 2 + depth) * Math.cos(angle));
+  });
+  stadiumStands(fieldGroup, turn(7, 11), turn(38, 49), baseline + 1.2,
+    { rows: 30, rise: 13.5, concourse: .63, redSections: [2, 3, 6, 7] }, detail);
+  stadiumStands(fieldGroup, ...sideline(-1, 35, 63, west + 9, east - 8), baseline + 17.2,
+    { rows: 29, rise: 14, redSections: [], openBack: true }, detail);
+  stadiumStands(fieldGroup, ...sideline(1, 41, 48, west + 12, east - 11), baseline + 15.6,
+    { rows: 8, rise: 3.4, redSections: [2, 3, 4, 5, 6, 7] }, detail);
+
+  // Tyser Tower has three long glazed suite galleries and a shallow projecting roof.
+  const pressZ = width / 2 + 53;
+  const pressWidth = length * .78;
+  box(fieldGroup, 0xab5d43, pressWidth, 13.5, 11, 4, baseline + 15.6, pressZ);
   const face = new THREE.Group();
-  face.position.set(5, pressY - 1.8, pressZ - 4.5);
+  face.position.set(4, baseline + 19, pressZ - 5.55);
   face.rotation.y = Math.PI;
   fieldGroup.add(face);
-  curtainWall(face, 58, 3.5, 1, detail);
-  box(fieldGroup, 0x777a76, 64, .55, 10, 5, pressY + 2.65, pressZ);
+  curtainWall(face, pressWidth, 9.4, 3, detail);
+  for (let i = 0; i < 4; i++) {
+    box(fieldGroup, 0xcfcbc1, pressWidth + (i === 3 ? 2.6 : .9), i === 3 ? .6 : .26, i === 3 ? 14 : 1.8,
+      4, baseline + 19 + i * 3.16, pressZ - (i === 3 ? .6 : 5.1));
+  }
+  if (near) for (const side of [-1, 1]) for (const x of [-length * .43, length * .44]) {
+    const z = side * (width / 2 + 43);
+    piece(fieldGroup, new THREE.CylinderGeometry(.19, .34, 25, 6), 0xa5a9a5, x, baseline + 21, z);
+    box(fieldGroup, 0xa0a6a7, 5.2, 1.35, .6, x, baseline + 33.5, z);
+  }
   // West end wall (photo: black ribbed metal, huge red M with a yellow outline). Dimensions and placement are estimates.
-  const wallX = west - 62, wallW = 2 * (width / 2 + 40) * .92;
-  box(fieldGroup, 0x4c5057, 1.6, 34, wallW, wallX, baseline + 17, 0);
-  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 37, 0);
-  for (let k = 1; k < 8; k++) box(fieldGroup, 0x767b83, 2, .5, wallW, wallX + .1, baseline + k * 4.3, 0); // ribbed metal cladding
+  const wallX = west - 51, wallW = 2 * (width / 2 + 16) * .92;
+  box(fieldGroup, 0x4c5057, 1.6, 23, wallW, wallX, baseline + 11.5, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 24.8, 0);
+  for (let k = 1; k < 6; k++) box(fieldGroup, 0x646971, 1.65, .18, wallW, wallX + .1, baseline + k * 3.7, 0);
   const logo = (color: number, grow: number, dz: number) => {
-    const t = 1.8 + grow, hgt = 15 + grow * 2, ym = baseline + 19;
-    for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 7 + dz);
-    for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 3.4 + dz); m.rotation.x = s2 * .62; }
+    const t = .83 + grow, hgt = 5.4 + grow * 2, ym = baseline + 24;
+    for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 2.8 + dz);
+    for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 1.38 + dz); m.rotation.x = s2 * .62; }
   };
-  logo(0xf2c230, .9, 0); logo(0xd5282e, 0, 0);
+  logo(0xf2c230, .26, 0); logo(0xd5282e, 0, 0);
   const boardX = length / 2 + 13, boardY = baseline + 12;
   box(fieldGroup, 0x801f29, 1.8, 7.4, 23, boardX, boardY, 0);
   box(fieldGroup, 0x18232e, .18, 5.7, 20.5, boardX - .96, boardY + .15, 0);

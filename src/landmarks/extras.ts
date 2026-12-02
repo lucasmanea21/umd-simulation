@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { balustrade, columnedFront, cupola, kitMaterials, type CupolaOptions } from '../kit';
 import { batchFacade } from '../kit/batches';
 import type { Building } from '../world';
-import type { BandsExtra, PhotoExtra } from './photo';
-import { piece } from '../kit/bespoke';
+import type { BandsExtra, BarrelExtra, GlazedEntry, PhotoExtra } from './photo';
+import { arenaRoof, box, curtainWall, piece } from '../kit/bespoke';
 
-export type Extra = PhotoExtra | BandsExtra | { type: 'cupola'; options: CupolaOptions };
+export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | { type: 'cupola'; options: CupolaOptions };
 export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
 /** Longest outer edge whose outward normal points at (tx, tz); returns midpoint + normal. */
@@ -67,18 +67,39 @@ export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: numb
         group.add(tower);
         group.position.set(crown.x, crown.y - 0.9, crown.z);
         group.rotation.y = Math.atan2(crown.ax, crown.az);
+      } else if (x.type === 'barrel') {
+        group.position.set(x.center[0], baseY + x.spring, x.center[1]);
+        group.rotation.y = x.bearing * Math.PI / 180;
+        arenaRoof(group, x.width, x.length, x.rise, 'far');
       } else {
-        const e = frontEdge(building, 0, 0); if (!e) continue;
+        const e = frontEdge(building, ...(x.from ?? [0, 0])); if (!e) continue;
         const width = Math.min(x.width, e.len * 0.8);
-        const portico = columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, stepRise: x.stepRise }, m);
-        group.add(portico);
-        if (x.balustrade) { const rail = balustrade(width + 0.6, 0.95, m); rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2); group.add(rail); }
+        if (x.type === 'portico') {
+          const trim = x.trimColor ? kitMaterials({ trimColor: x.trimColor }) : m;
+          group.add(columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, oculus: x.oculus, stepRise: x.stepRise }, trim));
+          if (x.balustrade) {
+            const rail = balustrade(width + 0.6, 0.95, trim);
+            rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2);
+            group.add(rail);
+          }
+        } else {
+          const color = x.color ? parseInt(x.color.slice(1), 16) : 0xb9b7ad;
+          const glazed = new THREE.Group();
+          glazed.position.z = x.depth;
+          curtainWall(glazed, width, x.height, x.rows, 'near');
+          group.add(glazed);
+          for (const side of [-1, 1]) box(group, color, 0.24, x.height, x.depth + 0.1, side * width / 2, x.height / 2, x.depth / 2);
+          if (x.canopy) {
+            box(group, color, width + 0.6, 0.25, x.canopy + x.depth, 0, x.height, (x.canopy + x.depth) / 2);
+            for (const side of [-1, 1]) box(group, color, 0.19, x.height, 0.19, side * (width / 2 - 0.38), x.height / 2, x.canopy + x.depth - 0.25);
+          }
+        }
         // stand on the terrain in front of the wall (the building base is its lowest ground point)
         const gy = ground ? Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d))) : baseY;
         group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 8)), e.mz);
         group.rotation.y = Math.atan2(e.nx, e.nz);
       }
-      const batch = batchFacade(group, true);
+      const batch = batchFacade(group, false);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
       root.add(batch); pickables.push(batch);
     }

@@ -52,12 +52,25 @@ const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i +
 
 /** Per-building facade override (photo-matched shader entries, campus style presets). Values are estimates. */
 export interface BuildingOverride { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean; roof?: 'hip' | 'gable' | 'flat';
+  height?: number;
+  roofRise?: number;
+  roofHex?: number;
+  parapet?: number;
+  dormerSpacing?: number;
+  /** Leave short return walls unfenestrated when they are blank in the reference. */
+  blankEndsBelow?: number;
+  pattern?: FacadePattern;
   /** No generic door within r metres of (x, z), e.g. behind a portico attachment. */
   avoidDoors?: [number, number, number][];
   /** Force dormers on (true) or off (false) on a pitched roof. */
   dormers?: boolean;
   /** Cut nearby openings with physical reveals when the tier allows it. */
   recessedWindows?: boolean }
+
+// Packed above the door bay and corner flags in aFacB.x. Keep in sync with the facade shader.
+export const FACADE_PATTERNS = { 'small-sash': 1, 'limestone-base': 2, 'arched-base': 3, 'paired-sash': 4,
+  'vertical-glass': 5, 'cream-attic': 6, 'panel-slots': 7, 'stone-bands': 8, 'tall-sash': 9 } as const;
+export type FacadePattern = keyof typeof FACADE_PATTERNS;
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
 export interface Collider { b: Building; poly: Poly; x0: number; x1: number; z0: number; z1: number; baseY: number; topY: number }
@@ -288,8 +301,9 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const bottom = ground + (b.minHeight ?? 0);
       // A building cut into a hillside keeps at least 60% of its height above the uphill grade (otherwise the uphill side
       // is a blank 1-2 m strip of wall). Landmark heights are documented and stay as they are.
-      const hillside = !b.minHeight && !b.part && !b.heightSource.startsWith('landmark:') ? grade.high + b.height * 0.6 : -Infinity;
-      const top = Math.max(ground + Math.max(b.height, (b.minHeight ?? 0) + 0.5), hillside);
+      const height = ov?.height ?? b.height;
+      const hillside = !b.minHeight && !b.part && !b.heightSource.startsWith('landmark:') ? grade.high + height * 0.6 : -Infinity;
+      const top = Math.max(ground + Math.max(height, (b.minHeight ?? 0) + 0.5), hillside);
       const s = soup(poly.outer[0], poly.outer[1]);
       const bid = b.idx;
       if (skip.has(b.idx)) {
@@ -316,23 +330,23 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       let pitched = /^(gabled|hipped|pyramidal|half-hipped|gambrel|mansard|saltbox)$/.test(shape ?? '') && !b.minHeight;
       const span = o ? Math.min(o.maxU - o.minU, o.maxV - o.minV) : 20;
       const pitch = house ? 0.58 : style === S.siding ? 0.42 : 0.62;
-      const maxRise = Math.min(house ? 4.5 : style === S.siding ? 2.5 : 5.2, b.roof?.height ?? Infinity);
+      const maxRise = ov?.roofRise ?? Math.min(house ? 4.5 : style === S.siding ? 2.5 : 5.2, b.roof?.height ?? Infinity);
       if (maxRise < 0.12) pitched = false;
       // a tagged / landmark height is the total height, so the roof fits under it; levels and defaults describe the walls
-      const totalH = b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
+      const totalH = ov?.height != null || b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
       const roofWallTop = pitched && totalH ? top - Math.max(0, Math.min(maxRise, span / 2 * pitch, top - Math.max(bottom, grade.high) - (house ? 2.55 : 4.0))) : top;
       const roofRiseLimit = totalH ? top - roofWallTop : maxRise;
       if (roofRiseLimit < 0.12) pitched = false;
       const G = (x: number, z: number) => hf.heightAt(x, z) - bottom;
       let roofRes: ReturnType<typeof pitchedRoof> | null = null;
       if (pitched) {
-        const roofHex = b.roof?.colour || b.roof?.material ? col.roof : house || style === S.siding ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)];
+        const roofHex = ov?.roofHex ?? (b.roof?.colour || b.roof?.material ? col.roof : house || style === S.siding ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)]);
         roofRes = pitchedRoof(s, poly, {
           type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.31 : style === S.siding ? 0.25 : 0.34, maxRise: roofRiseLimit,
           roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb], bid, seed,
           dormers: (ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55)) ? detail.dormers : 0,
           chimneys: georgian ? (rnd() < 0.85 ? detail.chimneys : 0) : house ? 1 : 0,
-          dormerSpacing: 6.6, // about every second window bay
+          dormerSpacing: ov?.dormerSpacing ?? 6.6,
           addDetail: add => s.detail(detail.roof, add),
         });
         if (!roofRes.ok) pitched = false;
@@ -346,12 +360,12 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       // On a hillside the grade can rise several metres along the walls; capping the plinth keeps the floor grid on the
       // downhill elevations, and the shader (aGround) and the sash pass below drop only the windows that would be buried.
       const plinth = Math.min(Math.floor(wallH0 * 10) / 10, Math.max(0, Math.ceil((Math.min(grade.high - bottom, 0.9) + clearance) * 10) / 10));
-      const parapet = !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (wallH0 > 14 ? 0.9 : 0.7) : 0;
+      const parapet = !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (ov?.parapet ?? (wallH0 > 14 ? 0.9 : 0.7)) : 0;
       if (parapet) stats.parapets++;
       const usable = Math.max(0, wallH0 - plinth);
       const floorTarget = ov?.floors ? Math.max(2.4, usable / ov.floors) : house ? 2.95 : style === S.trad ? 3.7 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : 4.0;
       const levelsOk = b.levels && usable / b.levels >= 2.6 && usable / b.levels <= 5.5;
-      const floors = ov?.floors ? Math.max(1, Math.min(ov.floors, Math.floor(usable / 2.9))) : Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
+      const floors = ov?.floors ? Math.max(1, Math.min(ov.floors, Math.floor(usable / 2.4))) : Math.max(1, levelsOk ? b.levels! : Math.round(usable / floorTarget));
       const floorH = usable / floors;
       const baySize = ov ? ov.bayTarget : style === S.glass ? 1.6 : style === S.trad ? 3.3 : style === S.dorm ? 2.9 : style === S.modern ? 3.6 : style === S.precast ? 4.0 : style === S.garage ? 5.5 : 3.6;
       const ents = entrancesByBuilding.get(b.id) ?? [];
@@ -396,7 +410,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           + 2 * Number(isCorner(r[(index + 1) % r.length]));
         const signedLength = len * Math.sign(wl.nz * wl.ux - wl.nx * wl.uz);
         const dr = planned.doors.get(wl);
-        const fac = [bayW, floorH, wallH0, style, (dr?.bay ?? -1) + 1000 * cornerFlags, packed, signedLength];
+        const pattern = ov?.pattern ? FACADE_PATTERNS[ov.pattern] : 0;
+        const blankEnd = len < (ov?.blankEndsBelow ?? 0);
+        const facadeFlags = cornerFlags + 4 * pattern + (blankEnd ? 64 : 0);
+        const fac = [bayW, floorH, wallH0, style, (dr?.bay ?? -1) + 1000 * facadeFlags, packed, signedLength];
         const P = (u: number, v: number, depth = 0): V3 => [px + wl.ux * u - wl.nx * depth, bottom + v, pz + wl.uz * u - wl.nz * depth];
         const facing = [wl.nx, 0, wl.nz], tangent = [wl.ux, 0, wl.uz];
         const rgb = [wr, wg, wb];
@@ -415,7 +432,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         };
         const dorm = style === S.dorm;
         const sash = sashSize(bayW, floorH, dorm);
-        const physical = detail.rows > 0 && ov?.recessedWindows && !b.minHeight
+        const physical = detail.rows > 0 && ov?.recessedWindows && !blankEnd && !pattern && !b.minHeight
           && wl.ri === 0 && (style === S.trad || dorm) && bayW >= 2.05 && len >= 10
           && floorH >= sash.h + 0.46 && plinth + floors * floorH <= wallH0 + 0.002;
         const vDoor = dr ? dr.y0 - bottom : 0;

@@ -19,7 +19,7 @@ export interface LandmarkInfo { match: LandmarkMatch; model: ModelInfo }
 const MODEL_NOTE: Record<ModelInfo['kind'], string> = {
   'kit-landmark-hints': 'Procedural Georgian facade (src/kit) fitted to the OSM footprint using this landmark’s facade hints. All facade and roof dimensions, bay layout, trim and colours are modelling estimates.',
   'kit-generic-academic': 'Generic Georgian academic preset fitted to the OSM footprint. Style: assumed (heuristic). All detail is an estimate.',
-  'photo-matched': 'Photo-matched procedural model: façade parameters were read from the Wikimedia Commons photos listed below (bays, floors, portico, roof, colours). Dimensions are estimates; nothing is surveyed.',
+  'photo-matched': 'Photo-matched procedural model based on the credited exterior photographs. Dimensions are estimates.',
   'bespoke-bowl': '', 'bespoke-arena-roof': '', 'bespoke-facade': '',
   'generic-extrusion': 'Generic extruded footprint (no facade model).',
 };
@@ -65,7 +65,17 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
   const claimed = new Map(match.byBuilding); for (const idx of photo.photoOnly) claimed.set(idx, {} as LandmarkMatch);
   const styles = campusStyles(world, hf, claimed, skip, quality);
   const facadeOverrides = new Map<number, BuildingOverride>();
-  for (const [id, o] of photo.shader) facadeOverrides.set(id, { style: o.style, wallHex: parseInt(o.wallHex.slice(1), 16), floors: o.floors, bayTarget: o.bayTarget, roof: o.flat ? 'flat' : undefined, noDoors: !!photo.byBuilding.get(world.buildings.find((b) => b.id === id)?.idx ?? -1)?.extras?.some((x) => x.type === 'portico') }); // a photo-matched portico attachment carries its own door between its columns
+  for (const b of world.buildings) {
+    const o = photo.shader.get(b.id);
+    if (!o) continue;
+    const avoidDoors: NonNullable<BuildingOverride['avoidDoors']> = [];
+    for (const extra of photo.byBuilding.get(b.idx)?.extras ?? []) {
+      if (extra.type !== 'portico' && extra.type !== 'glazed-entry') continue;
+      const edge = frontEdge(b, ...(extra.from ?? [0, 0]));
+      if (edge) avoidDoors.push([edge.mx, edge.mz, extra.width / 2 + 3]);
+    }
+    facadeOverrides.set(b.id, { ...o, wallHex: parseInt(o.wallHex.slice(1), 16), roof: o.roof ?? (o.flat ? 'flat' : undefined), avoidDoors });
+  }
   // Landmarks on the generic building path (GENERIC_PATH): photo-matched brick, floors and roof, plus kit attachments
   // (portico, cupola) added in finish(). No generic door within the portico's reach.
   const genericExtras: { idx: number; id: string; extras: Extra[] }[] = [];
@@ -78,11 +88,11 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
     if (p.portico) {
       const pe = frontEdge(b, 0, 0);
       const width = p.portico.width ?? 12;
-      extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, stepRise: p.portico.stepRise ?? 0.8, balustrade: !!(p.portico as { balustrade?: boolean }).balustrade });
+      extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, oculus: p.portico.oculus, stepRise: p.portico.stepRise ?? 0.8, balustrade: !!(p.portico as { balustrade?: boolean }).balustrade, trimColor: p.trimColor });
       if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 4]); // the stair flares past the columns
     }
     if (p.cupola) extras.push({ type: 'cupola', options: p.cupola });
-    facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
+    facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', roofRise: p.roofRise, avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
     genericExtras.push({ idx: b.idx, id: m.landmark.id, extras });
   }
   // Annexes and wings mapped as separate outlines that touch a kit landmark take its brick, window module and a flat roof,

@@ -103,26 +103,62 @@ function quad(soup: TriSoup, a: Point, b: Point, c: Point, d: Point, color: THRE
   soup.tri(a, c, d, color.r, color.g, color.b, -1, undefined, true);
 }
 
-/** Concentric stand strips. Each corresponding inner/outer point defines a seating rake. */
-export function stadiumStands(group: THREE.Group, inner: THREE.Vector2[], outer: THREE.Vector2[], base: number, rise: number, detail: Detail) {
+export interface StandProfile {
+  rows: number;
+  rise: number;
+  /** Distance from the stand's front at the cross-aisle, as a fraction of its depth. */
+  concourse?: number;
+  redSections: number[];
+  openBack?: boolean;
+}
+
+/** Concrete treads and risers with section aisles and aluminum or red seat runs. */
+export function stadiumStands(group: THREE.Group, inner: THREE.Vector2[], outer: THREE.Vector2[], base: number, profile: StandProfile, detail: Detail) {
   const soup = new TriSoup();
-  const rows = detail === 'near' ? 18 : 4;
-  const concrete = new THREE.Color(0xa6a39a);
-  const seats = [new THREE.Color(0x9c3036), new THREE.Color(0x79222c)];
-  const point = (i: number, t: number, y: number): Point => [
-    THREE.MathUtils.lerp(inner[i].x, outer[i].x, t), y, THREE.MathUtils.lerp(inner[i].y, outer[i].y, t),
-  ];
+  const near = detail === 'near';
+  const rows = near ? profile.rows : Math.ceil(profile.rows / 4);
+  const concrete = new THREE.Color(0x99968e), riser = new THREE.Color(0x736f67);
+  const aluminum = new THREE.Color(0xaaa9a6), red = new THREE.Color(0x9e242e);
+  const deckPoint = (i: number, t: number) => inner[i].clone().lerp(outer[i], t);
+  const point = (i: number, t: number, u: number, y: number): Point => {
+    const p = deckPoint(i, t).lerp(deckPoint(i + 1, t), u);
+    return [p.x, y, p.y];
+  };
+  const tread = (i: number, t0: number, t1: number, u0: number, u1: number, y: number, color: THREE.Color) =>
+    quad(soup, point(i, t0, u0, y), point(i, t0, u1, y), point(i, t1, u1, y), point(i, t1, u0, y), color);
   for (let i = 0; i < inner.length - 1; i++) {
+    const length = (inner[i].distanceTo(inner[i + 1]) + outer[i].distanceTo(outer[i + 1])) / 2;
+    const aisle = Math.min(.22, .62 / length);
+    const seat = profile.redSections.includes(i) ? red : aluminum;
+    const cross = profile.concourse === undefined ? -1 : Math.floor(rows * profile.concourse);
+    const step = profile.rise / (rows - (cross >= 0 ? 1 : 0));
+    let y = base;
     for (let row = 0; row < rows; row++) {
       const t0 = row / rows, t1 = (row + 1) / rows;
-      const y0 = base + t0 * rise, y1 = base + t1 * rise;
-      const aisle = i % 4 === 3 || row === Math.floor(rows / 2);
-      const color = aisle ? concrete : seats[row % 2];
-      quad(soup, point(i, t0, y0), point(i + 1, t0, y0), point(i + 1, t1, y0), point(i, t1, y0), color);
-      quad(soup, point(i + 1, t1, y0), point(i, t1, y0), point(i, t1, y1), point(i + 1, t1, y1), concrete);
+      const y1 = y + (row === cross ? 0 : step);
+      tread(i, t0, t1, 0, 1, y, concrete);
+      if (row !== cross) {
+        // Bench tops sit above each tread. At far LOD the colour covers more of the aggregated row.
+        const t = THREE.MathUtils.lerp(t0, t1, near ? .44 : .18);
+        const end = THREE.MathUtils.lerp(t0, t1, .93);
+        const seatY = y + (near ? .36 : .08);
+        tread(i, t, end, aisle, 1 - aisle, seatY, seat);
+        if (near) quad(soup, point(i, t, aisle, y + .23), point(i, t, 1 - aisle, y + .23),
+          point(i, t, 1 - aisle, seatY), point(i, t, aisle, seatY), seat);
+        quad(soup, point(i, t1, 1, y), point(i, t1, 0, y), point(i, t1, 0, y1), point(i, t1, 1, y1), riser);
+      }
+      y = y1;
     }
-    quad(soup, point(i, 1, base - 4), point(i + 1, 1, base - 4), point(i + 1, 1, base + rise), point(i, 1, base + rise), concrete);
+    const soffit = profile.openBack ? base + profile.rise - 2 : base - 3;
+    quad(soup, point(i, 1, 0, soffit), point(i, 1, 1, soffit), point(i, 1, 1, y), point(i, 1, 0, y), concrete);
+    if (profile.openBack) {
+      const a = deckPoint(i, .02), b = deckPoint(i, 1), height = base + profile.rise - 2;
+      const span = a.distanceTo(b);
+      const beam = box(group, 0x9d9a93, .52, .65, Math.hypot(span, profile.rise), (a.x + b.x) / 2, height - profile.rise / 2, (a.y + b.y) / 2);
+      beam.rotation.order = 'YXZ';
+      beam.rotation.set(-Math.atan2(profile.rise, span), Math.atan2(b.x - a.x, b.y - a.y), 0);
+      box(group, 0xa6a39b, .65, profile.rise + 8, .74, b.x, height - (profile.rise + 8) / 2, b.y);
+    }
   }
-  const geometry = soup.build()!;
-  piece(group, geometry, 0xffffff);
+  piece(group, soup.build()!, 0xffffff);
 }

@@ -3,6 +3,7 @@
 // there is no match); the standing point itself is a computed convenience, not surveyed.
 import type { Landmarks } from '../landmarks';
 import { LANDMARKS, project } from '../landmarks/match';
+import { frontEdge } from '../landmarks/extras';
 import type { World, Ring } from '../world';
 import type { CollisionGrid } from '../buildings';
 import { NearestLine } from '../detail/layout';
@@ -15,6 +16,8 @@ export interface Spot {
   x: number; z: number; yaw: number;
   /** 'osm-footprint' = centre from matched OSM geometry; 'approx-latlon' = landmark dataset coordinate (no OSM match). */
   basis: 'osm-footprint' | 'approx-latlon';
+  /** Distance from the standing point to the end of a wider entrance sightline. */
+  entranceClearance?: number;
 }
 
 export const yawToward = (fx: number, fz: number, tx: number, tz: number) => Math.atan2(-(tx - fx), -(tz - fz));
@@ -24,6 +27,8 @@ export function buildSpots(world: World, lm: Landmarks, grid: CollisionGrid): Sp
   for (const r of world.roads) { if (r.hw === 'steps') continue; for (let i = 0; i + 3 < r.pts.length; i += 2) roads.add(r.pts[i], r.pts[i + 1], r.pts[i + 2], r.pts[i + 3]); }
   const byId = new Map<string, Ring[]>();
   const pts = new Map<string, { x: number; z: number }>();
+  const stamp = lm.match.matches.find(m => m.landmark.id === 'stamp-student-union' && m.primary)?.building;
+  const stampFront = stamp && frontEdge(stamp, 0, 0);
   for (const m of lm.match.matches) {
     const rings = byId.get(m.landmark.id) ?? byId.set(m.landmark.id, []).get(m.landmark.id)!;
     if (m.building) for (const p of m.building.polys) rings.push(p.outer);
@@ -38,6 +43,15 @@ export function buildSpots(world: World, lm: Landmarks, grid: CollisionGrid): Sp
       const p = pts.get(l.id) ?? project(world, l.approxLatLon[0], l.approxLatLon[1]);
       if (!pts.has(l.id)) basis = 'approx-latlon';
       x0 = x1 = p.x; z0 = z1 = p.z;
+    }
+    if (l.id === 'stamp-student-union' && stampFront) {
+      const { mx, mz, nx, nz, len } = stampFront;
+      const distance = 42;
+      const x = mx + distance * nx, z = mz + distance * nz;
+      if (!grid.hit(x, z, 1.5)) return {
+        id: l.id, name: l.name, kind: l.kind, cx: mx, cz: mz, radius: len / 2,
+        x, z, yaw: yawToward(x, z, mx, mz), basis, entranceClearance: distance,
+      };
     }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, radius = Math.max(2, Math.hypot(x1 - x0, z1 - z0) / 2);
     let best: { x: number; z: number; score: number } | null = null;

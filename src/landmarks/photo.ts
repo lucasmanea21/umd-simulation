@@ -1,19 +1,23 @@
-// Photo-matched models: data/landmarks/photo-match.json records, per building, which openly licensed Wikimedia Commons photos
+// Photo-matched models: data/landmarks/photo-match.json records, per building, which reference photos
 // the façade parameters were read from, what was seen, what is still an estimate, and the model parameters derived from them.
 // Dimensions inferred from photos are estimates (no scale references); nothing here is surveyed.
 import photoJson from '../../data/landmarks/photo-match.json';
 import type { FacadeParams } from '../kit';
+import type { BuildingOverride } from '../buildings';
 import type { Building, World } from '../world';
 import type { LandmarkMatch } from './match';
 
-export interface PhotoRef { title: string; pageUrl: string; author: string; license: string; licenseUrl: string }
-export interface ShaderOverride { style: number; wallHex: string; floors: number | null; bayTarget: number; flat?: boolean }
+export interface PhotoRef { title: string; pageUrl: string; author: string; license: string; licenseUrl?: string; imageUrl?: string }
+export type ShaderOverride = Omit<BuildingOverride, 'wallHex' | 'avoidDoors' | 'noDoors'>
+  & { wallHex: string; flat?: boolean };
 /** Projecting horizontal slabs at every floor line (curtain-wall buildings such as Iribe). */
 export interface BandsExtra { type: 'bands'; color: string; depth: number; thickness: number; fromFloor: number; /** Only these OSM ways (parts) get bands. */ ways?: number[] }
-export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; balustrade?: boolean; stepRise?: number }
+export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; oculus?: boolean; balustrade?: boolean; stepRise?: number; from?: [number, number]; trimColor?: string }
+export interface GlazedEntry { type: 'glazed-entry'; from: [number, number]; width: number; height: number; depth: number; rows: number; canopy?: number; color?: string }
+export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
 export interface PhotoEntry {
-  id: string; kind: 'kit' | 'shader' | 'bespoke' | 'prop'; landmarkId?: string; osmWay?: number; osmWays?: number[]; name?: string;
-  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra)[];
+  id: string; kind: 'kit' | 'shader' | 'bespoke' | 'prop'; landmarkId?: string; osmWay?: number; osmWays?: number[]; osmRelation?: number; name?: string;
+  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra)[];
   seen: string[]; estimated: string[]; changed: string; confidence: 'high' | 'medium' | 'low';
 }
 export const PHOTO_ENTRIES = photoJson as unknown as PhotoEntry[];
@@ -26,11 +30,16 @@ export function photoIndex(world: World, matches: LandmarkMatch[]) {
   const byLandmark = new Map<string, PhotoEntry>();
   const landmarkBuildings = new Set(matches.map((m) => m.building?.idx).filter((i): i is number => i != null));
   const byWay = new Map<number, Building>(); for (const b of world.buildings) if (b.osm === 'way') byWay.set(b.id, b);
+  const byRelation = new Map(world.buildings.filter(b => b.osm === 'relation').map(b => [b.id, b]));
   for (const e of PHOTO_ENTRIES) {
     if (e.landmarkId) byLandmark.set(e.landmarkId, e);
     const targets = new Map<number, Building>();
     for (const m of matches) if (e.landmarkId && m.landmark.id === e.landmarkId && m.building) targets.set(m.building.idx, m.building);
     for (const w of [e.osmWay, ...(e.osmWays ?? [])]) { const b = w != null ? byWay.get(w) : undefined; if (b) targets.set(b.idx, b); }
+    if (e.osmRelation != null) {
+      const b = byRelation.get(e.osmRelation);
+      if (b) targets.set(b.idx, b);
+    }
     for (const [idx, b] of targets) {
       byBuilding.set(idx, e);
       if (e.kind === 'kit') { if (!b.hidden) { kit.set(idx, e); if (!landmarkBuildings.has(idx)) photoOnly.add(idx); } }
