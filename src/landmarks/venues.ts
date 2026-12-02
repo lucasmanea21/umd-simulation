@@ -21,8 +21,10 @@ const notes = {
 };
 
 function mainEntrance(edges: ReturnType<typeof wallEdges>, heading: THREE.Vector2) {
+  const front = Math.max(...edges.map(edge => edge.a.dot(heading)));
+  const outer = edges.filter(edge => (edge.a.dot(heading) + edge.b.dot(heading)) / 2 >= front - 15);
   const score = (edge: typeof edges[number]) => Math.min(edge.length, 32) * Math.max(0, edge.normal.dot(heading)) ** 4;
-  return edges.reduce((a, b) => score(b) > score(a) ? b : a);
+  return (outer.length ? outer : edges).reduce((a, b) => score(b) > score(a) ? b : a);
 }
 
 function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail, hf: Heightfield) {
@@ -80,11 +82,15 @@ function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail, hf:
   const mid = entry.a.clone().lerp(entry.b, .5);
   const plaza = Math.max(y, Math.min(y + eave - 6, hf.heightAt(mid.x + entry.normal.x * 10, mid.y + entry.normal.y * 10) - 2.4));
   const face = onWall(group, entry, plaza);
-  const w = Math.min(entry.length * .6, 24), h = Math.min(10, eave * .7);
+  const w = Math.min(entry.length * .83, 25), h = Math.min(9.4, eave * .69);
   curtainWall(face, w, h, 3, detail);
   box(face, cream, w + 3, 1.1, 7, 0, h + .55, 3.5);
   box(face, cream, w + 3.4, .3, 7.4, 0, h + 1.2, 3.6);
-  for (let i = 0; i < 4; i++) { const x = (i / 3 - .5) * (w - 1.5); piece(face, new THREE.CylinderGeometry(.55, .6, h, near ? 16 : 6), cream, x, h / 2, 6.3); }
+  for (let i = 0; i < 4; i++) {
+    const x = (i / 3 - .5) * (w - 1.5);
+    piece(face, new THREE.CylinderGeometry(.45, .55, h, near ? 16 : 6), cream, x, h / 2, 6.3);
+    box(face, cream, 1.45, .26, 1.45, x, .13, 6.3);
+  }
   const steps = near ? 16 : 4;
   for (let i = 0; i < steps; i++) { const hh = 2.6 * (i + 1) / steps, d = 14 - i * 11 / steps; box(face, 0xe8e6e0, w + 6, hh, d, 0, hh / 2 - .1, d / 2 + 6.8); }
 }
@@ -182,6 +188,14 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 1.38 + dz); m.rotation.x = s2 * .62; }
   };
   logo(0xf2c230, .26, 0); logo(0xd5282e, 0, 0);
+  const gateY = terrain(wallX - 4, 0);
+  const gateW = wallW * .64;
+  box(fieldGroup, 0x6a685f, 4.5, .42, gateW + 1.3, wallX - 2.7, gateY + 3.4, 0);
+  for (let i = 0; i <= 8; i++) {
+    const z = (i / 8 - .5) * gateW;
+    box(fieldGroup, 0xa76548, 3.5, 3.4, .72, wallX - 2.4, gateY + 1.7, z);
+    if (i < 8) box(fieldGroup, 0x363936, .1, 2.65, gateW / 8 - .8, wallX - 1.06, gateY + 1.34, z + gateW / 16);
+  }
   const boardX = length / 2 + 13, boardY = baseline + 12;
   box(fieldGroup, 0x801f29, 1.8, 7.4, 23, boardX, boardY, 0);
   box(fieldGroup, 0x18232e, .18, 5.7, 20.5, boardX - .96, boardY + .15, 0);

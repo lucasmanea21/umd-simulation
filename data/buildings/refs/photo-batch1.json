@@ -72,15 +72,15 @@
     },
     "shot": {
       "pos": [
-        -32,
-        -1049
+        -20,
+        -1114
       ],
       "look": [
-        -6,
-        -1070
+        -2,
+        -1099
       ],
-      "pitch": 0.15,
-      "fov": 65
+      "pitch": 0.22,
+      "fov": 70
     },
     "referenceThumbnail": "xfinity-center-0"
   },
@@ -1260,15 +1260,15 @@
     },
     "shot": {
       "pos": [
-        -555,
-        -562
+        -533,
+        -552
       ],
       "look": [
         -514,
-        -550
+        -551
       ],
-      "pitch": 0.16,
-      "fov": 67,
+      "pitch": 0.28,
+      "fov": 68,
       "extraViews": [
         {
           "name": "secu-bowl",
@@ -1672,15 +1672,15 @@
     },
     "shot": {
       "pos": [
-        -145,
-        372
+        -238,
+        348
       ],
       "look": [
-        -170,
-        354
+        -214,
+        350
       ],
-      "pitch": 0.22,
-      "fov": 66
+      "pitch": 0.27,
+      "fov": 61
     },
     "referenceThumbnail": "fm-scc5"
   },
@@ -2128,15 +2128,15 @@
     },
     "shot": {
       "pos": [
-        -748,
-        -794
+        -659,
+        -785
       ],
       "look": [
-        -714,
-        -789
+        -679,
+        -792
       ],
-      "pitch": 0.26,
-      "fov": 62
+      "pitch": 0.32,
+      "fov": 68
     },
     "referenceThumbnail": "easton-hall-card"
   },
@@ -2280,15 +2280,15 @@
     },
     "shot": {
       "pos": [
-        -123,
-        -676
+        -51,
+        -678
       ],
       "look": [
-        -83,
+        -47,
         -655
       ],
-      "pitch": 0.16,
-      "fov": 66
+      "pitch": 0.2,
+      "fov": 61
     },
     "referenceThumbnail": "cambridge-hall-card"
   },
