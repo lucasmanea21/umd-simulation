@@ -1,0 +1,4776 @@
+[
+  {
+    "rank": 1,
+    "osmId": 23502754,
+    "osmType": "way",
+    "name": "Jones-Hill House",
+    "type": "yes",
+    "position": {
+      "lat": 38.988101,
+      "lon": -76.946961
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 2,
+    "osmId": 23544340,
+    "osmType": "way",
+    "name": "XFINITY Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.995544,
+      "lon": -76.941277
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 3,
+    "osmId": 24006939,
+    "osmType": "way",
+    "name": "Van Munching Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983073,
+      "lon": -76.947279
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 4,
+    "osmId": 9660599,
+    "osmType": "relation",
+    "name": "Clarice Smith Performing Arts Center",
+    "type": "university",
+    "position": {
+      "lat": 38.99064,
+      "lon": -76.950469
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 5,
+    "osmId": 23408799,
+    "osmType": "way",
+    "name": "Theodore R. McKeldin Library",
+    "type": "yes",
+    "position": {
+      "lat": 38.985961,
+      "lon": -76.945115
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 6,
+    "osmId": 23543832,
+    "osmType": "way",
+    "name": "Adele H. Stamp Student Union",
+    "type": "university",
+    "position": {
+      "lat": 38.98814,
+      "lon": -76.944742
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 7,
+    "osmId": 23545077,
+    "osmType": "way",
+    "name": "Eppley Recreation Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.993608,
+      "lon": -76.945293
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 8,
+    "osmId": 23937556,
+    "osmType": "way",
+    "name": "Jeong H Kim Engineering Building",
+    "type": "university",
+    "position": {
+      "lat": 38.990994,
+      "lon": -76.938099
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 9,
+    "osmId": 476961971,
+    "osmType": "way",
+    "name": "Edward St. John Learning and Teaching Center",
+    "type": "university",
+    "position": {
+      "lat": 38.987093,
+      "lon": -76.941772
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 10,
+    "osmId": 23580263,
+    "osmType": "way",
+    "name": "Hornbake Library",
+    "type": "yes",
+    "position": {
+      "lat": 38.988164,
+      "lon": -76.941552
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 11,
+    "osmId": 23937007,
+    "osmType": "way",
+    "name": "Symons Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.987087,
+      "lon": -76.940771
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 12,
+    "osmId": 23544831,
+    "osmType": "way",
+    "name": "Marie Mount Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.984985,
+      "lon": -76.9408
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 13,
+    "osmId": 314901003,
+    "osmType": "way",
+    "name": "LeFrak Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.983695,
+      "lon": -76.943674
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 14,
+    "osmId": 684949095,
+    "osmType": "way",
+    "name": "Brendan Iribe Center for Computer Science and Engineering",
+    "type": "university",
+    "position": {
+      "lat": 38.989212,
+      "lon": -76.936192
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 15,
+    "osmId": 958049551,
+    "osmType": "way",
+    "name": "Thurgood Marshall Hall",
+    "type": "school",
+    "position": {
+      "lat": 38.985131,
+      "lon": -76.938787
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 16,
+    "osmId": 23578622,
+    "osmType": "way",
+    "name": "Jimenez Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.986813,
+      "lon": -76.94458
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 17,
+    "osmId": 23546167,
+    "osmType": "way",
+    "name": "Tydings Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.984848,
+      "lon": -76.94404
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 18,
+    "osmId": 23579314,
+    "osmType": "way",
+    "name": "Memorial Chapel",
+    "type": "yes",
+    "position": {
+      "lat": 38.98416,
+      "lon": -76.94089
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 19,
+    "osmId": 23544871,
+    "osmType": "way",
+    "name": "Francis Scott Key Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.985091,
+      "lon": -76.943088
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 20,
+    "osmId": 24942053,
+    "osmType": "way",
+    "name": "Taliaferro Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.984828,
+      "lon": -76.943168
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 21,
+    "osmId": 23544752,
+    "osmType": "way",
+    "name": "Thomas V. Miller, Jr. Administration Building",
+    "type": "university",
+    "position": {
+      "lat": 38.986021,
+      "lon": -76.939804
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 22,
+    "osmId": 23970685,
+    "osmType": "way",
+    "name": "Mitchell Building",
+    "type": "university",
+    "position": {
+      "lat": 38.98671,
+      "lon": -76.939541
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 23,
+    "osmId": 363185813,
+    "osmType": "way",
+    "name": "A. James Clark Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.991828,
+      "lon": -76.937598
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 24,
+    "osmId": 23579330,
+    "osmType": "way",
+    "name": "Shoemaker Building",
+    "type": "university",
+    "position": {
+      "lat": 38.983939,
+      "lon": -76.942758
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 25,
+    "osmId": 24306090,
+    "osmType": "way",
+    "name": "Morrill Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.984314,
+      "lon": -76.944213
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 26,
+    "osmId": 23988920,
+    "osmType": "way",
+    "name": "Rossborough Inn",
+    "type": "yes",
+    "position": {
+      "lat": 38.985306,
+      "lon": -76.937631
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 27,
+    "osmId": 1499355407,
+    "osmType": "way",
+    "name": "Rossborough Inn",
+    "type": "yes",
+    "position": {
+      "lat": 38.985307,
+      "lon": -76.937827
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 28,
+    "osmId": 980371045,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "stadium",
+    "position": {
+      "lat": 38.990539,
+      "lon": -76.947308
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 29,
+    "osmId": 2063641,
+    "osmType": "relation",
+    "name": "Chemistry Building",
+    "type": "university",
+    "position": {
+      "lat": 38.989611,
+      "lon": -76.939647
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 30,
+    "osmId": 23502735,
+    "osmType": "way",
+    "name": "A V Williams Building",
+    "type": "university",
+    "position": {
+      "lat": 38.990787,
+      "lon": -76.93653
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 31,
+    "osmId": 23545670,
+    "osmType": "way",
+    "name": "School of Public Health",
+    "type": "university",
+    "position": {
+      "lat": 38.993497,
+      "lon": -76.943134
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 32,
+    "osmId": 23585339,
+    "osmType": "way",
+    "name": "H J Patterson Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.986983,
+      "lon": -76.943536
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 33,
+    "osmId": 23502759,
+    "osmType": "way",
+    "name": "Stadium Drive Garage",
+    "type": "yes",
+    "position": {
+      "lat": 38.991104,
+      "lon": -76.948682
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 34,
+    "osmId": 1462831192,
+    "osmType": "way",
+    "name": "Discovery House",
+    "type": "apartments",
+    "position": {
+      "lat": 38.983397,
+      "lon": -76.931917
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 35,
+    "osmId": 23888747,
+    "osmType": "way",
+    "name": "John S. Toll Physics",
+    "type": "university",
+    "position": {
+      "lat": 38.988701,
+      "lon": -76.940086
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 36,
+    "osmId": 238683607,
+    "osmType": "way",
+    "name": "Prince Frederick Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983135,
+      "lon": -76.945791
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 37,
+    "osmId": 23546641,
+    "osmType": "way",
+    "name": "Glenn L. Martin Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.988898,
+      "lon": -76.937999
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 38,
+    "osmId": 9681971,
+    "osmType": "relation",
+    "name": "Biosciences Research Building",
+    "type": "university",
+    "position": {
+      "lat": 38.989053,
+      "lon": -76.942878
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 39,
+    "osmId": 23987843,
+    "osmType": "way",
+    "name": "South Campus Commons 3",
+    "type": "apartments",
+    "position": {
+      "lat": 38.981427,
+      "lon": -76.940063
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 40,
+    "osmId": 23543131,
+    "osmType": "way",
+    "name": "Tawes Fine Arts Building",
+    "type": "university",
+    "position": {
+      "lat": 38.985947,
+      "lon": -76.948156
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 41,
+    "osmId": 24305857,
+    "osmType": "way",
+    "name": "UMGC/Student & Faculty Services Center",
+    "type": "university",
+    "position": {
+      "lat": 38.987064,
+      "lon": -76.953635
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 42,
+    "osmId": 9681950,
+    "osmType": "relation",
+    "name": "South Campus Commons 1",
+    "type": "apartments",
+    "position": {
+      "lat": 38.982102,
+      "lon": -76.942942
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 43,
+    "osmId": 23579495,
+    "osmType": "way",
+    "name": "Atlantic Building",
+    "type": "university",
+    "position": {
+      "lat": 38.990993,
+      "lon": -76.942449
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 44,
+    "osmId": 25215513,
+    "osmType": "way",
+    "name": "Tyser Tower",
+    "type": "yes",
+    "position": {
+      "lat": 38.989753,
+      "lon": -76.947852
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 45,
+    "osmId": 2909990,
+    "osmType": "relation",
+    "name": "Physical Sciences Complex",
+    "type": "university",
+    "position": {
+      "lat": 38.990924,
+      "lon": -76.94146
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 46,
+    "osmId": 23543957,
+    "osmType": "way",
+    "name": "Centreville Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.992269,
+      "lon": -76.942126
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 47,
+    "osmId": 23546680,
+    "osmType": "way",
+    "name": "Engineering Laboratory Building",
+    "type": "university",
+    "position": {
+      "lat": 38.989301,
+      "lon": -76.937981
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 48,
+    "osmId": 9692235,
+    "osmType": "relation",
+    "name": "Benjamin Building",
+    "type": "university",
+    "position": {
+      "lat": 38.986707,
+      "lon": -76.947371
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 49,
+    "osmId": 23891590,
+    "osmType": "way",
+    "name": "South Campus Dining Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983056,
+      "lon": -76.943682
+    },
+    "category": "dining",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 50,
+    "osmId": 23891608,
+    "osmType": "way",
+    "name": "South Campus Commons 5",
+    "type": "apartments",
+    "position": {
+      "lat": 38.982742,
+      "lon": -76.944546
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 51,
+    "osmId": 24305537,
+    "osmType": "way",
+    "name": "Plant Science Building",
+    "type": "university",
+    "position": {
+      "lat": 38.98877,
+      "lon": -76.941357
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 52,
+    "osmId": 23937510,
+    "osmType": "way",
+    "name": "Chemical and Nuclear Engineering Building",
+    "type": "university",
+    "position": {
+      "lat": 38.990584,
+      "lon": -76.939216
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 53,
+    "osmId": 23891618,
+    "osmType": "way",
+    "name": "South Campus Commons 6",
+    "type": "apartments",
+    "position": {
+      "lat": 38.982195,
+      "lon": -76.944532
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 54,
+    "osmId": 120379719,
+    "osmType": "way",
+    "name": "Oakland Hall",
+    "type": "apartments",
+    "position": {
+      "lat": 38.993869,
+      "lon": -76.94945
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 55,
+    "osmId": 24942304,
+    "osmType": "way",
+    "name": "South Campus Commons 7",
+    "type": "apartments",
+    "position": {
+      "lat": 38.981565,
+      "lon": -76.94455
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 56,
+    "osmId": 23543523,
+    "osmType": "way",
+    "name": "Parren Mitchell Art-Sociology Building",
+    "type": "university",
+    "position": {
+      "lat": 38.985203,
+      "lon": -76.947659
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 57,
+    "osmId": 23543912,
+    "osmType": "way",
+    "name": "LaPlata Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.992456,
+      "lon": -76.945916
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 58,
+    "osmId": 24303490,
+    "osmType": "way",
+    "name": "Energy Research Facility",
+    "type": "university",
+    "position": {
+      "lat": 38.991956,
+      "lon": -76.936836
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 59,
+    "osmId": 964453319,
+    "osmType": "way",
+    "name": "Pyon Chen Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.991878,
+      "lon": -76.944944
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 60,
+    "osmId": 981881553,
+    "osmType": "way",
+    "name": "Yahentamitsi Dining Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.991051,
+      "lon": -76.944613
+    },
+    "category": "dining",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 61,
+    "osmId": 23546586,
+    "osmType": "way",
+    "name": "William E. Kirwan Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.988634,
+      "lon": -76.939204
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 62,
+    "osmId": 24942368,
+    "osmType": "way",
+    "name": "Microbiology Building",
+    "type": "university",
+    "position": {
+      "lat": 38.988115,
+      "lon": -76.943395
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 63,
+    "osmId": 23502767,
+    "osmType": "way",
+    "name": "Ellicott Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.991822,
+      "lon": -76.946672
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 64,
+    "osmId": 23543927,
+    "osmType": "way",
+    "name": "Cumberland Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.992256,
+      "lon": -76.943984
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 65,
+    "osmId": 23579497,
+    "osmType": "way",
+    "name": "Gossett Football Team House",
+    "type": "university",
+    "position": {
+      "lat": 38.989771,
+      "lon": -76.946341
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 66,
+    "osmId": 23987842,
+    "osmType": "way",
+    "name": "South Campus Commons 4",
+    "type": "apartments",
+    "position": {
+      "lat": 38.981299,
+      "lon": -76.941428
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 67,
+    "osmId": 143466875,
+    "osmType": "way",
+    "name": "Reckord Armory",
+    "type": "university",
+    "position": {
+      "lat": 38.986032,
+      "lon": -76.938952
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 68,
+    "osmId": 23972962,
+    "osmType": "way",
+    "name": "South Campus Commons 2",
+    "type": "apartments",
+    "position": {
+      "lat": 38.98275,
+      "lon": -76.942961
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 69,
+    "osmId": 23937504,
+    "osmType": "way",
+    "name": "J M Patterson Building",
+    "type": "university",
+    "position": {
+      "lat": 38.990518,
+      "lon": -76.940243
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 70,
+    "osmId": 23958000,
+    "osmType": "way",
+    "name": "Biology-Psychology Building",
+    "type": "university",
+    "position": {
+      "lat": 38.988729,
+      "lon": -76.942628
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 71,
+    "osmId": 1577597019,
+    "osmType": "way",
+    "name": "Stanley R. Zupnik Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.98981,
+      "lon": -76.937676
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 72,
+    "osmId": 23972895,
+    "osmType": "way",
+    "name": "Samuel Riggs IV Alumni Center",
+    "type": "university",
+    "position": {
+      "lat": 38.989426,
+      "lon": -76.948785
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 73,
+    "osmId": 23502736,
+    "osmType": "way",
+    "name": "Elkton Hall",
+    "type": "apartments",
+    "position": {
+      "lat": 38.992489,
+      "lon": -76.949023
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 74,
+    "osmId": 23545038,
+    "osmType": "way",
+    "name": "Denton Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.992244,
+      "lon": -76.949969
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 75,
+    "osmId": 23545068,
+    "osmType": "way",
+    "name": "Easton Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.993024,
+      "lon": -76.950255
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 76,
+    "osmId": 23502752,
+    "osmType": "way",
+    "name": "Woods Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.98511,
+      "lon": -76.94187
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 77,
+    "osmId": 23587113,
+    "osmType": "way",
+    "name": "Architecture Building",
+    "type": "university",
+    "position": {
+      "lat": 38.984311,
+      "lon": -76.947643
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 78,
+    "osmId": 23988568,
+    "osmType": "way",
+    "name": "Ritchie Coliseum",
+    "type": "yes",
+    "position": {
+      "lat": 38.985035,
+      "lon": -76.936447
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 79,
+    "osmId": 23547135,
+    "osmType": "way",
+    "name": "Cambridge Community Center",
+    "type": "university",
+    "position": {
+      "lat": 38.992208,
+      "lon": -76.943046
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 80,
+    "osmId": 23585331,
+    "osmType": "way",
+    "name": "UMD Health Center",
+    "type": "university",
+    "position": {
+      "lat": 38.987206,
+      "lon": -76.944629
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 81,
+    "osmId": 23579420,
+    "osmType": "way",
+    "name": "Preinkert Field House",
+    "type": "yes",
+    "position": {
+      "lat": 38.984469,
+      "lon": -76.946222
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 82,
+    "osmId": 23579209,
+    "osmType": "way",
+    "name": "Skinner Building",
+    "type": "university",
+    "position": {
+      "lat": 38.98481,
+      "lon": -76.941865
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 83,
+    "osmId": 23989098,
+    "osmType": "way",
+    "name": "Turner Hall Visitor Center",
+    "type": "university",
+    "position": {
+      "lat": 38.986154,
+      "lon": -76.937322
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 84,
+    "osmId": 23502732,
+    "osmType": "way",
+    "name": "Hagerstown Hall",
+    "type": "apartments",
+    "position": {
+      "lat": 38.992428,
+      "lon": -76.947431
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 85,
+    "osmId": 23937386,
+    "osmType": "way",
+    "name": "Susquehanna Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.982093,
+      "lon": -76.943799
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 86,
+    "osmId": 964453320,
+    "osmType": "way",
+    "name": "Johnson-Whittle Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.991076,
+      "lon": -76.945574
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 87,
+    "osmId": 23899291,
+    "osmType": "way",
+    "name": null,
+    "type": "university",
+    "position": {
+      "lat": 38.992738,
+      "lon": -76.94964
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 88,
+    "osmId": 25202315,
+    "osmType": "way",
+    "name": "Knight Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.986839,
+      "lon": -76.948618
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 89,
+    "osmId": 23972957,
+    "osmType": "way",
+    "name": "Wind Tunnel Building",
+    "type": "university",
+    "position": {
+      "lat": 38.989886,
+      "lon": -76.93687
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 90,
+    "osmId": 1495484497,
+    "osmType": "way",
+    "name": "UMGC/Student & Faculty Services Center",
+    "type": "university",
+    "position": {
+      "lat": 38.986062,
+      "lon": -76.953409
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 91,
+    "osmId": 23891414,
+    "osmType": "way",
+    "name": "Queen Anne's Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.985248,
+      "lon": -76.946152
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 92,
+    "osmId": 23891545,
+    "osmType": "way",
+    "name": "Lee Building",
+    "type": "university",
+    "position": {
+      "lat": 38.985365,
+      "lon": -76.939494
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 93,
+    "osmId": 23543940,
+    "osmType": "way",
+    "name": "Cambridge Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.991721,
+      "lon": -76.943057
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 94,
+    "osmId": 23958004,
+    "osmType": "way",
+    "name": "Patuxent Building",
+    "type": "university",
+    "position": {
+      "lat": 38.98864,
+      "lon": -76.943481
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 95,
+    "osmId": 980371041,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.990752,
+      "lon": -76.948329
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 96,
+    "osmId": 23987770,
+    "osmType": "way",
+    "name": "Washington Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.981823,
+      "lon": -76.941364
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 97,
+    "osmId": 24303272,
+    "osmType": "way",
+    "name": "Research Greenhouse",
+    "type": "greenhouse",
+    "position": {
+      "lat": 38.997447,
+      "lon": -76.942803
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 98,
+    "osmId": 23987828,
+    "osmType": "way",
+    "name": "Allegany Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.981561,
+      "lon": -76.94144
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 99,
+    "osmId": 612768251,
+    "osmType": "way",
+    "name": "Shipley Field House",
+    "type": "stadium",
+    "position": {
+      "lat": 38.988864,
+      "lon": -76.944543
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 100,
+    "osmId": 24303373,
+    "osmType": "way",
+    "name": "Manufacturing Building",
+    "type": "yes",
+    "position": {
+      "lat": 38.992871,
+      "lon": -76.939428
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 101,
+    "osmId": 24303349,
+    "osmType": "way",
+    "name": "Biomolecular Sciences",
+    "type": "yes",
+    "position": {
+      "lat": 38.992874,
+      "lon": -76.937731
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 102,
+    "osmId": 23546215,
+    "osmType": "way",
+    "name": "Worchester Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.984639,
+      "lon": -76.945003
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 103,
+    "osmId": 23585307,
+    "osmType": "way",
+    "name": "Dorchester Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.986754,
+      "lon": -76.946166
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 104,
+    "osmId": 23887405,
+    "osmType": "way",
+    "name": "Geology Building",
+    "type": "university",
+    "position": {
+      "lat": 38.988169,
+      "lon": -76.940916
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 105,
+    "osmId": 23987826,
+    "osmType": "way",
+    "name": "Calvert Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.982924,
+      "lon": -76.942318
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 106,
+    "osmId": 23891435,
+    "osmType": "way",
+    "name": "Somerset Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.985018,
+      "lon": -76.94558
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 107,
+    "osmId": 23543883,
+    "osmType": "way",
+    "name": "Nyumburu Cultural Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.988093,
+      "lon": -76.943908
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 108,
+    "osmId": 23591142,
+    "osmType": "way",
+    "name": "Computer Science Instructional Center",
+    "type": "university",
+    "position": {
+      "lat": 38.989988,
+      "lon": -76.936167
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 109,
+    "osmId": 24304793,
+    "osmType": "way",
+    "name": "Center for Young Children",
+    "type": "yes",
+    "position": {
+      "lat": 38.99351,
+      "lon": -76.948517
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 110,
+    "osmId": 23546179,
+    "osmType": "way",
+    "name": "Chincoteague Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.98523,
+      "lon": -76.944568
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 111,
+    "osmId": 23585323,
+    "osmType": "way",
+    "name": "St. Mary's Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.986982,
+      "lon": -76.945606
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 112,
+    "osmId": 23543512,
+    "osmType": "way",
+    "name": "Anne Arundel Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.985947,
+      "lon": -76.946738
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 113,
+    "osmId": 24306273,
+    "osmType": "way",
+    "name": "Annapolis Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.982255,
+      "lon": -76.940073
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 114,
+    "osmId": 23987798,
+    "osmType": "way",
+    "name": "Cecil Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.982943,
+      "lon": -76.941658
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 115,
+    "osmId": 23579583,
+    "osmType": "way",
+    "name": "The Diner",
+    "type": "university",
+    "position": {
+      "lat": 38.992463,
+      "lon": -76.946615
+    },
+    "category": "dining",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 116,
+    "osmId": 23579390,
+    "osmType": "way",
+    "name": "Montgomery Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.981892,
+      "lon": -76.939321
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 117,
+    "osmId": 23579432,
+    "osmType": "way",
+    "name": "Carroll Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983987,
+      "lon": -76.945606
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 118,
+    "osmId": 23987777,
+    "osmType": "way",
+    "name": "Baltimore Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.982241,
+      "lon": -76.942217
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 119,
+    "osmId": 23987837,
+    "osmType": "way",
+    "name": "Charles Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.981598,
+      "lon": -76.940567
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 120,
+    "osmId": 23579434,
+    "osmType": "way",
+    "name": "Caroline Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983483,
+      "lon": -76.945828
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 121,
+    "osmId": 964454799,
+    "osmType": "way",
+    "name": "E.A. Fernandez IDEA Factory",
+    "type": "university",
+    "position": {
+      "lat": 38.990335,
+      "lon": -76.938377
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 122,
+    "osmId": 612764322,
+    "osmType": "way",
+    "name": "President Residence",
+    "type": "yes",
+    "position": {
+      "lat": 38.989042,
+      "lon": -76.952775
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 123,
+    "osmId": 24303398,
+    "osmType": "way",
+    "name": "Technology Advancement Building",
+    "type": "university",
+    "position": {
+      "lat": 38.992499,
+      "lon": -76.938621
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 124,
+    "osmId": 23987795,
+    "osmType": "way",
+    "name": "Harford Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.982514,
+      "lon": -76.940898
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 125,
+    "osmId": 23543989,
+    "osmType": "way",
+    "name": "Bel Air Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.992805,
+      "lon": -76.942635
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 126,
+    "osmId": 23543980,
+    "osmType": "way",
+    "name": "Chestertown Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.9928,
+      "lon": -76.943455
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 127,
+    "osmId": 23547219,
+    "osmType": "way",
+    "name": "Varsity Sports Teamhouse",
+    "type": "university",
+    "position": {
+      "lat": 38.990056,
+      "lon": -76.945203
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 128,
+    "osmId": 24303369,
+    "osmType": "way",
+    "name": "Neutral Buoyancy Research",
+    "type": "yes",
+    "position": {
+      "lat": 38.992893,
+      "lon": -76.938975
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 129,
+    "osmId": 24303280,
+    "osmType": "way",
+    "name": "Chesapeake",
+    "type": "university",
+    "position": {
+      "lat": 38.998244,
+      "lon": -76.942151
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 130,
+    "osmId": 1499355453,
+    "osmType": "way",
+    "name": "Montgomery Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.982109,
+      "lon": -76.939677
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 131,
+    "osmId": 23987783,
+    "osmType": "way",
+    "name": "Frederick Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.982044,
+      "lon": -76.940748
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 132,
+    "osmId": 23987891,
+    "osmType": "way",
+    "name": "Garrett Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983256,
+      "lon": -76.942691
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 133,
+    "osmId": 23591249,
+    "osmType": "way",
+    "name": "Engineering Annex",
+    "type": "university",
+    "position": {
+      "lat": 38.990719,
+      "lon": -76.936946
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 134,
+    "osmId": 24303442,
+    "osmType": "way",
+    "name": "Central Animal Resources Facility",
+    "type": "university",
+    "position": {
+      "lat": 38.991704,
+      "lon": -76.938381
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 135,
+    "osmId": 1499355452,
+    "osmType": "way",
+    "name": "Montgomery Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.982119,
+      "lon": -76.938976
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 136,
+    "osmId": 23580194,
+    "osmType": "way",
+    "name": "Institute for Physical Science & Technology",
+    "type": "university",
+    "position": {
+      "lat": 38.990919,
+      "lon": -76.940972
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 137,
+    "osmId": 23544006,
+    "osmType": "way",
+    "name": "Jull Hall",
+    "type": "university",
+    "position": {
+      "lat": 38.990855,
+      "lon": -76.943611
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 138,
+    "osmId": 23546057,
+    "osmType": "way",
+    "name": "JH Kehoe Track & Ludwig Field",
+    "type": "yes",
+    "position": {
+      "lat": 38.98813,
+      "lon": -76.951222
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 139,
+    "osmId": 23987802,
+    "osmType": "way",
+    "name": "Kent Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983266,
+      "lon": -76.941832
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 140,
+    "osmId": 1499355454,
+    "osmType": "way",
+    "name": "Wicomico Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983733,
+      "lon": -76.945955
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 141,
+    "osmId": 23579433,
+    "osmType": "way",
+    "name": "Wicomico Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983745,
+      "lon": -76.945607
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 142,
+    "osmId": 23545796,
+    "osmType": "way",
+    "name": "Robert E. Taylor Stadium",
+    "type": "stadium",
+    "position": {
+      "lat": 38.996302,
+      "lon": -76.939581
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 143,
+    "osmId": 24941716,
+    "osmType": "way",
+    "name": "Environmental Services Facility",
+    "type": "university",
+    "position": {
+      "lat": 38.996515,
+      "lon": -76.943732
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 144,
+    "osmId": 23988742,
+    "osmType": "way",
+    "name": "Leonardtown Housing12",
+    "type": "yes",
+    "position": {
+      "lat": 38.984812,
+      "lon": -76.933781
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 145,
+    "osmId": 23988745,
+    "osmType": "way",
+    "name": "Leonardtown Housing4",
+    "type": "yes",
+    "position": {
+      "lat": 38.98424,
+      "lon": -76.933116
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 146,
+    "osmId": 23988743,
+    "osmType": "way",
+    "name": "Leonardtown Housing6",
+    "type": "yes",
+    "position": {
+      "lat": 38.984597,
+      "lon": -76.933402
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 147,
+    "osmId": 23988744,
+    "osmType": "way",
+    "name": "Leonardtown Housing5",
+    "type": "yes",
+    "position": {
+      "lat": 38.98431,
+      "lon": -76.933564
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 148,
+    "osmId": 23988747,
+    "osmType": "way",
+    "name": "Leonardtown Housing1",
+    "type": "yes",
+    "position": {
+      "lat": 38.983942,
+      "lon": -76.933432
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 149,
+    "osmId": 23987796,
+    "osmType": "way",
+    "name": "Prince George's Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.982586,
+      "lon": -76.941827
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 150,
+    "osmId": 24303317,
+    "osmType": "way",
+    "name": "Field Hockey and Lacrosse Complex",
+    "type": "university",
+    "position": {
+      "lat": 38.994695,
+      "lon": -76.936908
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 151,
+    "osmId": 980371044,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.989583,
+      "lon": -76.947933
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 152,
+    "osmId": 24941728,
+    "osmType": "way",
+    "name": "Wye Oak Building",
+    "type": "university",
+    "position": {
+      "lat": 38.995948,
+      "lon": -76.943699
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 153,
+    "osmId": 23987896,
+    "osmType": "way",
+    "name": "Talbot Hall",
+    "type": "yes",
+    "position": {
+      "lat": 38.983364,
+      "lon": -76.942279
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 154,
+    "osmId": 23987773,
+    "osmType": "way",
+    "name": "Howard Hall",
+    "type": "dormitory",
+    "position": {
+      "lat": 38.981949,
+      "lon": -76.941986
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 155,
+    "osmId": 23988749,
+    "osmType": "way",
+    "name": "Leonardtown Housing3",
+    "type": "apartments",
+    "position": {
+      "lat": 38.983686,
+      "lon": -76.933241
+    },
+    "category": "residence",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 156,
+    "osmId": 980371039,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.990485,
+      "lon": -76.946085
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 157,
+    "osmId": 980371040,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.989371,
+      "lon": -76.947186
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 158,
+    "osmId": 1499355469,
+    "osmType": "way",
+    "name": "Shipley Field at Bob \"Turtle\" Smith Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.988775,
+      "lon": -76.944592
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 159,
+    "osmId": 23546111,
+    "osmType": "way",
+    "name": "JH Kehoe Track & Ludwig Field",
+    "type": "yes",
+    "position": {
+      "lat": 38.987575,
+      "lon": -76.951298
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 160,
+    "osmId": 1183444263,
+    "osmType": "way",
+    "name": "SECU Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.989642,
+      "lon": -76.946901
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 161,
+    "osmId": 431683467,
+    "osmType": "way",
+    "name": "Anacostia",
+    "type": "university",
+    "position": {
+      "lat": 38.99992,
+      "lon": -76.941243
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 162,
+    "osmId": 217015170,
+    "osmType": "way",
+    "name": "LEAFHouse",
+    "type": "yes",
+    "position": {
+      "lat": 38.999644,
+      "lon": -76.941374
+    },
+    "category": "academic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 163,
+    "osmId": 612768044,
+    "osmType": "way",
+    "name": "Robert E. Taylor Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.996278,
+      "lon": -76.939919
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 164,
+    "osmId": 613935030,
+    "osmType": "way",
+    "name": "JH Kehoe Track & Ludwig Field",
+    "type": "yes",
+    "position": {
+      "lat": 38.987997,
+      "lon": -76.949854
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 165,
+    "osmId": 613935202,
+    "osmType": "way",
+    "name": "JH Kehoe Track & Ludwig Field",
+    "type": "yes",
+    "position": {
+      "lat": 38.988283,
+      "lon": -76.949858
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 166,
+    "osmId": 612768934,
+    "osmType": "way",
+    "name": "Robert E. Taylor Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.996848,
+      "lon": -76.939869
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 167,
+    "osmId": 26764795,
+    "osmType": "way",
+    "name": "South Gate",
+    "type": "university",
+    "position": {
+      "lat": 38.982387,
+      "lon": -76.938881
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 168,
+    "osmId": 612768875,
+    "osmType": "way",
+    "name": "Robert E. Taylor Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.996058,
+      "lon": -76.939801
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 169,
+    "osmId": 24942439,
+    "osmType": "way",
+    "name": "North Gate",
+    "type": "yes",
+    "position": {
+      "lat": 38.988583,
+      "lon": -76.936505
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 170,
+    "osmId": 612767996,
+    "osmType": "way",
+    "name": "Robert E. Taylor Stadium",
+    "type": "yes",
+    "position": {
+      "lat": 38.996182,
+      "lon": -76.939745
+    },
+    "category": "athletic",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 171,
+    "osmId": 24942384,
+    "osmType": "way",
+    "name": "West Gate",
+    "type": "yes",
+    "position": {
+      "lat": 38.991988,
+      "lon": -76.950463
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 172,
+    "osmId": 612732121,
+    "osmType": "way",
+    "name": "Paint Branch Gate",
+    "type": "yes",
+    "position": {
+      "lat": 38.999624,
+      "lon": -76.942159
+    },
+    "category": "landmark",
+    "priority": "high",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 173,
+    "osmId": 23544624,
+    "osmType": "way",
+    "name": "Regents Drive Parking Garage",
+    "type": "yes",
+    "position": {
+      "lat": 38.989686,
+      "lon": -76.941492
+    },
+    "category": "parking",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 174,
+    "osmId": 23579407,
+    "osmType": "way",
+    "name": "Mowatt Lane Parking Garage",
+    "type": "yes",
+    "position": {
+      "lat": 38.981831,
+      "lon": -76.945563
+    },
+    "category": "parking",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 175,
+    "osmId": 1499355421,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991904,
+      "lon": -76.937773
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 176,
+    "osmId": 20447092,
+    "osmType": "relation",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.982109,
+      "lon": -76.942933
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 177,
+    "osmId": 23502762,
+    "osmType": "way",
+    "name": "Terrapin Trail Parking Garage",
+    "type": "yes",
+    "position": {
+      "lat": 38.995029,
+      "lon": -76.943341
+    },
+    "category": "parking",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 178,
+    "osmId": 1375982270,
+    "osmType": "way",
+    "name": null,
+    "type": "construction",
+    "position": {
+      "lat": 38.994487,
+      "lon": -76.941567
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 179,
+    "osmId": 20447083,
+    "osmType": "relation",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991653,
+      "lon": -76.939475
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 180,
+    "osmId": 23502756,
+    "osmType": "way",
+    "name": "Union Lane Parking Garage (ULG)",
+    "type": "yes",
+    "position": {
+      "lat": 38.988416,
+      "lon": -76.945826
+    },
+    "category": "parking",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 181,
+    "osmId": 24305863,
+    "osmType": "way",
+    "name": "UMGC/University College Garage",
+    "type": "yes",
+    "position": {
+      "lat": 38.986974,
+      "lon": -76.954487
+    },
+    "category": "parking",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 182,
+    "osmId": 24305843,
+    "osmType": "way",
+    "name": "UMGC/Inn & Conference Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.986026,
+      "lon": -76.953938
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 183,
+    "osmId": 26764779,
+    "osmType": "way",
+    "name": "UMGC Marriott Hotel",
+    "type": "yes",
+    "position": {
+      "lat": 38.986112,
+      "lon": -76.955075
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 184,
+    "osmId": 23546738,
+    "osmType": "way",
+    "name": "Satellite Central Utilities Building (DTP-4)",
+    "type": "service",
+    "position": {
+      "lat": 38.989818,
+      "lon": -76.938363
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 185,
+    "osmId": 24941232,
+    "osmType": "way",
+    "name": "CHP Energy Plant",
+    "type": "yes",
+    "position": {
+      "lat": 38.985847,
+      "lon": -76.935617
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 186,
+    "osmId": 697457106,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.987214,
+      "lon": -76.942409
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 187,
+    "osmId": 24844542,
+    "osmType": "way",
+    "name": "University of Maryland Police Department",
+    "type": "yes",
+    "position": {
+      "lat": 38.982955,
+      "lon": -76.937127
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 188,
+    "osmId": 1495484498,
+    "osmType": "way",
+    "name": "UMGC/Inn & Conference Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.986072,
+      "lon": -76.954435
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 189,
+    "osmId": 1499355517,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990422,
+      "lon": -76.938304
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 190,
+    "osmId": 1499355428,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986218,
+      "lon": -76.935448
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 191,
+    "osmId": 24304953,
+    "osmType": "way",
+    "name": "Satellite Central Utilities Building (DTP-3)",
+    "type": "service",
+    "position": {
+      "lat": 38.989072,
+      "lon": -76.945873
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 192,
+    "osmId": 1499355523,
+    "osmType": "way",
+    "name": "Service Building",
+    "type": "yes",
+    "position": {
+      "lat": 38.986073,
+      "lon": -76.93616
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 193,
+    "osmId": 23988758,
+    "osmType": "way",
+    "name": "Leonardtown Community Center",
+    "type": "yes",
+    "position": {
+      "lat": 38.983366,
+      "lon": -76.933506
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 194,
+    "osmId": 1499355498,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992407,
+      "lon": -76.940462
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 195,
+    "osmId": 1499355420,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992364,
+      "lon": -76.937709
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 196,
+    "osmId": 25725637,
+    "osmType": "way",
+    "name": "WeWork",
+    "type": "office",
+    "position": {
+      "lat": 38.985803,
+      "lon": -76.934538
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 197,
+    "osmId": 612767793,
+    "osmType": "way",
+    "name": "Shuttle-UM Base (Shuttle Bus Facility)",
+    "type": "yes",
+    "position": {
+      "lat": 38.995522,
+      "lon": -76.937095
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 198,
+    "osmId": 26764679,
+    "osmType": "way",
+    "name": "Grounds Material and Equipment Building",
+    "type": "university",
+    "position": {
+      "lat": 38.995634,
+      "lon": -76.943316
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 199,
+    "osmId": 368483993,
+    "osmType": "way",
+    "name": "Heavy Equipment",
+    "type": "university",
+    "position": {
+      "lat": 38.996032,
+      "lon": -76.942852
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 200,
+    "osmId": 24924832,
+    "osmType": "way",
+    "name": "Sheep Barn",
+    "type": "barn",
+    "position": {
+      "lat": 38.991681,
+      "lon": -76.941471
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 201,
+    "osmId": 23988897,
+    "osmType": "way",
+    "name": "Alpha Chi Omega Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.981435,
+      "lon": -76.936065
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 202,
+    "osmId": 24924851,
+    "osmType": "way",
+    "name": "Horse Barn",
+    "type": "barn",
+    "position": {
+      "lat": 38.991685,
+      "lon": -76.940819
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 203,
+    "osmId": 1499355419,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997085,
+      "lon": -76.943178
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 204,
+    "osmId": 1499355416,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997086,
+      "lon": -76.942631
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 205,
+    "osmId": 1499355417,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997085,
+      "lon": -76.942883
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 206,
+    "osmId": 23988121,
+    "osmType": "way",
+    "name": "Phi Sigma Kappa Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.984632,
+      "lon": -76.9362
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 207,
+    "osmId": 24306218,
+    "osmType": "way",
+    "name": "Mowatt Substation",
+    "type": "yes",
+    "position": {
+      "lat": 38.983699,
+      "lon": -76.947809
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 208,
+    "osmId": 980367323,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989832,
+      "lon": -76.945204
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 209,
+    "osmId": 23987991,
+    "osmType": "way",
+    "name": "Zeta Psi Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983268,
+      "lon": -76.936707
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 210,
+    "osmId": 23988058,
+    "osmType": "way",
+    "name": "Beta Theta Pi Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.98431,
+      "lon": -76.934196
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 211,
+    "osmId": 23987932,
+    "osmType": "way",
+    "name": "Zeta Beta Tau Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983219,
+      "lon": -76.937206
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 212,
+    "osmId": 23988562,
+    "osmType": "way",
+    "name": "Kappa Alpha Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.984688,
+      "lon": -76.936688
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 213,
+    "osmId": 23988053,
+    "osmType": "way",
+    "name": "Lambda Chi Alpha Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.98394,
+      "lon": -76.934057
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 214,
+    "osmId": 23987992,
+    "osmType": "way",
+    "name": "Zeta Tau Alpha Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983273,
+      "lon": -76.936209
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 215,
+    "osmId": 23987994,
+    "osmType": "way",
+    "name": "Alpha Epsilon Phi Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983264,
+      "lon": -76.935642
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 216,
+    "osmId": 23988113,
+    "osmType": "way",
+    "name": "Tau Kappa Epsilon Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.98463,
+      "lon": -76.935639
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 217,
+    "osmId": 23988884,
+    "osmType": "way",
+    "name": "Alpha Phi Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.980907,
+      "lon": -76.935263
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 218,
+    "osmId": 23987997,
+    "osmType": "way",
+    "name": "Sigma Kappa Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983267,
+      "lon": -76.935154
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 219,
+    "osmId": 23988895,
+    "osmType": "way",
+    "name": "Phi Sigma Sigma Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.981361,
+      "lon": -76.93563
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 220,
+    "osmId": 697009883,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.988292,
+      "lon": -76.943986
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 221,
+    "osmId": 1524240276,
+    "osmType": "way",
+    "name": "Marie Mount Cooling tower",
+    "type": "industrial",
+    "position": {
+      "lat": 38.984773,
+      "lon": -76.941217
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 222,
+    "osmId": 23988364,
+    "osmType": "way",
+    "name": "Alpha Sigma Phi Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983301,
+      "lon": -76.934642
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 223,
+    "osmId": 23988082,
+    "osmType": "way",
+    "name": "Phi Kappa Tau Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.984588,
+      "lon": -76.934637
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 224,
+    "osmId": 24941329,
+    "osmType": "way",
+    "name": "Building 011",
+    "type": "retail",
+    "position": {
+      "lat": 38.986151,
+      "lon": -76.933628
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 225,
+    "osmId": 23988878,
+    "osmType": "way",
+    "name": "Delta Gamma Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.980591,
+      "lon": -76.935443
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 226,
+    "osmId": 1499355426,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.99033,
+      "lon": -76.93807
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 227,
+    "osmId": 23891621,
+    "osmType": "way",
+    "name": "Satellite Central Utilities Building (DTP-2)",
+    "type": "service",
+    "position": {
+      "lat": 38.983567,
+      "lon": -76.944671
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 228,
+    "osmId": 23988874,
+    "osmType": "way",
+    "name": "Delta Phi Epsilon Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.98077,
+      "lon": -76.936328
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 229,
+    "osmId": 23988024,
+    "osmType": "way",
+    "name": "Sigma Phi Epsilon Fraternity House",
+    "type": "yes",
+    "position": {
+      "lat": 38.983574,
+      "lon": -76.9342
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 230,
+    "osmId": 1499355418,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997174,
+      "lon": -76.94343
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 231,
+    "osmId": 1499355431,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986385,
+      "lon": -76.935868
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 232,
+    "osmId": 23988166,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.984657,
+      "lon": -76.935158
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 233,
+    "osmId": 23988877,
+    "osmType": "way",
+    "name": "Sigma Delta Tau Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.98067,
+      "lon": -76.935883
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 234,
+    "osmId": 24941788,
+    "osmType": "way",
+    "name": "Grounds Operations and Maintenance Facility",
+    "type": "university",
+    "position": {
+      "lat": 38.995543,
+      "lon": -76.942915
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 235,
+    "osmId": 613935283,
+    "osmType": "way",
+    "name": "Satellite Central Utilities Building (DTP-5)",
+    "type": "service",
+    "position": {
+      "lat": 38.985583,
+      "lon": -76.948119
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 236,
+    "osmId": 23988898,
+    "osmType": "way",
+    "name": "Alpha Delta Pi Sorority House",
+    "type": "yes",
+    "position": {
+      "lat": 38.981263,
+      "lon": -76.935194
+    },
+    "category": "greek",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 237,
+    "osmId": 612768078,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995508,
+      "lon": -76.943943
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 238,
+    "osmId": 1499355425,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990356,
+      "lon": -76.937883
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 239,
+    "osmId": 23545078,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.993388,
+      "lon": -76.946498
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 240,
+    "osmId": 24924848,
+    "osmType": "way",
+    "name": "Animal Science Service Building",
+    "type": "university",
+    "position": {
+      "lat": 38.992008,
+      "lon": -76.941098
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 241,
+    "osmId": 612767790,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995683,
+      "lon": -76.942624
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 242,
+    "osmId": 24304932,
+    "osmType": "way",
+    "name": "Byrd Stadium Maintenance",
+    "type": "university",
+    "position": {
+      "lat": 38.990252,
+      "lon": -76.945871
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 243,
+    "osmId": 1499355432,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986264,
+      "lon": -76.935981
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 244,
+    "osmId": 24306281,
+    "osmType": "way",
+    "name": "Satellite Central Utilities Building (DTP-1)",
+    "type": "service",
+    "position": {
+      "lat": 38.982037,
+      "lon": -76.94047
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 245,
+    "osmId": 26764609,
+    "osmType": "way",
+    "name": "HVAC Building",
+    "type": "university",
+    "position": {
+      "lat": 38.988308,
+      "lon": -76.943751
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 246,
+    "osmId": 24941920,
+    "osmType": "way",
+    "name": "Apiary",
+    "type": "university",
+    "position": {
+      "lat": 38.991938,
+      "lon": -76.948734
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 247,
+    "osmId": 368483988,
+    "osmType": "way",
+    "name": "Animal Care Storage Facility",
+    "type": "university",
+    "position": {
+      "lat": 38.991915,
+      "lon": -76.938306
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 248,
+    "osmId": 1495484499,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986099,
+      "lon": -76.954832
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 249,
+    "osmId": 24924849,
+    "osmType": "way",
+    "name": "Poultry Barn",
+    "type": "barn",
+    "position": {
+      "lat": 38.992306,
+      "lon": -76.940895
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 250,
+    "osmId": 612764319,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.993193,
+      "lon": -76.949784
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 251,
+    "osmId": 24924847,
+    "osmType": "way",
+    "name": "Agriculture Shed",
+    "type": "shed",
+    "position": {
+      "lat": 38.991982,
+      "lon": -76.940734
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 252,
+    "osmId": 612768392,
+    "osmType": "way",
+    "name": "The University of Maryland Physics Vortex",
+    "type": "yes",
+    "position": {
+      "lat": 38.989147,
+      "lon": -76.939865
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 253,
+    "osmId": 699660033,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.996698,
+      "lon": -76.943266
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 254,
+    "osmId": 612764329,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.992962,
+      "lon": -76.949463
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 255,
+    "osmId": 612767945,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995765,
+      "lon": -76.943248
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 256,
+    "osmId": 1524240273,
+    "osmType": "way",
+    "name": "Cooling Tower",
+    "type": "yes",
+    "position": {
+      "lat": 38.987066,
+      "lon": -76.943703
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 257,
+    "osmId": 1184228663,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.98094,
+      "lon": -76.936226
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 258,
+    "osmId": 1524240274,
+    "osmType": "way",
+    "name": "Cooling Tower",
+    "type": "yes",
+    "position": {
+      "lat": 38.98707,
+      "lon": -76.943579
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 259,
+    "osmId": 24942280,
+    "osmType": "way",
+    "name": "Track/Soccer Ticket Booth",
+    "type": "yes",
+    "position": {
+      "lat": 38.987466,
+      "lon": -76.94988
+    },
+    "category": "service",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 260,
+    "osmId": 612767794,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992503,
+      "lon": -76.936533
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 261,
+    "osmId": 24942379,
+    "osmType": "way",
+    "name": "Gate House",
+    "type": "yes",
+    "position": {
+      "lat": 38.988653,
+      "lon": -76.935751
+    },
+    "category": "other",
+    "priority": "standard",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 262,
+    "osmId": 1499355424,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990417,
+      "lon": -76.938028
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 263,
+    "osmId": 1183444254,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.988996,
+      "lon": -76.94744
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 264,
+    "osmId": 612768499,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992337,
+      "lon": -76.941231
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 265,
+    "osmId": 612768741,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.9905,
+      "lon": -76.944317
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 266,
+    "osmId": 699660043,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997688,
+      "lon": -76.943433
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 267,
+    "osmId": 1499355427,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986215,
+      "lon": -76.936051
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 268,
+    "osmId": 238874925,
+    "osmType": "way",
+    "name": null,
+    "type": "public",
+    "position": {
+      "lat": 38.993777,
+      "lon": -76.948729
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 269,
+    "osmId": 613049701,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.987408,
+      "lon": -76.945801
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 270,
+    "osmId": 1499355429,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.985924,
+      "lon": -76.936249
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 271,
+    "osmId": 613049589,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.982355,
+      "lon": -76.941837
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 272,
+    "osmId": 613049587,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.982152,
+      "lon": -76.941842
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 273,
+    "osmId": 1499355422,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991239,
+      "lon": -76.940107
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 274,
+    "osmId": 1499355423,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990505,
+      "lon": -76.93805
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 275,
+    "osmId": 612767792,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995386,
+      "lon": -76.943278
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 276,
+    "osmId": 612764347,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990316,
+      "lon": -76.951863
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 277,
+    "osmId": 1183440456,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991747,
+      "lon": -76.939523
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 278,
+    "osmId": 612764318,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.992918,
+      "lon": -76.949149
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 279,
+    "osmId": 613049694,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.988301,
+      "lon": -76.941054
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 280,
+    "osmId": 1499355451,
+    "osmType": "way",
+    "name": null,
+    "type": "silo",
+    "position": {
+      "lat": 38.992509,
+      "lon": -76.940412
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 281,
+    "osmId": 1184228664,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986002,
+      "lon": -76.935609
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 282,
+    "osmId": 612767851,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990226,
+      "lon": -76.936331
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 283,
+    "osmId": 715178054,
+    "osmType": "way",
+    "name": null,
+    "type": "roof",
+    "position": {
+      "lat": 38.992554,
+      "lon": -76.95046
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 284,
+    "osmId": 612767869,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.996577,
+      "lon": -76.943478
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 285,
+    "osmId": 612768247,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989721,
+      "lon": -76.943558
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 286,
+    "osmId": 1183444277,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.99431,
+      "lon": -76.946714
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 287,
+    "osmId": 612768245,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989769,
+      "lon": -76.943695
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 288,
+    "osmId": 1183444275,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.988851,
+      "lon": -76.947997
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 289,
+    "osmId": 612768399,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.99444,
+      "lon": -76.935974
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 290,
+    "osmId": 1183444264,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.988989,
+      "lon": -76.947276
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 291,
+    "osmId": 612764560,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.994877,
+      "lon": -76.948358
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 292,
+    "osmId": 612767795,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989806,
+      "lon": -76.943671
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 293,
+    "osmId": 1183440428,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992871,
+      "lon": -76.940082
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 294,
+    "osmId": 1186002875,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.999889,
+      "lon": -76.940941
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 295,
+    "osmId": 612768530,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992155,
+      "lon": -76.93831
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 296,
+    "osmId": 612768324,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992253,
+      "lon": -76.93831
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 297,
+    "osmId": 613049941,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.981369,
+      "lon": -76.942053
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 298,
+    "osmId": 1184225496,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.98443,
+      "lon": -76.946362
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 299,
+    "osmId": 1183440452,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995381,
+      "lon": -76.943533
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 300,
+    "osmId": 25726010,
+    "osmType": "way",
+    "name": "Motorcycle Storage Building",
+    "type": "garage",
+    "position": {
+      "lat": 38.985707,
+      "lon": -76.936218
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 301,
+    "osmId": 698370196,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989315,
+      "lon": -76.936221
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 302,
+    "osmId": 1183440429,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995633,
+      "lon": -76.943811
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 303,
+    "osmId": 1186002842,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.999733,
+      "lon": -76.940998
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 304,
+    "osmId": 1186002831,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.999814,
+      "lon": -76.94096
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 305,
+    "osmId": 612768541,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.990497,
+      "lon": -76.945584
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 306,
+    "osmId": 612767789,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.996509,
+      "lon": -76.943288
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 307,
+    "osmId": 613935227,
+    "osmType": "way",
+    "name": null,
+    "type": "shed",
+    "position": {
+      "lat": 38.985317,
+      "lon": -76.948299
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 308,
+    "osmId": 612768336,
+    "osmType": "way",
+    "name": null,
+    "type": "shed",
+    "position": {
+      "lat": 38.990598,
+      "lon": -76.945695
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 309,
+    "osmId": 1183440430,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991492,
+      "lon": -76.941035
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 310,
+    "osmId": 1184225487,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.984428,
+      "lon": -76.946419
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 311,
+    "osmId": 612767883,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.996016,
+      "lon": -76.938624
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 312,
+    "osmId": 613049578,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.981186,
+      "lon": -76.935402
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 313,
+    "osmId": 1183440457,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.993949,
+      "lon": -76.943561
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 314,
+    "osmId": 1499355516,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992062,
+      "lon": -76.943859
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 315,
+    "osmId": 612768724,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991868,
+      "lon": -76.936525
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 316,
+    "osmId": 1184228676,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.986266,
+      "lon": -76.933724
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 317,
+    "osmId": 1183444295,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989015,
+      "lon": -76.947481
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 318,
+    "osmId": 612767791,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995363,
+      "lon": -76.942809
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 319,
+    "osmId": 612764320,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989262,
+      "lon": -76.952718
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 320,
+    "osmId": 612764321,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.989186,
+      "lon": -76.95261
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 321,
+    "osmId": 1183440468,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992202,
+      "lon": -76.940813
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 322,
+    "osmId": 613049612,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.987663,
+      "lon": -76.94389
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 323,
+    "osmId": 613049628,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.987661,
+      "lon": -76.943806
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 324,
+    "osmId": 612767808,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995596,
+      "lon": -76.936685
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 325,
+    "osmId": 1183440433,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.996475,
+      "lon": -76.943284
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 326,
+    "osmId": 612764626,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991487,
+      "lon": -76.94646
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 327,
+    "osmId": 612767809,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995531,
+      "lon": -76.936678
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 328,
+    "osmId": 613049731,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.987786,
+      "lon": -76.939577
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 329,
+    "osmId": 1183440444,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.997637,
+      "lon": -76.942291
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 330,
+    "osmId": 697186162,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.982411,
+      "lon": -76.939222
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 331,
+    "osmId": 613049599,
+    "osmType": "way",
+    "name": null,
+    "type": "shelter",
+    "position": {
+      "lat": 38.985847,
+      "lon": -76.937076
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 332,
+    "osmId": 1183444282,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.992194,
+      "lon": -76.9513
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 333,
+    "osmId": 612764370,
+    "osmType": "way",
+    "name": null,
+    "type": "shed",
+    "position": {
+      "lat": 38.990638,
+      "lon": -76.945764
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 334,
+    "osmId": 612767941,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.995784,
+      "lon": -76.943444
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 335,
+    "osmId": 613049733,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.985225,
+      "lon": -76.937055
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 336,
+    "osmId": 613049860,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.983374,
+      "lon": -76.944048
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 337,
+    "osmId": 1183440470,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.991457,
+      "lon": -76.938831
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 338,
+    "osmId": 612764990,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.993337,
+      "lon": -76.948831
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 339,
+    "osmId": 612764780,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.993347,
+      "lon": -76.948732
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 340,
+    "osmId": 613049719,
+    "osmType": "way",
+    "name": null,
+    "type": "yes",
+    "position": {
+      "lat": 38.985178,
+      "lon": -76.937841
+    },
+    "category": "other",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  },
+  {
+    "rank": 341,
+    "osmId": 612767857,
+    "osmType": "way",
+    "name": null,
+    "type": "shed",
+    "position": {
+      "lat": 38.990624,
+      "lon": -76.945726
+    },
+    "category": "service",
+    "priority": "skip-or-simple",
+    "photoStatus": "pending"
+  }
+]
