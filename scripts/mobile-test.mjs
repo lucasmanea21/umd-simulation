@@ -20,7 +20,7 @@ await testApp(async ({ newClient, load, check }) => {
   function controlsFit() {
     return page.evaluate(() => {
       const bounds = [...document.querySelectorAll(
-        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel]'
+        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], .chat-button, .chat-form'
       )].filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return bounds.every((a, i) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
         bounds.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
@@ -30,6 +30,18 @@ await testApp(async ({ newClient, load, check }) => {
     const location = document.querySelector('[data-walk-location]');
     return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) && /12:00\s+PM/.test(location.textContent);
   }));
+  const chatButton = page.getByRole('button', { name: 'Chat', exact: true });
+  async function chatFits() {
+    const box = await chatButton.boundingBox();
+    return box && box.width >= 40 && box.height >= 40 && await controlsFit() && await page.evaluate(() => {
+      // The non-interactive log never sits on top of a control.
+      const controls = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud')]
+        .filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
+      return [...document.querySelectorAll('.chat-line')].map(line => line.getBoundingClientRect()).every(a =>
+        a.bottom <= innerHeight && controls.every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
+    });
+  }
+  check('the chat button is visible, at least 40 px and clear of every other control', await chatButton.isVisible() && await chatFits());
   check('mobile defaults to the mobile profile with MSAA', await page.evaluate(() =>
     window.__umd.extra().quality === 'mobile' && window.__umd.extra().msaa));
   check('mobile uses discrete CSS-or-higher resolution with FXAA below 1.5×', await page.evaluate(() => {
@@ -263,6 +275,24 @@ await testApp(async ({ newClient, load, check }) => {
   await tapControl(panel.getByRole('button', { name: 'Close inspection' }));
   await panel.waitFor({ state: 'hidden' });
   check('the inspect panel closes on touch', !await panel.isVisible());
+  for (const [width, height] of [[844, 390], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await tapControl(chatButton);
+    await waitFor(page, () => window.__umdDebug.chat.open && document.activeElement?.getAttribute('aria-label') === 'Chat message');
+    check(`${width}×${height}: the chat button opens a focused text input that fits without overlap`,
+      await page.locator('.chat-form input').isVisible() && await chatFits() &&
+      await page.evaluate(() => window.__umdDebug.player.blocked));
+    await page.keyboard.type(`hi from ${width}`);
+    await page.keyboard.press('Enter');
+    await waitFor(page, () => !window.__umdDebug.chat.open);
+    await page.evaluate(() => window.__umdDebug.chat.receive(crypto.randomUUID(), 'Remote Terp', 'hello <i>phone</i>'));
+    check(`${width}×${height}: a typed line sends and a received line shows in the log, both as text`, await page.evaluate(width => {
+      const lines = [...document.querySelectorAll('[data-chat-log] .chat-line')].map(line => line.textContent);
+      return lines.includes(window.__mp.name + `hi from ${width}`) && lines.includes('Remote Terphello <i>phone</i>') &&
+        !document.querySelector('[data-chat-log] i') && !window.__umdDebug.player.blocked;
+    }, width) && await chatFits());
+    await page.waitForTimeout(800); // sender rate limit
+  }
   check('touch never requests pointer lock', await page.evaluate(() => window.lockAttempts === 0));
 
   await load(page, { mp: 'off', drs: '0' });

@@ -97,4 +97,8 @@ body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bot
 @media ((pointer: coarse) or (max-width: 600px)) and (max-height: 520px) {
   /* Short landscape: start the log right of the chat button so the two never cross. */
   .chat-log { left: calc(64px + env(safe-area-inset-left)); width: min(300px, calc(50vw - 64px)); }
+  .chat-form {
+    left: calc(64px + env(safe-area-inset-left));
+    width: min(520px, calc(100vw - 72px - env(safe-area-inset-left) - max(8px, env(safe-area-inset-right))));
+  }
 }
