@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import type { Player } from '../player';
+import type { Chat } from '../chat';
 import { Avatar, sample, type Sample } from './avatars';
 import { makePresence } from './hud';
 import { TIMEOUT, type PoseSource, type State, type Transport } from './transport';
@@ -32,12 +33,14 @@ declare global {
       transport: Mode;
       count: number;
       name: string;
+      /** Chat lines received from other sessions (after dedupe and flood checks). */
+      chat: number;
       peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource }[];
     } & RelayDiagnostics;
   }
 }
 
-export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Player) {
+export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Player, chat?: Chat) {
   const hud = makePresence(player);
   const peers = new Map<string, Peer>();
   const room = params.get('room')?.trim().slice(0, 64) || 'main';
@@ -48,6 +51,8 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
   let lastCheck = -Infinity;
   let lastSend = -Infinity;
   let previous: State | undefined;
+  let chatCount = 0;
+  chat?.attach((text, msgId) => transport?.sendChat(text, msgId), () => hud.name());
 
   const active = () => [...peers.entries()].filter(([, peer]) => peer.left === undefined);
   Object.defineProperty(window, '__mp', {
@@ -56,6 +61,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       transport: mode,
       ...(relayDiagnostics?.() ?? { relayOpenCount: 0, lastRelayError: null }),
       count: active().length + 1,
+      chat: chatCount,
       name: hud.name(),
       peers: active().map(([id, peer]) => ({
         id, name: peer.name,
@@ -132,6 +138,13 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       }
       peers.set(event.id, peer);
     });
+    next.onChat(event => {
+      if (closed) return;
+      const peer = peers.get(event.id);
+      if (!chat?.receive(event.id, event.name || peer?.name || 'Terp', event.text)) return;
+      chatCount++;
+      if (peer?.left === undefined) peer?.avatar?.say(event.text, performance.now());
+    });
     try { next.join(room, hud.name()); } catch { next.close(); return; }
     transport = next;
     mode = kind;
@@ -177,13 +190,15 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       peer.avatar?.dispose();
       peer.avatar = undefined;
     }
-    for (const { peer } of candidates.slice(0, MAX_AVATARS)) {
+    for (const { peer, distance } of candidates.slice(0, MAX_AVATARS)) {
       if (!peer.avatar) {
         if (peer.left !== undefined) continue;
         peer.avatar = new Avatar();
         scene.add(peer.avatar.root);
       }
-      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE);
+      const opacity = peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE;
+      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, opacity);
+      peer.avatar.updateBubble(now, distance, opacity);
     }
   };
 }

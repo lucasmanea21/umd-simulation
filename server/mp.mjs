@@ -3,8 +3,25 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 
+const CHAT_MAX = 200;
+// eslint-disable-next-line no-control-regex
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/g;
+const clean = (text, max) => {
+  let value = text.replace(CONTROL, ' ').replace(/\s{2,}/g, ' ').trim();
+  if (value.length > max) value = value.slice(0, max).replace(/[\ud800-\udbff]$/, '').trimEnd();
+  return value;
+};
+
+/** Chat flood limit per connection (a little looser than the client's 700 ms / 8 per 10 s for jitter). */
+function chatAllowed(times, now) {
+  while (times.length && now - times[0] >= 10_000) times.shift();
+  if (times.length >= 10 || now - (times.at(-1) ?? -Infinity) < 500) return false;
+  times.push(now);
+  return true;
+}
+
 export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
-  const server = new WebSocketServer({ host, port, maxPayload: 512 });
+  const server = new WebSocketServer({ host, port, maxPayload: 2048 });
   const rooms = new Map();
 
   function send(client, message) {
@@ -17,6 +34,7 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
     const id = randomUUID();
     let members, room, profile;
     let last = -Infinity;
+    const chatTimes = [];
     socket.on('error', () => socket.terminate());
     socket.on('close', () => {
       if (!members) return;
@@ -54,6 +72,17 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
         last = now;
         profile.state = value;
         for (const peer of members.keys()) if (peer !== socket) send(peer, ['s', id, value]);
+      } else if (type === 'c' && members && value && typeof value === 'object' && !Array.isArray(value)) {
+        // Chat: room-only broadcast, never echoed to the sender, no history kept.
+        const { t, id: msgId, text, name: sender } = value;
+        if (t !== 'chat' || typeof msgId !== 'string' || !/^[0-9a-z]{4,16}$/.test(msgId)
+          || typeof text !== 'string' || text.length > 4 * CHAT_MAX
+          || typeof sender !== 'string' || sender.length > 64) return;
+        const body = clean(text, CHAT_MAX);
+        const from = clean(sender, 24);
+        if (!body || !from || !chatAllowed(chatTimes, performance.now())) return;
+        const chat = { t: 'chat', id: msgId, text: body, name: from };
+        for (const peer of members.keys()) if (peer !== socket) send(peer, ['c', id, chat]);
       }
     });
     socket.alive = true;

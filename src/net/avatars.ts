@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { EYE } from '../player';
 import { Student } from '../avatar/student';
 import type { State } from './transport';
+import { Bubble } from '../chat/bubble';
 
 export type Sample = { at: number; pos: THREE.Vector3; facing: THREE.Quaternion };
 const up = new THREE.Vector3(0, 1, 0);
@@ -20,6 +21,7 @@ export class Avatar {
   private readonly label = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false }));
   private name = '';
   private lastUpdate?: number;
+  private bubble?: Bubble;
 
   constructor() {
     this.root.name = 'Remote player';
@@ -59,7 +61,21 @@ export class Avatar {
     this.student.animate(speed, dt);
   }
 
+  /** Show a chat line above this avatar (one reused canvas sprite, created on first use). */
+  say(text: string, now: number) {
+    if (!this.bubble) {
+      this.bubble = new Bubble(2.3);
+      this.root.add(this.bubble.sprite);
+    }
+    this.bubble.show(text, now);
+  }
+
+  updateBubble(now: number, distanceSq: number, opacity: number) {
+    this.bubble?.update(now, distanceSq, opacity);
+  }
+
   dispose() {
+    this.bubble?.dispose();
     this.root.removeFromParent();
     this.label.material.map?.dispose();
     this.label.material.dispose();

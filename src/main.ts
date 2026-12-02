@@ -29,6 +29,7 @@ import { installTouch } from './input/touch';
 import { coarsePointer, mobileLayout } from './input/touch-device';
 import { configureShadows, readQuality } from './perf/quality';
 import { buildNpc } from './npc'; // --- NPCs ---
+import { installChat } from './chat';
 
 declare global {
   interface Window {
@@ -121,6 +122,8 @@ async function main() {
   // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
   const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l), params.get('cam'));
   scene.add(player.avatarRoot);
+  // Chat: on phones the input replaces the inspect panel so the two never overlap.
+  const chat = installChat(player, () => { if (mobileLayout()) { ui.hideInspect(); ui.onInspectClose?.(); } });
   player.spawn(0, 0, Math.PI / 2);
   const nav = new Nav(world, lm, grid, player);
   const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);
@@ -212,7 +215,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
+    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); chat.update(now); updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
     if (now >= nextLight) {
       nextLight = now + 2000;
       const next = simTime();
@@ -244,7 +247,7 @@ async function main() {
   ui.ready(true);
   window.__umd!.ready = true;
   if (params.get('mp') !== 'off') requestAnimationFrame(() => {
-    void import('./net').then(({ initNet }) => { updateNet = initNet(params, scene, player); }).catch(() => {});
+    void import('./net').then(({ initNet }) => { updateNet = initNet(params, scene, player, chat); }).catch(() => {});
   });
   // test hook for headless checks
   // coarse numeric look at the framebuffer (no screenshots): renders and returns a cols x rows grid of average RGB
@@ -259,7 +262,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug, chat: chat.debug };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

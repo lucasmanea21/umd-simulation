@@ -1,6 +1,7 @@
 import { etc, schnorr } from '@noble/secp256k1';
 import { RelaySocket } from './socket';
-import { isSessionId, readState, type PeerEvent, type State, type Transport } from './transport';
+import { newMsgId, readChat } from '../chat/rules';
+import { isSessionId, readState, type ChatEvent, type PeerEvent, type State, type Transport } from './transport';
 
 const PUBLIC_RELAYS = [
   'wss://relay.ditto.pub',
@@ -12,6 +13,9 @@ const PUBLIC_RELAYS = [
 ];
 const KIND = 24317;
 const SUBSCRIPTION = 'campus-poses';
+// Chat gets its own ephemeral kind, topic tag and subscription so it never mixes with poses.
+const CHAT_KIND = 24318;
+const CHAT_SUBSCRIPTION = 'campus-chat';
 const OPEN_LIMIT = 4;
 const PUBLISH_LIMIT = 3;
 const SEND_INTERVAL = 250;
@@ -67,7 +71,11 @@ export function nostrRelayTransport(sid: string, override: string | null) {
   const seen = new Set<string>();
   const peers = new Map<string, { pubkey: string; createdAt: number; seenAt: number; left: boolean }>();
   let topic: string;
+  let chatTopic: string;
+  let joinedAt = 0;
+  let name = '';
   let notify: (event: PeerEvent) => void = () => {};
+  let onChat: (event: ChatEvent) => void = () => {};
   let timer: ReturnType<typeof setInterval> | undefined;
   let latest: State | undefined;
   let previous: State | undefined;
@@ -79,11 +87,36 @@ export function nostrRelayTransport(sid: string, override: string | null) {
   let closed = false;
   let lastError: string | null = links.length ? null : 'Invalid Nostr relay URL';
 
-  async function signedMessage(content: string) {
-    const event = { pubkey, created_at: nowSeconds(), kind: KIND, tags: [['x', topic]], content };
+  async function signedMessage(content: string, kind = KIND, tag = topic) {
+    const event = { pubkey, created_at: nowSeconds(), kind, tags: [['x', tag]], content };
     const hash = await digest(event);
     const sig = await schnorr.signAsync(hash, secretKey);
     return JSON.stringify(['EVENT', { ...event, id: etc.bytesToHex(hash), sig: etc.bytesToHex(sig) }]);
+  }
+
+  /** Chat events: same signature checks as poses, and the session must already be bound to this key by a pose. */
+  async function receiveChat(value: unknown) {
+    if (!value || typeof value !== 'object') return;
+    const { id, sig, pubkey, created_at, kind, tags, content } = value as Partial<NostrPayload> & { id?: unknown; sig?: unknown };
+    const now = nowSeconds();
+    if (typeof id !== 'string' || !hex32.test(id) || seen.has(id) ||
+        typeof sig !== 'string' || !hex64.test(sig) || typeof pubkey !== 'string' || !hex32.test(pubkey) ||
+        kind !== CHAT_KIND || typeof created_at !== 'number' || !Number.isInteger(created_at) ||
+        created_at < Math.max(now - EVENT_WINDOW, joinedAt - 2) || created_at > now + EVENT_WINDOW ||
+        !Array.isArray(tags) || tags.length !== 1 || !Array.isArray(tags[0]) ||
+        tags[0].length !== 2 || tags[0][0] !== 'x' || tags[0][1] !== chatTopic ||
+        typeof content !== 'string' || content.length > 1024) return;
+    const payload = JSON.parse(content);
+    if (!payload || payload.v !== 1 || !isSessionId(payload.sid) || payload.sid === sid) return;
+    const message = readChat(payload.c);
+    const peer = peers.get(payload.sid);
+    if (!message || !peer || peer.pubkey !== pubkey || peer.left) return;
+    const hash = await digest({ pubkey, created_at, kind, tags, content });
+    if (etc.bytesToHex(hash) !== id || !await schnorr.verifyAsync(etc.hexToBytes(sig), hash, etc.hexToBytes(pubkey))) return;
+    if (closed || seen.has(id)) return;
+    seen.add(id);
+    if (seen.size > 2048) seen.delete(seen.values().next().value!);
+    onChat({ id: payload.sid, msgId: message.id, name: message.name, text: message.text, at: Date.now() });
   }
 
   async function receive(value: unknown) {
@@ -140,6 +173,10 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       socket.send(JSON.stringify(['REQ', SUBSCRIPTION, {
         kinds: [KIND], '#x': [topic], since: nowSeconds() - EVENT_WINDOW,
       }]));
+      // No chat history: only lines sent from now on.
+      socket.send(JSON.stringify(['REQ', CHAT_SUBSCRIPTION, {
+        kinds: [CHAT_KIND], '#x': [chatTopic], since: nowSeconds(),
+      }]));
     };
     socket.onclose = () => {
       if (link.socket === socket) disconnect(link, 'connection closed');
@@ -151,8 +188,9 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       if (!Array.isArray(frame)) return;
       const [type, arg, value, reason] = frame;
       if (type === 'EVENT' && arg === SUBSCRIPTION) void receive(value).catch(() => {});
+      if (type === 'EVENT' && arg === CHAT_SUBSCRIPTION) void receiveChat(value).catch(() => {});
       if (type === 'EOSE' && arg === SUBSCRIPTION) link.retryDelay = 0;
-      if (type === 'CLOSED' && arg === SUBSCRIPTION) {
+      if (type === 'CLOSED' && (arg === SUBSCRIPTION || arg === CHAT_SUBSCRIPTION)) {
         disconnect(link, typeof value === 'string' ? value.slice(0, 160) : 'subscription closed');
       }
       if (type === 'OK') {
@@ -217,12 +255,23 @@ export function nostrRelayTransport(sid: string, override: string | null) {
   }
 
   return {
-    join(room) {
+    join(room, playerName) {
+      name = playerName;
       topic = `umd-campus-sim/pose/${room}`;
+      chatTopic = `umd-campus-sim/chat/${room}`;
+      joinedAt = nowSeconds();
       tick();
       if (links.length) timer = setInterval(tick, SEND_INTERVAL);
     },
     send(state) { latest = state; },
+    sendChat(text, msgId = newMsgId()) {
+      const message = { t: 'chat', id: msgId, text, name: latest?.[4] ?? name };
+      void signedMessage(JSON.stringify({ v: 1, sid, c: message }), CHAT_KIND, chatTopic).then(signed => {
+        if (closed) return;
+        for (const socket of nextSockets(performance.now())) socket.send(signed);
+      }).catch(() => {});
+    },
+    onChat(listener) { onChat = listener; },
     onPeer(listener) { notify = listener; },
     close() {
       closed = true;

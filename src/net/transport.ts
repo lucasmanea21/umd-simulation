@@ -7,12 +7,18 @@ export type PeerEvent =
 
 export const TIMEOUT = 15_000;
 
+/** A chat line from another session. `id` is the sender session id, `msgId` the sender's message id. */
+export type ChatEvent = { id: string; msgId: string; name: string; text: string; at: number };
+
 export interface Transport {
   join(room: string, name: string): void;
   send(state: State): void;
   onPeer(listener: (event: PeerEvent) => void): void;
   close(): void;
   tick?(now: number): void;
+  /** Deliver a cleaned chat line to the current room (never echoed back to this session). */
+  sendChat(text: string, msgId?: string): void;
+  onChat(listener: (event: ChatEvent) => void): void;
 }
 
 export function isSessionId(value: unknown): value is string {
