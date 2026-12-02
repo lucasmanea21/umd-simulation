@@ -491,19 +491,31 @@ The medium measurement clears the `f684c2f` reference of 7.3 FPS, 77 draw calls 
 - Ground-level renders and individual comparison PNGs are under
   `/home/box/agent-work/umd-shots/photo-batch2/` and its `compare/` subdirectory. Grouped wings
   and stadium parts share the credited group reference. [Saved view targets](data/buildings/refs/photo-batch2-views.json)
+- Reviewed all 166 pairs. On the five-point resemblance scale, 64 scored 4, 89 scored 3, and
+  13 scored 2, for a mean of 3.31. The lowest scores were concentrated on individual courts,
+  stands, and service structures, where the references often show the whole venue.
+  [Per-building comparison scores](data/buildings/refs/photo-batch2-scores.json)
 - Geometry still simplifies Gossett Hall's curved colonnade, the canopy and glazing transitions at
   Yahentamitsi, the UMGC wings and terraces, and the exposed structure beneath some grandstands.
   Georgian sash layouts and roof details are estimated from visible elevations. Foreground terrain
   and trees restrict a few of the ground-level comparisons.
+- Build, eval, smoke, doors, trees, terrain, multiplayer (9 checks), and mobile (22 checks) passed.
+  Eval recorded zero console errors. The mobile check sends a 75 ms touch gesture and verifies
+  the McKeldin inspect panel. The multiplayer suite exercises the local relay and startup on the
+  default Trystero transport. Set `UMD_VERIFY_PUBLIC_PAIRING=1` to also probe public relay discovery.
+  Test logs and `test-status.tsv` are in the shot directory.
 
-Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1. Cells are **FPS / draw calls /
-triangles**. The baseline is the local `ff99ce1` run.
+Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1, alternating the `ff99ce1` baseline
+and Batch 2 builds. Cells are **FPS / draw calls / triangles**. Low and high use 4.5-second samples.
+Medium uses the median of two 10-second samples per build.
 
 | Tier | Baseline | Batch 2 | Render scale |
 | --- | ---: | ---: | ---: |
-| Low | 35.0 / 45 / 103,100 | 34.0 / 45 / 102,276 | 0.50× |
-| Medium | 8.3 / 76 / 124,932 | 8.7 / 76 / 122,652 | 0.85× |
-| High | 4.0 / 120 / 228,619 | 4.7 / 120 / 225,046 | 0.80× |
+| Low | 33.33 / 45 / 103,100 | 33.11 / 45 / 102,276 | 0.50× |
+| Medium | 7.45 / 76 / 124,932 | 7.45 / 76 / 122,652 | 0.85× |
+| High | 4.00 / 120 / 228,619 | 4.44 / 120 / 225,072 | 0.80× |
 
-Medium spawn used the same 76 draws and 2,280 fewer triangles. The baseline and final reports
-are `baseline.json` and `eval.json` in the shot directory.
+Medium spawn matched the baseline FPS in the longer run, with 76 draws and 2,280 fewer triangles.
+The shorter medium samples had medians of 7.78 FPS at baseline and 7.55 FPS with Batch 2.
+The paired runs are `spawn-comparison.json` and `spawn-medium-long.json` in the shot directory.
+The original branch baseline and full acceptance run are `baseline.json` and `eval.json`.

@@ -32,6 +32,8 @@ Batch 2 records outcomes in [inventory-batch2.json](inventory-batch2.json), sour
 [photo-batch2.json](refs/photo-batch2.json), and geometry and shader settings in
 [specs/photo-batch2.json](specs/photo-batch2.json). A grouped record can use one photo for several mapped
 wings. The visible parts of a hidden outline have their own settings in the specs.
+The [comparison scores](refs/photo-batch2-scores.json) cover every applied record and identify its
+ground-level render and reference thumbnail.
 
 Run `node scripts/shots.mjs --photo-batch 2` to validate the models and capture the
 [ground-level views](refs/photo-batch2-views.json). Store the credited reference thumbnails in the
