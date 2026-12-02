@@ -26,7 +26,11 @@ const VERT_NEAR = `${SAFE_PROJECT}
  { vec2 q = vWP.xz; float big = 0.5 + 0.3 * sin(q.x * 0.037 + 1.7 * sin(q.y * 0.021)) + 0.2 * sin(q.y * 0.049 + q.x * 0.013);
    vTint = mix(vec3(0.83, 0.91, 0.95), vec3(1.08, 1.02, 0.91), smoothstep(0.3, 0.7, big)); }`;
 const FRAG_PARS = `varying vec4 vGA; varying vec3 vGB; varying vec3 vWP; varying vec3 vTint; uniform vec2 uNear;
-uniform sampler2D tGrass, tPaver, tConc, tAsph, tShadow; uniform vec4 uShadowRect; uniform float uWaterTime, uNight, uShadowStrength; uniform vec3 uSkyH, uSkyZ, uGround;
+uniform sampler2D tGrass, tPaver, tConc, tAsph, tShadow; uniform vec4 uShadowRect; uniform float uWaterTime; uniform vec3 uSkyH, uSkyZ, uGround, uShadowTint;
+#ifdef CAMPUS_NIGHT
+uniform sampler2D tLampPool;
+uniform float uNight;
+#endif
 ${COMMON_GLSL}
 `;
 const FRAG_AREA = `
@@ -123,20 +127,22 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
   for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }
   const shadow = { value: null as THREE.DataTexture | null };
+  const lampPool = { value: null as THREE.DataTexture | null };
   const waterTime = { value: 0 };
-  const shadowStrength = { value: 1 };
+  const shadowTint = { value: new THREE.Vector3() };
   const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon' | 'water', params: THREE.MeshLambertMaterialParameters) => {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
     m.name = variant;
+    night.add(m);
     const terrain = variant === 'terrain';
     const useVertexLight = vertexLight && (!light.terrainOnly || terrain);
     m.onBeforeCompile = (shader) => {
       if (useVertexLight) vertexLambert(shader, vertexLight);
       Object.entries(tex).forEach(([k, v]) => { shader.uniforms[k] = { value: v }; });
       shader.uniforms.uWaterTime = waterTime;
-      shader.uniforms.uNight = night; shader.uniforms.uShadowStrength = shadowStrength;
-      shader.uniforms.tShadow = shadow; shader.uniforms.uShadowRect = shadowRect;
+      shader.uniforms.uNight = night.uniform; shader.uniforms.uShadowTint = shadowTint;
+      shader.uniforms.tShadow = shadow; shader.uniforms.tLampPool = lampPool; shader.uniforms.uShadowRect = shadowRect;
       shader.uniforms.uSkyH = { value: sky.horizon }; shader.uniforms.uSkyZ = { value: sky.zenith }; shader.uniforms.uGround = { value: sky.ground };
       shader.uniforms.uNear = { value: new THREE.Vector2(near[0], near[1]) };
       shader.vertexShader = shader.vertexShader
@@ -147,9 +153,13 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + FRAG_PARS + '\nvoid main() {')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (variant === 'water' ? FRAG_WATER : variant === 'ribbon' ? FRAG_RIBBON : FRAG_AREA))
         .replace('#include <opaque_fragment>', `
-          vec2 lightMask = texture2D(tShadow, (vWP.xz - uShadowRect.xy) * uShadowRect.zw).rg;
-          outgoingLight *= mix(vec3(1.0), vec3(0.46, 0.52, 0.62), lightMask.r * uShadowStrength);
-          outgoingLight += diffuseColor.rgb * vec3(1.27, 0.84, 0.39) * (lightMask.g * uNight);
+          vec2 shadowUv = (vWP.xz - uShadowRect.xy) * uShadowRect.zw;
+          float shade = texture2D(tShadow, shadowUv).r;
+          outgoingLight *= 1.0 - uShadowTint * shade;
+          #ifdef CAMPUS_NIGHT
+            float pool = texture2D(tLampPool, shadowUv).r;
+            outgoingLight += diffuseColor.rgb * vec3(1.27, 0.84, 0.39) * (pool * uNight);
+          #endif
           #include <opaque_fragment>
         `)
         // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
@@ -161,6 +171,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
   const setShadows = (bake: ReturnType<typeof bakeGroundShadows>) => {
     shadow.value = bake.texture;
+    lampPool.value = bake.lampTexture;
     shadowRect.value.copy(bake.rect);
   };
   const dryGround = { stencilWrite: true, stencilWriteMask: 0, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1 };
@@ -173,7 +184,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   };
   return {
     setShadows,
-    setShadowStrength: (strength: number) => { shadowStrength.value = strength; },
+    setShadowStrength: (strength: number) => { shadowTint.value.set(0.54, 0.48, 0.38).multiplyScalar(strength); },
     setWaterTime: (t: number) => { waterTime.value = t; },
     terrain: make('terrain', dryGround),
     overlay: make('area', { ...dryGround, ...offset }),

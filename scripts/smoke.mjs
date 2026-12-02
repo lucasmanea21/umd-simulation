@@ -59,23 +59,23 @@ async function checkAstroAndClock() {
 async function checkLiveWorld(base, errors) {
   const options = { viewport: { width: 800, height: 450 } };
   const average = grid => grid.flat().reduce((sum, rgb) => sum + (rgb[0] + rgb[1] + rgb[2]) / 3, 0) / grid.flat().length;
-  async function load(t) {
+  async function load(t, ticking = false) {
     const page = await browser.newPage(options);
     page.on('console', m => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', e => errors.push(e.message));
     // Keep both probes on a Wednesday with a nearly full moon above College Park at 11 PM.
     await page.clock.setFixedTime(new Date('2026-12-23T12:00:00Z'));
-    await page.goto(`${base}?t=${t}&day=wed&mp=off`);
+    await page.goto(`${base}?t=${t}&day=wed&mp=off${ticking ? '&tick=1' : ''}`);
     await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
     return page;
   }
-  const noon = await load('12:00');
+  const noon = await load('12:00', true);
   const initial = await noon.evaluate(() => {
     const { player, camera, sampleGrid } = window.__umdDebug;
     return {
       distance: camera.position.distanceTo(player.pos),
       height: camera.position.y - player.pos.y,
-      visible: player.avatarRoot.visible && player.avatar.mesh.isSkinnedMesh,
+      visible: player.avatarRoot.visible && player.avatar.mesh.geometry.hasAttribute('studentLimb'),
       mode: player.cameraMode,
       sky: window.__umd.extra().lighting,
       grid: sampleGrid(20, 12),
@@ -154,6 +154,15 @@ async function checkLiveWorld(base, errors) {
   check('third-person camera pulls in outside the wall and above terrain',
     collision.clear && collision.terrainClear && collision.firstDistance < 2.2 &&
     collision.endDistance < collision.firstDistance, JSON.stringify(collision));
+  await noon.clock.setFixedTime(new Date('2026-12-23T23:00:00Z'));
+  await noon.waitForFunction(() => window.__umd.extra().lighting.lampGlow === 1);
+  check('a running clock enables the night shaders without reloading', await noon.evaluate(() => {
+    const { scene, bld, sampleGrid, player } = window.__umdDebug;
+    player.spawn(0, 0, Math.PI / 2);
+    sampleGrid(2, 2);
+    return scene.children.find(object => object.name === 'terrain').material.defines.CAMPUS_NIGHT === 1 &&
+      bld.meshes[0].material.defines.CAMPUS_NIGHT === 1;
+  }));
   await noon.close();
 
   const night = await load('23:00');

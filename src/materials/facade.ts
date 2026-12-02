@@ -31,7 +31,11 @@ const FRAG_PARS = /* glsl */ `
 flat varying vec4 vFacA; flat varying vec3 vFacB; varying vec3 vWPos; varying vec2 vFUv; varying float vGround;
 uniform sampler2D tBrickA, tBrickN, tSlateA, tStoneA, tFlat;
 uniform vec2 uStoneMetres;
-uniform vec3 uSkyH, uSkyZ, uGround, uBrickRef, uSlateRef, uStoneRef; uniform float uFar, uNight;
+uniform vec3 uSkyH, uSkyZ, uGround, uBrickRef, uSlateRef, uStoneRef; uniform float uFar;
+#ifdef CAMPUS_NIGHT
+uniform float uNight;
+float fGlow;
+#endif
 ${COMMON_GLSL}
 vec2 brickUv(vec2 q, float seed) { return q / ${BUILDING_TEXTURE_METRES.brick} + vec2(seed * 0.37, 0.0); }
 vec3 masonry(vec4 photo, vec3 tint) {
@@ -57,7 +61,7 @@ vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
 }
 
 vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes, float rail,
-             vec3 frameCol, vec3 revealCol, float varied, float blind, float fw, float distance, inout float glow) {
+             vec3 frameCol, vec3 revealCol, float varied, float blind, float fw, float distance) {
   vec2 delta = abs(wc) - hs;
   if (max(delta.x, delta.y) >= fw * 0.5) return vec4(0.0);
   float open = fCov(fSdBox(wc, hs), fw);
@@ -69,7 +73,9 @@ vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes
     // Keep the opening, reflected sky and outer frame.
     if (distance > 85.0) {
       float frame = 1.0 - fCov(fSdBox(wc, hs - vec2(0.065)), fw);
-      if (uNight > 0.0 && varied > 0.58) glow = open * (1.0 - frame) * (0.32 + 0.68 * varied);
+      #ifdef CAMPUS_NIGHT
+        if (varied > 0.58) fGlow = open * (1.0 - frame) * (0.32 + 0.68 * varied);
+      #endif
       return vec4(mix(windowGlass(view, outward, cosine, varied) * 0.9, frameCol, frame), open);
     }
   #endif
@@ -92,9 +98,9 @@ vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes
   float bl = step(hs.y - blind * 2.0 * hs.y, g.y) * step(0.01, blind);
   gl = mix(gl, vec3(0.25, 0.24, 0.22) * (0.94 + 0.06 * sin(g.y * 119.0) * (1.0 - smoothstep(0.016, 0.055, fw))), bl);
   float trim = clamp(frame + mun + railM, 0.0, 1.0);
-  if (uNight > 0.0 && varied > 0.58) {
-    glow = open * onSash * (1.0 - trim) * (1.0 - bl * 0.85) * (0.32 + 0.68 * varied);
-  }
+  #ifdef CAMPUS_NIGHT
+    if (varied > 0.58) fGlow = open * onSash * (1.0 - trim) * (1.0 - bl * 0.85) * (0.32 + 0.68 * varied);
+  #endif
   vec3 sash = mix(gl, frameCol, trim);
   col = mix(col, sash, onSash);
   return vec4(col, open);
@@ -103,7 +109,10 @@ vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes
 
 // Runs in place of <color_fragment>. Writes diffuseColor.rgb, fRough, fMetal.
 const FRAG_COLOR = /* glsl */ `
-  float fRough = 0.86, fMetal = 0.0, fBrick = 0.0, fGlow = 0.0;
+  float fRough = 0.86, fMetal = 0.0, fBrick = 0.0;
+  #ifdef CAMPUS_NIGHT
+    fGlow = 0.0;
+  #endif
   vec2 fBrickUv = vec2(0.0);
   vec3 brickMap;
   {
@@ -275,12 +284,15 @@ const FRAG_COLOR = /* glsl */ `
             wallCol = mix(wallCol, vec3(0.042, 0.055, 0.056) * louvre, shutter);
           }
           if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, vec2(panes, dorm ? (pattern > 0.5 ? 2.0 : 1.0) : 4.0), 1.0,
-                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist, fGlow);
+                        dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist);
           if (pattern == 3.0 && fl < 0.5 && wc.y > hs.y - hs.x) {
             float arch = length(vec2(wc.x, wc.y - hs.y + hs.x)) - hs.x;
-            win.a *= fCov(arch, fw);
-            fGlow *= fCov(arch, fw);
-            trimMask = max(trimMask, fCov(arch - 0.11, fw) - fCov(arch, fw));
+            float coverage = fCov(arch, fw);
+            win.a *= coverage;
+            #ifdef CAMPUS_NIGHT
+              fGlow *= coverage;
+            #endif
+            trimMask = max(trimMask, fCov(arch - 0.11, fw) - coverage);
           }
           // stone sill with a cast shadow under it; head: keystone lintel (Georgian) or soldier course (residence)
           if (!cutWall) trimMask = max(trimMask, fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.055), vec2(hs.x + 0.1, 0.055)), fw));
@@ -315,7 +327,7 @@ const FRAG_COLOR = /* glsl */ `
           concMask = max(concMask, fCov(abs(fv - 0.12) - 0.2, fw));
         }
         vec2 wc = vec2(u, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(panes, 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw, fdist, fGlow);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(panes, 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw, fdist);
         if (variant > 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
         if (pattern == 8.0) concMask = max(concMask, fCov(abs(fv - floorH * 0.12) - floorH * 0.17, fw));
       } else if (style < 2.5) {
@@ -323,7 +335,7 @@ const FRAG_COLOR = /* glsl */ `
         float wl = bayW * (pattern == 7.0 ? 0.31 : 0.5), wh = floorH * (pattern == 7.0 ? 0.73 : 0.55), sill = floorH * (pattern == 7.0 ? 0.14 : 0.25);
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         concMask = max(concMask, fCov(bayW * 0.5 - abs(bu) - 0.025, fw) * 0.4 + fCov(abs(fv) - 0.02, fw) * 0.4);
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw, fdist, fGlow);
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw, fdist);
         if (pattern == 12.0) {
           float base = fCov(qy - floorH, fw);
           float recess = fCov(abs(bu) - bayW * 0.34, fw);
@@ -362,9 +374,9 @@ const FRAG_COLOR = /* glsl */ `
         }
         float edge = max(pier, max(step(wallH - 0.35, q.y), step(qy, 0.20)));
         col = mix(col, vec3(0.18, 0.19, 0.20) * stoneAt(q), edge);
-        if (uNight > 0.0 && rnd > 0.60) {
-          fGlow = (1.0 - spandrel) * (1.0 - max(mv, mh)) * (1.0 - edge) * (0.32 + 0.68 * rnd);
-        }
+        #ifdef CAMPUS_NIGHT
+          if (rnd > 0.60) fGlow = (1.0 - spandrel) * (1.0 - max(mv, mh)) * (1.0 - edge) * (0.32 + 0.68 * rnd);
+        #endif
         wallCol = col; fRough = mix(0.3, 0.6, spandrel);
       } else {
         float slab = fCov(abs(fv - 0.28) - 0.28, fw), colm = fCov(abs(bu) - 0.22, fw), rail = fCov(abs(fv - 1.0) - 0.05, fw);
@@ -388,7 +400,9 @@ const FRAG_COLOR = /* glsl */ `
       col = mix(col, limestone, trimMask * facadeDetail);
       col = mix(col, concCol, concMask * facadeDetail);
       col = mix(col, win.rgb, sash ? win.a : win.a * facadeDetail);
-      fGlow *= sash ? 1.0 : facadeDetail;
+      #ifdef CAMPUS_NIGHT
+        fGlow *= sash ? 1.0 : facadeDetail;
+      #endif
       // Slightly darken the end piers and the first metre above the terrain.
       float corner = smoothstep(0.0, 0.9, cornerU);
       col *= ao * mix(0.88, 1.0, corner);
@@ -425,6 +439,7 @@ export function createFacadeMaterial(
     ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.name = 'facade';
+  daylight?.night.add(mat);
   mat.onBeforeCompile = (shader) => {
     if (light) vertexLambert(shader, light);
     Object.assign(shader.uniforms, {
@@ -433,7 +448,7 @@ export function createFacadeMaterial(
       tFlat: { value: flatRoofTexture() }, uStoneMetres: { value: BUILDING_TEXTURE_METRES.stone },
       uBrickRef: { value: BUILDING_TEXTURE_REF.brick }, uSlateRef: { value: BUILDING_TEXTURE_REF.slate },
       uStoneRef: { value: BUILDING_TEXTURE_REF.stone }, uFar: { value: tier === 'high' ? 270 : 220 },
-      uNight: daylight?.night ?? { value: 0 },
+      uNight: daylight?.night.uniform ?? { value: 0 },
       uSkyH: { value: sky.horizon }, uSkyZ: { value: sky.zenith }, uGround: { value: sky.ground },
     });
     shader.vertexShader = shader.vertexShader
@@ -446,8 +461,11 @@ export function createFacadeMaterial(
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // A modest warm masonry bounce keeps shaded elevations readable under the shared daylight.
-        totalEmissiveRadiance += diffuseColor.rgb * fBrick * vec3(0.18, 0.15, 0.13) * (1.0 - 0.88 * uNight);
-        totalEmissiveRadiance += vec3(1.0, 0.63, 0.29) * (fGlow * uNight * 0.88);`)
+        vec3 masonryBounce = diffuseColor.rgb * fBrick * vec3(0.18, 0.15, 0.13);
+        #ifdef CAMPUS_NIGHT
+          masonryBounce = masonryBounce * (1.0 - 0.88 * uNight) + vec3(1.0, 0.63, 0.29) * (fGlow * uNight * 0.88);
+        #endif
+        totalEmissiveRadiance += masonryBounce;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;');
     if (pbr) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -475,23 +493,24 @@ export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['nigh
     if (object.material.name.startsWith('sash:')) materials.add(object.material);
   });
   for (const material of materials) {
+    night.add(material);
     material.customProgramCacheKey = () => 'kit-sash-glow';
     material.onBeforeCompile = shader => {
-      shader.uniforms.uNight = night;
-      shader.vertexShader = `#ifdef USE_INSTANCING
+      shader.uniforms.uNight = night.uniform;
+      shader.vertexShader = `#if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
         flat varying float vWindowSeed;
       #endif
       ` + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        #ifdef USE_INSTANCING
+        #if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
           vWindowSeed = fract(sin(dot(instanceMatrix[3].xyz, vec3(19.73, 71.53, 31.19))) * 41278.61);
         #endif`);
       shader.fragmentShader = `uniform float uNight;
-      #ifdef USE_INSTANCING
+      #if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
         flat varying float vWindowSeed;
       #endif
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        #ifdef USE_INSTANCING
-          if (uNight > 0.0 && vWindowSeed > 0.56) {
+        #if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
+          if (vWindowSeed > 0.56) {
             float pane = smoothstep(0.008, 0.03, diffuseColor.b - diffuseColor.r);
             totalEmissiveRadiance += vec3(1.0, 0.63, 0.29) * pane * uNight * (0.25 + 0.55 * vWindowSeed);
           }

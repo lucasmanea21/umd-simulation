@@ -231,7 +231,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     hemisphere.intensity = lerp(0.23, 1.22, smooth(altitude, -12, 14));
     scene.environmentIntensity = lerp(0.018, 0.38, sunlight);
 
-    daylight.night.value = 1 - smooth(altitude, -9, -1);
+    daylight.night.update(1 - smooth(altitude, -9, -1));
     daylight.sync();
     const u = mat.uniforms;
     u.sunGlow.value = smooth(altitude, -10, 4);
@@ -240,7 +240,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     u.moonGlow.value = smooth(lunar.altitude, -0.5, 2) * (1 - smooth(altitude, -3, 10));
     return {
       sunAltitude: altitude, sunAzimuth: solar.azimuth, moonAltitude: lunar.altitude, moonIlluminated: lunar.illuminated,
-      moonVisible: u.moonGlow.value > 0, stars: u.stars.value, lampGlow: daylight.night.value, litWindows: daylight.night.value,
+      moonVisible: u.moonGlow.value > 0, stars: u.stars.value, lampGlow: daylight.night.uniform.value, litWindows: daylight.night.uniform.value,
     };
   }
   return { sky, sun, sunDir, keyDirection, daylight, colors, setTime };

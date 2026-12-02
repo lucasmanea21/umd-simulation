@@ -20,14 +20,25 @@ export class OrbitCamera {
   private angle = 0;
   private elevation = ELEVATION;
   private distance = DISTANCE;
+  private lastEye = new THREE.Vector3();
+  private lastYaw = NaN;
+  private lastPitch = NaN;
+  private settled = false;
 
   constructor(private camera: THREE.PerspectiveCamera, private terrain: Heightfield, private buildings: CollisionGrid) {}
 
   update(eye: THREE.Vector3, yaw: number, pitch: number, dt?: number) {
+    if (dt && this.settled && yaw === this.lastYaw && pitch === this.lastPitch && eye.equals(this.lastEye)) return this.distance;
+
+    this.lastEye.copy(eye);
+    this.lastYaw = yaw;
+    this.lastPitch = pitch;
     const blend = dt ? 1 - Math.exp(-18 * dt) : 1;
     const turn = yaw - this.angle;
-    this.angle = dt ? this.angle + Math.atan2(Math.sin(turn), Math.cos(turn)) * blend : yaw;
-    this.elevation = THREE.MathUtils.lerp(this.elevation, THREE.MathUtils.clamp(ELEVATION - pitch, -1.15, 1.35), blend);
+    const yawError = Math.atan2(Math.sin(turn), Math.cos(turn));
+    const elevation = THREE.MathUtils.clamp(ELEVATION - pitch, -1.15, 1.35);
+    this.angle = dt ? this.angle + yawError * blend : yaw;
+    this.elevation = THREE.MathUtils.lerp(this.elevation, elevation, blend);
     this.focus.lerp(eye, blend);
     // Keep the head centered during fast movement and test the boom from the real player position.
     this.focus.sub(eye).clampLength(0, 0.4).add(eye);
@@ -46,6 +57,8 @@ export class OrbitCamera {
     } else {
       this.camera.lookAt(this.focus);
     }
+    this.settled = Math.abs(yawError) * (1 - blend) < 1e-5 && Math.abs(elevation - this.elevation) < 1e-5 &&
+      this.focus.distanceToSquared(eye) < 1e-8 && allowed - this.distance < 1e-4;
     return this.distance;
   }
 

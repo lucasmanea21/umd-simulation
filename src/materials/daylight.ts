@@ -1,5 +1,36 @@
 import type * as THREE from 'three';
 
+/** Compile glow effects only during twilight/night. The uniform still fades their intensity. */
+class NightLighting {
+  readonly uniform = { value: 0 };
+  private readonly materials = new Set<THREE.Material>();
+
+  add(material: THREE.Material) {
+    this.materials.add(material);
+    this.setVariant(material, this.uniform.value > 0);
+  }
+
+  update(amount: number) {
+    const active = amount > 0;
+    const wasActive = this.uniform.value > 0;
+    this.uniform.value = amount;
+    if (active !== wasActive) {
+      for (const material of this.materials) this.setVariant(material, active);
+    }
+  }
+
+  private setVariant(material: THREE.Material, active: boolean) {
+    if (active) {
+      (material.defines ??= {}).CAMPUS_NIGHT = 1;
+    } else if (material.defines?.CAMPUS_NIGHT) {
+      delete material.defines.CAMPUS_NIGHT;
+    } else {
+      return;
+    }
+    material.needsUpdate = true;
+  }
+}
+
 export type Daylight = ReturnType<typeof createDaylightUniforms>;
 
 export function createDaylightUniforms(direction: THREE.Vector3, sun: THREE.DirectionalLight, hemisphere: THREE.HemisphereLight) {
@@ -11,7 +42,7 @@ export function createDaylightUniforms(direction: THREE.Vector3, sun: THREE.Dire
   };
   return {
     uniforms,
-    night: { value: 0 },
+    night: new NightLighting(),
     sync() {
       uniforms.daylightSun.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
       uniforms.daylightSky.value.copy(hemisphere.color).multiplyScalar(hemisphere.intensity / Math.PI);

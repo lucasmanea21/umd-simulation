@@ -16,7 +16,7 @@ export function sample([x, y, z, yaw]: State, at: number): Sample {
 
 export class Avatar {
   readonly root = new THREE.Group();
-  readonly student = new Student(true);
+  readonly student = new Student();
   private readonly label = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false }));
   private name = '';
   private lastUpdate?: number;

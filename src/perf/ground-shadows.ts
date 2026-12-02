@@ -102,15 +102,17 @@ export function bakeGroundShadows(
     blob(mask, x, z, r, r, 174);
   }
 
-  // The green channel lights the same draped world surfaces with no extra geometry or sampler.
+  // Keep the daytime shadow lookup single-channel and upload the lamp mask when its shader needs it.
   for (const { x, z } of lamps) blob(pools, x, z, 7.5, 7.5, 255);
-  const texels = new Uint8Array(mask.length * 2);
-  for (let i = 0; i < mask.length; i++) {
-    texels[2 * i] = mask[i];
-    texels[2 * i + 1] = pools[i];
-  }
-  const texture = new THREE.DataTexture(texels, width, height, THREE.RGFormat);
-  texture.magFilter = texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return { texture, directional, rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)), ms: Math.round(performance.now() - started), bytes: texels.length };
+  const textureFor = (data: Uint8Array) => {
+    const texture = new THREE.DataTexture(data, width, height, THREE.RedFormat);
+    texture.magFilter = texture.minFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  };
+  return {
+    texture: textureFor(mask), lampTexture: textureFor(pools), directional,
+    rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)),
+    ms: Math.round(performance.now() - started), bytes: mask.length + pools.length,
+  };
 }

@@ -1,11 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const joints = [
-  [0, 0, 0],
-  [-0.245, 1.36, 0], [0.245, 1.36, 0],
-  [-0.11, 0.88, 0], [0.11, 0.88, 0],
-] as const;
+const shoulder = 1.36, hip = 0.88;
 
 function studentGeometry() {
   const pieces: THREE.BufferGeometry[] = [];
@@ -14,16 +10,16 @@ function studentGeometry() {
     const n = geometry.attributes.position.count;
     const tint = new THREE.Color(color);
     const colors = new Float32Array(n * 3);
-    const indices = new Uint16Array(n * 4);
-    const weights = new Float32Array(n * 4);
+    const limbs = new Float32Array(n * 2);
+    const side = joint % 2 === 0 ? -1 : 1;
+    const pivot = joint === 0 ? 0 : joint <= 2 ? shoulder : hip;
     for (let i = 0; i < n; i++) {
       tint.toArray(colors, i * 3);
-      indices[i * 4] = joint;
-      weights[i * 4] = 1;
+      limbs[i * 2] = side;
+      limbs[i * 2 + 1] = pivot;
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(indices, 4));
-    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(weights, 4));
+    geometry.setAttribute('studentLimb', new THREE.BufferAttribute(limbs, 2));
     pieces.push(geometry);
   }
   const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
@@ -52,25 +48,38 @@ function studentGeometry() {
 }
 
 const geometry = studentGeometry();
-const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.15);
 
 export class Student {
-  readonly mesh: THREE.SkinnedMesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
   phase = 0;
   private gait = 0;
   private idle = 0;
-  private readonly bones = joints.map(([x, y, z]) => {
-    const bone = new THREE.Bone();
-    bone.position.set(x, y, z);
-    return bone;
-  });
+  private readonly turns = { value: new THREE.Vector4(1, 0, 1, 0) };
 
-  constructor(remote = false) {
-    this.mesh = new THREE.SkinnedMesh(geometry, remote ? material.clone() : material);
-    this.bones[0].add(...this.bones.slice(1));
-    this.mesh.add(this.bones[0]);
-    this.mesh.bind(new THREE.Skeleton(this.bones));
-    this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.15);
+  constructor() {
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    material.customProgramCacheKey = () => 'student-rigid';
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uStudentTurns = this.turns;
+      shader.vertexShader = `
+        attribute vec2 studentLimb;
+        uniform vec4 uStudentTurns;
+        vec2 swingLimb(vec2 yz, vec2 turn) {
+          return vec2(yz.x * turn.x - yz.y * turn.y, yz.x * turn.y + yz.y * turn.x);
+        }
+      ` + shader.vertexShader
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          vec2 turn = studentLimb.y == 0.0 ? vec2(1.0, 0.0) : (studentLimb.y > 1.0 ? uStudentTurns.xy : uStudentTurns.zw);
+          turn.y *= studentLimb.x;
+          objectNormal.yz = swingLimb(objectNormal.yz, turn);`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vec2 joint = vec2(studentLimb.y, 0.0);
+          transformed.yz = swingLimb(transformed.yz - joint, turn) + joint;`);
+    };
+    this.mesh = new THREE.Mesh(geometry, material);
+    // Write nearby student depth before the terrain and facade passes.
+    this.mesh.renderOrder = -2;
   }
 
   animate(speed: number, dt: number) {
@@ -82,11 +91,11 @@ export class Student {
     }
     this.idle = (this.idle + dt * 2.8) % (Math.PI * 2);
     const swing = Math.sin(this.phase) * this.gait;
-    this.bones[1].rotation.x = swing * (0.50 + 0.28 * run) + Math.sin(this.idle) * 0.035;
-    this.bones[2].rotation.x = -swing * (0.50 + 0.28 * run) - Math.sin(this.idle) * 0.035;
-    this.bones[3].rotation.x = -swing * (0.62 + 0.30 * run);
-    this.bones[4].rotation.x = swing * (0.62 + 0.30 * run);
-    this.mesh.position.y = Math.abs(swing) * (0.05 + 0.07 * run) + Math.sin(this.idle) * 0.009;
+    const breath = Math.sin(this.idle);
+    const arm = swing * (0.50 + 0.28 * run) + breath * 0.035;
+    const leg = -swing * (0.62 + 0.30 * run);
+    this.turns.value.set(Math.cos(arm), Math.sin(arm), Math.cos(leg), Math.sin(leg));
+    this.mesh.position.y = Math.abs(swing) * (0.05 + 0.07 * run) + breath * 0.009;
   }
 
   fade(opacity: number) {
@@ -100,7 +109,6 @@ export class Student {
   }
 
   dispose() {
-    this.mesh.skeleton.dispose();
-    if (this.mesh.material !== material) this.mesh.material.dispose();
+    this.mesh.material.dispose();
   }
 }

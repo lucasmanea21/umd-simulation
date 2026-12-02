@@ -25,7 +25,7 @@ try {
         return mp?.count === 2 && mp.peers[0].name === expected && mp.peers[0].avatar &&
           document.querySelector('[data-mp-count]').textContent === '2 online' &&
           avatar?.children.some(object => object.isSprite && object.material.map) &&
-          avatar.children.some(object => object.isSkinnedMesh);
+          avatar.children.some(object => object.geometry?.hasAttribute('studentLimb'));
       }, name);
     }
     check('both WS clients show 2 online and the other player’s named avatar', true);

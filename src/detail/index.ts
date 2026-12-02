@@ -47,8 +47,9 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   };
   const low = quality.name === 'low' || quality.name === 'mobile';
   const flatMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  night.add(flatMat);
   flatMat.onBeforeCompile = shader => {
-    shader.uniforms.uNight = night;
+    shader.uniforms.uNight = night.uniform;
     shader.vertexShader = 'attribute float detailSurface; flat varying float vDetailSurface; varying vec3 vDetailPoint;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vDetailSurface = detailSurface;
@@ -73,7 +74,9 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
           float variation = mix(0.79, 1.21, fH21(floor(uv)));
           diffuseColor.rgb *= mix(variation * mix(0.86, 1.09, grain), brick ? 1.28 : 0.62, mortar * 0.78);
         }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        if (vDetailSurface == ${LAMP_LENS}.0) totalEmissiveRadiance += vec3(2.2, 1.45, 0.68) * uNight;`);
+        #ifdef CAMPUS_NIGHT
+          if (vDetailSurface == ${LAMP_LENS}.0) totalEmissiveRadiance += vec3(2.2, 1.45, 0.68) * uNight;
+        #endif`);
   };
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
