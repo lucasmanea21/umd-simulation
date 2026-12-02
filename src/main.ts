@@ -18,6 +18,8 @@ import { createGroundMaterials } from './materials/ground';
 import { bakeGroundShadows } from './perf/ground-shadows';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
+import { simTime } from './clock';
+import { locationIndex } from './location';
 import { UI } from './ui';
 import { showStyleProvenance } from './style';
 import { createLandmarks } from './landmarks';
@@ -176,11 +178,21 @@ async function main() {
     if (fxaa && (mediumTarget || filterEdges)) fxaa(scene, camera, filterEdges);
     else renderer.render(scene, camera);
   };
+  const findLocation = locationIndex(world);
+  let nextLocation = 0;
+  const updateLocation = (now: number) => {
+    if (now < nextLocation) return;
+    nextLocation = now + 250;
+    const location = findLocation(player.pos.x, player.pos.z);
+    extra.location = location;
+    ui.setLocation(location, simTime().date);
+  };
   let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
     frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
+    updateLocation(now);
     renderFrame();
   });
 
@@ -195,6 +207,7 @@ async function main() {
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
+  updateLocation(performance.now());
   ui.ready(true);
   window.__umd!.ready = true;
   if (params.get('mp') !== 'off') requestAnimationFrame(() => {

@@ -3,6 +3,7 @@ import type { LandmarkInfo, LandmarkMatch } from './landmarks';
 import type { PhotoEntry } from './landmarks/photo';
 
 const el = (tag: string, css: string, html = '') => { const e = document.createElement(tag); e.style.cssText = css; e.innerHTML = html; document.body.appendChild(e); return e; };
+const clockLabel = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export class UI {
@@ -11,10 +12,16 @@ export class UI {
   private start = el('div', 'position:fixed;inset:0;background:rgba(10,14,20,.55);color:#fff;font:16px/1.6 system-ui,sans-serif;display:none;z-index:7;align-items:center;justify-content:center;text-align:center;cursor:pointer');
   private loading = el('div', 'position:fixed;inset:0;background:#0d1520;color:#cfe;font:16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:9', 'Loading campus data…');
   private cross = el('div', 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:4;pointer-events:none');
+  private location = el('div', '');
+  private locationName = document.createElement('div');
+  private locationTime = document.createElement('time');
+  private locationMinute = NaN;
   private fps: HTMLElement | null = null;
   private frames = 0; private last = performance.now();
   onInspectClose?: () => void;
   constructor(showFps: boolean) {
+    this.location.dataset.walkLocation = '';
+    this.location.append(this.locationName, this.locationTime);
     this.panel.dataset.inspectPanel = '';
     this.cross.dataset.walkCrosshair = '';
     this.help.dataset.walkHelp = '';
@@ -32,11 +39,20 @@ export class UI {
       <small style="opacity:.75">URL: <code>?at=&lt;landmark-id&gt;</code> · <code>?pos=x,z,yaw</code> · <code>?q=low|med|high</code> · <code>?fps=1</code></small><br>
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;
     this.start.innerHTML = `<div><div style="font-size:26px;font-weight:600">UMD College Park</div>Click to start · press <b>H</b> for help</div>`;
-    if (showFps) this.fps = el('div', 'position:fixed;left:8px;top:8px;background:rgba(0,0,0,.6);color:#9f9;font:12px monospace;padding:3px 7px;border-radius:4px;z-index:6');
+    if (showFps) this.fps = el('div', 'position:fixed;right:8px;bottom:36px;background:rgba(0,0,0,.6);color:#9f9;font:12px monospace;padding:3px 7px;border-radius:4px;z-index:6');
     if (this.fps) this.fps.dataset.walkFps = '';
     addEventListener('keydown', (e) => { if (e.code === 'KeyH' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') this.help.style.display = this.help.style.display === 'flex' ? 'none' : 'flex'; });
   }
   ready(autostart: boolean) { this.loading.style.display = 'none'; if (!autostart) this.start.style.display = 'flex'; }
+  setLocation(name: string, date: Date) {
+    if (this.locationName.textContent !== name) this.locationName.textContent = name;
+    const minute = Math.floor(date.getTime() / 60_000);
+    if (minute !== this.locationMinute) {
+      this.locationMinute = minute;
+      const text = clockLabel.format(date);
+      if (this.locationTime.textContent !== text) this.locationTime.textContent = text;
+    }
+  }
   progress(msg: string) { this.loading.textContent = msg; }
   /** Clear text when WebGL cannot be created (nothing else can render). */
   noWebGL() {
