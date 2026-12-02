@@ -1,5 +1,6 @@
 import { joinRoom, type Room } from 'trystero';
-import { isSessionId, readState, type PeerEvent, type State, type Transport } from './transport';
+import { newMsgId, readChat, type ChatMessage } from '../chat/rules';
+import { isSessionId, readState, type ChatEvent, type PeerEvent, type State, type Transport } from './transport';
 
 // Community development TURN service. Availability and terms can change. https://freeturn.net/
 const FREE_TURN: RTCIceServer = {
@@ -23,10 +24,14 @@ export function rtcTransport(sid: string): Transport {
   let publish: ((state: State, peer?: string) => void) | undefined;
   let latest: State | undefined;
   let notify: (event: PeerEvent) => void = () => {};
+  let chat: ((message: ChatMessage) => void) | undefined;
+  let onChat: (event: ChatEvent) => void = () => {};
+  let name = '';
   const sessions = new Map<string, string>();
 
   return {
-    join(id) {
+    join(id, playerName) {
+      name = playerName;
       room = joinRoom({
         appId: 'umd-campus-sim',
         relayConfig: { redundancy: 4, warnOnRelayFailure: false },
@@ -58,7 +63,25 @@ export function rtcTransport(sid: string): Transport {
         sessions.set(peerId, id);
         notify({ type: 'update', id, state });
       });
+      // Chat is its own action so poses and chat never share a channel.
+      const chatAction = room.makeAction<[string, ChatMessage]>('chat-v1');
+      chat = message => { void chatAction.send([sid, message]).catch(() => {}); };
+      chatAction.onMessage((data, { peerId }) => {
+        if (!Array.isArray(data) || data.length !== 2) return;
+        const [id, value] = data;
+        if (!isSessionId(id) || id === sid) return;
+        const previous = sessions.get(peerId);
+        if (previous && previous !== id) return;
+        const message = readChat(value);
+        if (!message) return;
+        sessions.set(peerId, id);
+        onChat({ id, msgId: message.id, name: message.name, text: message.text, at: Date.now() });
+      });
     },
+    sendChat(text, msgId = newMsgId()) {
+      chat?.({ t: 'chat', id: msgId, text, name: latest?.[4] ?? name });
+    },
+    onChat(listener) { onChat = listener; },
     send(state) {
       latest = state;
       publish?.(state);
@@ -66,6 +89,7 @@ export function rtcTransport(sid: string): Transport {
     onPeer(listener) { notify = listener; },
     close() {
       publish = undefined;
+      chat = undefined;
       sessions.clear();
       void room?.leave().catch(() => {});
       room = undefined;

@@ -1,0 +1,104 @@
+.chat-log {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(54px + env(safe-area-inset-bottom));
+  z-index: 4;
+  width: min(420px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  pointer-events: none;
+  font: 13px/17px system-ui, sans-serif;
+  color: #f2f5f9;
+}
+.chat-line {
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #0f1620a0;
+  text-shadow: 0 1px 1px #000a;
+  overflow-wrap: anywhere;
+  animation: chat-fade 9s linear forwards;
+}
+.chat-line .chat-name { font-weight: 600; color: #ffd55c; margin-right: 5px; }
+.chat-line.self .chat-name { color: #8fd3ff; }
+.chat-line.sys { font-style: italic; opacity: .8; }
+.chat-line.gone { animation: none; opacity: 0; }
+.chat-log.open .chat-line { animation: none; opacity: 1; }
+@keyframes chat-fade { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+
+.chat-form {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 7;
+  width: min(420px, calc(100vw - 24px));
+  margin: 0;
+}
+.chat-form[hidden] { display: none; }
+.chat-form input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #ffffff55;
+  border-radius: 8px;
+  background: #121b26ee;
+  color: #fff;
+  font: 14px system-ui, sans-serif;
+  outline: none;
+}
+/* Keep clear of the minimap (bottom-left, 176 px) while it is shown. */
+body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log { bottom: calc(232px + env(safe-area-inset-bottom)); }
+body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bottom: calc(194px + env(safe-area-inset-bottom)); }
+
+.chat-button { display: none; }
+@media (pointer: coarse), (max-width: 600px) {
+  .chat-button {
+    display: block;
+    position: fixed;
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(160px + env(safe-area-inset-top));
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #ffffff50;
+    border-radius: 22px;
+    background: #141d29ed;
+    color: #fff;
+    font: 19px/1 system-ui, sans-serif;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .chat-button[aria-pressed='true'] { background: #ffce46; border-color: #ffdf86; }
+  /* Above the joystick area and the right-hand movement controls (incl. the altitude row). */
+  .chat-log {
+    bottom: calc(170px + env(safe-area-inset-bottom));
+    width: min(300px, calc(100vw - 24px));
+    font-size: 12px;
+    line-height: 16px;
+  }
+  /* Without an on-screen keyboard the input sits above the movement controls; index.ts lifts both
+     above the keyboard using visualViewport when one is shown. */
+  .chat-form {
+    left: max(8px, env(safe-area-inset-left));
+    width: calc(100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)));
+    bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+  .chat-form input { font-size: 16px; min-height: 44px; }
+  .chat-log.open { bottom: calc(212px + env(safe-area-inset-bottom)); }
+  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log { bottom: calc(170px + env(safe-area-inset-bottom)); }
+  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log.open { bottom: calc(212px + env(safe-area-inset-bottom)); }
+  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bottom: calc(160px + env(safe-area-inset-bottom)); }
+}
+@media ((pointer: coarse) or (max-width: 600px)) and (max-height: 520px) {
+  /* Short landscape: start the log right of the chat button so the two never cross. */
+  .chat-log { left: calc(64px + env(safe-area-inset-left)); width: min(300px, calc(50vw - 64px)); }
+  .chat-form {
+    left: calc(64px + env(safe-area-inset-left));
+    width: min(520px, calc(100vw - 72px - env(safe-area-inset-left) - max(8px, env(safe-area-inset-right))));
+  }
+}

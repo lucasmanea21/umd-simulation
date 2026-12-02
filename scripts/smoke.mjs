@@ -591,6 +591,27 @@ try {
   check('Enter teleports to the Stamp stand point, closes the list, updates ?at=', !tp.open && Math.hypot(tp.dx, tp.dz) < 1 && /at=stamp-student-union/.test(tp.url) && !tp.blocked, JSON.stringify(tp));
   await page.keyboard.press('KeyT'); await page.keyboard.press('Escape');
   check('Esc closes the list', await page.evaluate(() => !window.__umdDebug.nav.open));
+  // chat: Enter opens a one-line input that swallows game keys; Escape cancels, Enter sends
+  await page.evaluate(() => { window.__umdDebug.player.spawn(0, 0, Math.PI / 2); document.activeElement?.blur?.(); });
+  await page.keyboard.press('Enter');
+  const chatOpen = await page.evaluate(() => { const d = window.__umdDebug; return { open: d.chat.open, focused: document.activeElement?.getAttribute('aria-label'), blocked: d.player.blocked }; });
+  check('Enter opens the chat input with focus and blocks game keys', chatOpen.open && chatOpen.focused === 'Chat message' && chatOpen.blocked, JSON.stringify(chatOpen));
+  const before = await page.evaluate(() => { const P = window.__umdDebug.player; return { x: P.pos.x, z: P.pos.z, cam: P.cameraMode, fly: P.fly, nav: window.__umdDebug.nav.open }; });
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(400); await page.keyboard.up('KeyW');
+  await page.keyboard.type('wasd fvtmhe ');
+  await page.keyboard.down('Space'); await page.waitForTimeout(200); await page.keyboard.up('Space');
+  const typed = await page.evaluate(() => { const d = window.__umdDebug, P = d.player; return { x: P.pos.x, z: P.pos.z, cam: P.cameraMode, fly: P.fly, nav: d.nav.open, value: document.activeElement?.value, help: [...document.querySelectorAll('[data-walk-help]')].some((e) => e.style.display === 'flex'), minimap: getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display }; });
+  check('typing w/a/s/d/f/v/t/m/h/e/Space in chat does not move, fly, switch camera or open menus',
+    Math.hypot(typed.x - before.x, typed.z - before.z) < 0.01 && typed.cam === before.cam && typed.fly === before.fly && !typed.nav && !typed.help && typed.minimap === 'none' && /^wwasd fvtmhe/.test(typed.value), JSON.stringify(typed));
+  await page.keyboard.press('Escape');
+  const cancelled = await page.evaluate(() => { const d = window.__umdDebug; return { open: d.chat.open, blocked: d.player.blocked, lines: d.chat.log.length, hidden: document.querySelector('.chat-form').hidden }; });
+  check('Escape closes chat without sending and restores game keys', !cancelled.open && !cancelled.blocked && cancelled.lines === 0 && cancelled.hidden, JSON.stringify(cancelled));
+  await page.keyboard.press('Enter'); await page.keyboard.type('hello <b>campus</b>'); await page.keyboard.press('Enter');
+  const sent = await page.evaluate(() => { const d = window.__umdDebug; return { open: d.chat.open, log: d.chat.log, html: document.querySelector('[data-chat-log] .chat-text')?.innerHTML, bubble: d.chat.bubble.userData.text }; });
+  check('Enter sends a chat line as plain text (solo local echo) and closes the input',
+    !sent.open && sent.log.length === 1 && sent.log[0].self && sent.log[0].text === 'hello <b>campus</b>' && sent.html === 'hello &lt;b&gt;campus&lt;/b&gt;' && sent.bubble === 'hello <b>campus</b>', JSON.stringify(sent));
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(300); await page.keyboard.up('KeyW');
+  check('movement works again after chat closes', await page.evaluate(([x, z]) => { const P = window.__umdDebug.player; return Math.hypot(P.pos.x - x, P.pos.z - z) > 0.1; }, [before.x, before.z]));
   // minimap
   const mm0 = await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display);
   await page.keyboard.press('KeyM');

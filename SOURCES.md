@@ -752,3 +752,8 @@ new photos were added, and none were copied into the repository.
 
 The Westgate comparison thumbnail was fetched at 640 px into the external review folder. Seat colours,
 row counts and every dimension listed above are estimates.
+
+### Chat — ASSUMPTIONS (not verified)
+
+- Chat limits are design choices, not measured: 200 characters per line, 60 characters in the speech bubble, sender limit one line per 700 ms and eight per 10 s, receiver flood cap ten lines per sender per 10 s, WS relay cap one per 500 ms and ten per 10 s. Log lines fade after about 9 s, bubbles after about 5 s and are hidden beyond 60 m.
+- Nostr kind 24318 sits in the NIP-01 ephemeral range (20000–29999), so relays should forward but not store it. Public relay behaviour was only tested against the local mock.

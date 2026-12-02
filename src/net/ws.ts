@@ -1,10 +1,13 @@
 import { RelaySocket } from './socket';
-import { readState, type PeerEvent, type State, type Transport } from './transport';
+import { newMsgId, readChat } from '../chat/rules';
+import { readState, type ChatEvent, type PeerEvent, type State, type Transport } from './transport';
 
 export function wsTransport(url: URL): Transport {
   let socket: RelaySocket | undefined;
   let latest: State | undefined;
   let notify: (event: PeerEvent) => void = () => {};
+  let onChat: (event: ChatEvent) => void = () => {};
+  let name = '';
   const peers = new Set<string>();
 
   function send(message: unknown) {
@@ -14,7 +17,8 @@ export function wsTransport(url: URL): Transport {
   }
 
   return {
-    join(room, name) {
+    join(room, playerName) {
+      name = playerName;
       const connection = new RelaySocket(url);
       socket = connection;
       connection.onopen = () => {
@@ -23,7 +27,7 @@ export function wsTransport(url: URL): Transport {
         if (latest) send(['s', latest]);
       };
       connection.onmessage = ({ data }) => {
-        if (socket !== connection || typeof data !== 'string' || data.length > 512) return;
+        if (socket !== connection || typeof data !== 'string' || data.length > 2048) return;
         let message: unknown;
         try { message = JSON.parse(data); } catch { return; }
         if (!Array.isArray(message)) return;
@@ -38,6 +42,9 @@ export function wsTransport(url: URL): Transport {
         } else if (type === 's' && peers.has(id)) {
           const state = readState(payload);
           if (state) notify({ type: 'update', id, state });
+        } else if (type === 'c' && peers.has(id) && message.length === 3) {
+          const chat = readChat(payload);
+          if (chat) onChat({ id, msgId: chat.id, name: chat.name, text: chat.text, at: Date.now() });
         }
       };
       connection.onclose = () => {
@@ -48,6 +55,8 @@ export function wsTransport(url: URL): Transport {
       };
     },
     send(state) { latest = state; send(['s', state]); },
+    sendChat(text, msgId = newMsgId()) { send(['c', { t: 'chat', id: msgId, text, name: latest?.[4] ?? name }]); },
+    onChat(listener) { onChat = listener; },
     onPeer(listener) { notify = listener; },
     close() { socket?.close(); socket = undefined; peers.clear(); },
   };
