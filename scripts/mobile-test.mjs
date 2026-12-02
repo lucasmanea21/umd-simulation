@@ -17,15 +17,18 @@ await testApp(async ({ newClient, load, check }) => {
     const { player, camera } = window.__umdDebug;
     return player.cameraMode === 'tp' && player.avatarRoot.visible && camera.position.distanceTo(player.pos) > 3.7;
   }));
-  check('phone location and time are visible without overlapping controls or presence', await page.evaluate(() => {
+  function controlsFit() {
+    return page.evaluate(() => {
+      const bounds = [...document.querySelectorAll(
+        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel]'
+      )].filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
+      return bounds.every((a, i) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
+        bounds.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
+    });
+  }
+  check('phone location and time are visible without overlapping controls or presence', await controlsFit() && await page.evaluate(() => {
     const location = document.querySelector('[data-walk-location]');
-    const a = location.getBoundingClientRect();
-    return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) &&
-      /12:00\s+PM/.test(location.textContent) && a.top >= 0 && a.left >= 0 &&
-      [...document.querySelectorAll('.touch-controls button, .mp-hud')].every(control => {
-        const b = control.getBoundingClientRect();
-        return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
-      });
+    return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) && /12:00\s+PM/.test(location.textContent);
   }));
   check('mobile defaults to the mobile profile with MSAA', await page.evaluate(() =>
     window.__umd.extra().quality === 'mobile' && window.__umd.extra().msaa));
@@ -47,13 +50,24 @@ await testApp(async ({ newClient, load, check }) => {
     await finger('touchStart', x, y, time);
     await finger('touchEnd', undefined, undefined, time + 0.075);
   }
-  async function tapControl(locator) {
+  async function controlCenter(locator) {
     await locator.scrollIntoViewIfNeeded();
     const box = await locator.boundingBox();
-    await tap(box.x + box.width / 2, box.y + box.height / 2);
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  }
+  async function tapControl(locator) {
+    await tap(...await controlCenter(locator));
   }
 
   const view = page.getByRole('button', { name: 'Third-person camera' });
+  const fly = page.getByRole('button', { name: 'Fly', exact: true });
+  const up = page.locator('.touch-altitude-button[aria-label="Fly up"]');
+  const down = page.locator('.touch-altitude-button[aria-label="Fly down"]');
+  const [flyBox, viewBox] = await Promise.all([fly.boundingBox(), view.boundingBox()]);
+  check('Fly is visible next to View and starts unpressed with altitude controls hidden',
+    flyBox && viewBox && viewBox.x - flyBox.x - flyBox.width >= 0 && viewBox.x - flyBox.x - flyBox.width <= 8 &&
+    flyBox.y === viewBox.y && await fly.getAttribute('aria-pressed') === 'false' &&
+    await up.isHidden() && await down.isHidden() && await page.evaluate(() => !window.__umdDebug.player.fly));
   await tapControl(view);
   await waitFor(page, () => window.__umdDebug.player.cameraMode === 'fp');
   check('the View button switches to first person and hides the avatar', await page.evaluate(() =>
@@ -123,6 +137,94 @@ await testApp(async ({ newClient, load, check }) => {
       !document.querySelector('[data-inspect-panel]').checkVisibility();
   }, look));
 
+  await page.evaluate(() => window.__umdDebug.player.spawn(0, 0, Math.PI / 2));
+  await tapControl(fly);
+  await waitFor(page, () => window.__umdDebug.player.fly);
+  check('tapping Fly enters first-person flight and shows the pressed toggle and altitude controls',
+    await page.evaluate(() => window.__umdDebug.player.cameraMode === 'fp') &&
+    await fly.getAttribute('aria-pressed') === 'true' && await up.isVisible() && await down.isVisible());
+  check('the desktop fly hint is hidden on mobile', await page.locator('[data-nav-fly-hint]').isHidden());
+
+  const flightHeight = () => page.evaluate(() => {
+    const { player, hf } = window.__umdDebug;
+    return { y: player.pos.y, floor: hf.heightAt(player.pos.x, player.pos.z) + 0.5, up: player.touchUp };
+  });
+  for (const [control, direction] of [[up, 1], [down, -1]]) {
+    const before = await flightHeight();
+    await finger('touchStart', ...await controlCenter(control));
+    await page.waitForTimeout(1000);
+    const held = await flightHeight();
+    const label = direction === 1 ? 'Fly up' : 'Fly down';
+    check(`holding ${label} for one second changes altitude and respects the terrain floor`,
+      held.up === direction && (held.y - before.y) * direction > 0.5 && held.y >= held.floor);
+    await finger('touchEnd');
+    const released = await flightHeight();
+    await page.waitForTimeout(300);
+    const settled = await flightHeight();
+    check(`releasing ${label} stops vertical motion`, released.up === 0 && settled.up === 0 && settled.y === released.y);
+  }
+  await tapControl(up);
+  check('a quick tap on Fly up leaves no vertical input', (await flightHeight()).up === 0);
+  await finger('touchStart', ...await controlCenter(up));
+  check('window blur clears a held altitude control', await page.evaluate(() => {
+    const { player } = window.__umdDebug;
+    const held = player.touchUp === 1;
+    window.dispatchEvent(new Event('blur'));
+    return held && player.touchUp === 0;
+  }));
+  await finger('touchEnd');
+
+  await finger('touchStart', ...await controlCenter(up));
+  await waitFor(page, () => window.__umdDebug.player.touchUp === 1);
+  await page.keyboard.press('KeyF');
+  check('turning flight off with F clears a held altitude control and updates Fly',
+    (await flightHeight()).up === 0 && await up.isHidden() && await fly.getAttribute('aria-pressed') === 'false');
+  await finger('touchEnd');
+  await tapControl(fly);
+  await waitFor(page, () => window.__umdDebug.player.fly);
+
+  const flyLook = await page.evaluate(() => {
+    const { yaw, pitch } = window.__umdDebug.player;
+    return { yaw, pitch };
+  });
+  await finger('touchStart', 285, 515);
+  await finger('touchMove', 345, 475);
+  await finger('touchEnd');
+  check('right-side drag still changes look in flight', await page.evaluate(before => {
+    const { yaw, pitch } = window.__umdDebug.player;
+    return Math.abs(yaw - before.yaw + 0.27) < 0.02 && Math.abs(pitch - before.pitch - 0.18) < 0.01;
+  }, flyLook));
+
+  const position = () => page.evaluate(() => window.__umdDebug.player.pos.toArray());
+  const flyStart = await position();
+  await finger('touchStart', 90, 610);
+  await finger('touchMove', 90, 550);
+  await waitFor(page, ([x, y, z]) => {
+    const { pos } = window.__umdDebug.player;
+    return Math.hypot(pos.x - x, pos.z - z) > 1 && pos.y > y + 0.1;
+  }, flyStart);
+  await finger('touchEnd');
+  check('the left joystick moves horizontally and follows camera pitch in flight', true);
+
+  await tapControl(fly);
+  await waitFor(page, () => !window.__umdDebug.player.fly);
+  check('tapping Fly again restores the preferred camera and hides the altitude controls',
+    await page.evaluate(() => {
+      const { player } = window.__umdDebug;
+      return player.cameraMode === 'tp' && player.cameraMode === player.preferredCamera && player.touchUp === 0;
+    }) && await fly.getAttribute('aria-pressed') === 'false' && await up.isHidden() && await down.isHidden());
+  const walkStart = await position();
+  await finger('touchStart', 90, 610);
+  await finger('touchMove', 90, 550);
+  await waitFor(page, ([x, , z]) => {
+    const { player, hf } = window.__umdDebug;
+    const { pos } = player;
+    const eyeHeight = hf.heightAt(pos.x, pos.z) + 1.7;
+    return Math.hypot(pos.x - x, pos.z - z) > 1 && Math.abs(pos.y - eyeHeight) < 0.1;
+  }, walkStart);
+  await finger('touchEnd');
+  check('walking after flight follows the terrain at eye height', true);
+
   await tapControl(page.locator('.touch-map'));
   const minimap = page.locator('canvas[aria-label=minimap]');
   await minimap.waitFor({ state: 'visible' });
@@ -144,14 +246,24 @@ await testApp(async ({ newClient, load, check }) => {
   const panel = page.locator('[data-inspect-panel]');
   await panel.getByText('McKeldin Library', { exact: true }).waitFor({ timeout: 10_000 });
   check('an off-center building tap opens the existing inspect panel', await panel.isVisible());
+  await tapControl(fly);
+  await up.waitFor({ state: 'visible' });
+  check('flight controls fit in portrait with the location, presence, and inspect panel visible',
+    await panel.isVisible() && await controlsFit());
+  await page.setViewportSize({ width: 844, height: 390 });
+  await waitFor(page, () => Math.abs(window.__umdDebug.camera.aspect - 844 / 390) < 0.01);
+  check('rotation resizes the view and keeps flight controls visible without overlap',
+    await run.isVisible() && await up.isVisible() && await down.isVisible() && await panel.isVisible() && await controlsFit());
+  await tapControl(fly);
+  await up.waitFor({ state: 'hidden' });
+  check('leaving flight also restores a first-person preference', await page.evaluate(() => {
+    const { player } = window.__umdDebug;
+    return !player.fly && player.cameraMode === 'fp';
+  }));
   await tapControl(panel.getByRole('button', { name: 'Close inspection' }));
   await panel.waitFor({ state: 'hidden' });
   check('the inspect panel closes on touch', !await panel.isVisible());
   check('touch never requests pointer lock', await page.evaluate(() => window.lockAttempts === 0));
-
-  await page.setViewportSize({ width: 844, height: 390 });
-  await waitFor(page, () => Math.abs(window.__umdDebug.camera.aspect - 844 / 390) < 0.01);
-  check('rotation resizes the view and keeps touch controls visible', await page.locator('.touch-run').isVisible());
 
   await load(page, { mp: 'off', drs: '0' });
   check('the selected first-person camera persists across reload', await page.evaluate(() =>
