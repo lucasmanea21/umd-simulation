@@ -137,7 +137,7 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       frustum.planes[4].constant += quality.fog[1] - 8 - camera.far;
       for (const venue of venueVisibility) {
         const d2 = distanceToChunkSquared(venue.bounds, camera.position);
-        venue.within = withinDistance(d2, quality.far, venue.within);
+        venue.within = withinDistance(d2, venue.low ? quality.far * .5 : quality.far, venue.within);
         venue.detailed = withinDistance(d2, quality.facadeDetail, venue.detailed);
         const visible = venue.within && frustum.intersectsBox(venue.bounds);
         venue.near.visible = visible && venue.detailed;

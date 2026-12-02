@@ -8,6 +8,7 @@
 //   node scripts/shots.mjs --skip-build          reuse dist/ (or set UMD_URL to use a running server)
 //   node scripts/shots.mjs --drs 0               freeze dynamic resolution (default: on, i.e. the real path)
 //   node scripts/shots.mjs --photo-batch 2       use the Batch 2 building reference poses
+//   node scripts/shots.mjs --view-file v.json    render an external JSON list of view specs (same format as VIEWS)
 //
 // Desktop: 1600x900 CSS px, DPR 1. Phone: 390x844 CSS px, DPR 3, iPhone UA, touch, no ?q= (so the app picks its
 // own mobile tier, pixel-ratio cap and DRS floor exactly as on a real phone). Rendering is SwiftShader (same flags as
@@ -299,7 +300,8 @@ function placeBatch2(v) {
 }
 
 mkdirSync(OUT, { recursive: true });
-const views = (photoBatch ? photoViews : VIEWS).filter((v) => !FILTER.length || FILTER.some((f) => v.name.includes(f)));
+const VIEW_FILE = opt('view-file');
+const views = (photoBatch ? photoViews : VIEW_FILE ? JSON.parse(readFileSync(resolve(VIEW_FILE), 'utf8')) : VIEWS).filter((v) => !FILTER.length || FILTER.some((f) => v.name.includes(f)));
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
 const manifest = { date: new Date().toISOString(), tier: TIER, drs: DRS, renderer: 'Chrome headless / SwiftShader', shots: [] };
