@@ -178,6 +178,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   }
 
   for (const a of world.areas) {
+    // SECU's mapped athletics outline covers the whole bowl. The venue draws the field and stands.
+    if (a.id === 23547175 && a.kind === 'track') continue;
     const st = AREA_STYLE[a.kind]; if (!st || isVegetation(a.kind)) continue;
     const water = a.kind === 'water' || a.kind === 'pool';
     const [r, g, b] = C(water ? (a.kind === 'pool' ? 0x267d93 : 0x305b65) : st.col);

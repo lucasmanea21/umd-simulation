@@ -264,8 +264,12 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
       const tower = cupola(p.cupola, m);
       // A tower can move toward the entrance while retaining a base inside the walls.
       const radius = (p.cupola.width ?? 3.4) * .7;
-      const inset = Math.min(...edges.map(edge => edge.a.clone().sub(center).dot(edge.normal))) - radius;
-      const offset = Math.max(-Math.max(0, inset), Math.min(Math.max(0, inset), p.cupola.offsetTowardFront ?? 0));
+      const requested = p.cupola.offsetTowardFront ?? 0, sign = Math.sign(requested);
+      const inset = Math.min(...edges.map(edge => {
+        const alignment = sign * front.normal.dot(edge.normal);
+        return alignment > .001 ? (edge.a.clone().sub(center).dot(edge.normal) - radius) / alignment : Infinity;
+      }));
+      const offset = Math.min(Math.max(0, inset), Math.abs(requested)) * sign;
       tower.position.set(front.normal.dot(axis) * offset, 0, front.normal.dot(cross) * offset);
       const projectedFront = new Vector2(front.normal.dot(axis), front.normal.dot(cross));
       tower.rotation.y = Math.atan2(projectedFront.x, projectedFront.y);

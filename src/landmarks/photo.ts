@@ -15,9 +15,11 @@ export interface BandsExtra { type: 'bands'; color: string; depth: number; thick
 export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; oculus?: boolean; balustrade?: boolean; stepRise?: number; from?: [number, number]; trimColor?: string }
 export interface GlazedEntry { type: 'glazed-entry'; from: [number, number]; width: number; height: number; depth: number; rows: number; canopy?: number; color?: string }
 export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
+export interface UpperBlock { type: 'upper-block'; center: [number, number]; width: number; depth: number; bottom: number; height: number; color: string }
+export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; radius: number; height: number; floors: number }
 export interface PhotoEntry {
   id: string; kind: 'kit' | 'shader' | 'bespoke' | 'prop'; landmarkId?: string; osmWay?: number; osmWays?: number[]; osmRelation?: number; name?: string;
-  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra)[];
+  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum)[];
   seen: string[]; estimated: string[]; changed: string; confidence: 'high' | 'medium' | 'low';
 }
 export const PHOTO_ENTRIES = photoJson as unknown as PhotoEntry[];
@@ -32,6 +34,7 @@ export function photoIndex(world: World, matches: LandmarkMatch[]) {
   const byWay = new Map<number, Building>(); for (const b of world.buildings) if (b.osm === 'way') byWay.set(b.id, b);
   const byRelation = new Map(world.buildings.filter(b => b.osm === 'relation').map(b => [b.id, b]));
   for (const e of PHOTO_ENTRIES) {
+    if (!e.photos.length) continue;
     if (e.landmarkId) byLandmark.set(e.landmarkId, e);
     const targets = new Map<number, Building>();
     for (const m of matches) if (e.landmarkId && m.landmark.id === e.landmarkId && m.building && m.primary) targets.set(m.building.idx, m.building);

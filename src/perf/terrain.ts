@@ -19,7 +19,11 @@ export function stabilizeTerrain(
     const levels = terrainLevels.get(mesh);
     return levels ? [{ mesh, levels, previous: undefined as THREE.BufferGeometry | undefined }] : [];
   });
+  const viewProjection = new THREE.Matrix4(), lastViewProjection = new THREE.Matrix4();
   return (camera: THREE.PerspectiveCamera) => {
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    if (viewProjection.equals(lastViewProjection)) return;
+    lastViewProjection.copy(viewProjection);
     ground.update(camera);
     for (const tile of tiles) {
       const { mesh, levels, previous } = tile;

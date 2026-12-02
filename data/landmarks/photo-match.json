@@ -197,9 +197,9 @@
     "type": "steeple",
     "roof": "spire",
     "finish": "slate",
-    "width": 4.8,
-    "height": 17,
-    "offsetTowardFront": 6,
+    "width": 4.4,
+    "height": 17.8,
+    "offsetTowardFront": 19,
     "clock": true,
     "brickBase": 5
    },
@@ -506,8 +506,10 @@
     "type": "square",
     "roof": "bell",
     "finish": "slate",
-    "width": 4.6,
-    "height": 5.6
+    "width": 3.7,
+    "height": 4.2,
+    "offsetTowardFront": 6,
+    "brickBase": 2.5
    },
    "brickColor": "#8a513f",
    "trimColor": "#d8d1c0",
@@ -1024,8 +1026,23 @@
    "pergola not modelled",
    "all dimensions"
   ],
-  "changed": "Refit the vertical glazing rhythm, flat canopy line and green-blue glass tint.",
-  "confidence": "medium"
+  "changed": "Refit the vertical glazing rhythm and added the projecting pale canopy at the glazed entrance.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "glazed-entry",
+    "from": [
+     369,
+     104
+    ],
+    "width": 23,
+    "height": 11.4,
+    "depth": 1.6,
+    "rows": 3,
+    "canopy": 1.8,
+    "color": "#e0ddd0"
+   }
+  ]
  },
  {
   "id": "eppley-recreation-center",
@@ -1076,13 +1093,13 @@
    {
     "type": "glazed-entry",
     "from": [
-     -133,
-     -847
+     -240,
+     -807
     ],
-    "width": 26,
-    "height": 11,
+    "width": 34,
+    "height": 10.2,
     "depth": 0.7,
-    "rows": 2
+    "rows": 3
    }
   ]
  },
@@ -1121,19 +1138,18 @@
    "drum atrium not modelled",
    "all dimensions"
   ],
-  "changed": "Defined the wing ribbons and glazed atrium approach on the curved south entry footprint.",
+  "changed": "Modelled the glazed cylindrical atrium with a pale rim and divided glass panels between the brick wings.",
   "confidence": "medium",
   "extras": [
    {
-    "type": "glazed-entry",
-    "from": [
-     379,
-     -512
+    "type": "glazed-drum",
+    "center": [
+     378,
+     -559
     ],
-    "width": 13,
-    "height": 13.5,
-    "depth": 1.1,
-    "rows": 3
+    "radius": 10.5,
+    "height": 15.8,
+    "floors": 3
    }
   ]
  },
@@ -1189,7 +1205,7 @@
    "volume heights follow the OSM footprint and inferred height",
    "all dimensions"
   ],
-  "changed": "Added the exterior photo, spaced paired windows and set an entrance glazing recess against the red brick volumes.",
+  "changed": "Modelled theatre blocks above the flat wings and fitted the recessed glazed entrance.",
   "confidence": "low",
   "extras": [
    {
@@ -1203,6 +1219,30 @@
     "depth": 1,
     "rows": 2,
     "canopy": 3.5
+   },
+   {
+    "type": "upper-block",
+    "center": [
+     -651,
+     -511
+    ],
+    "width": 24,
+    "depth": 33,
+    "bottom": 15.7,
+    "height": 5.3,
+    "color": "#84604e"
+   },
+   {
+    "type": "upper-block",
+    "center": [
+     -704,
+     -453
+    ],
+    "width": 28,
+    "depth": 18,
+    "bottom": 15.9,
+    "height": 6.6,
+    "color": "#995b43"
    }
   ]
  },
@@ -1242,7 +1282,7 @@
    "which side is the front (assumed to face the nearest road toward the Mall)",
    "drum stair tower seen in one photo is not modelled"
   ],
-  "changed": "Matched podium and canopy trim, roof louvers and the depth of the entry glazing to Comcast Center photographs.",
+  "changed": "Matched podium, cream pylons and canopy, roof louvers and the depth of the entry glazing to Comcast Center photographs.",
   "confidence": "medium"
  },
  {
@@ -1381,7 +1421,7 @@
    "tail (not visible)",
    "plinth proportions"
   ],
-  "changed": "Improved anatomical silhouette and diamondback scutes, bevelled and inscribed the pedestal, and gave the head a polished bronze tone.",
+  "changed": "Recreated the anatomical silhouette and diamondback scutes with a bronze finish and a bevelled, inscribed stone pedestal.",
   "confidence": "medium"
  },
  {
@@ -1391,7 +1431,7 @@
   "landmarkId": "cole-field-house",
   "photos": [
    {
-    "title": "Photos from Facility Detail Photos at University of Maryland Campus in College Park, MD on Tuesday, Jun. 9, 2026. \nMackenzie Miles/Maryland Terrapins",
+    "title": "Jones-Hill House exterior (June 9, 2026)",
     "pageUrl": "https://umterps.com/facilities/jones-hill-house/1072",
     "author": "Mackenzie Miles / Maryland Terrapins",
     "license": "Copyright, visual reference only",
@@ -2173,9 +2213,9 @@
     "type": "portico",
     "columns": 4,
     "order": "square",
-    "width": 17,
-    "height": 9.3,
-    "depth": 0.35,
+    "width": 15.4,
+    "height": 7.6,
+    "depth": 0.22,
     "pediment": true,
     "stepRise": 0.2,
     "from": [
@@ -2659,7 +2699,7 @@
    "pattern": "limestone-base",
    "height": 27.1,
    "parapet": 0.4,
-   "blankEndsBelow": 10
+   "blankEndsBelow": 5
   },
   "seen": [
    "Long red-brown slab with slight central projection",
@@ -2745,8 +2785,8 @@
    "wallHex": "#a46753",
    "floors": 3,
    "bayTarget": 3.05,
-   "roof": "hip",
-   "roofRise": 3.4,
+   "roof": "gable",
+   "roofRise": 4.3,
    "dormers": true
   },
   "extras": [

@@ -1,12 +1,12 @@
 // Photo-matched attachments that the facade shader cannot draw: monumental porticos on otherwise generic buildings.
 import * as THREE from 'three';
-import { balustrade, columnedFront, cupola, kitMaterials, type CupolaOptions } from '../kit';
-import { batchFacade } from '../kit/batches';
+import { balustrade, columnedFront, cupola, kitMaterials, masonryVolume, type CupolaOptions } from '../kit';
+import { batchFacade, type FacadeShaderOptions } from '../kit/batches';
 import type { Building } from '../world';
-import type { BandsExtra, BarrelExtra, GlazedEntry, PhotoExtra } from './photo';
+import type { BandsExtra, BarrelExtra, GlazedDrum, GlazedEntry, PhotoExtra, UpperBlock } from './photo';
 import { arenaRoof, box, curtainWall, piece } from '../kit/bespoke';
 
-export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | { type: 'cupola'; options: CupolaOptions };
+export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | { type: 'cupola'; options: CupolaOptions };
 export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
 /** Longest outer edge whose outward normal points at (tx, tz); returns midpoint + normal. */
@@ -23,7 +23,7 @@ export function frontEdge(b: Building, tx: number, tz: number) {
   return best;
 }
 
-export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: number) => number) {
+export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: number) => number, shader?: FacadeShaderOptions) {
   const root = new THREE.Group(); root.name = 'photo-extras';
   const pickables: THREE.Object3D[] = [];
   const m = kitMaterials();
@@ -71,6 +71,25 @@ export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: numb
         group.position.set(x.center[0], baseY + x.spring, x.center[1]);
         group.rotation.y = x.bearing * Math.PI / 180;
         arenaRoof(group, x.width, x.length, x.rise, 'far');
+      } else if (x.type === 'upper-block') {
+        const w = x.width / 2, d = x.depth / 2;
+        const ring = [new THREE.Vector2(-w, -d), new THREE.Vector2(w, -d), new THREE.Vector2(w, d), new THREE.Vector2(-w, d)];
+        group.add(new THREE.Mesh(masonryVolume(ring, x.height), kitMaterials({ brickColor: x.color }).brick));
+        box(group, 0x7d7a72, x.width + .25, .24, x.depth + .25, 0, x.height, 0);
+        group.position.set(x.center[0], baseY + x.bottom, x.center[1]);
+      } else if (x.type === 'glazed-drum') {
+        group.position.set(x.center[0], Math.max(baseY, ground(...x.center)), x.center[1]);
+        const sides = 16, chord = 2 * x.radius * Math.tan(Math.PI / sides);
+        for (let i = 0; i < sides; i++) {
+          const angle = 2 * Math.PI * i / sides;
+          const bay = new THREE.Group();
+          bay.position.set(x.radius * Math.sin(angle), 0, x.radius * Math.cos(angle));
+          bay.rotation.y = angle;
+          curtainWall(bay, chord, x.height, x.floors, 'far');
+          box(bay, 0xd0cec2, .14, x.height, .25, -chord / 2, x.height / 2, .14);
+          group.add(bay);
+        }
+        piece(group, new THREE.CylinderGeometry(x.radius * 1.04, x.radius * 1.04, .5, sides), 0xdedbcf, 0, x.height + .23, 0);
       } else {
         const e = frontEdge(building, ...(x.from ?? [0, 0])); if (!e) continue;
         const width = Math.min(x.width, e.len * 0.8);
@@ -95,12 +114,13 @@ export function buildExtras(entries: ExtrasInput[], ground?: (x: number, z: numb
           }
         }
         // stand on the terrain in front of the wall (the building base is its lowest ground point)
-        const gy = ground ? Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d))) : baseY;
+        const gy = Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d)));
         group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 8)), e.mz);
         group.rotation.y = Math.atan2(e.nx, e.nz);
       }
-      const batch = batchFacade(group, false);
+      const batch = batchFacade(group, false, undefined, x.type === 'upper-block' ? shader : undefined);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
+      batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry';
       root.add(batch); pickables.push(batch);
     }
   }

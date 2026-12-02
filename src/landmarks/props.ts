@@ -29,8 +29,8 @@ function testudoInscription(group: THREE.Group, x: number, y: number) {
 
 /** Anatomical forms and scute relief use the bronze casts as reference. Dimensions are estimated. */
 function testudo(detailed: boolean) {
-  const group = new THREE.Group();
-  const bronze = 0x847052, skin = 0x907852, shadow = 0x463a2d, polished = 0xb09b71;
+  const pedestal = new THREE.Group(), group = new THREE.Group();
+  const bronze = 0x625e4e, skin = 0x686a54, shadow = 0x443f34, polished = 0xa1845b;
   // Rusticated footing, recessed joints, tall dressed stone courses and a projecting bevelled cap.
   const stone = [
     [2.35, .11, 1.66, 0x77736a], [2.19, .16, 1.54, 0x8f8a7c],
@@ -40,13 +40,19 @@ function testudo(detailed: boolean) {
   ];
   let top = 0;
   for (const [w, h, d, color] of stone) {
-    box(group, color, w, h, d, 0, top + h / 2, 0);
+    if (detailed) {
+      const bevel = .013, x = w / 2 - bevel, z = d / 2 - bevel;
+      const outline = new THREE.Shape([new THREE.Vector2(-x, -z), new THREE.Vector2(x, -z),
+        new THREE.Vector2(x, z), new THREE.Vector2(-x, z)]);
+      const geometry = new THREE.ExtrudeGeometry(outline, { depth: h - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1 });
+      piece(pedestal, geometry.rotateX(-Math.PI / 2), color, 0, top + bevel, 0);
+    } else box(pedestal, color, w, h, d, 0, top + h / 2, 0);
     top += h;
   }
-  for (const z of [-.3, .3]) box(group, 0x6f6655, .008, .43, .012, .902, .82, z);
-  box(group, 0x3f3931, .008, .25, .46, .905, .82, 0);
-  box(group, 0x9c917e, .014, .128, .91, 1.022, top - .124, 0);
-  if (detailed) testudoInscription(group, 1.033, top - .175);
+  for (const z of [-.3, .3]) box(pedestal, 0x6f6655, .008, .43, .012, .902, .82, z);
+  box(pedestal, 0x3f3931, .008, .25, .46, .905, .82, 0);
+  box(pedestal, 0x9c917e, .014, .128, .91, 1.022, top - .124, 0);
+  if (detailed) testudoInscription(pedestal, 1.033, top - .175);
   // Flattened rear, high central scutes, and a swept-down front over the neck.
   const A = .76, C = .53, H = .47, shellX = -.18, shellY = top + .12;
   const dome = new THREE.SphereGeometry(1, detailed ? 52 : 20, detailed ? 20 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -97,7 +103,12 @@ function testudo(detailed: boolean) {
     }
   }
   form(shadow, -.91, .045, 0, .16, .042, .059, .2);
-  return group;
+  const statuary = batchFacade(group, false);
+  const material = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x9d8b63, shininess: 28 });
+  for (const mesh of statuary.children as THREE.Mesh[]) mesh.material = material;
+  const model = batchFacade(pedestal, false);
+  model.add(statuary);
+  return model;
 }
 
 function fountain(ring: number[], hf: Heightfield, detailed: boolean) {
@@ -150,7 +161,7 @@ export function buildProps(hf: Heightfield, matches: LandmarkMatch[], quality: Q
       ({ group, x, z } = fountain(m.area.poly.outer, hf, quality.name !== 'low'));
       label = 'Five-tier fountain along the OSM water outline. Rim, tier spacing and spillway dimensions are estimates.';
     } else continue;
-    const batch = batchFacade(group, false);
+    const batch = m.landmark.id === 'testudo-mckeldin' ? group : batchFacade(group, false);
     batch.name = 'prop:' + m.landmark.id;
     batch.userData.prop = { match: m, label };
     root.add(batch); pickables.push(batch); placed.push({ id: m.landmark.id, x, z, label });

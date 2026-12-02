@@ -74,7 +74,7 @@ export class UI {
       `<details style="margin-top:4px"><summary style="cursor:pointer">Sources (${l.sources.length})</summary><ul style="margin:4px 0;padding-left:16px;font-size:12px">${srcs}</ul></details>` +
       `<details><summary style="cursor:pointer">Photo credits (${l.referencePhotos.length}, Wikimedia Commons)</summary><ul style="margin:4px 0;padding-left:16px;font-size:12px">${photos || '<li style="opacity:.7">No verified free-licence reference photo.</li>'}</ul></details></div>`;
   }
-  /** Provenance rows for the model: 'photo-matched' (Commons photo sources) or 'procedural' (generic estimate). Appended to the building table. */
+  /** Model provenance and exterior reference credits, appended to the building table. */
   showFacadeProvenance(b: Building, info?: { style: number; roof: string; parapet: boolean; hedge: boolean }, photo?: PhotoEntry | null) {
     const link = document.querySelector(`a[href="https://www.openstreetmap.org/${b.osm}/${b.id}"]`);
     const table = link?.closest('table') as HTMLTableElement | null; if (!table) return;
@@ -82,7 +82,7 @@ export class UI {
     const chip = (t: string, bg: string) => ` <span style="background:${bg};color:#222;border-radius:3px;padding:0 4px;font-size:11px">${t}</span>`;
     const add = (k: string, v: string) => { const r = table.insertRow(); r.insertCell().textContent = k; r.insertCell().innerHTML = v; r.cells[0].style.cssText = 'opacity:.65;padding-right:10px;vertical-align:top'; };
     if (photo) {
-      add('Model provenance', 'photo-matched' + chip('photo-matched', '#9be37d') + chip(photo.confidence + ' confidence', '#ffc857'));
+      add('Model provenance', chip('photo-matched', '#9be37d') + chip(photo.confidence + ' confidence', '#ffc857'));
       add('Seen in photos', photo.seen.map(esc).join('; '));
       add('Still estimated', photo.estimated.map(esc).join('; '));
       add('Photo sources', photo.photos.map((p) => `${a(p.pageUrl, p.title.replace(/^File:/, ''))} · ${esc(p.author.replace(/<[^>]+>/g, ''))} · ${p.licenseUrl ? a(p.licenseUrl, p.license) : esc(p.license)}`).join('<br>'));

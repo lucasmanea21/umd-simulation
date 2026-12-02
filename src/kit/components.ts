@@ -208,8 +208,8 @@ export function entrancePortico(o: PorticoOptions, m = kitMaterials()): Group {
     }
     if (o.oculus) {
       const radius = peak * .2;
-      piece(group, new CircleGeometry(radius * 1.25, 24), m.stone, 0, top + peak * .38, beam - .3);
-      piece(group, new CircleGeometry(radius, 24), m.glass, 0, top + peak * .38, beam - .29);
+      piece(group, new CircleGeometry(radius * 1.25, 24), m.stone, 0, top + peak * .38, beam - .041);
+      piece(group, new CircleGeometry(radius, 24), m.glass, 0, top + peak * .38, beam - .034);
     }
   }
   return group;

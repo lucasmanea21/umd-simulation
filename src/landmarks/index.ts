@@ -114,13 +114,17 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
   const pickables: THREE.Object3D[] = [...venuePickables];
 
   const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
+  const lastViewProjection = new THREE.Matrix4();
   const chunks: { object: THREE.Object3D; bounds: THREE.Box3; distance: number; within?: boolean }[] = [];
   const venueVisibility = venues.models.map(model => ({ ...model, within: undefined as boolean | undefined, detailed: undefined as boolean | undefined }));
   let updateFacades: ReturnType<typeof buildFacades>['update'] | undefined;
 
   return {
     update(camera: THREE.PerspectiveCamera) {
-      frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      if (lastViewProjection.equals(viewProjection)) return;
+      lastViewProjection.copy(viewProjection);
+      frustum.setFromProjectionMatrix(viewProjection);
       styles.update(camera.position);
       updateFacades?.(camera.position, frustum);
       for (const chunk of chunks) {
@@ -154,13 +158,19 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       const extrasInput: ExtrasInput[] = [];
       for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
       for (const { idx, id, extras } of genericExtras) { const g = geom.get(idx); if (g) extrasInput.push({ id, building: world.buildings[idx], baseY: g.baseY, extras, crown: crowns?.get(idx) }); }
-      const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z)); root.add(ex.root); pickables.push(...ex.pickables);
-      for (const object of ex.pickables) chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance: quality.far, within: undefined });
+      const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z), { material: wallMaterial });
+      root.add(ex.root); pickables.push(...ex.pickables);
+      for (const object of ex.pickables) {
+        const distance = object.userData.entranceDetail ? quality.facadeDetail * 3 : quality.far;
+        chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance, within: undefined });
+      }
       for (const [idx, entry] of photo.byBuilding) if (entry.kind === 'shader' && !model.has(idx)) model.set(idx, { kind: 'photo-matched', note: MODEL_NOTE['photo-matched'] });
       const p = buildProps(hf, match.matches, quality); propsPlaced = p.placed; root.add(p.root); pickables.push(...p.pickables);
       for (const object of p.pickables) {
         chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance: quality.props, within: undefined });
       }
+      root.updateMatrixWorld(true);
+      root.traverse(object => { object.matrixAutoUpdate = false; });
     },
     info(b: Building | null | undefined): LandmarkInfo | null {
       if (!b) return null; const m = match.byBuilding.get(b.idx); if (!m) return null;

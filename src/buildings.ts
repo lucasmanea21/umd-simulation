@@ -317,7 +317,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const polyArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
       let o: ReturnType<typeof obb> | null = null;
       if (!poly.holes.length && !b.part) o = obb(poly.outer);
-      const georgian = style === S.trad || (style === S.dorm && b.height <= 17);
+      const georgian = style === S.trad || (style === S.dorm && height <= 17);
       const house = HOUSE.test(b.type);
       // ---- roof plan: tagged shape, a photo-matched override, or an estimate (labelled "(inferred)") ----
       let shape = b.roof?.shape, inferredRoof = false;

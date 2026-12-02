@@ -164,8 +164,9 @@ const FRAG_COLOR = /* glsl */ `
     } else {
       float bayW = max(vFacA.x, 0.5), floorH = max(vFacA.y, 1.5), wallH = vFacA.z, len = abs(vFacB.z);
       float flags = floor((vFacB.x + 1.0) / 1000.0);
-      float corners = mod(flags, 4.0);
-      float pattern = floor(mod(flags, 64.0) / 4.0);
+      float profileFlags = floor(flags * 0.25);
+      float corners = flags - 4.0 * profileFlags;
+      float pattern = profileFlags - 16.0 * step(64.0, flags);
       float cornerU = min(mod(corners, 2.0) > 0.5 ? q.x : 1e4, corners > 1.5 ? len - q.x : 1e4);
       float fw = max(fwidth(q.x) + fwidth(q.y), 1e-4);
       float qy = q.y - plinth;                              // the floor grid starts on the plinth

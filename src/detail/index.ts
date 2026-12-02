@@ -123,7 +123,8 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     addInst('bike', x, z, yaw, { kind: 'bike', label: 'Parked bicycle', prov: 'inferred:layout', notes: ['Procedural bicycle at a mapped rack.'], x, z });
   });
   D.flagpoles.forEach((p) => point('flagpole', 'Flagpole', p, 'flagpole', undefined, ['Flag colours are not modelled (neutral cloth).']));
-  D.artworks.forEach((p) => point('artwork', 'Artwork', p, 'artwork', undefined, ['Generic plinth marker; the real shape is not modelled.']));
+  D.artworks.filter(p => p.id !== 259042342).forEach((p) =>
+    point('artwork', 'Artwork', p, 'artwork', undefined, ['Generic plinth marker; the real shape is not modelled.']));
   D.fountains.filter((p) => p.id !== 66574557).forEach((p) => point('fountain', 'Fountain', p, 'fountain', undefined, ['Generic basin; the real size/shape is not modelled.']));
   if (!low) {
     D.picnic.forEach((p) => point('picnic', 'Picnic table', p, 'picnic'));
@@ -417,11 +418,14 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
 
   // ---- culling ----
   const R = quality.overlays, ranges = { far: R * 1.0, mid: R * 0.6, near: R * 0.4 };
-  const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+  const frustum = new THREE.Frustum(), vp = new THREE.Matrix4(), lastViewProjection = new THREE.Matrix4();
   let visibleMeshes: THREE.Object3D[] = [];
   function update(camera: THREE.PerspectiveCamera) {
     camera.updateMatrixWorld();
-    frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    if (vp.equals(lastViewProjection)) return;
+    lastViewProjection.copy(vp);
+    frustum.setFromProjectionMatrix(vp);
     parked.update(camera);
     visibleMeshes = parked.meshes.filter(mesh => mesh.visible);
     chunks.forEach((c) => {
