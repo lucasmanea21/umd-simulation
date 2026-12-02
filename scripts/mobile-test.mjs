@@ -8,9 +8,25 @@ await testApp(async ({ newClient, load, check }) => {
   });
   await page.addInitScript(() => {
     window.lockAttempts = 0;
+    window.RTCPeerConnection = undefined;
     Element.prototype.requestPointerLock = () => { window.lockAttempts++; };
   });
-  await load(page, { mp: 'off' });
+  await load(page, { t: '12:00', day: 'wed' });
+  await page.locator('.mp-hud').waitFor({ state: 'visible' });
+  check('phone starts in third person with a visible avatar', await page.evaluate(() => {
+    const { player, camera } = window.__umdDebug;
+    return player.cameraMode === 'tp' && player.avatarRoot.visible && camera.position.distanceTo(player.pos) > 3.7;
+  }));
+  check('phone location and time are visible without overlapping controls or presence', await page.evaluate(() => {
+    const location = document.querySelector('[data-walk-location]');
+    const a = location.getBoundingClientRect();
+    return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) &&
+      /12:00\s+PM/.test(location.textContent) && a.top >= 0 && a.left >= 0 &&
+      [...document.querySelectorAll('.touch-controls button, .mp-hud')].every(control => {
+        const b = control.getBoundingClientRect();
+        return a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      });
+  }));
   check('mobile defaults to the mobile profile with MSAA', await page.evaluate(() =>
     window.__umd.extra().quality === 'mobile' && window.__umd.extra().msaa));
   check('mobile uses discrete CSS-or-higher resolution with FXAA below 1.5×', await page.evaluate(() => {
@@ -36,6 +52,14 @@ await testApp(async ({ newClient, load, check }) => {
     const box = await locator.boundingBox();
     await tap(box.x + box.width / 2, box.y + box.height / 2);
   }
+
+  const view = page.getByRole('button', { name: 'Third-person camera' });
+  await tapControl(view);
+  await waitFor(page, () => window.__umdDebug.player.cameraMode === 'fp');
+  check('the View button switches to first person and hides the avatar', await page.evaluate(() =>
+    !window.__umdDebug.player.avatarRoot.visible));
+  await tapControl(view);
+  await waitFor(page, () => window.__umdDebug.player.cameraMode === 'tp');
 
   const run = page.locator('.touch-run');
   await tapControl(run);
@@ -81,13 +105,19 @@ await testApp(async ({ newClient, load, check }) => {
   await tapControl(run);
 
   const look = await page.evaluate(() => {
-    const { yaw, pitch } = window.__umdDebug.player;
-    return { yaw, pitch };
+    const { player, camera } = window.__umdDebug;
+    const { yaw, pitch } = player;
+    return { yaw, pitch, offset: camera.position.clone().sub(player.pos).toArray() };
   });
   await finger('touchStart', 285, 515);
   await finger('touchMove', 345, 525);
   await finger('touchEnd');
-  check('a 60 px right drag turns about 15 degrees without opening inspection', await page.evaluate(before => {
+  await waitFor(page, before => {
+    const { player, camera } = window.__umdDebug;
+    const offset = camera.position.clone().sub(player.pos);
+    return Math.hypot(offset.x - before[0], offset.z - before[2]) > 0.55;
+  }, look.offset);
+  check('a 60 px right drag orbits about 15 degrees without opening inspection', await page.evaluate(before => {
     const { yaw, pitch } = window.__umdDebug.player;
     return Math.abs(yaw - before.yaw + 0.27) < 0.02 && Math.abs(pitch - before.pitch + 0.045) < 0.01 &&
       !document.querySelector('[data-inspect-panel]').checkVisibility();
@@ -107,6 +137,9 @@ await testApp(async ({ newClient, load, check }) => {
   check('tapping a place teleports and closes the list', !await page.locator('[data-nav-list]').isVisible() &&
     new URL(page.url()).searchParams.get('at') === 'mckeldin-library');
 
+  // Preserve the established eye-height off-center picking check.
+  await tapControl(view);
+  await waitFor(page, () => window.__umdDebug.player.cameraMode === 'fp');
   await tap(167, 410);
   const panel = page.locator('[data-inspect-panel]');
   await panel.getByText('McKeldin Library', { exact: true }).waitFor({ timeout: 10_000 });

@@ -600,3 +600,17 @@ to verify the recessed entrance and angular roof. [UMD Facilities building inven
 
 The Facilities exterior photo for building 297 shows the Stadium Drive booth with red-brick piers,
 white painted infill and a dark gable. [UMD Facilities West Gate listing](https://facilities.umd.edu/info-resources/building-inventory?page=10)
+
+## Live world astronomy
+
+- Solar altitude and azimuth use self-written Julian-century calculations from the NOAA solar calculator's Meeus equations. The observer is 38.986° N, 76.943° W. Scene axes follow the [world build projection](data/world/meta.json) with +X east, +Y up, and +Z south. [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html)
+- The smoke reference uses an independent calculation with NOAA's fractional-year equation of time and solar declination, at the −0.833° sunrise/sunset threshold. For June 21, 2026 in College Park it gives 05:42 and 20:36 EDT, rounded to the minute. The solar-noon altitude references are approximately 51.01° at the March equinox and 74.45° at the June solstice. [NOAA general solar position calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
+- Lunar position uses a self-written low-precision orbit with the largest longitude and latitude perturbations, distance correction, and spherical topocentric parallax. Illuminated fraction comes from the Sun–Moon elongation. [Paul Schlyter, Computing planetary positions](https://www.stjarnhimlen.se/comp/ppcomp.html#9)
+
+## ASSUMPTIONS (not verified)
+
+- Sky colours and atmospheric twilight use a clear-weather palette keyed to geometric solar altitude. Stars are a fixed procedural pattern, and the moon disc is enlarged for readability. The ephemeris omits local atmospheric refraction and observer elevation. Terrain and the existing procedural skyline occlude both discs.
+- Street-light operating hours, warm pool radius and brightness, and occupied windows are artistic estimates. Window selection uses a deterministic hash of facade bays and floors or nearby kit sash instances. Existing OSM and inferred Mall lamp positions supply the pool centres.
+- Ground shadows use the direction at load when the Sun is at least 8° above the horizon. The raster fades as the sun moves away from that direction and through twilight. A session loaded at night or with a low sun gets contact shadows through the next daylight period until reload. High quality also tracks daytime light using the existing real-time shadow map.
+- URL weekdays select a date in the current New York Sunday–Saturday week. Clock overrides use the earlier occurrence of repeated fall times and advance through missing spring times. Tick mode advances the resolved instant from the first clock call.
+- Location labels use named OSM geometries and inferred 35 m building and 25 m road distances. Where named areas overlap, the smaller bounding box takes precedence. The student and gait are procedural. The camera uses terrain and the mapped building footprints as ground-level obstructions.

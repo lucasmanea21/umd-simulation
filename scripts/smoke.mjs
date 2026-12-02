@@ -1,8 +1,8 @@
 // Behavioural smoke test in headless Chrome (no screenshots): spawn, picking, collision, terrain following.
 //   npm run smoke      (expects dist/ from `npm run build`)
 import { chromium } from 'playwright-core';
-import { preview } from 'vite';
-import { existsSync } from 'node:fs';
+import { preview, transformWithEsbuild } from 'vite';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDoors } from './doors-test.mjs';
@@ -17,10 +17,182 @@ const server = await preview({ root: ROOT, configFile: join(ROOT, 'vite.config.t
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 let ok = true;
 const check = (name, cond, info = '') => { console.log(cond ? 'PASS' : 'FAIL', name, info); if (!cond) ok = false; };
+async function testModule(file, search = '') {
+  const source = `const location = { search: ${JSON.stringify(search)} };\n` + readFileSync(join(ROOT, 'src', file), 'utf8');
+  const { code } = await transformWithEsbuild(source, file, { loader: 'ts' });
+  return import('data:text/javascript,' + encodeURIComponent(code));
+}
+
+async function checkAstroAndClock() {
+  const { solarPosition } = await testModule('astro.ts');
+  const equinox = solarPosition(new Date('2026-03-20T17:15:00Z'));
+  const solstice = solarPosition(new Date('2026-06-21T17:10:00Z'));
+  check('solar noon altitude matches equinox and summer-solstice geometry',
+    Math.abs(equinox.altitude - 51.01) < 0.2 && Math.abs(solstice.altitude - 74.45) < 0.2);
+  const midnight = Date.parse('2026-06-21T00:00:00Z');
+  const events = [];
+  // Local June 21 begins at 04:00 UTC and ends at 04:00 UTC the following day.
+  let previous = solarPosition(new Date(midnight + 240 * 60_000));
+  for (let minute = 241; minute <= 1680; minute++) {
+    const next = solarPosition(new Date(midnight + minute * 60_000));
+    if ((next.altitude > -0.833) !== (previous.altitude > -0.833)) events.push({ minute, east: next.direction[0] });
+    previous = next;
+  }
+  // NOAA's fractional-year rise/set reference at 38.986 N, 76.943 W (SOURCES.md).
+  check('sun rises in the east and sets in the west within three minutes of NOAA',
+    events.length === 2 && Math.abs(events[0].minute - 582) <= 3 && events[0].east > 0 &&
+    Math.abs(events[1].minute - 1476) <= 3 && events[1].east < 0, JSON.stringify(events));
+
+  const now = Date.parse('2026-07-01T04:30:00Z');
+  const real = (await testModule('clock.ts')).simTime(now);
+  const { simTime: frozen } = await testModule('clock.ts', '?t=12:00&day=wed');
+  const { simTime: ticking } = await testModule('clock.ts', '?t=23:59&day=wed&tick=1');
+  const { simTime: dstGap } = await testModule('clock.ts', '?t=02:30&day=sun');
+  const start = ticking(now), later = ticking(now + 120_000);
+  check('New York clock uses DST, freezes and ticks across local midnight',
+    !real.override && real.weekday === 3 && real.hours === 0.5 &&
+    frozen(now).date.toISOString() === '2026-07-01T16:00:00.000Z' && frozen(now + 60_000).minutesOfDay === 720 &&
+    start.override && start.weekday === 3 && start.minutesOfDay === 1439 && later.weekday === 4 && later.minutesOfDay === 1 &&
+    dstGap(Date.parse('2026-03-08T18:00:00Z')).hours === 3.5);
+}
+
+async function checkLiveWorld(base, errors) {
+  const options = { viewport: { width: 800, height: 450 } };
+  const average = grid => grid.flat().reduce((sum, rgb) => sum + (rgb[0] + rgb[1] + rgb[2]) / 3, 0) / grid.flat().length;
+  async function load(t) {
+    const page = await browser.newPage(options);
+    page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', e => errors.push(e.message));
+    // Keep both probes on a Wednesday with a nearly full moon above College Park at 11 PM.
+    await page.clock.setFixedTime(new Date('2026-12-23T12:00:00Z'));
+    await page.goto(`${base}?t=${t}&day=wed&mp=off`);
+    await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
+    return page;
+  }
+  const noon = await load('12:00');
+  const initial = await noon.evaluate(() => {
+    const { player, camera, sampleGrid } = window.__umdDebug;
+    return {
+      distance: camera.position.distanceTo(player.pos),
+      height: camera.position.y - player.pos.y,
+      visible: player.avatarRoot.visible && player.avatar.mesh.isSkinnedMesh,
+      mode: player.cameraMode,
+      sky: window.__umd.extra().lighting,
+      grid: sampleGrid(20, 12),
+      location: window.__umd.extra().location,
+      time: document.querySelector('[data-walk-location] time').textContent,
+    };
+  });
+  check('third person defaults to a visible student and a 4 m orbit', initial.mode === 'tp' &&
+    initial.visible && Math.abs(initial.distance - Math.hypot(4, 1.2)) < 0.1 && Math.abs(initial.height - 1.2) < 0.1);
+  check('spawn location is McKeldin Mall and clock shows noon', /McKeldin (Mall|Library)/.test(initial.location) &&
+    /^12:00\s+PM$/.test(initial.time), initial.location + ' / ' + initial.time);
+  check('noon has direct daylight and no stars, lamp glow or glowing windows',
+    initial.sky.sunAltitude > 20 && initial.sky.stars === 0 && initial.sky.lampGlow === 0 && initial.sky.litWindows === 0);
+
+  await noon.keyboard.press('KeyV');
+  check('V switches to first person, hides the student and saves the mode', await noon.evaluate(() => {
+    const { player, camera } = window.__umdDebug;
+    return player.cameraMode === 'fp' && !player.avatarRoot.visible && camera.position.distanceTo(player.pos) < 0.01 &&
+      localStorage.getItem('umd.camera') === 'fp';
+  }));
+  await noon.keyboard.press('KeyV');
+  check('local gait advances with actual walking', await noon.evaluate(() => {
+    const { player } = window.__umdDebug;
+    const before = player.avatar.phase;
+    const x = player.pos.x;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+    player.update(0.12);
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }));
+    return player.cameraMode === 'tp' && player.avatar.phase !== before && player.pos.x < x - 0.5;
+  }));
+
+  await noon.evaluate(() => {
+    const { nav, player } = window.__umdDebug;
+    nav.teleport('mckeldin-library');
+    player.look(0, 0.32);
+    player.update(0);
+  });
+  await noon.waitForFunction(() => /^Near .*McKeldin Library/.test(window.__umd.extra().location));
+  check('teleporting next to McKeldin Library updates the label', /McKeldin Library/.test(
+    await noon.locator('[data-walk-location] > div').textContent()));
+  await noon.keyboard.press('KeyE');
+  check('E inspects McKeldin through the third-person crosshair', await noon.locator('[data-inspect-panel] a[href="https://www.openstreetmap.org/way/23408799"]').count() > 0);
+
+  const collision = await noon.evaluate(() => {
+    const { world, player, grid, camera, hf } = window.__umdDebug;
+    const building = world.buildings.find(b => b.id === 23408799 && b.osm === 'way');
+    const ring = building.polys[0].outer;
+    for (let i = 0; i < ring.length; i += 2) {
+      const j = (i + 2) % ring.length;
+      const dx = ring[j] - ring[i], dz = ring[j + 1] - ring[i];
+      const length = Math.hypot(dx, dz);
+      if (length < 5) continue;
+      const x = (ring[i] + ring[j]) / 2, z = (ring[i + 1] + ring[j + 1]) / 2;
+      for (const sign of [-1, 1]) {
+        const nx = sign * dz / length, nz = -sign * dx / length;
+        if (grid.hit(x + 2 * nx, z + 2 * nz, 0.5) || grid.hit(x - 2 * nx, z - 2 * nz, 0)?.b !== building) continue;
+        player.spawn(x + 2 * nx, z + 2 * nz, Math.atan2(-nx, -nz));
+        const firstDistance = camera.position.distanceTo(player.pos);
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS' }));
+        let clear = true;
+        for (let frame = 0; frame < 8; frame++) {
+          player.update(0.12);
+          clear &&= !grid.hit(camera.position.x, camera.position.z, 0);
+        }
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyS' }));
+        const endDistance = camera.position.distanceTo(player.pos);
+        player.spawn(0, 0, Math.PI / 2);
+        player.look(0, 1.3);
+        player.update(0);
+        const terrainClear = camera.position.y - hf.heightAt(camera.position.x, camera.position.z) > 0.40;
+        return { firstDistance, endDistance, clear, terrainClear };
+      }
+    }
+    return {};
+  });
+  check('third-person camera pulls in outside the wall and above terrain',
+    collision.clear && collision.terrainClear && collision.firstDistance < 2.2 &&
+    collision.endDistance < collision.firstDistance, JSON.stringify(collision));
+  await noon.close();
+
+  const night = await load('23:00');
+  const dark = await night.evaluate(() => {
+    const { camera, sky, sampleGrid } = window.__umdDebug;
+    const { lighting, lampPools, litKitMaterials } = window.__umd.extra();
+    const grid = sampleGrid(20, 12);
+    camera.lookAt(camera.position.clone().add(sky.material.uniforms.moon.value));
+    const moon = sampleGrid(121, 81);
+    const moonCenter = moon.slice(39, 42).flatMap(row => row.slice(59, 62))
+      .reduce((a, b) => a[1] > b[1] ? a : b);
+    const stars = sky.material.uniforms.stars;
+    const strength = stars.value;
+    stars.value = 0;
+    const withoutStars = sampleGrid(121, 81);
+    stars.value = strength;
+    const starCells = moon.reduce((total, row, r) =>
+      total + row.filter((pixel, c) => pixel[2] > withoutStars[r][c][2] + 3).length, 0);
+    return {
+      grid, lighting, lampPools, litKitMaterials, starCells,
+      moonCenter, moonSky: moon[40][53],
+      time: document.querySelector('[data-walk-location] time').textContent,
+    };
+  });
+  const ratio = average(dark.grid) / average(initial.grid);
+  check('11 PM is below the horizon and the displayed scene is darker', dark.lighting.sunAltitude < 0 &&
+    /^11:00\s+PM$/.test(dark.time) && ratio > 0.12 && ratio < 0.68, `night/noon brightness = ${ratio.toFixed(2)}`);
+  check('night enables stars, a rendered moon disc, lamp pools and lit facade windows',
+    dark.lighting.stars > 0 && dark.starCells > 10 && dark.lighting.moonVisible && dark.moonCenter[1] > dark.moonSky[1] + 35 &&
+    dark.lighting.lampGlow > 0 && dark.lampPools > 0 && dark.lighting.litWindows > 0 && dark.litKitMaterials > 0,
+    `moon pixel ${dark.moonCenter} / sky ${dark.moonSky}, ${dark.starCells} star cells`);
+  await night.close();
+}
+
 try {
+  await checkAstroAndClock();
   const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
   const errors = []; page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(`${server.resolvedUrls.local[0]}?fps=1&mp=off`);
+  await page.goto(`${server.resolvedUrls.local[0]}?fps=1&mp=off&cam=fp&t=12:00&day=wed`);
   await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
   check('walk view opens directly', await page.getByText('Click to start', { exact: false }).isHidden());
   const spawn = await page.evaluate(() => { const d = window.__umdDebug; return { x: d.player.pos.x, y: d.player.pos.y, z: d.player.pos.z, yaw: d.player.yaw }; });
@@ -297,6 +469,8 @@ try {
     return { heightDifference: Math.abs(player.pos.y - insideY), backdrop: scene.getObjectByName('ground backdrop')?.visible };
   });
   check('the campus terrain joins level ground at the crop edge', edge.backdrop && edge.heightDifference < 0.05, JSON.stringify(edge));
+  await page.close();
+  await checkLiveWorld(base, errors);
   // WebGL unavailable -> clear text message, no crash
   {
     const p3 = await browser.newPage({ viewport: { width: 640, height: 360 } });

@@ -60,6 +60,8 @@ const viewpoints = {
 async function inspectCampusFacade(page) {
   return page.evaluate(() => {
     const { world, grid, player, inspect } = window.__umdDebug;
+    // Keep the existing wall-normal pick using the eye-height ray after measuring all views.
+    if (player.cameraMode === 'tp') player.toggleCamera();
     const targets = [
       [23502752, 'Model provenance photo-matched'], // Woods Hall
       [23502762, 'Model provenanceprocedural (generic estimate)'], // Terrapin Trail Parking Garage
@@ -126,6 +128,43 @@ try {
     } finally {
       await page.close();
     }
+  }
+  const schedule = { noon: '12:00', rush: '17:15', night: '23:00' };
+  const timeOfDay = result.timeOfDay = {};
+  for (const [label, t] of Object.entries(schedule)) {
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+    page.on('console', m => m.type() === 'error' && result.errors.push(label + ': ' + m.text()));
+    page.on('pageerror', e => result.errors.push(label + ': ' + e.message));
+    try {
+      const url = new URL(server.url);
+      url.search = new URLSearchParams({ q: 'med', mp: 'off', t, day: 'wed' });
+      await page.goto(url.href, { waitUntil: 'load', timeout: LOAD_TIMEOUT });
+      await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: LOAD_TIMEOUT });
+      await page.waitForTimeout(settleMs);
+      const measured = await page.evaluate(async (ms) => {
+        if (window.__umd.error) throw new Error(window.__umd.error);
+        const fps = Math.round(await window.__umd.sampleFps(ms) * 10) / 10;
+        const { lighting, npc } = window.__umd.extra();
+        const { drawCalls, triangles } = window.__umd.stats();
+        return {
+          fps, drawCalls, triangles, sunAltitude: lighting.sunAltitude, npc,
+          renderScale: Math.round(window.__umdDebug.adapt.ratio * 100) / 100,
+        };
+      }, sampleMs);
+      timeOfDay[label] = { t, day: 'wed', ...measured };
+      log('med', label, JSON.stringify(timeOfDay[label]));
+    } finally {
+      await page.close();
+    }
+  }
+  result.checks.timeOfDay = Object.values(timeOfDay).every(({ sunAltitude, fps, drawCalls, triangles }) =>
+    Number.isFinite(sunAltitude) && fps > 0 && drawCalls > 0 && triangles > 0);
+  if (Object.values(timeOfDay).every(entry => entry.npc)) {
+    const count = ({ npc }) => npc.students + npc.cars + npc.bikes + npc.buses;
+    const nightCount = count(timeOfDay.night);
+    const pass = count(timeOfDay.noon) > nightCount && count(timeOfDay.rush) > nightCount;
+    result.softChecks = { fewerNpcsAtNight: pass };
+    if (!pass) log('WARN expected fewer NPCs at night than at noon and rush hour');
   }
   const tiers = Object.entries(result.metrics);
   result.checks.loaded = true;
