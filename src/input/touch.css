@@ -29,7 +29,7 @@ html, body {
   z-index: 5;
   user-select: none;
 }
-.touch-tools, .touch-run, .touch-camera, .touch-stick {
+.touch-tools, .touch-movement, .touch-stick {
   position: absolute;
 }
 .touch-tools {
@@ -49,17 +49,29 @@ html, body {
   font: 600 13px system-ui, sans-serif;
   cursor: pointer;
 }
-.touch-run {
+.touch-movement {
   right: max(16px, env(safe-area-inset-right));
   bottom: calc(40px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-items: end;
+  gap: 6px;
+}
+.touch-run {
   min-width: 64px;
   min-height: 54px !important;
 }
-.touch-camera {
-  right: calc(72px + max(16px, env(safe-area-inset-right)));
-  bottom: calc(40px + env(safe-area-inset-bottom));
+.touch-altitude:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
 }
-.touch-run[aria-pressed='true'] {
+.touch-controls .touch-altitude-button {
+  min-width: 44px;
+  font-size: 17px;
+}
+.touch-run[aria-pressed='true'], .touch-fly[aria-pressed='true'] {
   background: #ffce46;
   border-color: #ffdf86;
   color: #1b2028;
@@ -89,7 +101,7 @@ html, body {
 }
 @media (pointer: coarse), (max-width: 600px) {
   .touch-controls { display: block; }
-  [data-walk-crosshair] { display: none; }
+  [data-walk-crosshair], [data-nav-fly-hint] { display: none; }
   [data-walk-location] {
     top: calc(56px + env(safe-area-inset-top));
     max-width: calc(43vw - max(10px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)) - 4px);
@@ -105,7 +117,8 @@ html, body {
     right: max(8px, env(safe-area-inset-right)) !important;
     box-sizing: border-box;
     width: min(57vw, 320px) !important;
-    max-height: min(50dvh, calc(100dvh - 140px)) !important;
+    /* Leave room for both rows of movement controls below the panel. */
+    max-height: min(50dvh, calc(100dvh - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
     padding: 8px !important;
     font-size: 12px !important;
     overflow-wrap: anywhere;

@@ -24,7 +24,7 @@ export class Player {
   /** True while a menu/overlay owns the keyboard: movement keys are ignored and cleared. */
   blocked = false;
   /** Touch controls feed these (-1..1). */
-  touchFwd = 0; touchStrafe = 0; touchRun = false;
+  touchFwd = 0; touchStrafe = 0; touchUp = 0; touchRun = false;
   readonly avatar = new Student();
   readonly avatarRoot = new THREE.Group();
   facing = 0;
@@ -63,7 +63,12 @@ export class Player {
     try { localStorage.setItem(CAMERA_KEY, this.preferredCamera); } catch { /* storage disabled */ }
     this.apply();
   }
-  toggleFly() { this.fly = !this.fly; this.apply(); return this.fly; }
+  toggleFly() {
+    this.fly = !this.fly;
+    if (!this.fly) this.touchUp = 0;
+    this.apply();
+    return this.fly;
+  }
   spawn(x: number, z: number, yaw: number) {
     // nudge out of buildings if needed
     let sx = x, sz = z;
@@ -85,7 +90,7 @@ export class Player {
     if (this.fly) {
       const travel = (running ? MOVEMENT_SPEED.fastFly : MOVEMENT_SPEED.fly) * step;
       const cp = Math.cos(this.pitch);
-      const up = Number(k.has('Space')) - Number(k.has('KeyC'));
+      const up = Number(k.has('Space')) - Number(k.has('KeyC')) + (this.blocked ? 0 : this.touchUp);
       const dx = (-sy * cp * fwd + cy * strafe) / magnitude * travel;
       const dz = (-cy * cp * fwd - sy * strafe) / magnitude * travel;
       const dy = (Math.sin(this.pitch) * fwd / magnitude + up) * travel;

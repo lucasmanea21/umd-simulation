@@ -13,12 +13,12 @@ export function installTouch(
   nav: Nav,
   inspect: (x: number, y: number) => void,
 ) {
-  function button(label: string, cls: string, action: () => void) {
+  function button(label: string, cls: string, action?: () => void) {
     const control = document.createElement('button');
     control.type = 'button';
     control.className = cls;
     control.textContent = label;
-    control.addEventListener('click', action);
+    if (action) control.addEventListener('click', action);
     return control;
   }
 
@@ -43,12 +43,50 @@ export function installTouch(
   camera.setAttribute('aria-label', 'Third-person camera');
   camera.setAttribute('aria-pressed', String(player.preferredCamera === 'tp'));
 
+  let verticalPointer: number | undefined;
+  function clearAltitude() {
+    verticalPointer = undefined;
+    player.touchUp = 0;
+  }
+  function altitudeButton(label: string, name: string, direction: -1 | 1) {
+    const control = button(label, 'touch-altitude-button');
+    control.setAttribute('aria-label', name);
+    control.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !player.fly || verticalPointer !== undefined) return;
+      control.setPointerCapture(event.pointerId);
+      verticalPointer = event.pointerId;
+      player.touchUp = direction;
+    });
+    function release(event: PointerEvent) {
+      if (verticalPointer === event.pointerId) clearAltitude();
+    }
+    control.addEventListener('pointerup', release);
+    control.addEventListener('pointercancel', release);
+    control.addEventListener('lostpointercapture', release);
+    return control;
+  }
+
+  const fly = button('Fly', 'touch-fly', () => nav.toggleFly());
+  const altitude = document.createElement('div');
+  altitude.className = 'touch-altitude';
+  altitude.append(altitudeButton('↑', 'Fly up', 1), altitudeButton('↓', 'Fly down', -1));
+  function syncFly() {
+    fly.setAttribute('aria-pressed', String(player.fly));
+    altitude.hidden = !player.fly;
+    if (!player.fly) clearAltitude();
+  }
+  nav.addEventListener('flychange', syncFly);
+  syncFly();
+
+  const movement = document.createElement('div');
+  movement.className = 'touch-movement';
+  movement.append(altitude, fly, camera, run);
   const stick = document.createElement('div');
   stick.className = 'touch-stick';
   stick.setAttribute('aria-hidden', 'true');
   const knob = document.createElement('div');
   stick.append(knob);
-  root.append(tools, run, camera, stick);
+  root.append(tools, movement, stick);
   document.body.append(root);
 
   let move: Contact | undefined;
@@ -59,6 +97,7 @@ export function installTouch(
     move = look = undefined;
     stick.removeAttribute('data-active');
     player.touchFwd = player.touchStrafe = 0;
+    clearAltitude();
   }
   addEventListener('resize', reset);
   addEventListener('blur', reset);
