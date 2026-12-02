@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { schnorr } from '@noble/secp256k1';
 import { createServer } from 'vite';
-import { WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
 import { startRelay } from '../server/mp.mjs';
 import { testApp, waitFor } from './browser-test.mjs';
 
@@ -18,6 +18,7 @@ function mockNostr() {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0, maxPayload: 4096 });
   const subscriptions = new Map();
   const events = [];
+  const tagged = [];
   server.on('connection', socket => {
     const filters = new Map();
     subscriptions.set(socket, filters);
@@ -34,11 +35,12 @@ function mockNostr() {
     } else if (type === 'EVENT') {
       const { pubkey, created_at, kind, tags, content, id, sig } = arg;
       const hash = createHash('sha256').update(JSON.stringify([0, pubkey, created_at, kind, tags, content])).digest();
-      const ok = kind === 24317 && hash.toString('hex') === id &&
+      const ok = (kind === 24317 || kind === 24318) && hash.toString('hex') === id &&
         await schnorr.verifyAsync(Buffer.from(sig, 'hex'), hash, Buffer.from(pubkey, 'hex'));
       socket.send(JSON.stringify(['OK', id, ok, ok ? '' : 'invalid: bad event']));
       if (!ok) return;
       events.push(JSON.parse(content));
+      tagged.push({ kind, tag: tags[0]?.[1], chat: 'c' in JSON.parse(content) });
       for (const [subscriber, requests] of subscriptions) {
         for (const [subscription, req] of requests) {
           if (created_at >= req.since && req.kinds.includes(kind) &&
@@ -49,7 +51,121 @@ function mockNostr() {
       }
     }
   }
-  return { server, events };
+  return { server, events, tagged };
+}
+
+const ESCAPE = '<img src=x onerror=window.__pwned=1><b>hi</b>';
+const pause = (page, ms) => page.evaluate(ms => new Promise(resolve => setTimeout(resolve, ms)), ms);
+
+/** Wait until `page` has a received (not self) chat line equal to `text`. */
+function waitForChat(page, text) {
+  return waitFor(page, text => window.__umdDebug.chat.log.some(entry => !entry.self && entry.text === text), text);
+}
+
+/** Wait for a rendered frame to show the bubble carrying `text` (remote or own avatar). */
+function waitForBubble(page, text) {
+  return waitFor(page, text => {
+    let shown = false;
+    window.__umdDebug.scene.traverse(object => { shown ||= object.name === 'Chat bubble' && object.visible && object.userData.text === text; });
+    return shown;
+  }, text);
+}
+
+function chatState(page, text) {
+  return page.evaluate(text => {
+    const { chat, scene } = window.__umdDebug;
+    const log = document.querySelector('[data-chat-log]');
+    const bubbles = [];
+    scene.traverse(object => { if (object.name === 'Chat bubble') bubbles.push(object); });
+    const bubble = bubbles.find(object => object.userData.text === text);
+    return {
+      entries: chat.log.filter(entry => entry.text === text).length,
+      self: chat.log.filter(entry => entry.text === text && entry.self).length,
+      lines: [...log.querySelectorAll('.chat-text')].filter(line => line.textContent === text).length,
+      logElements: log.querySelectorAll('img, b, script').length,
+      onlySpans: [...log.querySelectorAll('.chat-line *')].every(element => element.tagName === 'SPAN' && !element.children.length),
+      pwned: window.__pwned,
+      bubble: !!bubble && bubble.visible && bubble.material.map.image instanceof HTMLCanvasElement,
+      remoteBubble: !!bubble && bubble.parent?.name === 'Remote player',
+      received: window.__mp?.chat,
+    };
+  }, text);
+}
+
+async function testChatRules(check, sender, receivers, label) {
+  const [receiver] = receivers;
+  const before = await receiver.evaluate(() => window.__mp.chat);
+  check(`${label}: sending returns true and echoes locally once`,
+    await sender.evaluate(() => window.__umdDebug.chat.send('  hello\n  campus  ')));
+  await waitForChat(receiver, 'hello campus');
+  await Promise.all([waitForBubble(sender, 'hello campus'), waitForBubble(receiver, 'hello campus')]);
+  const sent = await chatState(sender, 'hello campus');
+  const got = await chatState(receiver, 'hello campus');
+  check(`${label}: a line is delivered once, trimmed with newlines collapsed, and not echoed back`,
+    sent.entries === 1 && sent.self === 1 && got.entries === 1 && got.self === 0 && got.received === before + 1 &&
+    got.lines === 1 && sent.bubble && !sent.remoteBubble && got.bubble && got.remoteBubble);
+  check(`${label}: the remote line carries the sender’s name`, await receiver.evaluate(async name =>
+    window.__umdDebug.chat.log.find(entry => entry.text === 'hello campus').name === name,
+  await sender.evaluate(() => window.__mp.name)));
+
+  const limited = await sender.evaluate(() => window.__umdDebug.chat.send('too fast'));
+  check(`${label}: a second line within 700 ms is refused with a local “slow down”`, !limited &&
+    await sender.evaluate(() => window.__umdDebug.chat.log.at(-1).system && /slow down/i.test(window.__umdDebug.chat.log.at(-1).text)));
+  await pause(sender, 750);
+  check(`${label}: empty and whitespace-only lines are rejected`, await sender.evaluate(() =>
+    !window.__umdDebug.chat.send('  \n\t ') && !window.__umdDebug.chat.send('')));
+  await sender.evaluate(() => window.__umdDebug.chat.send('x'.repeat(300)));
+  const clamped = 'x'.repeat(200);
+  await waitForChat(receiver, clamped);
+  check(`${label}: a 300-character line is clamped to 200 and its bubble to 60 with an ellipsis`,
+    (await chatState(sender, clamped)).self === 1 &&
+    await sender.evaluate(() => window.__umdDebug.chat.bubble.userData.text === 'x'.repeat(59) + '…'));
+  await pause(sender, 750);
+  await sender.evaluate(text => window.__umdDebug.chat.send(text), ESCAPE);
+  await waitForChat(receiver, ESCAPE);
+  await Promise.all([waitForBubble(sender, ESCAPE), waitForBubble(receiver, ESCAPE)]);
+  const [mine, theirs] = await Promise.all([chatState(sender, ESCAPE), chatState(receiver, ESCAPE)]);
+  check(`${label}: markup is shown as literal text in the log and bubble and never runs`,
+    [mine, theirs].every(state => state.lines === 1 && state.logElements === 0 && state.onlySpans &&
+      state.pwned === undefined && state.bubble) && theirs.remoteBubble);
+  check(`${label}: receivers cap a flooding sender at 10 lines per 10 s`, await receiver.evaluate(() => {
+    const id = crypto.randomUUID();
+    let accepted = 0;
+    for (let i = 0; i < 15; i++) accepted += Number(window.__umdDebug.chat.receive(id, 'Flood', `flood ${i}`));
+    return accepted === 10 && !window.__umdDebug.chat.receive(crypto.randomUUID(), 'X', 'y'.repeat(201));
+  }));
+  await pause(receiver, 300);
+  check(`${label}: the rate-limited line never arrived`,
+    await receiver.evaluate(() => !window.__umdDebug.chat.log.some(entry => entry.text === 'too fast')));
+}
+
+async function testServerChat(check) {
+  const join = async (roomName, name) => {
+    const socket = new WebSocket(mp);
+    const inbox = [];
+    socket.on('message', data => inbox.push(JSON.parse(data.toString())));
+    await once(socket, 'open');
+    socket.send(JSON.stringify(['j', roomName, name]));
+    return { socket, inbox };
+  };
+  const roomName = `server-${randomUUID()}`;
+  const a = await join(roomName, 'A');
+  const b = await join(roomName, 'B');
+  const c = await join(roomName + '-other', 'C');
+  await new Promise(resolve => setTimeout(resolve, 150));
+  const chat = (id, text, name = 'A') => a.socket.send(JSON.stringify(['c', { t: 'chat', id, text, name }]));
+  chat('long0001', 'y'.repeat(300));
+  for (let i = 0; i < 4; i++) chat(`burst00${i}`, `burst ${i}`);
+  await new Promise(resolve => setTimeout(resolve, 600));
+  chat('ctrl0001', 'a\u0000\u202e\nb', 'A\u0007');
+  chat('bad', 'bad id');
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const lines = b.inbox.filter(([type]) => type === 'c').map(([, , message]) => message);
+  check('the WS server clamps chat to 200 characters, rate-limits bursts and strips control characters',
+    lines.length === 2 && lines[0].text === 'y'.repeat(200) && lines[1].text === 'a b' && lines[1].name === 'A' &&
+    !a.inbox.some(([type]) => type === 'c'));
+  check('the WS server delivers chat to the current room only', !c.inbox.some(([type]) => type === 'c'));
+  for (const { socket } of [a, b, c]) socket.close();
 }
 
 async function waitForNamedAvatar(page, other) {
@@ -85,8 +201,10 @@ async function testComposite(check) {
   try {
     const { compositeTransport } = await vite.ssrLoadModule('/src/net/composite.ts');
     const fakeTransport = () => ({
-      join() {}, close() {},
+      join() {}, close() {}, sent: [],
       onPeer(listener) { this.emit = listener; },
+      onChat(listener) { this.chat = listener; },
+      sendChat(text, msgId) { this.sent.push([text, msgId]); },
     });
     const rtc = fakeTransport();
     const relay = fakeTransport();
@@ -119,6 +237,30 @@ async function testComposite(check) {
     composite.tick(performance.now() + 15_001);
     check('a session expires when neither path reports activity for 15 seconds',
       events.at(-1).type === 'leave' && events.at(-1).id === quiet);
+    const chats = [];
+    composite.onChat(event => chats.push(event));
+    const sender = randomUUID();
+    const line = { id: sender, msgId: 'abcd1234', name: 'Test Terp', text: 'hi', at: Date.now() };
+    rtc.chat(line);
+    relay.chat({ ...line });
+    rtc.chat({ ...line });
+    relay.chat({ ...line, msgId: 'abcd1235' });
+    relay.chat({ ...line, id: randomUUID() });
+    check('a chat line arriving over RTC and the relay is shown once per sender and message id',
+      chats.length === 3 && chats[0].msgId === 'abcd1234' && chats[1].msgId === 'abcd1235');
+    composite.sendChat('both');
+    check('the composite sends one chat line to both paths with a shared message id',
+      rtc.sent.length === 1 && relay.sent.length === 1 && rtc.sent[0][0] === 'both' &&
+      /^[0-9a-z]{4,16}$/.test(rtc.sent[0][1]) && rtc.sent[0][1] === relay.sent[0][1]);
+    const { readChat, cleanChat } = await vite.ssrLoadModule('/src/chat/rules.ts');
+    check('receivers drop over-long, malformed or nameless chat messages',
+      !readChat({ t: 'chat', id: 'abcd1234', text: 'z'.repeat(201), name: 'A' }) &&
+      !readChat({ t: 'chat', id: '<b>', text: 'hi', name: 'A' }) &&
+      !readChat({ t: 'pose', id: 'abcd1234', text: 'hi', name: 'A' }) &&
+      !readChat(['chat', 'abcd1234', 'hi']) && !readChat({ t: 'chat', id: 'abcd1234', text: ' ', name: 'A' }) &&
+      !readChat({ t: 'chat', id: 'abcd1234', text: 'hi', name: '\u0000' }) &&
+      readChat({ t: 'chat', id: 'abcd1234', text: 'hi\nthere', name: 'A' })?.text === 'hi there' &&
+      cleanChat('\u{1F600}'.repeat(150)).length === 200);
     composite.close();
   } finally {
     await vite.close();
@@ -151,6 +293,10 @@ try {
     const otherRoom = await newClient('other room');
     await load(otherRoom, { room: room + '-isolated', mp, q: 'low' });
     await waitFor(otherRoom, () => window.__mp?.transport === 'ws');
+    await testChatRules(check, a, [b], 'WS chat');
+    check('WS chat never reaches a different room', await otherRoom.evaluate(() =>
+      window.__mp.chat === 0 && window.__umdDebug.chat.log.length === 0));
+    await testServerChat(check);
     // A real WebSocket handshake followed by time for presence to be exchanged.
     await otherRoom.evaluate(() => window.__umd.sampleFps(800));
     check('a different room has only the local player', await otherRoom.evaluate(() => window.__mp.count === 1) &&
@@ -202,7 +348,14 @@ try {
     const isolated = await newClient('isolated Nostr room');
     await load(isolated, { ...options, room: relayRoom + '-isolated' });
     await waitFor(isolated, () => window.__mp?.relayOpenCount === 1);
+    await testChatRules(check, relayA, [relayB], 'relay chat');
+    check('relay chat uses its own event kind and topic tag, separate from poses',
+      mock.tagged.filter(event => event.chat).every(event => event.kind === 24318 && event.tag === `umd-campus-sim/chat/${relayRoom}`) &&
+      mock.tagged.filter(event => !event.chat).every(event => event.kind === 24317 && event.tag.startsWith('umd-campus-sim/pose/')) &&
+      mock.tagged.some(event => event.chat));
     await isolated.evaluate(() => window.__umd.sampleFps(2200));
+    check('relay chat never reaches a different room', await isolated.evaluate(() =>
+      window.__mp.chat === 0 && window.__umdDebug.chat.log.length === 0));
     check('the Nostr topic isolates rooms',
       await isolated.evaluate(() => window.__mp.count === 1) &&
       await relayA.evaluate(() => window.__mp.count === 2));
@@ -222,6 +375,14 @@ try {
     await waitFor(production, () => window.__mp?.transport === 'rtc+relay' && window.__mp.peers[0]?.via === 'relay');
     await Promise.all([waitForNamedAvatar(relayA, production), waitForNamedAvatar(production, relayA)]);
     check('the default composite pairs with a relay-only client as a single peer', true);
+    await pause(relayA, 750);
+    await production.evaluate(() => window.__umdDebug.chat.send('composite hello'));
+    await waitForChat(relayA, 'composite hello');
+    await relayA.evaluate(() => window.__umdDebug.chat.send('relay reply'));
+    await waitForChat(production, 'relay reply');
+    await pause(production, 500);
+    check('chat crosses between the default composite and a relay-only client exactly once each way',
+      (await chatState(relayA, 'composite hello')).entries === 1 && (await chatState(production, 'relay reply')).entries === 1);
     await production.close();
     await relayA.close();
 

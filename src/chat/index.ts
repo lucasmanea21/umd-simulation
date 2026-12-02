@@ -161,7 +161,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
     show();
   });
 
-  return {
+  const chat = {
     /** Connect the network: `send` publishes a cleaned line; `name` is the current name chip. */
     attach(send: ChatSender, name: () => string) { sender = send; selfName = name; },
     /** A line from another session. Returns false when dropped (bad text or that sender is flooding). */
@@ -183,10 +183,12 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
       send,
       get open() { return open; },
       openInput: show,
+      receive: (id: string, name: string, text: string) => chat.receive(id, name, text),
       close,
       bubble: bubble.sprite,
     },
   };
+  return chat;
 }
 
 export type Chat = ReturnType<typeof installChat>;
