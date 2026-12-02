@@ -42,8 +42,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
   const entries: ChatEntry[] = [];
   const limit = senderLimit();
   const floods = new Map<string, RateLimit>();
-  const bubble = new Bubble(2.05);
-  player.avatarRoot.add(bubble.sprite);
+  let bubble: Bubble | undefined; // created on the first line sent
   let sender: ChatSender | undefined;
   let selfName = () => 'You';
   let open = false;
@@ -79,6 +78,10 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
       return false;
     }
     addLine({ name: selfName(), text, self: true });
+    if (!bubble) {
+      bubble = new Bubble(2.05);
+      player.avatarRoot.add(bubble.sprite);
+    }
     bubble.show(text, performance.now());
     sender?.(text, newMsgId());
     return true;
@@ -177,7 +180,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
       addLine({ name, text, self: false });
       return true;
     },
-    update(now: number) { bubble.update(now, 0); },
+    update(now: number) { bubble?.update(now, 0); },
     debug: {
       log: entries,
       send,
@@ -185,7 +188,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
       openInput: show,
       receive: (id: string, name: string, text: string) => chat.receive(id, name, text),
       close,
-      bubble: bubble.sprite,
+      get bubble() { return bubble?.sprite; },
     },
   };
   return chat;
