@@ -544,3 +544,71 @@ ground-floor sashes and the garage keeps its recessed bays in the close view. Th
 crosses Stamp's entrance in the frontal view. The archived desktop captures settled at 0.70× render scale.
 The final desktop captures ran at 0.85× with Workstream B's lighting and grounds, which also affect the
 appearance of the comparisons.
+
+## Photo recreation batch 1 resemblance scores, 2026-12-02
+
+Reviewed 54 building records and the McKeldin Testudo across 60 paired views. The production renderer used
+the medium preset at 0.85× on model revision `bce42c4`. Scores reflect massing, roof silhouette, materials,
+openings and identifying details. A 5 clearly reads as the same subject. A 4 captures its identifying features
+with visible simplifications. A 3 is rough but recognizable. Scores of 1 or 2 indicate a wrong resemblance.
+
+The counts in 5/4/3/2/1 order are **9 / 44 / 2 / 0 / 0**. The shots, `manifest.json`, and `scores.json` are under
+`/home/box/agent-work/umd-shots/photo-batch1/`. The twelve numbered sheets are in `compare/`. [Photo credits](SOURCES.md#batch-1-final-comparison-pass-2026-12-02)
+
+| Building or landmark | OSM ID | Sheet | Score | Comparison |
+| --- | ---: | --- | ---: | --- |
+| Jones-Hill House | 23502754 | 01 | 4 | The glazed stair link and charcoal base identify the renewed wing. The long wall and site grade are simplified. |
+| XFINITY Center | 23544340 | 01 | 4 | Pale pylons, Gate A and the stepped metal roof identify the arena across both views. The newer neighboring building changes the approach. |
+| Van Munching Hall | 24006939 | 01 | 4 | The banded brick elevation and freestanding two-faced clock are recognizable. Tower placement and plaza planting are approximate. |
+| Clarice Smith Performing Arts Center | 9660599 | 01 | 3 | The hip-roofed hall, fly tower and glazed lobby are recognizable. The room map and exterior photo constrain their arrangement, while exterior heights, facade setbacks and roof joins remain uncertain. |
+| Theodore R. McKeldin Library | 23408799 | 02 | 5 | The six-column pediment, three-arch limestone base and brick wings clearly identify the library. |
+| Adele H. Stamp Student Union | 23543832 | 02 | 4 | The flat four-column portico, balustrade and long brick wings match the Campus Drive view. The entrance axis is clear. |
+| Eppley Recreation Center | 23545077 | 02 | 4 | The broad glazing grids and central brick break match. The finished plaza and door sequence are simplified. |
+| Jeong H Kim Engineering Building | 23937556 | 02 | 4 | The pale cylindrical atrium and banded brick wings identify the building. Glazing and wing proportions are approximate. |
+| Edward St. John Learning and Teaching Center | 476961971 | 02 | 3 | The gabled wing, finned glass junction and limestone court are recognizable. The unified footprint and terrain leave the old and new volumes and the lower terrace too schematic. |
+| Hornbake Library | 23580263 | 03 | 4 | The flat stone colonnade and long sash elevation read clearly. The sunken court edge is simplified. |
+| Symons Hall | 23937007 | 03 | 4 | The six-column pediment and long brick wings match. The roof dormer and chimney rhythm is less distinct. |
+| Marie Mount Hall | 23544831 | 03 | 4 | The stair and pedimented portico match the raised approach. The dormers and stone base lack the photo’s detail. |
+| LeFrak Hall | 314901003 | 03 | 4 | The low broad pediment and shallow square-shaft loggia match the court elevation. The terrace and recessed doors are simplified. |
+| Brendan Iribe Center for Computer Science and Engineering | 684949095 | 03 | 5 | The rounded copper-banded glazed slab is unmistakable, including the adjoining lower glazed volume. |
+| Thurgood Marshall Hall | 958049551 | 04 | 4 | The projecting glass box, rooftop reading room and pale canopy identify the building. The plaza grade is approximate. |
+| Jimenez Hall | 23578622 | 04 | 5 | Four columns above a three-bay arcade, the raised stair and the dark dormered roof match the new south-front reference. |
+| Tydings Hall | 23546167 | 04 | 4 | The recessed court, raised colonnade, limestone arcade and lower stair now work together. The slope and roof remain simplified. |
+| Memorial Chapel | 23579314 | 04 | 5 | The spire, pediment, arched nave glazing and axial stair approach clearly identify the chapel. The steeple mouldings are simplified. |
+| Francis Scott Key Hall | 23544871 | 04 | 4 | The six-column pediment and broad raised stair match. The window surrounds and planted approach are schematic. |
+| Taliaferro Hall | 24942053 | 05 | 4 | The flat porch, brick attic sash line and wide cornice distinguish the south elevation. Some lower attic glazing meets the cornice, and the landing grade is approximate. |
+| Thomas V. Miller, Jr. Administration Building | 23544752 | 05 | 5 | The central and flanking pediments, symmetry and Mall-facing elevation clearly identify the building. |
+| Mitchell Building | 23970685 | 05 | 4 | The pale pediment and raised entrance match the long brick frontage. Landscaping and the door surround are simplified. |
+| A. James Clark Hall | 363185813 | 05 | 4 | The dark louvered glass corner, brick base and pale head match. The lab volume and entrance detail are simplified. |
+| Shoemaker Building | 23579330 | 05 | 4 | The large pediment, six shafts and front stair read as the photographed entry. The carved stone and inscription are simplified. |
+| Morrill Hall | 24306090 | 06 | 5 | The projecting arched center bay, dark tower cap and mansard with dormers identify this compact Second Empire block. |
+| Rossborough Inn | 23988920 | 06 | 4 | The shuttered brick frontage, fanlight and dormer row match. The modeled side connection and retaining walls are coarser. |
+| Rossborough Inn annex | 1499355407 | 06 | 4 | The low dormered annex and taller attached historic block match. The window shutters and wall heights are approximated. |
+| SECU Stadium | 980371045 | 06, 07 | 5 | Westgate’s scoreboard and the asymmetric bowl, suites, aluminum bleachers and red seating identify the stadium across three views. |
+| Chemistry Building | 2063641 | 07 | 4 | The older limestone pavilion and glass link read separately from the finned Stadium Drive replacement wing. The addition’s exact setbacks are approximate. |
+| School of Public Health | 23545670 | 07 | 4 | The tall glass entry, timber-toned sloping canopy and steps match. Adjacent walls and canopy framing are simplified. |
+| John S. Toll Physics | 23888747 | 07 | 4 | The flat stone portico and brick window grid identify the main approach. The window shapes and upper setback are simplified. |
+| Prince Frederick Hall | 238683607 | 08 | 4 | The wing junction, glazing stack and pale ground-floor base are recognizable. The glazing spacing and canopy are approximate. |
+| Glenn L. Martin Hall | 23546641 | 08 | 4 | The large pale entry block and brick wings match. The lettering and recessed entrance depth are simplified. |
+| South Campus Commons 3 | 23987843 | 08 | 4 | The enclosed court, slate hips and stacked cream bays match the reference. The dormer sizes and planting are approximate. |
+| Tawes Fine Arts Building | 23543131 | 08 | 4 | The broad low pediment and long slate-roofed brick frontage match. The double-door surround and fountain court are simplified. |
+| South Campus Commons 1 | 9681950 | 08 | 4 | The taller cream-capped corner and dormered wings identify Commons 1. The ground-floor stair and planting are approximate. |
+| Centreville Hall | 23543957 | 09 | 4 | The stepped brick slab and compact sash grid match the photographed face. The rooftop gear and screening are simplified. |
+| South Campus Commons 5 | 23891608 | 09 | 4 | The chamfered corner, cream attic and dark hip distinguish the street elevation. The bay glazing and eave profile are approximate. |
+| South Campus Commons 6 | 23891618 | 09 | 4 | The hip, cream corner and pale entrance surround match the photographed street corner. The dormer rhythm is sparse. |
+| Oakland Hall | 120379719 | 09 | 4 | The full-height framed glass link and limestone base are recognizable between the brick wings. The window spacing and trim are approximate. |
+| South Campus Commons 7 | 24942304 | 09 | 5 | The tall flat-topped block, cream upper band and corner stone portal are clearly the same street elevation. |
+| LaPlata Hall | 23543912 | 10 | 4 | The asymmetrical stone entrance and stair match the photo. The lintels and handrail layout are simplified. |
+| Pyon Chen Hall | 964453319 | 10 | 4 | White cladding, narrow slots, a tall glazed bay and dark entrance canopy distinguish the hall. The ground-floor glazing is simplified. |
+| Ellicott Hall | 23502767 | 10 | 4 | The separated double entries and tall stone-sashed pavilion match the close reference. The landing grade is approximate. |
+| Cumberland Hall | 23543927 | 10 | 4 | The short four-column entry and stepped brick slab match. Column mouldings and the lower sash details are simplified. |
+| South Campus Commons 4 | 23987842 | 10 | 4 | The continuous slate roof, pale attic band and repeated stone-faced projections match the long street wall. Dormer density is lower. |
+| South Campus Commons 2 | 23972962 | 11 | 4 | The taller corner, slate roof and cream vertical bays match the apartment block. The dormer run and end profile are approximate. |
+| Elkton Hall | 23502736 | 11 | 4 | The brick entrance panel with tall pale arched sashes distinguishes Elkton. The arch profile and lower landscaping are simplified. |
+| Denton Hall | 23545038 | 11 | 4 | The deep limestone entrance, paired outer doors and brick stair cheeks distinguish Denton. The ground-floor arches are schematic. |
+| Easton Hall | 23545068 | 11 | 4 | The offset entrance and arched sash bays distinguish the pale Easton pavilion. Stair grades and the hidden bays are approximate. |
+| Hagerstown Hall | 23502732 | 11 | 4 | The long pale base and widely spaced paired entrances match the frontal reference. The entry trim and inscriptions are simplified. |
+| Johnson-Whittle Hall | 964453320 | 12 | 4 | The pale panel walls, narrow slots and deep dark canopy match the photographed entrance. The canopy lettering is absent. |
+| Queen Anne's Hall | 23891414 | 12 | 5 | The tall brick gable, white flat colonnade and slate dormers clearly identify this residence hall. |
+| Cambridge Hall | 23543940 | 12 | 4 | Six square shafts and the long brick facade match. The door recess is simplified and the camera shows more of the wing. |
+| Testudo at McKeldin Library | 259042342 | 12 | 4 | The raised bronze head, shell, splayed feet and engraved pedestal identify the McKeldin statue. The surface relief is simplified. |

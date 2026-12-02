@@ -442,3 +442,28 @@ Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1. Cells give *
 Medium reached the owner’s 7.3 FPS reference at 0.85×, with two fewer draws and 4,474 fewer triangles. Entrance attachments use distance culling, and static campus culling reuses the previous camera result. Medium keeps MSAA and uses the existing short FXAA pass plus vertex Lambert lighting for terrain. The two reports are `baseline.json` and `eval-optimized.json` in the shot directory.
 
 `npm run build`, `npm run eval`, `npm run smoke`, `npm run mp:test`, `npm run mobile:test`, and the standalone door, tree and terrain scripts passed on the final revision. Eval reported zero console errors. Smoke passed 58 checks, multiplayer passed 9 and mobile passed 22. All 537 door placements and 7,929 tree placements passed, including the Stamp entrance clearance. The terrain audit reported no out-of-tolerance road, path or area vertices and no open LOD seams. The optional public Nostr pairing probe timed out after 15 seconds.
+
+## 2026-12-02 · Photo recreation batch 1 review complete
+
+- Reviewed 60 reference pairs, covering 54 buildings and the McKeldin Testudo. Final 5/4/3/2/1 counts
+  were **9 / 44 / 2 / 0 / 0**. Edward St. John and Clarice remain at 3. Edward St. John’s shared envelope and terrain simplify the
+  gabled wing, glass link and lower court. Clarice’s floor map and exterior photo constrain the hall arrangements, with
+  exterior heights, facade setbacks and roof junctions still estimated. [Resemblance scores](QUALITY_AUDIT.md#photo-recreation-batch-1-resemblance-scores-2026-12-02)
+- Restored McKeldin’s raised colonnade, rebuilt Tydings’ arcade, and refined the Jones-Hill plinth, Taliaferro attic, Morrill tower,
+  Van Munching clock, Thurgood Marshall canopy, and Chemistry research wing. Refined slate roof wings at Commons 2, 4, 5 and 6
+  and entrance features at Oakland, La Plata, Ellicott, Denton and Easton. Tightened the XFINITY stair approach and Testudo
+  shell detailing. The Chapel shot shows both stair flights. The Stamp sightline and SECU decks were verified in the final captures.
+  [Evidence and estimates](SOURCES.md#batch-1-final-comparison-pass-2026-12-02)
+- Build, eval, smoke (58), multiplayer (9), mobile (22), doors (509), trees (7,929), and terrain passed. Eval reported zero
+  console errors. The optional public Nostr pairing probe timed out after 15 seconds. The captures, paired sheets,
+  `scores.json`, `eval-review.json` and test logs are under `/home/box/agent-work/umd-shots/photo-batch1/`.
+
+Mall spawn measurements from headless Chrome SwiftShader at 1280 × 720, DPR 1.
+
+| Tier | Render scale | FPS | Draw calls | Triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Low | 0.50 | 36.3 | 45 | 103,100 |
+| Medium | 0.85 | 8.0 | 76 | 124,932 |
+| High | 0.80 | 4.7 | 120 | 228,619 |
+
+The medium measurement clears the `f684c2f` reference of 7.3 FPS, 77 draw calls and 132,863 triangles at 0.85×.
