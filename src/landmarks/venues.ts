@@ -295,14 +295,14 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
   }
   // West end wall (photo: black ribbed metal, huge red M with a yellow outline). Dimensions and placement are estimates.
   const wallX = west - 51, wallW = 2 * (width / 2 + 16) * .92;
-  box(fieldGroup, 0x4c5057, 1.6, 23, wallW, wallX, baseline + 11.5, 0);
-  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 24.8, 0);
-  const rib = near ? .53 : 2.65;
-  for (let yy = 2; yy < 27.1; yy += rib) {
-    box(fieldGroup, 0x56595d, 1.69, .07, wallW * (yy < 23 ? 1 : .72), wallX - .02, baseline + yy, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 33, wallW, wallX, baseline + 16.5, 0);
+  box(fieldGroup, 0x4c5057, 1.6, 6, wallW * .72, wallX, baseline + 34.8, 0);
+  const rib = near ? .53 : 3.6;
+  for (let yy = 2; yy < 37.1; yy += rib) {
+    box(fieldGroup, 0x56595d, 1.69, .07, wallW * (yy < 33 ? 1 : .72), wallX - .02, baseline + yy, 0);
   }
   const logo = (color: number, grow: number, dz: number) => {
-    const t = .83 + grow, hgt = 5.4 + grow * 2, ym = baseline + 24;
+    const t = .83 + grow, hgt = 5.4 + grow * 2, ym = baseline + 34;
     for (const s2 of [-1, 1]) box(fieldGroup, color, .3, hgt, t, wallX - 1, ym, s2 * 2.8 + dz);
     for (const s2 of [-1, 1]) { const m = box(fieldGroup, color, .3, hgt * .78, t, wallX - 1, ym + hgt * .08, s2 * 1.38 + dz); m.rotation.x = s2 * .62; }
   };

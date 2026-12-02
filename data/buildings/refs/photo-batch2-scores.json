@@ -74,7 +74,15 @@
       "shot": "9681971.png",
       "comparison": "compare/9681971.png",
       "referenceThumbnail": "compare/refs/9681971.jpg",
-      "referenceTitle": "UMD Facilities building photo #413 (Biosciences Research Building)"
+      "referenceTitle": "UMD Facilities building photo #413 (Biosciences Research Building)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick, sash grid and a flat portico; the bowed two-storey portico and gabled tower are missing.",
+        "score": 3,
+        "notes": "Brick, sash grid and a flat portico; the bowed two-storey portico and gabled tower are missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -107,7 +115,15 @@
       "shot": "23579495.png",
       "comparison": "compare/23579495.png",
       "referenceThumbnail": "compare/refs/23579495.jpg",
-      "referenceTitle": "The Atlantic Building #224 (AOSC visitor guide image atl_building.png)"
+      "referenceTitle": "The Atlantic Building #224 (AOSC visitor guide image atl_building.png)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Generic long brick bar behind a field; no curved glass bays, stepped crown or entry stair.",
+        "score": 3,
+        "notes": "Camera re-aimed at the entrance front: brick with stone bands and the tall glazed entry. The curved glass bays and stepped crown are still missing.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -118,7 +134,15 @@
       "shot": "25215513.png",
       "comparison": "compare/25215513.png",
       "referenceThumbnail": "compare/refs/25215513.jpg",
-      "referenceTitle": "File:UMD Byrd luxury.JPG"
+      "referenceTitle": "File:UMD Byrd luxury.JPG",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Tyser half hidden behind a long blank brick wall.",
+        "score": 3,
+        "notes": "Tyser's suite face now reads above a brick arcade. The garden is missing, and the arches are not in the photo.",
+        "redone": true
+      }
     },
     {
       "osmType": "relation",
@@ -160,7 +184,15 @@
       "shot": "23891590.png",
       "comparison": "compare/23891590.png",
       "referenceThumbnail": "compare/refs/23891590.jpg",
-      "referenceTitle": "UMD Facilities building inventory photo, building 026"
+      "referenceTitle": "UMD Facilities building inventory photo, building 026",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Two masses with the right materials; entry stair and grey stone wing differ.",
+        "score": 3,
+        "notes": "Two masses with the right materials; entry stair and grey stone wing differ. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -170,7 +202,15 @@
       "shot": "24305537.png",
       "comparison": "compare/24305537.png",
       "referenceThumbnail": "compare/refs/24305537.jpg",
-      "referenceTitle": "UMD Facilities Management building photo, bldg 036 (Plant Sciences)"
+      "referenceTitle": "UMD Facilities Management building photo, bldg 036 (Plant Sciences)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Gabled pavilion and brick sash grid; tower and limestone entrance missing.",
+        "score": 3,
+        "notes": "Gabled pavilion and brick sash grid; tower and limestone entrance missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -191,7 +231,15 @@
       "shot": "23543523.png",
       "comparison": "compare/23543523.png",
       "referenceThumbnail": "compare/refs/23543523.jpg",
-      "referenceTitle": "UMD Facilities building photo #146 (Art-Sociology Building)"
+      "referenceTitle": "UMD Facilities building photo #146 (Art-Sociology Building)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Punched windows on a tall brick wall; the dark recessed ground-floor colonnade is missing.",
+        "score": 2,
+        "notes": "Punched windows on a tall brick wall; the dark recessed ground-floor colonnade is missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -201,7 +249,15 @@
       "shot": "24303490.png",
       "comparison": "compare/24303490.png",
       "referenceThumbnail": "compare/refs/24303490.jpg",
-      "referenceTitle": "UMD Facilities building photo #223"
+      "referenceTitle": "UMD Facilities building photo #223",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick pylons and central glass entry; close to the reference.",
+        "score": 3,
+        "notes": "Brick pylons and central glass entry; close to the reference. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -212,7 +268,15 @@
       "shot": "981881553.png",
       "comparison": "compare/981881553.png",
       "referenceThumbnail": "compare/refs/981881553.jpg",
-      "referenceTitle": "Yahentamitsi Dining Hall exterior (Ayers Saint Gross project page)"
+      "referenceTitle": "Yahentamitsi Dining Hall exterior (Ayers Saint Gross project page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Shows a tall blank brick wall; the low glass pavilion and canopy are not in view.",
+        "score": 3,
+        "notes": "Camera re-aimed: low glass dining pavilion between a brick block and the tall residence, close to the photo's composition. The dark entrance canopy is missing.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -233,7 +297,15 @@
       "shot": "24942368.png",
       "comparison": "compare/24942368.png",
       "referenceThumbnail": "compare/refs/24942368.jpg",
-      "referenceTitle": "Microbiology Building entrance (CBMG contact page midpage image)"
+      "referenceTitle": "Microbiology Building entrance (CBMG contact page midpage image)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Detail crop reference; generic brick sash with a plain white door surround.",
+        "score": 3,
+        "notes": "Detail crop reference; generic brick sash with a plain white door surround. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -244,7 +316,15 @@
       "shot": "23579497.png",
       "comparison": "compare/23579497.png",
       "referenceThumbnail": "compare/refs/23579497.jpg",
-      "referenceTitle": "Gossett Hall (umterps.com facilities page)"
+      "referenceTitle": "Gossett Hall (umterps.com facilities page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Colonnade present but straight and grey; no curved white front or sign.",
+        "score": 3,
+        "notes": "Colonnade present but straight and grey; no curved white front or sign. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -286,7 +366,15 @@
       "shot": "1577597019.png",
       "comparison": "compare/1577597019.png",
       "referenceThumbnail": "compare/refs/1577597019.jpg",
-      "referenceTitle": "Zupnik Hall under construction (Clark School news 'Anticipation Builds as Zupnik Hall Nears Completion')"
+      "referenceTitle": "Zupnik Hall under construction (Clark School news 'Anticipation Builds as Zupnik Hall Nears Completion')",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Curtain wall reads, but curved; brick top and stair tower absent.",
+        "score": 3,
+        "notes": "Curtain wall reads, but curved; brick top and stair tower absent. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -297,7 +385,15 @@
       "shot": "23972895.png",
       "comparison": "compare/23972895.png",
       "referenceThumbnail": "compare/refs/23972895.jpg",
-      "referenceTitle": "UMD Riggs Alumni fountain"
+      "referenceTitle": "UMD Riggs Alumni fountain",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Tree trunk fills the frame; white cubic blocks with no dormers, no buff brick, no fountain court.",
+        "score": 3,
+        "notes": "Redone as a bespoke model: buff-brick four-storey wing with dormers, white drum and fountain basin. The brick still reads lighter than the photo, and the hedges, trees and court walls are missing.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -318,7 +414,15 @@
       "shot": "23587113.png",
       "comparison": "compare/23587113.png",
       "referenceThumbnail": "compare/refs/23587113.jpg",
-      "referenceTitle": "UMD Facilities building inventory photo, building 145"
+      "referenceTitle": "UMD Facilities building inventory photo, building 145",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Two-storey punched brick; the dark low angular volumes and monopitch roofs are missing.",
+        "score": 2,
+        "notes": "Two-storey punched brick; the dark low angular volumes and monopitch roofs are missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -359,7 +463,15 @@
       "shot": "23579420.png",
       "comparison": "compare/23579420.png",
       "referenceThumbnail": "compare/refs/23579420.jpg",
-      "referenceTitle": "File:0044-0045 - UMD - Preinkert Field House.jpg"
+      "referenceTitle": "File:0044-0045 - UMD - Preinkert Field House.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long two-storey brick with a stair entrance; reasonable.",
+        "score": 3,
+        "notes": "Long two-storey brick with a stair entrance; reasonable. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -380,7 +492,15 @@
       "shot": "23989098.png",
       "comparison": "compare/23989098.png",
       "referenceThumbnail": "compare/refs/23989098.jpg",
-      "referenceTitle": "UMD Facilities Management building photo, bldg 079 (Turner Hall)"
+      "referenceTitle": "UMD Facilities Management building photo, bldg 079 (Turner Hall)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Hip-roofed block; the flat gable parapet with chimneys and white pergola are missing.",
+        "score": 2,
+        "notes": "Hip-roofed block; the flat gable parapet with chimneys and white pergola are missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -420,7 +540,15 @@
       "shot": "23972957.png",
       "comparison": "compare/23972957.png",
       "referenceThumbnail": "compare/refs/23972957.jpg",
-      "referenceTitle": "File:GLMWT.jpg"
+      "referenceTitle": "File:GLMWT.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long two-storey brick block; acceptable for a 1940s photo.",
+        "score": 3,
+        "notes": "Long two-storey brick block; acceptable for a 1940s photo. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -440,7 +568,15 @@
       "shot": "23958004.png",
       "comparison": "compare/23958004.png",
       "referenceThumbnail": "compare/refs/23958004.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 010 - Patuxent Building"
+      "referenceTitle": "UMD Facilities Management building photo 010 - Patuxent Building",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Cream-framed modern windows; reference is a brick gable with a white glazed bay.",
+        "score": 2,
+        "notes": "Cream-framed modern windows; reference is a brick gable with a white glazed bay. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -450,8 +586,16 @@
       "notes": "This north stadium footprint reads as a low enclosure below the grandstand. The reference shows exposed upper-deck structure.",
       "shot": "980371041.png",
       "comparison": "compare/980371041.png",
-      "referenceThumbnail": "compare/refs/980371041.jpg",
-      "referenceTitle": "Byrd Stadium outside"
+      "referenceThumbnail": "compare/refs/980371041-1.jpg",
+      "referenceTitle": "Westgate entrance, SECU Stadium",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "A low grey shader wall and a generic brick block; no exposed raker frames, stairs or upper deck.",
+        "score": 3,
+        "notes": "Rendered as the Westgate arcade under a raised black scoreboard wall with the M. Scored against the Westgate photo. The wall is wider and squatter than in the photo, and the arcade is taller with no pediment or gates.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -463,7 +607,15 @@
       "comparison": "compare/980371044.png",
       "referenceThumbnail": "compare/refs/980371041-3.jpg",
       "referenceTitle": "UMD Byrd luxury",
-      "groupReference": 980371041
+      "groupReference": 980371041,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Camera faces a blank grey wall; Tyser only appears at the edge.",
+        "score": 3,
+        "notes": "Tyser's brick-and-cream suite face now rises above a low brick arcade. The garden, the MARYLAND lettering and the white top storey are missing.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -473,9 +625,17 @@
       "notes": "The model shows the exterior wall from walking height. The group reference depicts the bowl and press box from the seating.",
       "shot": "980371039.png",
       "comparison": "compare/980371039.png",
-      "referenceThumbnail": "compare/refs/980371041-2.jpg",
-      "referenceTitle": "Maryland Stadium - Pregame VS Penn State September 27 2019",
-      "groupReference": 980371041
+      "referenceThumbnail": "compare/refs/980371041.jpg",
+      "referenceTitle": "Byrd Stadium outside",
+      "groupReference": 980371041,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Tall blank grey wall with raker beams poking above; nothing of the bowl or panorama.",
+        "score": 3,
+        "notes": "North upper deck from outside: raw concrete frame, open concourses and black stair towers, scored against the Greenstrat photo. The rake is shallower and lower than the real deck.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -487,7 +647,15 @@
       "comparison": "compare/980371040.png",
       "referenceThumbnail": "compare/refs/980371041-3.jpg",
       "referenceTitle": "UMD Byrd luxury",
-      "groupReference": 980371041
+      "groupReference": 980371041,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Beige blank boxes; no brick, openings or Tyser.",
+        "score": 2,
+        "notes": "Brick gate building with Tyser behind; the gate itself is not in the reference.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -499,7 +667,15 @@
       "comparison": "compare/1183444263.png",
       "referenceThumbnail": "compare/refs/980371041-3.jpg",
       "referenceTitle": "UMD Byrd luxury",
-      "groupReference": 980371041
+      "groupReference": 980371041,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Featureless grey round blob.",
+        "score": 2,
+        "notes": "Concrete ramp drum with Tyser in the distance; the drum is not in the reference.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -540,7 +716,15 @@
       "shot": "612768251.png",
       "comparison": "compare/612768251.png",
       "referenceThumbnail": "compare/refs/612768251.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 159 - Bob 'Turtle' Smith Stadium"
+      "referenceTitle": "UMD Facilities Management building photo 159 - Bob 'Turtle' Smith Stadium",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick gabled hall with two arched doors on the grandstand outline.",
+        "score": 3,
+        "notes": "Brick round-arch concourse under a slate roof, close to the arcade photo. There are three arches instead of two, and the columns and lettering are missing.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -550,7 +734,15 @@
       "shot": "24303373.png",
       "comparison": "compare/24303373.png",
       "referenceThumbnail": "compare/refs/24303373.jpg",
-      "referenceTitle": "UMD Facilities building photo #148 (Manufacturing Building)"
+      "referenceTitle": "UMD Facilities building photo #148 (Manufacturing Building)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Flat roof; the reference is a steep black-roofed gable with a big arched window.",
+        "score": 2,
+        "notes": "Flat roof; the reference is a steep black-roofed gable with a big arched window. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -570,7 +762,15 @@
       "shot": "23546215.png",
       "comparison": "compare/23546215.png",
       "referenceThumbnail": "compare/refs/23546215.jpg",
-      "referenceTitle": "Worcester Hall card image (North Hill Community)"
+      "referenceTitle": "Worcester Hall card image (North Hill Community)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick sash and an entrance stair; ornate pediment and double stair simplified.",
+        "score": 3,
+        "notes": "Brick sash and an entrance stair; ornate pediment and double stair simplified. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -580,7 +780,15 @@
       "shot": "23585307.png",
       "comparison": "compare/23585307.png",
       "referenceThumbnail": "compare/refs/23585307.jpg",
-      "referenceTitle": "Resident Life hall card photo (Dorchester Hall)"
+      "referenceTitle": "Resident Life hall card photo (Dorchester Hall)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long side shown; reference is the gable end with a pedimented door.",
+        "score": 3,
+        "notes": "Long side shown; reference is the gable end with a pedimented door. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -661,7 +869,15 @@
       "shot": "23585323.png",
       "comparison": "compare/23585323.png",
       "referenceThumbnail": "compare/refs/23585323.jpg",
-      "referenceTitle": "File:Saint Mary's Hall, commonly known as the Language House.jpg"
+      "referenceTitle": "File:Saint Mary's Hall, commonly known as the Language House.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long brick hall; dormers, chimneys and gable wings flattened.",
+        "score": 3,
+        "notes": "Long brick hall; dormers, chimneys and gable wings flattened. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -672,7 +888,15 @@
       "shot": "23543512.png",
       "comparison": "compare/23543512.png",
       "referenceThumbnail": "compare/refs/23543512.jpg",
-      "referenceTitle": "Anne Arundel Hall card image (North Hill Community)"
+      "referenceTitle": "Anne Arundel Hall card image (North Hill Community)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Portico, cupola and wings present; cupola too small, no dormers.",
+        "score": 3,
+        "notes": "Portico, cupola and wings present; cupola too small, no dormers. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -682,7 +906,15 @@
       "shot": "24306273.png",
       "comparison": "compare/24306273.png",
       "referenceThumbnail": "compare/refs/24306273.jpg",
-      "referenceTitle": "UMD Facilities Management building photo, bldg 008 (Annapolis Hall)"
+      "referenceTitle": "UMD Facilities Management building photo, bldg 008 (Annapolis Hall)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Low brick wing with a small porch; dormers and the column porch simplified.",
+        "score": 3,
+        "notes": "Low brick wing with a small porch; dormers and the column porch simplified. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -692,7 +924,15 @@
       "shot": "23987798.png",
       "comparison": "compare/23987798.png",
       "referenceThumbnail": "compare/refs/23987798.jpg",
-      "referenceTitle": "Cecil Hall card image (ResLife South Hill community page)"
+      "referenceTitle": "Cecil Hall card image (ResLife South Hill community page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Close crop; arched entrance present, dormers missing.",
+        "score": 3,
+        "notes": "Close crop; arched entrance present, dormers missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -723,7 +963,15 @@
       "comparison": "compare/1499355453.png",
       "referenceThumbnail": "compare/refs/23579390.jpg",
       "referenceTitle": "Montgomery Hall (DRF facilities page photo)",
-      "groupReference": 23579390
+      "groupReference": 23579390,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long dormered brick hall; the Montgomery portico is out of view.",
+        "score": 3,
+        "notes": "Long dormered brick hall; the Montgomery portico is out of view. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -734,7 +982,15 @@
       "comparison": "compare/1499355452.png",
       "referenceThumbnail": "compare/refs/23579390.jpg",
       "referenceTitle": "Montgomery Hall (DRF facilities page photo)",
-      "groupReference": 23579390
+      "groupReference": 23579390,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Hall plus a portico at frame edge.",
+        "score": 3,
+        "notes": "Hall plus a portico at frame edge. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -774,7 +1030,15 @@
       "shot": "23579434.png",
       "comparison": "compare/23579434.png",
       "referenceThumbnail": "compare/refs/23579434.jpg",
-      "referenceTitle": "exterior of Caroline Hall (DRF Caroline Hall page)"
+      "referenceTitle": "exterior of Caroline Hall (DRF Caroline Hall page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Dormered brick hall; entrance stoop and corner differ.",
+        "score": 3,
+        "notes": "Dormered brick hall; entrance stoop and corner differ. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -785,7 +1049,15 @@
       "shot": "964454799.png",
       "comparison": "compare/964454799.png",
       "referenceThumbnail": "compare/refs/964454799.jpg",
-      "referenceTitle": "File:IDEA Factory UMD College Park MD.jpg"
+      "referenceTitle": "File:IDEA Factory UMD College Park MD.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Cream punched-window block; reference is a grey panel tower with green glass over a glass pavilion.",
+        "score": 2,
+        "notes": "Cream punched-window block; reference is a grey panel tower with green glass over a glass pavilion. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -805,7 +1077,15 @@
       "shot": "24303398.png",
       "comparison": "compare/24303398.png",
       "referenceThumbnail": "compare/refs/24303398.jpg",
-      "referenceTitle": "UMD Facilities Management building photo, bldg 387 (Technology Advancement Building)"
+      "referenceTitle": "UMD Facilities Management building photo, bldg 387 (Technology Advancement Building)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Long brick block; stair tower and louvres missing.",
+        "score": 3,
+        "notes": "Long brick block; stair tower and louvres missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -825,7 +1105,15 @@
       "shot": "23543989.png",
       "comparison": "compare/23543989.png",
       "referenceThumbnail": "compare/refs/23543989.jpg",
-      "referenceTitle": "exterior of Bel Air Hall (DRF Bel Air Hall page)"
+      "referenceTitle": "exterior of Bel Air Hall (DRF Bel Air Hall page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick sash grid and entry; colour and scale differ.",
+        "score": 3,
+        "notes": "Brick sash grid and entry; colour and scale differ. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -835,7 +1123,15 @@
       "shot": "23543980.png",
       "comparison": "compare/23543980.png",
       "referenceThumbnail": "compare/refs/23543980.jpg",
-      "referenceTitle": "Chestertown Hall (DRF facilities page photo)"
+      "referenceTitle": "Chestertown Hall (DRF facilities page photo)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Close brick sash grid; close enough.",
+        "score": 3,
+        "notes": "Close brick sash grid; close enough. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -845,7 +1141,15 @@
       "shot": "23547219.png",
       "comparison": "compare/23547219.png",
       "referenceThumbnail": "compare/refs/23547219.jpg",
-      "referenceTitle": "UMD Facilities building inventory photo, building 158"
+      "referenceTitle": "UMD Facilities building inventory photo, building 158",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Two-storey brick with a glazed entry; camera too close.",
+        "score": 3,
+        "notes": "Two-storey brick with a glazed entry; camera too close. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -875,7 +1179,15 @@
       "shot": "23987783.png",
       "comparison": "compare/23987783.png",
       "referenceThumbnail": "compare/refs/23987783.jpg",
-      "referenceTitle": "exterior of Frederick Hall (DRF Frederick Hall page)"
+      "referenceTitle": "exterior of Frederick Hall (DRF Frederick Hall page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Camera too close to the portico.",
+        "score": 3,
+        "notes": "Camera too close to the portico. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -895,7 +1207,15 @@
       "shot": "23591249.png",
       "comparison": "compare/23591249.png",
       "referenceThumbnail": "compare/refs/23591249.jpg",
-      "referenceTitle": "UMD Facilities building inventory photo, building 093"
+      "referenceTitle": "UMD Facilities building inventory photo, building 093",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Low hipped brick building behind parking; recognisable.",
+        "score": 3,
+        "notes": "Low hipped brick building behind parking; recognisable. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -916,7 +1236,15 @@
       "shot": "23580194.png",
       "comparison": "compare/23580194.png",
       "referenceThumbnail": "compare/refs/23580194.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 085 - Institute for Physical Science & Technology"
+      "referenceTitle": "UMD Facilities Management building photo 085 - Institute for Physical Science & Technology",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick block with door; proportions differ.",
+        "score": 3,
+        "notes": "Brick block with door; proportions differ. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -937,7 +1265,15 @@
       "shot": "23546057.png",
       "comparison": "compare/23546057.png",
       "referenceThumbnail": "compare/refs/23546057.jpg",
-      "referenceTitle": "File:Ludwig Field Panorama.jpg"
+      "referenceTitle": "File:Ludwig Field Panorama.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Distant low grey wedge across the pitch.",
+        "score": 3,
+        "notes": "Red-seat main grandstand with a rail, seen from the track. The reference is taken from inside the stand.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -949,7 +1285,15 @@
       "comparison": "compare/23546111.png",
       "referenceThumbnail": "compare/refs/23546057.jpg",
       "referenceTitle": "File:Ludwig Field Panorama.jpg",
-      "groupReference": 23546057
+      "groupReference": 23546057,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Brick wall behind a tree trunk; the reference is a seating panorama.",
+        "score": 2,
+        "notes": "Brick building beside the red-seat main stand; the reference is a panorama from the stand.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -961,7 +1305,15 @@
       "comparison": "compare/613935030.png",
       "referenceThumbnail": "compare/refs/23546057.jpg",
       "referenceTitle": "File:Ludwig Field Panorama.jpg",
-      "groupReference": 23546057
+      "groupReference": 23546057,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Grey wedge with stripes.",
+        "score": 2,
+        "notes": "Aluminum bleacher across the field; the reference shows the main red-seat stand.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -973,7 +1325,15 @@
       "comparison": "compare/613935202.png",
       "referenceThumbnail": "compare/refs/23546057.jpg",
       "referenceTitle": "File:Ludwig Field Panorama.jpg",
-      "groupReference": 23546057
+      "groupReference": 23546057,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Grey wedge with stripes.",
+        "score": 2,
+        "notes": "Aluminum bleacher across the field; the reference shows the main red-seat stand.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -983,7 +1343,15 @@
       "shot": "23987802.png",
       "comparison": "compare/23987802.png",
       "referenceThumbnail": "compare/refs/23987802.jpg",
-      "referenceTitle": "Kent Hall card image (South Hill Community)"
+      "referenceTitle": "Kent Hall card image (South Hill Community)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Portico from below; reasonable.",
+        "score": 3,
+        "notes": "Portico from below; reasonable. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1004,7 +1372,15 @@
       "comparison": "compare/23579433.png",
       "referenceThumbnail": "compare/refs/1499355454.jpg",
       "referenceTitle": "UMD Facilities Management building photo, bldg 069 (Wicomico Hall)",
-      "groupReference": 1499355454
+      "groupReference": 1499355454,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Long brick quad wall; the giant six-column portico is missing.",
+        "score": 4,
+        "notes": "Six-column pedimented portico now centred on the dormered brick hall, matching the photo's composition. The columns are shorter, and there is no frieze lettering.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1015,7 +1391,15 @@
       "shot": "23545796.png",
       "comparison": "compare/23545796.png",
       "referenceThumbnail": "compare/refs/23545796.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium"
+      "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Low grey wedge in the distance; no bleachers, rails or press box.",
+        "score": 3,
+        "notes": "Bleachers with aluminum benches, red chairs behind home, rails and light towers. Seen from the field rather than from the stands.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1027,7 +1411,15 @@
       "comparison": "compare/612768044.png",
       "referenceThumbnail": "compare/refs/23545796.jpg",
       "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium",
-      "groupReference": 23545796
+      "groupReference": 23545796,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Brick block with strip windows; not the stands in the reference.",
+        "score": 2,
+        "notes": "Small brick support building; not in the reference view.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1039,7 +1431,15 @@
       "comparison": "compare/612768934.png",
       "referenceThumbnail": "compare/refs/23545796.jpg",
       "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium",
-      "groupReference": 23545796
+      "groupReference": 23545796,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Blank brick wall.",
+        "score": 2,
+        "notes": "The third-base stand edge and a light tower are visible; the building itself is not in the reference.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1051,7 +1451,15 @@
       "comparison": "compare/612768875.png",
       "referenceThumbnail": "compare/refs/23545796.jpg",
       "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium",
-      "groupReference": 23545796
+      "groupReference": 23545796,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Blank brick wall in front of an unrelated building.",
+        "score": 2,
+        "notes": "Back of the stand and a small brick booth; reference shows the stands from inside.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1063,7 +1471,15 @@
       "comparison": "compare/612767996.png",
       "referenceThumbnail": "compare/refs/23545796.jpg",
       "referenceTitle": "UMD Facilities Management building photo 409 - Maryland Softball Stadium",
-      "groupReference": 23545796
+      "groupReference": 23545796,
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 1,
+        "beforeNotes": "Blank brick wall.",
+        "score": 3,
+        "notes": "Home-plate view: press box behind red chairback seats with bleachers on both sides. The press box is lower and plainer than in the photo.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1083,7 +1499,15 @@
       "shot": "23988742.png",
       "comparison": "compare/23988742.png",
       "referenceThumbnail": "compare/refs/23988742.jpg",
-      "referenceTitle": "UMD Facilities building photo #244 (Leonardtown)"
+      "referenceTitle": "UMD Facilities building photo #244 (Leonardtown)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick blocks with a small balcony stack; balconies under-scaled.",
+        "score": 3,
+        "notes": "Brick blocks with a small balcony stack; balconies under-scaled. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1133,7 +1557,15 @@
       "shot": "23987796.png",
       "comparison": "compare/23987796.png",
       "referenceThumbnail": "compare/refs/23987796.jpg",
-      "referenceTitle": "exterior of Prince George's Hall (DRF page)"
+      "referenceTitle": "exterior of Prince George's Hall (DRF page)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Dormered brick hall; gable end and chimney differ.",
+        "score": 3,
+        "notes": "Dormered brick hall; gable end and chimney differ. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1164,7 +1596,15 @@
       "shot": "23987896.png",
       "comparison": "compare/23987896.png",
       "referenceThumbnail": "compare/refs/23987896.jpg",
-      "referenceTitle": "File:UMD Talbot.JPG"
+      "referenceTitle": "File:UMD Talbot.JPG",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Colonnade from below; overall form not visible.",
+        "score": 3,
+        "notes": "Colonnade from below; overall form not visible. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1195,7 +1635,15 @@
       "shot": "1499355469.png",
       "comparison": "compare/1499355469.png",
       "referenceThumbnail": "compare/refs/1499355469.jpg",
-      "referenceTitle": "File:Shipley Field.jpg"
+      "referenceTitle": "File:Shipley Field.jpg",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Brick arched pavilion on the wrong outline; the aerial reference shows the field and curved grandstand.",
+        "score": 2,
+        "notes": "Brick round-arch concourse with slate skirt; the aerial reference shows the whole ballpark.",
+        "redone": true
+      }
     },
     {
       "osmType": "way",
@@ -1246,7 +1694,15 @@
       "shot": "23544624.png",
       "comparison": "compare/23544624.png",
       "referenceThumbnail": "compare/refs/23544624.jpg",
-      "referenceTitle": "UMD Facilities Management building photo, bldg 202 (Regents Drive Parking Garage)"
+      "referenceTitle": "UMD Facilities Management building photo, bldg 202 (Regents Drive Parking Garage)",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 2,
+        "beforeNotes": "Distant brick garage; the concrete helix drum and stair tower are missing.",
+        "score": 2,
+        "notes": "Distant brick garage; the concrete helix drum and stair tower are missing. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1266,7 +1722,15 @@
       "shot": "20447092.png",
       "comparison": "compare/20447092.png",
       "referenceThumbnail": "compare/refs/20447092.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 996"
+      "referenceTitle": "UMD Facilities Management building photo 996",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick blocks with stone trim; reasonable.",
+        "score": 3,
+        "notes": "Brick blocks with stone trim; reasonable. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "relation",
@@ -1674,7 +2138,15 @@
       "shot": "23545078.png",
       "comparison": "compare/23545078.png",
       "referenceThumbnail": "compare/refs/23545078.jpg",
-      "referenceTitle": "UMD Facilities Management building photo 399"
+      "referenceTitle": "UMD Facilities Management building photo 399",
+      "independent": {
+        "reviewer": "opus-independent",
+        "before": 3,
+        "beforeNotes": "Brick wall behind lawn; matches the reference's limited view.",
+        "score": 3,
+        "notes": "Brick wall behind lawn; matches the reference's limited view. Unchanged in the redo.",
+        "redone": false
+      }
     },
     {
       "osmType": "way",
@@ -1748,5 +2220,33 @@
       "referenceThumbnail": "compare/refs/25726010.jpg",
       "referenceTitle": "UMD Facilities Management building photo 020"
     }
-  ]
+  ],
+  "independentReview": {
+    "reviewer": "opus-independent",
+    "reviewedAt": "2026-12-02T14:40:00-05:00",
+    "renderDirectory": "/home/box/agent-work/umd-shots/photo-batch2-redo/final",
+    "scope": "The 13 records self-scored 2 and the 42 most visible records self-scored 3, plus four stand records rebuilt in the redo. All are scored on the same 1-5 rubric against the credited thumbnail.",
+    "reviewed": 59,
+    "redone": 21,
+    "before": {
+      "scoreCounts": {
+        "5": 0,
+        "4": 0,
+        "3": 32,
+        "2": 17,
+        "1": 10
+      },
+      "meanScore": 2.37
+    },
+    "after": {
+      "scoreCounts": {
+        "5": 0,
+        "4": 1,
+        "3": 42,
+        "2": 16,
+        "1": 0
+      },
+      "meanScore": 2.75
+    }
+  }
 }
