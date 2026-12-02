@@ -38,7 +38,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     const col = tiles.colAt(x), row = tiles.rowAt(z), key = tiles.key(col, row);
     let c = chunks.get(key);
     if (!c) {
-      const x0 = hf.x0 + col * tiles.size, z0 = hf.z0 + row * tiles.size;
+      const x0 = tiles.xAt(col), z0 = tiles.zAt(row);
       c = { bounds: new THREE.Box3(new THREE.Vector3(x0, -20, z0), new THREE.Vector3(x0 + tiles.size, 90, z0 + tiles.size)), far: [], mid: [], near: [] };
       chunks.set(key, c);
     }
@@ -403,7 +403,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   for (const [key, mg] of merges) {
     const [ck, group] = key.split('|'); if (!mg.soup.tris) continue;
     const mesh = new THREE.Mesh(mg.soup.build(), flatMat);
-    mesh.userData.items = mg.items; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.name = 'detail:' + group;
+    mesh.userData.items = mg.items; mesh.matrixAutoUpdate = false; mesh.name = 'detail:' + group;
     mergedTris += mg.soup.tris;
     chunks.get(Number(ck))![group as 'far' | 'mid'].push(mesh);
   }

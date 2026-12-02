@@ -59,24 +59,28 @@ export function terrainBackdrop(hf: Heightfield, material: THREE.Material, range
   const x1 = x0 + (hf.nx - 1) * hf.res, z1 = z0 + (hf.nz - 1) * hf.res;
   const soup = new TriSoup();
   const reach = 10000;
+  const bounds: THREE.Box3[] = [];
   for (const [a, b, c, d] of [
     [-reach, -reach, x0, reach], [x1, -reach, reach, reach],
     [x0, -reach, x1, z0], [x0, z1, x1, reach],
   ]) {
     soup.tri([a, 0, b], [a, 0, d], [c, 0, b], grass.r, grass.g, grass.b);
     soup.tri([c, 0, b], [a, 0, d], [c, 0, d], grass.r, grass.g, grass.b);
+    bounds.push(new THREE.Box3(new THREE.Vector3(a, 0, b), new THREE.Vector3(c, 0, d)));
   }
   const mesh = new THREE.Mesh(soup.build()!, material);
   mesh.name = 'ground backdrop';
   mesh.matrixAutoUpdate = false;
-  const update = ({ x, z }: THREE.Vector3) => {
-    mesh.visible = Math.min(x - x0, x1 - x, z - z0, z1 - z) < range;
+  const update = (position: THREE.Vector3, frustum: THREE.Frustum) => {
+    mesh.visible = bounds.some(box => distanceToChunkSquared(box, position) < range * range && frustum.intersectsBox(box));
   };
   return { mesh, update };
 }
 
 export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material, coverAt: (x: number, z: number) => THREE.Color | undefined, blendEdge = false) {
   const i1 = Math.min(hf.nx - 1, i0 + cells), j1 = Math.min(hf.nz - 1, j0 + cells);
+  i0 = Math.max(0, i0);
+  j0 = Math.max(0, j0);
   const { x0, z0, res } = hf;
   let lo = Infinity, hi = -Infinity;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {

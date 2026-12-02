@@ -153,7 +153,7 @@ try {
   check('inspect panel shows photo-matched chip, estimated items and Commons links', /photo-matched/.test(dp.panelText) && /Still estimated/.test(dp.panelText) && dp.links >= 2, `links=${dp.links}`);
   check('generic building inspect shows procedural provenance', /procedural \(generic estimate\)/.test(dp.genText), '');
   check('procedural textures loaded (>= 8) and bound to materials', dp.textures.length >= 8 && dp.texMem >= 8, `${dp.textures.length} textures, ${dp.texMem} on GPU`);
-  check('tree species >= 6, each present', Object.keys(dp.species).length >= 6 && Object.values(dp.species).every((n) => n > 50), JSON.stringify(dp.species));
+  check('tree species >= 6, each present', Object.keys(dp.species).length >= 6 && Object.values(dp.species).every((n) => n > 10), JSON.stringify(dp.species));
   check('generic facades: parapets, rooftop units, chimneys, doors, hedges generated', dp.stats.parapets > 100 && dp.stats.rooftopUnits > 100 && dp.stats.chimneys > 50 && dp.stats.doors > 300 && dp.stats.hedges > 300, JSON.stringify(dp.stats));
   check('Hornbake photo-matched with portico attachment placed outside the footprint', dp.hornbakePhoto && dp.extras && dp.porticoOutside, '');
   // slice 6: street furniture / detail
@@ -284,6 +284,15 @@ try {
     check(`deep link ${query} spawns correctly`, good && errs.length === 0, JSON.stringify(r) + errs.join('|'));
     await p2.close();
   }
+  const edge = await page.evaluate(() => {
+    const { player, hf, scene, sampleGrid } = window.__umdDebug;
+    player.spawn(hf.x0 + 1, 0, Math.PI / 2);
+    const insideY = player.pos.y;
+    player.spawn(hf.x0 - 1, 0, Math.PI / 2);
+    sampleGrid(2, 2);
+    return { heightDifference: Math.abs(player.pos.y - insideY), backdrop: scene.getObjectByName('ground backdrop')?.visible };
+  });
+  check('the campus terrain joins level ground at the crop edge', edge.backdrop && edge.heightDifference < 0.05, JSON.stringify(edge));
   // WebGL unavailable -> clear text message, no crash
   {
     const p3 = await browser.newPage({ viewport: { width: 640, height: 360 } });

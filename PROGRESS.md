@@ -48,6 +48,66 @@ Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-mer
    sports fields, building entrances.
 7. **Polish** (Claude, done, merged): sky and lighting, minimap, landmark teleport list, loading screen, mobile fallback message.
 
+## Campus-only crop and photo inventory · 2026-12-01 ET
+
+- Cropped to OSM relation 14718558’s main ring plus the nearby Fraternity Row / Leonardtown and Graham Cracker parcels. All 32 existing landmarks still match, including both navigable Testudo sites. The six newly covered north-tip building records include LEAFHouse, Anacostia and Paint Branch Gate. The UMD golf course, detached southeast research and land holdings, Old Town houses and privately owned Greek houses, and the off-campus portions of the Route 1 and Discovery District strips are out of scope.
+- Greek housing kept 21 footprints on UMD land, including the unnamed OSM building at 4 Fraternity Row. The houses carry `building=yes` with names or Fraternity Row addresses. Route 1 and the campus-side stretch of Campus Drive remain as edge approaches. The two commercial-tagged campus records are the OSM-mapped WeWork at 7761 Diamondback Drive (`building=office`) and Building 011 (`building=retail`), both within the Fraternity Row / Leonardtown parcel. [Boundary and ownership sources](SOURCES.md#college-park-campus-crop-2026-12-01-et)
+- Whole building footprints require a campus area majority and a centroid within 40 m. Roads, land cover, water, rail, trees and detail use the buffered polygon. Residential roads must also touch the campus boundary. The DEM keeps full grade through the buffer and an additional 16 m for road widths, then blends to level over 65 m. A plain ground mesh continues the level perimeter into the existing distance fog. The terrain audit checks the level join and the draped overlays. The campus audit catches out-of-bounds buildings and checks the other vector layers.
+- Seeded [341 entries for photo recreation](data/buildings/inventory.json), with 172 high priority, 89 standard and 80 skip-or-simple. All are pending. The inventory rolls attached parts and duplicate outlines into the same photo work.
+
+| World data | Before · 3264e2b | Campus crop |
+| --- | ---: | ---: |
+| Building records, including parts and hidden outlines | 2,061 | 360 |
+| Named building records | 345 | 248 |
+| Building parts | 29 | 18 |
+| Hidden building outlines | 12 | 6 |
+| Vehicular road centreline km | 99.50 | 53.67 |
+| Path and cycleway centreline km | 139.15 | 99.55 |
+| Total road and path km | 238.65 | 153.22 |
+| Areas | 566 | 311 |
+| Waterway segments | 19 | 18 |
+| Rail segments | 23 | 2 |
+| Mapped crossing nodes | 503 | 359 |
+| Trees, surveyed OSM nodes | 23 | 22 |
+| Trees, inferred from OSM rows | 0 | 0 |
+| Trees, procedural | 17,634 | 7,908 |
+| Trees, all provenance | 17,657 | 7,930 |
+| 5 m terrain samples | 574 × 425 | 473 × 497 |
+| Gzipped world bytes | 412,554 | 255,971 |
+
+Building records by their stored OSM type
+
+| Type | Before | After | Type | Before | After |
+| --- | ---: | ---: | --- | ---: | ---: |
+| apartments | 43 | 12 | public | 2 | 1 |
+| barn | 3 | 3 | residential | 5 | 0 |
+| church | 2 | 0 | retail | 27 | 1 |
+| commercial | 4 | 0 | roof | 15 | 7 |
+| construction | 3 | 1 | ruins | 1 | 0 |
+| detached | 303 | 0 | school | 10 | 1 |
+| dormitory | 8 | 8 | service | 6 | 5 |
+| fire_station | 1 | 0 | shed | 35 | 5 |
+| garage | 9 | 1 | shelter | 1 | 1 |
+| garages | 1 | 0 | silo | 1 | 1 |
+| greenhouse | 1 | 1 | stadium | 3 | 3 |
+| hotel | 1 | 0 | terrace | 4 | 0 |
+| house | 12 | 0 | townhall | 1 | 0 |
+| industrial | 2 | 1 | university | 97 | 97 |
+| office | 2 | 1 | yes | 1,458 | 210 |
+
+Mall spawn in headless Chrome with SwiftShader at 1280 × 720 and DPR 1. The before column uses the recorded `3264e2b` evaluation. A fresh run of that revision measured 33.7, 6.0 and 3.7 FPS with the same draw and triangle counts. [Full evaluation](docs/eval.json)
+
+| Tier | Render scale | Before FPS / draws / tris | Crop FPS / draws / tris |
+| --- | ---: | ---: | ---: |
+| Low | 0.50 | 37.3 / 49 / 112,331 | 32.7 / 49 / 111,916 |
+| Medium | 0.85 | 7.0 / 79 / 144,706 | 7.0 / 77 / 132,863 |
+| High | 0.80 | 3.3 / 131 / 277,644 | 4.0 / 124 / 242,829 |
+
+The cropped grid keeps the interior terrain and detail tile boundaries fixed. The medium tier submits 11,843 fewer triangles at spawn. All tiers retain their baseline render scales.
+
+- Build, pipeline validation, eval with zero console errors, smoke (58 checks), multiplayer (9), mobile (22) and standalone doors, trees and terrain checks passed. All 520 doors passed. The tree audit reported zero placement errors. The drape audit found zero road/path vertices outside the 0.3 m tolerance and zero uncovered LOD seams. The informational midpoint measure still reports 155 high and 12 low road/path samples from the ribbon approximation.
+- Local WebSocket multiplayer passed. The default Trystero clients both loaded, and the optional public Nostr pairing did not connect within its 15-second window. The Graham Cracker parcel has a short section of plain terrain between its detail buffer and the main campus buffer.
+
 ## Status log
 - 2026-12-01 17:05 ET (Claude, Workstream A, landmark / hero buildings, branch `claude/quality-overhaul`): **done for this slice; build, eval (PASS, 0 console errors), smoke (56 PASS, 0 FAIL) and `node scripts/doors-test.mjs` (582 doors, 582 passed) pass.** From 16:15 ET the file split changed: Codex owns the generic buildings (`src/buildings.ts`, `src/buildings/**`, `src/materials/facade.ts`, `buildingTextures.ts`, `textures.ts`, `src/style/**`, `public/textures/buildings/**`), on branch `codex/quality-buildings` from `f9b366f`. After that point this branch only touched `src/kit/**`, `src/landmarks/**`, `data/landmarks/**`, `scripts/shots.mjs` (new views only) and one wiring line in `src/main.ts`. `f9b366f` (the WIP before the split) holds the facade v2 shader, CC0 photo brick/slate/stone, wing roofs with dormers, the plinth and mouldings, and the campus-style presets moved onto the generic path. Those are Codex's to finish.
   - **Porticos** (`src/kit/components.ts`; all used by the kit facades and photo-matched attachments): stylobate; column plinth, torus base, tapered 16-sided shaft, necking, echinus or Corinthian bell and abacus (Ionic volutes kept); three-part entablature (architrave, set-back frieze, projecting cornice with a soffit and dentils); a pediment with a recessed tympanum and doubled raking cornices; a foundation under the steps so a portico on falling ground never floats. Attachments sit on the terrain in front of the wall (Stamp's portico was buried in the slope). Trim and limestone carry a small emissive bounce term, so shaded porticos and soffits stay white instead of olive. This is a stylistic choice.

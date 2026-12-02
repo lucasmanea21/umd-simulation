@@ -105,7 +105,8 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   };
   const chunks = Array.from({ length: tiles.columns * tiles.rows }, (_, key) => {
     const col = key % tiles.columns, row = Math.floor(key / tiles.columns);
-    const tile = terrainTile(hf, col * tiles.cells, row * tiles.cells, tiles.cells, material.terrain, coverAt, !!world.campus);
+    const i = (tiles.xAt(col) - hf.x0) / hf.res, j = (tiles.zAt(row) - hf.z0) / hf.res;
+    const tile = terrainTile(hf, i, j, tiles.cells, material.terrain, coverAt, !!world.campus);
     tile.mesh.receiveShadow = quality.shadows;
     return tile;
   });
@@ -116,10 +117,10 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     const r0 = tiles.rowAt(Math.min(a[2], b[2], c[2])), r1 = tiles.rowAt(Math.max(a[2], b[2], c[2]));
     for (let row = r0; row <= r1; row++) for (let col = c0; col <= c1; col++) {
       let vertices = [a, b, c];
-      if (col > c0) vertices = clipEdge(vertices, 0, hf.x0 + col * tiles.size, 1);
-      if (col < c1) vertices = clipEdge(vertices, 0, hf.x0 + (col + 1) * tiles.size, -1);
-      if (row > r0) vertices = clipEdge(vertices, 2, hf.z0 + row * tiles.size, 1);
-      if (row < r1) vertices = clipEdge(vertices, 2, hf.z0 + (row + 1) * tiles.size, -1);
+      if (col > c0) vertices = clipEdge(vertices, 0, tiles.xAt(col), 1);
+      if (col < c1) vertices = clipEdge(vertices, 0, tiles.xAt(col + 1), -1);
+      if (row > r0) vertices = clipEdge(vertices, 2, tiles.zAt(row), 1);
+      if (row < r1) vertices = clipEdge(vertices, 2, tiles.zAt(row + 1), -1);
       if (vertices.length < 3) continue;
       // vertices created by tile clipping were interpolated linearly in Y; re-sample them from the heightfield so they sit on the terrain mesh like every other vertex
       for (const v of vertices) if (v.length > 6 && v[6] >= 0) v[1] = hf.heightAt(v[0], v[2]) + v[6];
@@ -337,7 +338,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   function update(camera: THREE.PerspectiveCamera) {
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    backdrop?.update(camera.position);
+    backdrop?.update(camera.position, frustum);
     chunks.forEach(({ mesh, bounds, geometry, flat }, key) => {
       const d2 = distanceToChunkSquared(bounds, camera.position);
       const overlay = overlays[key];

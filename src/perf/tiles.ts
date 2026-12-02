@@ -1,14 +1,21 @@
 import type { Heightfield } from '../heightfield';
 
 const CELLS = 48; // A multiple of both coarser terrain strides.
+// Keep interior batches in the same positions when the heightfield bounds change.
+const ANCHOR_X = -120, ANCHOR_Z = 35;
 
 export function makeTiles(hf: Heightfield) {
   const size = hf.res * CELLS;
-  const columns = Math.ceil((hf.nx - 1) / CELLS), rows = Math.ceil((hf.nz - 1) / CELLS);
-  const colAt = (x: number) => Math.min(columns - 1, Math.max(0, Math.floor((x - hf.x0) / size)));
-  const rowAt = (z: number) => Math.min(rows - 1, Math.max(0, Math.floor((z - hf.z0) / size)));
+  const startX = ANCHOR_X + Math.floor((hf.x0 - ANCHOR_X) / size) * size;
+  const startZ = ANCHOR_Z + Math.floor((hf.z0 - ANCHOR_Z) / size) * size;
+  const columns = Math.ceil((hf.x0 + (hf.nx - 1) * hf.res - startX) / size);
+  const rows = Math.ceil((hf.z0 + (hf.nz - 1) * hf.res - startZ) / size);
+  const colAt = (x: number) => Math.min(columns - 1, Math.max(0, Math.floor((x - startX) / size)));
+  const rowAt = (z: number) => Math.min(rows - 1, Math.max(0, Math.floor((z - startZ) / size)));
+  const xAt = (col: number) => startX + col * size;
+  const zAt = (row: number) => startZ + row * size;
   const key = (col: number, row: number) => row * columns + col;
-  return { size, columns, rows, colAt, rowAt, key, cells: CELLS };
+  return { size, columns, rows, colAt, rowAt, xAt, zAt, key, cells: CELLS };
 }
 
 /** Clip in XZ and interpolate Y to retain the original drape and bridge deck. */

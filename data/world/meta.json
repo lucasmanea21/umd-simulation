@@ -129,8 +129,8 @@
   },
   "files": {
     "world.json.gz": {
-      "bytes": 255984,
-      "uncompressedBytes": 1303683
+      "bytes": 255971,
+      "uncompressedBytes": 1303478
     }
   },
   "buildingChanges": [

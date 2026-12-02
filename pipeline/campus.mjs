@@ -76,7 +76,9 @@ export function polygonMask(polys) {
     clipper.AddPaths(clipPaths, PolyType.ptClip, true);
     const tree = new PolyTree();
     clipper.Execute(ClipType.ctIntersection, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
-    return polygons(tree);
+    const clipped = polygons(tree);
+    // Preserve the mapped point order when the clip leaves the polygon intact.
+    return Math.abs(totalArea(clipped) - totalArea(subject)) < 0.0001 ? subject : clipped;
   }
 
   // Segment intersections preserve the source way direction and vertex order, even
