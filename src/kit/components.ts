@@ -137,7 +137,7 @@ export interface PorticoOptions {
   width: number;
   height: number;
   depth: number;
-  columns: 2 | 4 | 6;
+  columns: 2 | 4 | 6 | 8 | 10;
   order?: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square';
   pediment?: boolean;
   oculus?: boolean;

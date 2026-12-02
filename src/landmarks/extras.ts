@@ -1,13 +1,13 @@
 // Photo-matched attachments that the facade shader cannot draw: monumental porticos on otherwise generic buildings.
 import * as THREE from 'three';
-import { balustrade, columnedFront, cupola, kitMaterials, masonryVolume, type CupolaOptions } from '../kit';
+import { balustrade, columnedFront, cupola, kitMaterials, masonryVolume } from '../kit';
 import { batchFacade, type FacadeShaderOptions } from '../kit/batches';
 import type { Building } from '../world';
-import type { BandsExtra, BarrelExtra, FrontAnchor, GlazedDrum, GlazedEntry, MassExtra, PhotoExtra, StairExtra, UpperBlock } from './photo';
+import type { BandsExtra, BarrelExtra, CupolaExtra, FrontAnchor, GlazedDrum, GlazedEntry, MassExtra, PhotoExtra, StairExtra, UpperBlock } from './photo';
 import { arenaRoof, box, curtainWall, piece } from '../kit/bespoke';
 
-export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra | { type: 'cupola'; options: CupolaOptions };
-export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
+export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra | CupolaExtra;
+export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number }; nearby?: boolean }
 
 /** Pick the wall seen from `from`, optionally at a mapped point on that frontage. */
 export function frontEdge(b: Building, { from: [tx, tz] = [0, 0], anchor }: FrontAnchor) {
@@ -178,7 +178,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
   const root = new THREE.Group(); root.name = 'photo-extras';
   const pickables: THREE.Object3D[] = [];
   const m = kitMaterials();
-  for (const { id, building, baseY, extras, crown } of entries) {
+  for (const { id, building, baseY, extras, crown, nearby } of entries) {
     for (const x of extras) {
       const group = new THREE.Group();
       if (x.type === 'bands') {
@@ -277,7 +277,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
         const width = x.anchor ? x.width : Math.min(x.width, e.len * 0.8);
         if (x.type === 'portico') {
           const trim = x.trimColor ? kitMaterials({ trimColor: x.trimColor }) : m;
-          group.add(columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, oculus: x.oculus, stepRise: x.stepRise }, trim));
+          group.add(columnedFront({ ...x, width }, trim));
           if (x.balustrade) {
             const rail = balustrade(width + 0.6, 0.95, trim);
             rail.position.set(0, (x.stepRise ?? 0.5) + x.height + 0.14, x.depth / 2);
@@ -321,6 +321,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
       const batch = batchFacade(group, false, undefined, x.type === 'upper-block' || x.type === 'mass' || x.type === 'stair' ? shader : undefined);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
       batch.userData.stairDetail = x.type === 'stair';
+      batch.userData.nearby = nearby && (x.type === 'portico' || x.type === 'glazed-entry');
       batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || (x.type === 'mass' && (x.width * x.height < 90 || x.onGrade));
       root.add(batch); pickables.push(batch);
     }

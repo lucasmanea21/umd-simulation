@@ -17,7 +17,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #115",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 115)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/115.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -55,6 +55,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/HJ_Patterson_building_at_UMCP%2C_main_entrance%2C_morning%2C_August_21%2C_2006.jpg",
      "author": "User:Tom",
      "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
      "date": "2006-08-21",
      "view": "Main (portico) facade from the lawn below, three-quarter view showing centre block and side wings"
     },
@@ -98,6 +99,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/db/2008_05_06_-_College_Park_-_UMD_Stadium_Dr_Parking_Garage.jpg",
      "author": "Andrew Bossi",
      "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
      "date": "2008-05-06",
      "view": "street (Stadium Drive) facade: long curved brick wall with a projecting brick stair tower"
     },
@@ -107,6 +109,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Entrance%2C_Stadium_Drive_Garage.jpg",
      "author": "Ser Amantio di Nicolao",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-19",
      "view": "pedestrian entrance plaza: brick gateway with three arches between two stair towers"
     },
@@ -219,7 +222,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #346",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 346)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/346.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -227,7 +230,7 @@
     },
     {
      "title": "UMD Facilities building photo #345",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 345)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/345.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -322,6 +325,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Tyser_Tower.JPG",
      "author": "NT1952",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2010-07-20",
      "view": "field (east) face from the lower bowl: stacked suite/press levels"
     },
@@ -331,6 +335,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7c/UMD_Byrd_luxury.JPG",
      "author": "Bgervais",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-06-02",
      "view": "outer (west, campus-side) face of the 2009 suites tower with MARYLAND / TERRAPINS lettering"
     },
@@ -632,7 +637,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #223",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 223)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/223.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -823,6 +828,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d9/UMD_Armory.JPG",
      "author": "Bgervais",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-08-21",
      "view": "main (west-facing toward campus) front portico, straight on"
     }
@@ -969,6 +975,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d9/UMD_Riggs_Alumni_fountain.JPG",
      "author": "Bgervais",
      "license": "CC BY 3.0 us",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/",
      "date": "2010-06-02",
      "view": "garden/fountain court with the 4-storey administration wing and the white drum entrance"
     },
@@ -1015,7 +1022,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #047",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 047)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/047.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -1050,7 +1057,7 @@
     {
      "title": "UMD Facilities building inventory photo, building 145",
      "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory",
-     "imageUrl": "https://facilities.umd.edu/sites/default/files/UMDBuildings/145.jpg",
+     "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/145.jpg?itok=iM_mP5FT",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
      "view": "Street view of the low brick complex with a sloped roof volume and tall monopitch wall"
@@ -1087,6 +1094,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Ritchie_Coliseum_OUTSIDE.jpg",
      "author": "Greenstrat",
      "license": "Public domain",
+     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
      "date": "2007-06-27",
      "view": "front (Baltimore Ave/west) portico and south end"
     }
@@ -1190,6 +1198,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3c/0044-0045_-_UMD_-_Preinkert_Field_House.jpg",
      "author": "Andrew Bossi",
      "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
      "date": "2008-02-29",
      "view": "panorama across parking lot: long low brick ranges with gym block behind, small white entrance porch at right end"
     },
@@ -1199,6 +1208,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d2/0059_-_UMD_-_Preinkert_Field_House.JPG",
      "author": "Andrew Bossi",
      "license": "CC BY-SA 2.5",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
      "date": "2008-02-29",
      "view": "side elevation of the tall gym/pool block, flat roof, 4 tall windows over basement windows"
     }
@@ -1418,6 +1428,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7b/GLMWT.jpg",
      "author": "Richard Averill Smith",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "1949-05-21",
      "view": "Historic 1949 view after construction: office wing, taller block and white tunnel volume"
     }
@@ -1536,6 +1547,7 @@
      "pageUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_outside.jpg",
      "author": "Greenstrat at English Wikipedia",
      "license": "Public domain",
+     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
      "date": "2007",
      "view": "exterior of the north/south upper deck: raw concrete raker frames and exposed stairs"
     },
@@ -1544,6 +1556,7 @@
      "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
      "author": "Ser Amantio di Nicolao",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-19",
      "view": "west end: black-clad scoreboard back + brick Westgate entrance arcade"
     },
@@ -1552,6 +1565,7 @@
      "pageUrl": "https://commons.wikimedia.org/wiki/File:Maryland_Stadium_-_Pregame_VS_Penn_State_September_27_2019.jpg",
      "author": "StateLionPro",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2019-09-27",
      "view": "interior panorama from upper deck: bowl, Tyser Tower press box opposite, east end zone"
     },
@@ -1560,6 +1574,7 @@
      "pageUrl": "https://commons.wikimedia.org/wiki/File:UMD_Byrd_luxury.JPG",
      "author": "Bgervais",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-06-02",
      "view": "exterior of Tyser Tower (south side) with MARYLAND / TERRAPINS lettering"
     }
@@ -1712,6 +1727,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Shipley_Field.jpg",
      "author": "Billcasey905",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2013-10-26",
      "view": "aerial-ish view from Byrd (SECU) Stadium looking over the field to the curved grandstand behind home plate"
     },
@@ -1785,7 +1801,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #296",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 296)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/296.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -2015,6 +2031,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/UMD_Nyumburu.JPG",
      "author": "Bgervais",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-06-02",
      "view": "Nyumburu Amphitheater (outdoor terraced seating) beside the centre"
     }
@@ -2050,6 +2067,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/99/University_of_Maryland_Computer_Science_Instructional_Center_%28south%29_01.jpg",
      "author": "Gnupratchett",
      "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
      "date": "2025-06-22",
      "view": "south facade"
     },
@@ -2059,6 +2077,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/63/University_of_Maryland_Computer_Science_Instructional_Center_%28west%29.jpg",
      "author": "Gnupratchett",
      "license": "CC0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
      "date": "2025-06-22",
      "view": "west entrance"
     },
@@ -2068,6 +2087,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Computer_Science_Instructional_Center%2C_University_of_Maryland.jpg",
      "author": "Itoula",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2012-09-20",
      "view": "corner with glazed bridge to the neighbouring building"
     }
@@ -2171,6 +2191,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/16/Saint_Mary%27s_Hall%2C_commonly_known_as_the_Language_House.jpg",
      "author": "Laluneestjolie",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2010-02-11",
      "view": "from McKeldin Mall side, oblique view in snow showing long range and cross-gabled wing"
     },
@@ -2558,6 +2579,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/92/IDEA_Factory_UMD_College_Park_MD.jpg",
      "author": "Blacktupelo",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2023-10-11",
      "view": "main corner with wide exterior stair, glass ground floor and the tall stone-clad tower with green glass window"
     }
@@ -3087,6 +3109,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Ludwig_Field_Panorama.jpg",
      "author": "Gregory Koch",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2019-11-03",
      "view": "panorama from the grandstand across the soccer pitch"
     }
@@ -3226,6 +3249,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/20/Robert_E._Taylor_Stadium_at_Terrapin_Softball_Complex.jpg",
      "author": "NT1952",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2011-05-07",
      "view": "panorama from first-base side seats over the field toward the outfield and the press-box/grandstand building on the left"
     },
@@ -3342,7 +3366,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #247",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 247)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/247.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -3631,6 +3655,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/UMD_Talbot.JPG",
      "author": "Bgervais",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-08-21",
      "view": "front with portico, round lawn in front"
     }
@@ -3750,6 +3775,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Shipley_Field.jpg",
      "author": "Billcasey905",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2013-10-26",
      "view": "aerial view from Byrd (SECU) Stadium looking over the field toward the grandstand behind home plate"
     }
@@ -3912,6 +3938,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Westgate_entrance%2C_SECU_Stadium.jpg",
      "author": "Ser Amantio di Nicolao",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-19",
      "view": "Westgate entrance of SECU Stadium, frontal, with the stadium scoreboard back behind"
     }
@@ -4177,7 +4204,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #179",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 179)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/179.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -4231,6 +4258,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/College_Park_Marriott_Hotel_%26_Conference_Center.jpg",
      "author": "Farragutful",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-23",
      "view": "Neighbouring Marriott/UMGC complex for context (garage not visible)"
     }
@@ -4270,6 +4298,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/College_Park_Marriott_Hotel_%26_Conference_Center.jpg",
      "author": "Farragutful",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-23",
      "view": "from Adelphi Rd / University Blvd: hotel wing and cupola block"
     },
@@ -4287,6 +4316,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Courtyard_Sculpture_marking_the_University_of_Maryland%2C_University_College_campus._%285064460175%29.jpg",
      "author": "carmichaellibrary",
      "license": "CC BY 2.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
      "date": "2010-10-09",
      "view": "courtyard sculpture in front of brick wall with white-framed windows"
     }
@@ -4322,6 +4352,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/College_Park_Marriott_Hotel_%26_Conference_Center.jpg",
      "author": "Farragutful",
      "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
      "date": "2025-04-23",
      "view": "from across University Blvd/Adelphi Rd intersection, street facade with hotel wing and cupola"
     },
@@ -4594,7 +4625,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #250",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 250)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/250.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -4933,6 +4964,7 @@
      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Eta_chapter_of_Phi_Sigma_Kappa%2C_Maryland%2C_newer_building%2C_1954.jpg",
      "author": "The Council of Phi Sigma Kappa",
      "license": "CC BY-SA 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "1954-03",
      "view": "1954 rendering of the chapter house (historic)"
     }
@@ -5066,7 +5098,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #139",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 139)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/139.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -5236,7 +5268,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #128",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 128)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/128.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -5448,7 +5480,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #130",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 130)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/130.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
@@ -5809,7 +5841,7 @@
    "photos": [
     {
      "title": "UMD Facilities building photo #170",
-     "pageUrl": "https://api.umd.io/v1/map/buildings (id 170)",
+     "pageUrl": "https://api.umd.io/v1/map/buildings",
      "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/170.jpg",
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",

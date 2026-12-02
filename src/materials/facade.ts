@@ -9,7 +9,7 @@
 // Styles: 0 Georgian brick + stone trim · 1 modern brick + concrete bands · 2 precast panels · 3 glass curtain wall ·
 //   4 parking structure · 5 low-slope roof · 6 slate/shingle roof · 7 rooftop equipment · 8 solid brick · 9 fittings ·
 //   10 hedge · 11 glass with copper spandrels · 12 brick with cream courses · 13 residence-hall brick (punched 1/1 windows) ·
-//   14 stone / painted trim · 15 siding.
+//   14 stone / painted trim · 15 siding · 16 aluminium bleacher rows.
 // Masonry, slate and stone are CC0 photo textures (src/materials/buildingTextures.ts) recoloured per building by (tint / mean albedo).
 // Windows: a recessed sash (parallax offset of the glass plane, lit sill, shaded head and jambs), muntins, stone sill and lintel.
 // All of it is a procedural estimate; nothing per window is surveyed.
@@ -149,6 +149,11 @@ const FRAG_COLOR = /* glsl */ `
         float rib = step(0.5, fract(e.x * 2.5)) * 0.1;
         col = tint * (0.85 + rib); fRough = 0.55; fMetal = 0.35;
       }
+    } else if (style == 16.0) {
+      float row = fract(q.x / 0.79);
+      float rail = fCov(abs(row - 0.38) * 0.79 - 0.11, max(fwidth(q.x), 0.001));
+      float aisle = fCov(abs(fract(q.y / 8.5) - 0.5) * 8.5 - 0.56, max(fwidth(q.y), 0.001));
+      col = mix(tint * 0.78, vec3(0.58, 0.60, 0.60), rail * (1.0 - aisle));
     } else if (style > 14.5) {
       // Small service buildings and sheds: shallow lap siding over a concrete base.
       float course = fract(q.y / 0.21);
@@ -245,7 +250,7 @@ const FRAG_COLOR = /* glsl */ `
             float cream = max(bayPanel, attic ? 1.0 : 0.0);
             wallCol = mix(wallCol, vec3(0.70, 0.66, 0.58), cream);
             fBrick *= 1.0 - cream;
-          } else if (pattern > 8.5) {
+          } else if (pattern == 9.0) {
             wh = floorH * (base ? 0.7 : 0.62);
             wl = clamp(bayW * 0.45, 1.05, 1.7);
           }
@@ -253,6 +258,11 @@ const FRAG_COLOR = /* glsl */ `
         float sill = (floorH - wh) * (fl < 0.5 ? 0.48 : 0.53);
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         if (hasWin && !isDoorBay && floorH >= wh + 0.46 && q.y - fv + sill > vGround + 0.18) {
+          if (pattern == 14.0) {
+            float shutter = fCov(fSdBox(vec2(abs(wc.x) - hs.x - 0.23, wc.y), vec2(0.19, hs.y)), fw);
+            float louvre = 0.94 + 0.1 * cos(wc.y * 115.0) * (1.0 - smoothstep(0.01, 0.06, fw));
+            wallCol = mix(wallCol, vec3(0.042, 0.055, 0.056) * louvre, shutter);
+          }
           if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, vec2(panes, dorm ? (pattern > 0.5 ? 2.0 : 1.0) : 4.0), 1.0,
                         dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist);
           if (pattern == 3.0 && fl < 0.5 && wc.y > hs.y - hs.x) {
@@ -279,9 +289,21 @@ const FRAG_COLOR = /* glsl */ `
       } else if (style < 1.5) {
         // modern brick: ribbon windows between concrete bands
         float wl = bayW * 0.82, wh = floorH * 0.48, sill = floorH * 0.27;
-        vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
-        if (nF > 1.0 && fl > 0.5) concMask = max(concMask, fCov(abs(fv - 0.12) - 0.2, fw));
-        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(max(1.0, floor(wl / 1.1)), 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw, fdist);
+        float u = bu, panes = max(1.0, floor(wl / 1.1));
+        if (pattern == 11.0) {
+          // A pair of narrow, stacked slots inside each continuous precast strip.
+          float pier = fCov(abs(bu) - min(bayW * 0.30, 1.45), fw);
+          wallCol = mix(wallCol, vec3(0.52, 0.49, 0.43), pier);
+          fBrick *= 1.0 - pier;
+          u = abs(bu) - min(bayW * 0.13, 0.68);
+          wl = min(bayW * 0.17, 0.86); wh = floorH * 0.67; sill = floorH * 0.16; panes = 1.0;
+        } else if (pattern == 15.0) {
+          wl = min(bayW * 0.29, 1.4); wh = floorH * 0.40; sill = floorH * 0.34; panes = 1.0;
+        } else if (nF > 1.0 && fl > 0.5) {
+          concMask = max(concMask, fCov(abs(fv - 0.12) - 0.2, fw));
+        }
+        vec2 wc = vec2(u, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
+        if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.1 * depth, vec2(panes, 1.0), 0.0, vec3(0.16, 0.17, 0.18), panelCol * 0.8, rnd, blind, fw, fdist);
         if (variant > 1.5) concMask = max(concMask, step(fract(q.y / 1.2), 0.2));
         if (pattern == 8.0) concMask = max(concMask, fCov(abs(fv - floorH * 0.12) - floorH * 0.17, fw));
       } else if (style < 2.5) {
@@ -290,9 +312,18 @@ const FRAG_COLOR = /* glsl */ `
         vec2 wc = vec2(bu, fv - sill - wh * 0.5), hs = vec2(wl, wh) * 0.5;
         concMask = max(concMask, fCov(bayW * 0.5 - abs(bu) - 0.025, fw) * 0.4 + fCov(abs(fv) - 0.02, fw) * 0.4);
         if (hasWin && !isDoorBay && q.y - fv + sill > vGround + 0.18) win = fWindow(wc, hs, Nw, vFacB.z, 0.18 * depth, vec2(2.0, 1.0), 0.0, vec3(0.2, 0.21, 0.22), panelCol * 0.82, rnd, blind, fw, fdist);
+        if (pattern == 12.0) {
+          float base = fCov(qy - floorH, fw);
+          float recess = fCov(abs(bu) - bayW * 0.34, fw);
+          wallCol = mix(wallCol, tint * 0.55, recess * (1.0 - base));
+          if (base > 0.0) {
+            wallCol = mix(wallCol, masonry(texture2D(tBrickA, fBrickUv), vec3(0.30, 0.115, 0.071)), base);
+            fBrick = base;
+          }
+        }
       } else if (style < 3.5) {
         // curtain wall: mullion grid, opaque spandrels at the floor lines
-        float spand = 0.95;
+        float spand = pattern == 12.0 ? (fl < .5 ? floorH * 0.34 : floorH * 0.24) : 0.95;
         float mv = fCov(bayW * 0.5 - abs(bu) - 0.045, fw), mh = fCov(abs(fv - spand) - 0.04, fw);
         float pier = fCov(cornerU - min(0.42, bayW * 0.27), fw);
         float spandrel = step(fv, spand);
@@ -302,6 +333,15 @@ const FRAG_COLOR = /* glsl */ `
         vec3 gl2 = mix(tint * (0.34 + 0.15 * rnd) + vec3(0.02),
           fSky(reflect(-view, Nw)), 0.47 + 0.49 * graze * graze * graze);
         col = mix(gl2, sp, spandrel);
+        if (pattern == 12.0) {
+          if (fl < .5 && spandrel > .5) {
+            col = masonry(texture2D(tBrickA, fBrickUv), vec3(0.31, 0.12, 0.08));
+            fBrick = 1.0;
+          }
+          float grid = fCov(abs(fract(q.x / (bayW / 3.0) + 0.5) - 0.5) * (bayW / 3.0) - 0.022, fw);
+          grid = max(grid, fCov(abs(fv - (spand + floorH) * 0.5) - 0.036, fw));
+          col = mix(col, vec3(0.53, 0.53, 0.49), grid * (1.0 - spandrel));
+        }
         col = mix(col, vec3(0.14, 0.15, 0.16), max(mv, mh) * (1.0 - spandrel * 0.5));
         col *= 1.0 - 0.30 * (1.0 - smoothstep(spand, spand + 0.27, fv)) * (1.0 - spandrel);
         if (pattern == 10.0) {
@@ -317,6 +357,13 @@ const FRAG_COLOR = /* glsl */ `
         float shadow = 0.67 + 0.33 * smoothstep(0.0, 0.52, floorH - fv);
         vec3 deck = tint * (0.13 + 0.07 * rnd) * shadow;
         wallCol = mix(deck, panelCol, max(concMask, step(qy, 0.0)));
+        if (pattern == 13.0) {
+          float infill = fCov(abs(fv - 0.62) - 0.40, fw) * fCov(abs(bu) - bayW * 0.43, fw);
+          float cap = fCov(abs(fv - 1.08) - 0.10, fw);
+          wallCol = mix(wallCol, masonry(texture2D(tBrickA, fBrickUv), vec3(0.28, 0.105, 0.065)), infill);
+          wallCol = mix(wallCol, panelCol * 1.15, cap);
+          fBrick = infill;
+        }
         concMask = 0.0;
       }
       // base below the plinth top: darker brick with a stone water table

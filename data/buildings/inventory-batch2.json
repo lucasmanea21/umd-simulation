@@ -5,7 +5,7 @@
   "name": "A V Williams Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23502735"
  },
  {
@@ -14,7 +14,7 @@
   "name": "H J Patterson Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23585339"
  },
  {
@@ -23,7 +23,7 @@
   "name": "Stadium Drive Garage",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23502759"
  },
  {
@@ -32,7 +32,7 @@
   "name": "Discovery House",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1462831192"
  },
  {
@@ -41,7 +41,7 @@
   "name": "Biosciences Research Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#9681971"
  },
  {
@@ -50,7 +50,7 @@
   "name": "UMGC/Student & Faculty Services Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24305857"
  },
  {
@@ -59,7 +59,7 @@
   "name": "Atlantic Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579495"
  },
  {
@@ -68,7 +68,7 @@
   "name": "Tyser Tower",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#25215513"
  },
  {
@@ -77,7 +77,7 @@
   "name": "Physical Sciences Complex",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#2909990"
  },
  {
@@ -86,7 +86,7 @@
   "name": "Engineering Laboratory Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546680"
  },
  {
@@ -95,7 +95,7 @@
   "name": "Benjamin Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#9692235"
  },
  {
@@ -104,7 +104,7 @@
   "name": "South Campus Dining Hall",
   "category": "dining",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23891590"
  },
  {
@@ -113,7 +113,7 @@
   "name": "Plant Science Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24305537"
  },
  {
@@ -122,7 +122,7 @@
   "name": "Chemical and Nuclear Engineering Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23937510"
  },
  {
@@ -131,7 +131,7 @@
   "name": "Parren Mitchell Art-Sociology Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23543523"
  },
  {
@@ -140,7 +140,7 @@
   "name": "Energy Research Facility",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303490"
  },
  {
@@ -149,7 +149,7 @@
   "name": "Yahentamitsi Dining Hall",
   "category": "dining",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#981881553"
  },
  {
@@ -158,7 +158,7 @@
   "name": "William E. Kirwan Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546586"
  },
  {
@@ -167,7 +167,7 @@
   "name": "Microbiology Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24942368"
  },
  {
@@ -176,7 +176,7 @@
   "name": "Gossett Football Team House",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579497"
  },
  {
@@ -185,7 +185,7 @@
   "name": "Reckord Armory",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#143466875"
  },
  {
@@ -194,7 +194,7 @@
   "name": "J M Patterson Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23937504"
  },
  {
@@ -203,7 +203,7 @@
   "name": "Biology-Psychology Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23958000"
  },
  {
@@ -212,7 +212,7 @@
   "name": "Stanley R. Zupnik Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1577597019"
  },
  {
@@ -221,7 +221,7 @@
   "name": "Samuel Riggs IV Alumni Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23972895"
  },
  {
@@ -230,7 +230,7 @@
   "name": "Woods Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23502752"
  },
  {
@@ -239,7 +239,7 @@
   "name": "Architecture Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23587113"
  },
  {
@@ -248,7 +248,7 @@
   "name": "Ritchie Coliseum",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988568"
  },
  {
@@ -257,7 +257,7 @@
   "name": "Cambridge Community Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23547135"
  },
  {
@@ -266,7 +266,7 @@
   "name": "UMD Health Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23585331"
  },
  {
@@ -275,7 +275,7 @@
   "name": "Preinkert Field House",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579420"
  },
  {
@@ -284,7 +284,7 @@
   "name": "Skinner Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579209"
  },
  {
@@ -293,7 +293,7 @@
   "name": "Turner Hall Visitor Center",
   "category": "landmark",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23989098"
  },
  {
@@ -302,7 +302,7 @@
   "name": "Susquehanna Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23937386"
  },
  {
@@ -311,7 +311,7 @@
   "name": "251 North",
   "category": "dining",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23899291"
  },
  {
@@ -320,7 +320,7 @@
   "name": "Knight Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#25202315"
  },
  {
@@ -329,7 +329,7 @@
   "name": "Wind Tunnel Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23972957"
  },
  {
@@ -338,7 +338,7 @@
   "name": "UMGC/Student & Faculty Services Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1495484497"
  },
  {
@@ -347,7 +347,7 @@
   "name": "Lee Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23891545"
  },
  {
@@ -356,7 +356,7 @@
   "name": "Patuxent Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23958004"
  },
  {
@@ -365,7 +365,7 @@
   "name": "SECU Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#980371041"
  },
  {
@@ -374,7 +374,7 @@
   "name": "Washington Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987770"
  },
  {
@@ -383,7 +383,7 @@
   "name": "Research Greenhouse",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303272"
  },
  {
@@ -392,7 +392,7 @@
   "name": "Allegany Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987828"
  },
  {
@@ -401,7 +401,7 @@
   "name": "Shipley Field House",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612768251"
  },
  {
@@ -410,7 +410,7 @@
   "name": "Manufacturing Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303373"
  },
  {
@@ -419,7 +419,7 @@
   "name": "Biomolecular Sciences",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303349"
  },
  {
@@ -428,7 +428,7 @@
   "name": "Worchester Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546215"
  },
  {
@@ -437,7 +437,7 @@
   "name": "Dorchester Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23585307"
  },
  {
@@ -446,7 +446,7 @@
   "name": "Geology Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23887405"
  },
  {
@@ -455,7 +455,7 @@
   "name": "Calvert Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987826"
  },
  {
@@ -464,7 +464,7 @@
   "name": "Somerset Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23891435"
  },
  {
@@ -473,7 +473,7 @@
   "name": "Nyumburu Cultural Center",
   "category": "landmark",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23543883"
  },
  {
@@ -482,7 +482,7 @@
   "name": "Computer Science Instructional Center",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23591142"
  },
  {
@@ -491,7 +491,7 @@
   "name": "Center for Young Children",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24304793"
  },
  {
@@ -500,7 +500,7 @@
   "name": "Chincoteague Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546179"
  },
  {
@@ -509,7 +509,7 @@
   "name": "St. Mary's Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23585323"
  },
  {
@@ -518,7 +518,7 @@
   "name": "Anne Arundel Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23543512"
  },
  {
@@ -527,7 +527,7 @@
   "name": "Annapolis Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24306273"
  },
  {
@@ -536,7 +536,7 @@
   "name": "Cecil Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987798"
  },
  {
@@ -545,7 +545,7 @@
   "name": "The Diner",
   "category": "dining",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579583"
  },
  {
@@ -554,7 +554,7 @@
   "name": "Montgomery Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579390"
  },
  {
@@ -563,7 +563,7 @@
   "name": "Carroll Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579432"
  },
  {
@@ -572,7 +572,7 @@
   "name": "Baltimore Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987777"
  },
  {
@@ -581,7 +581,7 @@
   "name": "Charles Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987837"
  },
  {
@@ -590,7 +590,7 @@
   "name": "Caroline Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579434"
  },
  {
@@ -599,7 +599,7 @@
   "name": "E.A. Fernandez IDEA Factory",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#964454799"
  },
  {
@@ -608,7 +608,7 @@
   "name": "President Residence",
   "category": "landmark",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612764322"
  },
  {
@@ -617,7 +617,7 @@
   "name": "Technology Advancement Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303398"
  },
  {
@@ -626,7 +626,7 @@
   "name": "Harford Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987795"
  },
  {
@@ -635,7 +635,7 @@
   "name": "Bel Air Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23543989"
  },
  {
@@ -644,7 +644,7 @@
   "name": "Chestertown Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23543980"
  },
  {
@@ -653,7 +653,7 @@
   "name": "Varsity Sports Teamhouse",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23547219"
  },
  {
@@ -662,7 +662,7 @@
   "name": "Neutral Buoyancy Research",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303369"
  },
  {
@@ -671,7 +671,7 @@
   "name": "Chesapeake",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303280"
  },
  {
@@ -680,7 +680,7 @@
   "name": "Montgomery Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1499355453"
  },
  {
@@ -689,7 +689,7 @@
   "name": "Frederick Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987783"
  },
  {
@@ -698,7 +698,7 @@
   "name": "Garrett Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987891"
  },
  {
@@ -707,7 +707,7 @@
   "name": "Engineering Annex",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23591249"
  },
  {
@@ -716,7 +716,7 @@
   "name": "Central Animal Resources Facility",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303442"
  },
  {
@@ -725,7 +725,7 @@
   "name": "Montgomery Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1499355452"
  },
  {
@@ -734,7 +734,7 @@
   "name": "Institute for Physical Science & Technology",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23580194"
  },
  {
@@ -743,7 +743,7 @@
   "name": "Jull Hall",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23544006"
  },
  {
@@ -752,7 +752,7 @@
   "name": "JH Kehoe Track & Ludwig Field",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546057"
  },
  {
@@ -761,7 +761,7 @@
   "name": "Kent Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987802"
  },
  {
@@ -770,7 +770,7 @@
   "name": "Wicomico Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1499355454"
  },
  {
@@ -779,7 +779,7 @@
   "name": "Wicomico Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579433"
  },
  {
@@ -788,7 +788,7 @@
   "name": "Robert E. Taylor Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23545796"
  },
  {
@@ -797,7 +797,7 @@
   "name": "Environmental Services Facility",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24941716"
  },
  {
@@ -806,7 +806,7 @@
   "name": "Leonardtown Housing12",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988742"
  },
  {
@@ -815,7 +815,7 @@
   "name": "Leonardtown Housing4",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988745"
  },
  {
@@ -824,7 +824,7 @@
   "name": "Leonardtown Housing6",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988743"
  },
  {
@@ -833,7 +833,7 @@
   "name": "Leonardtown Housing5",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988744"
  },
  {
@@ -842,7 +842,7 @@
   "name": "Leonardtown Housing1",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988747"
  },
  {
@@ -851,7 +851,7 @@
   "name": "Prince George's Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987796"
  },
  {
@@ -860,7 +860,7 @@
   "name": "Field Hockey and Lacrosse Complex",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24303317"
  },
  {
@@ -869,7 +869,7 @@
   "name": "SECU Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#980371044"
  },
  {
@@ -878,7 +878,7 @@
   "name": "Wye Oak Building",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24941728"
  },
  {
@@ -887,7 +887,7 @@
   "name": "Talbot Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987896"
  },
  {
@@ -896,7 +896,7 @@
   "name": "Howard Hall",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987773"
  },
  {
@@ -905,7 +905,7 @@
   "name": "Leonardtown Housing3",
   "category": "residence",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988749"
  },
  {
@@ -914,7 +914,7 @@
   "name": "SECU Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#980371039"
  },
  {
@@ -923,7 +923,7 @@
   "name": "SECU Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#980371040"
  },
  {
@@ -932,7 +932,7 @@
   "name": "Shipley Field at Bob \"Turtle\" Smith Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1499355469"
  },
  {
@@ -941,7 +941,7 @@
   "name": "JH Kehoe Track & Ludwig Field",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546111"
  },
  {
@@ -950,7 +950,7 @@
   "name": "SECU Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1183444263"
  },
  {
@@ -968,7 +968,7 @@
   "name": "LEAFHouse",
   "category": "academic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#217015170"
  },
  {
@@ -977,7 +977,7 @@
   "name": "Robert E. Taylor Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612768044"
  },
  {
@@ -986,7 +986,7 @@
   "name": "JH Kehoe Track & Ludwig Field",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#613935030"
  },
  {
@@ -995,7 +995,7 @@
   "name": "JH Kehoe Track & Ludwig Field",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#613935202"
  },
  {
@@ -1004,7 +1004,7 @@
   "name": "Robert E. Taylor Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612768934"
  },
  {
@@ -1013,7 +1013,7 @@
   "name": "South Gate",
   "category": "landmark",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#26764795"
  },
  {
@@ -1022,7 +1022,7 @@
   "name": "Robert E. Taylor Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612768875"
  },
  {
@@ -1031,7 +1031,7 @@
   "name": "North Gate",
   "category": "landmark",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24942439"
  },
  {
@@ -1040,7 +1040,7 @@
   "name": "Robert E. Taylor Stadium",
   "category": "athletic",
   "priority": "high",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#612767996"
  },
  {
@@ -1049,6 +1049,7 @@
   "name": "West Gate",
   "category": "landmark",
   "priority": "high",
+  "note": "The sourced Westgate photo shows the SECU Stadium gate, about 250–300 m from this footprint. Generic appearance retained.",
   "photoStatus": "photo-found",
   "ref": "refs/photo-batch2.json#24942384"
  },
@@ -1067,7 +1068,7 @@
   "name": "Regents Drive Parking Garage",
   "category": "parking",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23544624"
  },
  {
@@ -1076,7 +1077,7 @@
   "name": "Mowatt Lane Parking Garage",
   "category": "parking",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23579407"
  },
  {
@@ -1094,7 +1095,7 @@
   "name": null,
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#20447092"
  },
  {
@@ -1121,7 +1122,7 @@
   "name": null,
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#20447083"
  },
  {
@@ -1130,7 +1131,7 @@
   "name": "Union Lane Parking Garage (ULG)",
   "category": "parking",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23502756"
  },
  {
@@ -1139,7 +1140,7 @@
   "name": "UMGC/University College Garage",
   "category": "parking",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24305863"
  },
  {
@@ -1148,7 +1149,7 @@
   "name": "UMGC/Inn & Conference Center",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24305843"
  },
  {
@@ -1157,7 +1158,7 @@
   "name": "UMGC Marriott Hotel",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#26764779"
  },
  {
@@ -1166,7 +1167,7 @@
   "name": "Satellite Central Utilities Building (DTP-4)",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23546738"
  },
  {
@@ -1175,7 +1176,7 @@
   "name": "CHP Energy Plant",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24941232"
  },
  {
@@ -1193,7 +1194,7 @@
   "name": "University of Maryland Police Department",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24844542"
  },
  {
@@ -1202,7 +1203,7 @@
   "name": "UMGC/Inn & Conference Center",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1495484498"
  },
  {
@@ -1229,7 +1230,7 @@
   "name": "Satellite Central Utilities Building (DTP-3)",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24304953"
  },
  {
@@ -1238,7 +1239,7 @@
   "name": "Service Building",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#1499355523"
  },
  {
@@ -1247,7 +1248,7 @@
   "name": "Leonardtown Community Center",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988758"
  },
  {
@@ -1274,7 +1275,7 @@
   "name": "WeWork",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#25725637"
  },
  {
@@ -1292,7 +1293,7 @@
   "name": "Grounds Material and Equipment Building",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#26764679"
  },
  {
@@ -1310,7 +1311,7 @@
   "name": "Sheep Barn",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24924832"
  },
  {
@@ -1319,7 +1320,7 @@
   "name": "Alpha Chi Omega Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988897"
  },
  {
@@ -1328,7 +1329,7 @@
   "name": "Horse Barn",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24924851"
  },
  {
@@ -1364,7 +1365,7 @@
   "name": "Phi Sigma Kappa Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988121"
  },
  {
@@ -1391,7 +1392,7 @@
   "name": "Zeta Psi Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987991"
  },
  {
@@ -1400,7 +1401,7 @@
   "name": "Beta Theta Pi Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988058"
  },
  {
@@ -1409,7 +1410,7 @@
   "name": "Zeta Beta Tau Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987932"
  },
  {
@@ -1418,7 +1419,7 @@
   "name": "Kappa Alpha Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988562"
  },
  {
@@ -1427,7 +1428,7 @@
   "name": "Lambda Chi Alpha Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988053"
  },
  {
@@ -1436,7 +1437,7 @@
   "name": "Zeta Tau Alpha Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987992"
  },
  {
@@ -1445,7 +1446,7 @@
   "name": "Alpha Epsilon Phi Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987994"
  },
  {
@@ -1454,7 +1455,7 @@
   "name": "Tau Kappa Epsilon Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988113"
  },
  {
@@ -1463,7 +1464,7 @@
   "name": "Alpha Phi Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988884"
  },
  {
@@ -1472,7 +1473,7 @@
   "name": "Sigma Kappa Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23987997"
  },
  {
@@ -1481,7 +1482,7 @@
   "name": "Phi Sigma Sigma Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988895"
  },
  {
@@ -1508,7 +1509,7 @@
   "name": "Alpha Sigma Phi Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988364"
  },
  {
@@ -1517,7 +1518,7 @@
   "name": "Phi Kappa Tau Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988082"
  },
  {
@@ -1535,7 +1536,7 @@
   "name": "Delta Gamma Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988878"
  },
  {
@@ -1553,7 +1554,7 @@
   "name": "Satellite Central Utilities Building (DTP-2)",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23891621"
  },
  {
@@ -1562,7 +1563,7 @@
   "name": "Delta Phi Epsilon Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988874"
  },
  {
@@ -1571,7 +1572,7 @@
   "name": "Sigma Phi Epsilon Fraternity House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988024"
  },
  {
@@ -1598,7 +1599,7 @@
   "name": null,
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988166"
  },
  {
@@ -1607,7 +1608,7 @@
   "name": "Sigma Delta Tau Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988877"
  },
  {
@@ -1616,7 +1617,7 @@
   "name": "Grounds Operations and Maintenance Facility",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24941788"
  },
  {
@@ -1634,7 +1635,7 @@
   "name": "Alpha Delta Pi Sorority House",
   "category": "greek",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23988898"
  },
  {
@@ -1661,7 +1662,7 @@
   "name": null,
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#23545078"
  },
  {
@@ -1670,7 +1671,7 @@
   "name": "Animal Science Service Building",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24924848"
  },
  {
@@ -1688,7 +1689,7 @@
   "name": "Byrd Stadium Maintenance",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24304932"
  },
  {
@@ -1706,7 +1707,7 @@
   "name": "Satellite Central Utilities Building (DTP-1)",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24306281"
  },
  {
@@ -1715,7 +1716,7 @@
   "name": "HVAC Building",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#26764609"
  },
  {
@@ -1724,7 +1725,7 @@
   "name": "Apiary",
   "category": "service",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24941920"
  },
  {
@@ -1859,7 +1860,7 @@
   "name": "Gate House",
   "category": "other",
   "priority": "standard",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24942379"
  },
  {
@@ -2210,7 +2211,7 @@
   "name": "Motorcycle Storage Building",
   "category": "service",
   "priority": "skip-or-simple",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#25726010"
  },
  {

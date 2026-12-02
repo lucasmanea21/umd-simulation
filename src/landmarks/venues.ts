@@ -185,6 +185,7 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     { rows: 8, rise: 3.4, redSections: [2, 3, 4, 5, 6, 7] }, detail);
 
   // Tyser Tower has three long glazed suite galleries and a shallow projecting roof.
+  // The campus-side reference also shows five tall pale bays in an otherwise brick wall.
   const pressZ = width / 2 + 53;
   const pressWidth = length * .78;
   box(fieldGroup, 0x9f624b, pressWidth, 18.5, 13, 4, baseline + 15.2, pressZ + 1);
@@ -197,6 +198,22 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     box(fieldGroup, 0xcfcbc1, pressWidth + (i === 3 ? 2.6 : .9), i === 3 ? .6 : .26, i === 3 ? 14 : 1.8,
       4, baseline + 19 + i * 3.16, pressZ - (i === 3 ? .6 : 5.1));
   }
+  const campusFace = pressZ + 7.59;
+  for (const fraction of [-.40, -.23, 0, .23, .40]) {
+    const x = 4 + pressWidth * fraction, w = pressWidth * (fraction === 0 ? .14 : .10);
+    box(fieldGroup, 0xe7e1d3, w, 14.6, .32, x, baseline + 24, campusFace);
+    for (let floor = 0; floor < 4; floor++) {
+      const y = baseline + 19.35 + floor * 3.03;
+      box(fieldGroup, 0x566268, w * .67, 1.65, .12, x, y, campusFace + .19);
+      box(fieldGroup, 0xe5ddd0, .10, 1.65, .06, x, y, campusFace + .26);
+    }
+  }
+  for (const fraction of [-.32, -.12, .12, .32]) for (let floor = 0; floor < 4; floor++) {
+    const x = 4 + pressWidth * fraction, y = baseline + 19.35 + floor * 3.03;
+    box(fieldGroup, 0xc8bcac, pressWidth * .063, 1.85, .13, x, y, campusFace - .07);
+    box(fieldGroup, 0x59676d, pressWidth * .054, 1.52, .11, x, y, campusFace + .01);
+  }
+  box(fieldGroup, 0xddd8cc, pressWidth + .8, .83, 13.45, 4, baseline + 33.25, pressZ + 1);
   if (near) for (const side of [-1, 1]) for (const x of [-length * .43, length * .44]) {
     const z = side * (width / 2 + 43);
     piece(fieldGroup, new THREE.CylinderGeometry(.19, .34, 25, 6), 0xa5a9a5, x, baseline + 21, z);

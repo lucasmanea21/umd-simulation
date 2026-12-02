@@ -158,12 +158,19 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       for (const v of venues.infos) { model.set(v.idx, { kind: v.kind === 'stadium-bowl' ? 'bespoke-bowl' : v.kind === 'arena-roof' ? 'bespoke-arena-roof' : 'bespoke-facade', note: v.note }); const g = geom.get(v.idx); if (g) g.topY = v.topY; }
       const extrasInput: ExtrasInput[] = [];
       const genericIndices = new Set(genericExtras.map(({ idx }) => idx));
-      for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden && !genericIndices.has(idx)) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
+      for (const [idx, entry] of photo.byBuilding) {
+        const g = geom.get(idx);
+        if (entry.extras?.length && g && !genericIndices.has(idx)) {
+          extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY,
+            extras: entry.extras, crown: crowns?.get(idx), nearby: entry.batch === 2 });
+        }
+      }
       for (const { idx, id, extras } of genericExtras) { const g = geom.get(idx); if (g) extrasInput.push({ id, building: world.buildings[idx], baseY: g.baseY, extras, crown: crowns?.get(idx) }); }
       const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z), { material: wallMaterial });
       root.add(ex.root); pickables.push(...ex.pickables);
       for (const object of ex.pickables) {
-        const distance = object.userData.stairDetail ? quality.facadeDetail * 1.2
+        const distance = object.userData.nearby ? quality.facadeDetail * 1.4
+          : object.userData.stairDetail ? quality.facadeDetail * 1.2
           : object.userData.entranceDetail ? quality.facadeDetail * 3 : quality.far;
         chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance, within: undefined });
       }

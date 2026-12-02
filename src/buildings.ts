@@ -61,6 +61,12 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
   /** Leave short return walls unfenestrated when they are blank in the reference. */
   blankEndsBelow?: number;
   pattern?: FacadePattern;
+  /** Paint a frontage with a different wall module, using an outward unit normal in world x/z. */
+  sides?: WallFinish[];
+  /** Direction toward the field for a mapped stand. */
+  seatsToward?: [number, number];
+  /** Distance-limited details such as entrances are specified separately. */
+  photoDetails?: boolean;
   /** No generic door within r metres of (x, z), e.g. behind a portico attachment. */
   avoidDoors?: [number, number, number][];
   /** Force dormers on (true) or off (false) on a pitched roof. */
@@ -68,9 +74,14 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
   /** Cut nearby openings with physical reveals when the tier allows it. */
   recessedWindows?: boolean }
 
+export interface WallFinish {
+  normal: [number, number]; style: number; wallHex: number; bayTarget: number; pattern?: FacadePattern;
+}
+
 // Packed above the door bay and corner flags in aFacB.x. Keep in sync with the facade shader.
 export const FACADE_PATTERNS = { 'small-sash': 1, 'limestone-base': 2, 'arched-base': 3, 'paired-sash': 4,
-  'vertical-glass': 5, 'cream-attic': 6, 'panel-slots': 7, 'stone-bands': 8, 'tall-sash': 9, 'glass-fins': 10 } as const;
+  'vertical-glass': 5, 'cream-attic': 6, 'panel-slots': 7, 'stone-bands': 8, 'tall-sash': 9, 'glass-fins': 10,
+  'precast-piers': 11, 'brick-podium': 12, 'brick-deck': 13, 'dark-shutters': 14, 'sparse-openings': 15 } as const;
 export type FacadePattern = keyof typeof FACADE_PATTERNS;
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
@@ -130,7 +141,7 @@ function addBox(s: BSoup, cx: number, y0: number, cz: number, sx: number, sy: nu
 // wall; a building without any mapped entrance gets one inferred door on its street/path-facing wall. Doors are real geometry: the wall is cut
 // around the opening and reveals + a framed leaf sit DOOR_DEPTH behind the facade plane, so nothing protrudes and nothing z-fights.
 const DOOR_DEPTH = 0.28;
-interface Wall { ri: number; i: number; px: number; pz: number; qx: number; qz: number; len: number; ux: number; uz: number; nx: number; nz: number; nBays: number; bayW: number }
+interface Wall { ri: number; i: number; px: number; pz: number; qx: number; qz: number; len: number; ux: number; uz: number; nx: number; nz: number; nBays: number; bayW: number; finish?: WallFinish }
 interface Door { u: number; w: number; h: number; y0: number; bay: number; double: boolean; kind: 'osm' | 'inferred'; osmId?: number; rank: number }
 export interface DoorRecord { src: 'shader'; bi: number; x: number; z: number; nx: number; nz: number; w: number; h: number; y0: number; bayW: number; wallTop: number; protrusion: number; recess: number; kind: string; osmId: number | null; double: boolean; ground: number }
 export interface DoorMarker { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }
@@ -362,7 +373,8 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       // On a hillside the grade can rise several metres along the walls; capping the plinth keeps the floor grid on the
       // downhill elevations, and the shader (aGround) and the sash pass below drop only the windows that would be buried.
       const plinth = Math.min(Math.floor(wallH0 * 10) / 10, Math.max(0, Math.ceil((Math.min(grade.high - bottom, 0.9) + clearance) * 10) / 10));
-      const parapet = !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (ov?.parapet ?? (wallH0 > 14 ? 0.9 : 0.7)) : 0;
+      const seating = ov?.seatsToward;
+      const parapet = !seating && !pitched && polyArea >= 100 && wallH0 >= 4.5 && style !== S.siding ? (ov?.parapet ?? (wallH0 > 14 ? 0.9 : 0.7)) : 0;
       if (parapet) stats.parapets++;
       const usable = Math.max(0, wallH0 - plinth);
       const floorTarget = ov?.floors ? Math.max(2.4, usable / ov.floors) : house ? 2.95 : style === S.trad ? 3.7 : style === S.dorm ? 3.05 : style === S.garage ? 3.0 : 4.0;
@@ -380,9 +392,10 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           const j = (i + 2) % r.length, px = r[i], pz = r[i + 1], qx = r[j], qz = r[j + 1], len = Math.hypot(qx - px, qz - pz); if (len < 0.05) continue;
           const ux = (qx - px) / len, uz = (qz - pz) / len; let nx = uz, nz = -ux;
           if (inside(px + ux * len / 2 + nx * 0.3, pz + uz * len / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
-          const ideal = len / baySize;
+          const finish = ri === 0 ? ov?.sides?.find(f => nx * f.normal[0] + nz * f.normal[1] > .8) : undefined;
+          const ideal = len / (finish?.bayTarget ?? baySize);
           const nBays = style === S.trad && ideal > 7 ? 2 * Math.round((ideal - 1) / 2) + 1 : Math.max(1, Math.round(ideal));
-          out.push({ ri, i, px, pz, qx, qz, len, ux, uz, nx, nz, nBays, bayW: len / nBays });
+          out.push({ ri, i, px, pz, qx, qz, len, ux, uz, nx, nz, nBays, bayW: len / nBays, finish });
         }
         return out;
       });
@@ -401,10 +414,15 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         return gaps;
       };
       const stoneSill = C(0xd0c4ae);
-      const pavilionWall = !b.part && pitched && style === S.trad && !house && floors > 1
+      const pavilionWall = !ov?.photoDetails && !b.part && pitched && style === S.trad && !house && floors > 1
         ? wallsOf[0].filter(w => w.len >= 39 && w.nBays >= 9)
           .sort((a, b) => (b.len + (planned.doors.has(b) ? 15 : 0)) - (a.len + (planned.doors.has(a) ? 15 : 0)))[0]
         : undefined;
+      const standProjection = seating && ((x: number, z: number) => x * seating[0] + z * seating[1]);
+      const standValues = standProjection ? wallsOf[0].map(w => standProjection(w.px, w.pz)) : [];
+      const standFront = Math.max(...standValues), standBack = Math.min(...standValues);
+      const standHeight = (x: number, z: number) => !standProjection ? wallTop : wallTop -
+        Math.max(0, wallH0 - 0.8) * (standProjection(x, z) - standBack) / Math.max(0.5, standFront - standBack);
       for (const r of wallsOf) for (const [index, wl] of r.entries()) {
         const { px, pz, len, bayW } = wl;
         const isCorner = (neighbour: Wall) => wl.ux * neighbour.ux + wl.uz * neighbour.uz < 0.96;
@@ -412,13 +430,14 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           + 2 * Number(isCorner(r[(index + 1) % r.length]));
         const signedLength = len * Math.sign(wl.nz * wl.ux - wl.nx * wl.uz);
         const dr = planned.doors.get(wl);
-        const pattern = ov?.pattern ? FACADE_PATTERNS[ov.pattern] : 0;
+        const profile = wl.finish ? wl.finish.pattern : ov?.pattern;
+        const pattern = profile ? FACADE_PATTERNS[profile] : 0;
         const blankEnd = len < (ov?.blankEndsBelow ?? 0);
         const facadeFlags = cornerFlags + 4 * pattern + (blankEnd ? 64 : 0);
-        const fac = [bayW, floorH, wallH0, style, (dr?.bay ?? -1) + 1000 * facadeFlags, packed, signedLength];
+        const fac = [bayW, floorH, wallH0, wl.finish?.style ?? style, (dr?.bay ?? -1) + 1000 * facadeFlags, packed, signedLength];
         const P = (u: number, v: number, depth = 0): V3 => [px + wl.ux * u - wl.nx * depth, bottom + v, pz + wl.uz * u - wl.nz * depth];
         const facing = [wl.nx, 0, wl.nz], tangent = [wl.ux, 0, wl.uz];
-        const rgb = [wr, wg, wb];
+        const rgb = wl.finish ? C(wl.finish.wallHex, jitter) : [wr, wg, wb];
         const Gu = (u: number) => G(px + wl.ux * u, pz + wl.uz * u);
         // wall quads split every <= 9 m so the local ground (aGround) follows the terrain along the wall
         const piece = (u0: number, u1: number, v0: number, v1: number, face = fac, followGrade = true) => {
@@ -434,7 +453,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         };
         const dorm = style === S.dorm;
         const sash = sashSize(bayW, floorH, dorm);
-        const physical = detail.rows > 0 && ov?.recessedWindows && !blankEnd && !pattern && !b.minHeight
+        const physical = detail.rows > 0 && ov?.recessedWindows && !wl.finish && !blankEnd && !pattern && !b.minHeight
           && wl.ri === 0 && (style === S.trad || dorm) && bayW >= 2.05 && len >= 10
           && floorH >= sash.h + 0.46 && plinth + floors * floorH <= wallH0 + 0.002;
         const vDoor = dr ? dr.y0 - bottom : 0;
@@ -451,7 +470,11 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           piece(left, right, vDoor + dr.h, v1, face, followGrade);
         };
         const shaderWall = () => aroundDoor(0, len, 0, wallH0);
-        if (physical) s.detail(detail.windows, () => {
+        if (seating) {
+          const a = standHeight(px, pz) - bottom, b = standHeight(wl.qx, wl.qz) - bottom;
+          s.quadF(P(0, -.08), P(len, -.08), P(len, b), P(0, a), rgb, bid, fac, facing,
+            [0, 0, len, 0, len, b, 0, a], [Gu(0), Gu(len), Gu(len), Gu(0)]);
+        } else if (physical) s.detail(detail.windows, () => {
           const cut = [...fac];
           cut[3] += RECESSED_WALL;
           let yBottom = 0;
@@ -479,7 +502,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           aroundDoor(0, len, yBottom, shaderFrom, cut, false);
           aroundDoor(0, len, shaderFrom, wallH0, fac, false);
         }, shaderWall);
-        else if (detail.garage > 0 && style === S.garage && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) s.detail(detail.garage, () => {
+        else if (!pattern && detail.garage > 0 && style === S.garage && wl.ri === 0 && floorH >= 2.5 && bayW >= 2.9) s.detail(detail.garage, () => {
           const concrete = [1, 3, 3, S.trimStone, -1, seed, 0];
           let yBottom = 0;
           for (let row = 0; row < floors; row++) {
@@ -564,7 +587,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           } else if (parapet && style !== S.garage) {
             band(wallTop - 0.20, wallTop - 0.06, 0.09, stone, trimFac, true, undefined, false);
           }
-          if (style === S.garage) {
+          if (style === S.garage && !ov?.photoDetails) {
             for (let level = 1; level < floors; level++) {
               const slab = bottom + plinth + level * floorH;
               band(slab - 0.055, slab + 0.30, 0.16, stone, trimFac, true);
@@ -600,7 +623,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       }
       // foundation hedge along long street-side walls of traditional/modern brick buildings (procedural estimate, not mapped)
       let hedged = false;
-      if ((style === S.trad || style === S.modern) && wallH0 > 6 && polyArea > 250 && rnd() < 0.55) {
+      if (!ov?.photoDetails && (style === S.trad || style === S.modern) && wallH0 > 6 && polyArea > 250 && rnd() < 0.55) {
         const hedgeCol = C([0x2f5a2c, 0x35602f, 0x2a5230, 0x3b6733][Math.floor(rnd() * 4)]);
         const r = poly.outer;
         for (let i = 0; i < r.length; i += 2) {
@@ -638,19 +661,23 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           });
         }
       }
-      info.set(b.idx, { style, roof: pitched ? (shape ?? 'pitched') + (inferredRoof || ov?.roof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
+      info.set(b.idx, { style, roof: seating ? 'open seating' : pitched ? (shape ?? 'pitched') + (inferredRoof || ov?.roof ? ' (inferred)' : '') : parapet ? 'flat + parapet' : 'flat', parapet: parapet > 0, hedge: hedged });
       // flat roof (under a pitched roof it only fills the parts of the plan the roof wings do not cover)
       {
-        const roofHex = pitched ? 0x6d6d6a : (b.roof?.colour || b.roof?.material) ? col.roof : FLAT_ROOF[Math.floor(rnd() * FLAT_ROOF.length)];
+        const roofHex = pitched ? 0x6d6d6a : ov?.roofHex ?? ((b.roof?.colour || b.roof?.material) ? col.roof : FLAT_ROOF[Math.floor(rnd() * FLAT_ROOF.length)]);
         const [rr, rg, rb] = C(roofHex, 0.95 + rnd() * 0.1);
         const { verts, idx } = triangulate(poly.outer, poly.holes);
-        const rf = [1, 3, 3, S.flat, -1, seed, 0], y = pitched ? wallTop - 0.03 : top;
+        const rf = [1, 3, 3, seating ? 16 : S.flat, -1, seed, 0], y = pitched ? wallTop - 0.03 : top;
         for (let t = 0; t < idx.length; t += 3) {
-          const v = (k: number) => [verts[idx[t + k]][0], y, verts[idx[t + k]][1]];
-          s.tri(v(0), v(1), v(2), rr, rg, rb, bid, undefined, true, rf);
+          const [a, b, c] = idx.slice(t, t + 3).map(i => {
+            const [x, z] = verts[i];
+            return [x, seating ? standHeight(x, z) : y, z];
+          });
+          const uv = standProjection && [a, b, c].flatMap(([x, , z]) => [standProjection(x, z), x * seating![1] - z * seating![0]]);
+          s.tri(a, b, c, rr, rg, rb, bid, uv || undefined, true, rf);
         }
       }
-      if (!pitched) {
+      if (!pitched && !seating) {
         // rooftop equipment and a stair/elevator penthouse (positions are a deterministic estimate)
         if (polyArea >= 280 && style !== S.siding && o) {
           const n = Math.min(4, 1 + Math.floor(polyArea / 600)), c = Math.cos(o.a), sn = Math.sin(o.a);
