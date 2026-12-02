@@ -14,7 +14,8 @@
     "smoke": "node scripts/smoke.mjs",
     "mp:server": "node server/mp.mjs",
     "mp:test": "node scripts/mp-test.mjs",
-    "mobile:test": "node scripts/mobile-test.mjs"
+    "mobile:test": "node scripts/mobile-test.mjs",
+    "npc:test": "node scripts/npc-test.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

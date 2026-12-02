@@ -600,3 +600,52 @@ to verify the recessed entrance and angular roof. [UMD Facilities building inven
 
 The Facilities exterior photo for building 297 shows the Stadium Drive booth with red-brick piers,
 white painted infill and a dark gable. [UMD Facilities West Gate listing](https://facilities.umd.edu/info-resources/building-inventory?page=10)
+
+## NPCs: students, cyclists, cars and buses (src/npc, 2026-12-02)
+
+No external assets or code. The people, bicycles and bus are self-made low-poly boxes (`src/npc/meshes.ts`) and the
+cars reuse this repo's parked-car profiles (`src/detail/cars.ts`). The bus has a generic white body with a red or
+dark-grey band and an amber destination panel. It carries no logos, names or Shuttle-UM livery.
+
+Derived from the existing OSM data in `data/world/world.json.gz`:
+
+- **Pedestrian graph:** OSM `highway=footway|path|pedestrian|steps|cycleway`. Vertices are merged where ways share
+  a node, or where a way's end lies within 1.5 m of another way's vertex or segment. Segments that pass through a
+  mapped building footprint are dropped, and so are components smaller than 2% of the largest.
+- **Trip ends:** OSM `entrance=*` nodes snapped to building walls (`world.detail.entrances`), parking lots, named
+  lawns (McKeldin Mall, Mayer Mall) and bicycle racks.
+- **Vehicle graph:** OSM `highway=primary|secondary|tertiary|unclassified|residential|service`. The data uses
+  `lanes`, `width` and `oneway=yes`. Lanes are offset to the right of the centreline. Crosswalks are the mapped
+  `footway=crossing` lines (`world.detail.crossings`).
+
+### ASSUMPTIONS (not verified)
+
+None of these are UMD data. They are plausible defaults chosen for this simulation.
+
+- **Class timetable** (`src/npc/schedule.ts`). On Mon/Wed/Fri, 50-minute classes start on the hour from 08:00, so
+  changes fall at :50–:00. On Tue/Thu, 75-minute classes start at 08:00, 09:30, 11:00, 12:30, 14:00, 15:30, 17:00
+  and 18:30, and changes fall in the 15-minute gaps. Walking crowds peak in a Gaussian of σ ≈ 6 min (about
+  ±10 min) around the centre of each change. Between classes the level is moderate (≈ 32% of the tier cap), with a
+  lunch bump to ≈ 50% at 12:15. Evening changes are damped from 18:00 to 22:00. From 01:00 to 06:00 the level is
+  very low (4%). Weekends have no class peaks: 3–8% at night and ≈ 18% from 13:00 to 16:00.
+- **Car traffic:** weekday peaks around 07:30–09:30 and 16:30–18:30 (100%), ≈ 50% at midday, 5–7% at night.
+  Weekends peak at ≈ 26% in the early afternoon.
+- **Buses:** two per route on weekdays from 06:30 to 20:00, then one until 02:00. On weekends there is one per route
+  from 09:00. Real Shuttle-UM routes, timetables and stops were **not** used.
+- **Bus routes:** both are loops over named campus roads, routed by shortest path between waypoints, which are the
+  nearest drivable lanes to these points. Each waypoint is a 7 s stop.
+  - "Campus Dr – Regents Dr – Stadium Dr": Campus Dr (west of the Mall), Campus Dr near Regents Dr, Regents Dr
+    south, Stadium Dr east, Stadium Dr west.
+  - "Campus Dr – Paint Branch Dr – Regents Dr": Campus Dr centre, Campus Dr east, Paint Branch Dr, Regents Dr
+    south, Regents Dr north.
+- **Traffic rules:** two-way roads without a `lanes` tag have two lanes when ≥ 6.5 m wide, otherwise one. Speeds are
+  13/12/11/9/8.5/5.5 m/s for primary through service. Approaches from the lower-ranked road, and every residential,
+  unclassified or service approach, stop at an intersection before entering (stop sign). Major-road approaches only
+  yield. Cars stop for a mapped crosswalk while a walker is within 2.5 m of it. No traffic signals are modelled.
+- **Vehicle lights** use fixed dusk/dawn hours (lights ramp on 17:30–19:00 and off 06:00–07:30), not the sun
+  position.
+- **Walkers** move at 1.15–1.6 m/s and bikes at 3.6–5.6 m/s. A walker's lateral offset of up to 0.9 m from the
+  path line is random.
+- **Spawning.** Trips run from a door, lot or lawn to one of ~26 "hub" places near the player, or back. The hubs are
+  a weighted random sample, and main entrances are weighted ×2. Crowds therefore reflect mapped doors near the
+  player, not real building occupancy.

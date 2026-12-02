@@ -25,6 +25,7 @@ import { Nav } from './nav';
 import { installTouch } from './input/touch';
 import { coarsePointer, mobileLayout } from './input/touch-device';
 import { configureShadows, readQuality } from './perf/quality';
+import { buildNpc } from './npc'; // --- NPCs ---
 
 declare global {
   interface Window {
@@ -120,6 +121,8 @@ async function main() {
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows);
   groundMaterials.setShadows(groundShadows);
   const spawnedBy = nav.applyParams(params);
+  // --- NPCs --- students, bikes, cars, buses (src/npc); `?npc=off` disables
+  const npc = buildNpc(world, hf, grid, quality, params); scene.add(npc.root);
   renderer.domElement.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || coarsePointer() || nav.open) return;
     if (!player.locked) player.lock(); else if (!player.moving) inspect();
@@ -180,7 +183,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now);
+    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now); npc.update(dt, camera); // --- NPCs ---
     renderFrame();
   });
 
@@ -195,6 +198,7 @@ async function main() {
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
+  Object.defineProperty(extra, 'npc', { get: npc.stats, enumerable: true }); // --- NPCs --- live counts
   ui.ready(true);
   window.__umd!.ready = true;
   if (params.get('mp') !== 'off') requestAnimationFrame(() => {
@@ -213,7 +217,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; } };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

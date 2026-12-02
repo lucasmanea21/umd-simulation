@@ -13,7 +13,7 @@ export interface ParkedCar {
   item: DetailItem;
 }
 
-const profiles = [
+export const profiles = [
   [4.42, 1.76, 1.40, 0.95, 1.04, 0.86, 0], // sedan
   [3.77, 1.66, 1.45, 0.79, 1.23, 0.91, 0], // hatchback
   [4.73, 1.89, 1.72, 1.13, 1.75, 1.02, 0], // crossover
@@ -23,7 +23,7 @@ const profiles = [
 ] as const;
 export const CAR_COLORS = [0x9b3632, 0x38587a, 0xbfc4c6, 0x4c5051, 0xdcd6c7, 0x6f7776, 0x69795d, 0x856b51];
 
-function carGeometry(profile: typeof profiles[number]) {
+export function carGeometry(profile: typeof profiles[number]) {
   const [length, width, height, front, rear, hood, truck] = profile;
   const s = new Soup();
   const paint = rgb(0xe4e4e4), trim = rgb(0x2e3337), glass = rgb(0x3e596b), tail = rgb(0xb52c1a), head = rgb(0xf3e7d2);
