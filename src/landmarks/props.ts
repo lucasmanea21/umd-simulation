@@ -72,10 +72,10 @@ function testudo(detailed: boolean) {
       else if (d < outer) outer = d;
     });
     const seam = 1 - THREE.MathUtils.smoothstep(outer - inner, 0, .048);
-    const rings = .5 + .5 * Math.cos(Math.sqrt(inner) * 65);
+    const rings = .5 + .5 * Math.cos(Math.sqrt(inner) * 56);
     pos.setXYZ(i, A * u, H * h * (1 - u * .20) - seam * .009, C * v * (1 + u * .06));
-    tint.setHex(bronze).lerp(patina, Math.min(.9, .18 + seam * .53 + (1 - h) * .24));
-    tint.multiplyScalar(.72 + .26 * h + .09 * Math.sin(cell * 1.6) + .22 * rings);
+    tint.setHex(bronze).lerp(patina, Math.min(.9, .18 + seam * .46 + rings * .12 + (1 - h) * .24));
+    tint.multiplyScalar(.72 + .27 * h + .09 * Math.sin(cell * 1.6) + .33 * rings + .15 * seam);
     colors.push(tint.r, tint.g, tint.b);
   }
   dome.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));

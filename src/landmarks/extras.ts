@@ -75,7 +75,7 @@ function massVolume(group: THREE.Group, x: MassExtra) {
     }
   }
   const doorXs = Array.from({ length: x.doors ?? 0 }, (_, i) =>
-    x.doors === 1 ? 0 : (i / (x.doors! - 1) - .5) * (x.doorSpan ?? w * .6));
+    (x.doorOffset ?? 0) + (x.doors === 1 ? 0 : (i / (x.doors! - 1) - .5) * (x.doorSpan ?? w * .6)));
   const arch = (px: number, py: number, radius: number, depth: number, tint: number) =>
     piece(group, new THREE.CircleGeometry(radius, 12, 0, Math.PI), tint, px, py, d / 2 + depth);
   if (x.windows) {
@@ -292,6 +292,12 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
           const surround = hex(x.surround, color);
           for (const side of [-1, 1]) box(group, surround, x.surround ? .65 : .24, x.height, x.depth + 0.3, side * width / 2, x.height / 2, x.depth / 2);
           if (x.surround) box(group, surround, width + .65, .42, x.depth + .28, 0, x.height - .04, x.depth / 2);
+          if (x.fins) {
+            const { count, width: finWidth, depth } = x.fins;
+            for (let i = 1; i < count; i++) {
+              box(group, surround, finWidth, x.height, depth, width * (i / count - .5), x.height / 2, x.depth + depth / 2);
+            }
+          }
           if (x.door) {
             for (const side of [-1, 1]) {
               box(group, 0xd8d6ca, 1.36, 2.5, .15, side * .69, 1.25, x.depth + .19);
@@ -308,7 +314,8 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
         }
         // stand on the terrain in front of the wall (the building base is its lowest ground point)
         const gy = Math.max(...[0.5, 0.5 + x.depth].map((d) => ground(e.mx + e.nx * d, e.mz + e.nz * d)));
-        group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 8)), e.mz);
+        const bottom = x.type === 'glazed-entry' ? x.bottom ?? 0 : 0;
+        group.position.set(e.mx, Math.max(baseY, Math.min(gy, baseY + 8)) + bottom, e.mz);
         group.rotation.y = Math.atan2(e.nx, e.nz);
       }
       const batch = batchFacade(group, false, undefined, x.type === 'upper-block' || x.type === 'mass' || x.type === 'stair' ? shader : undefined);

@@ -16,7 +16,11 @@ export interface BandsExtra { type: 'bands'; color: string; depth: number; thick
 /** A point on a specific frontage, for mapped entrances that split a long wall into several edges. */
 export interface FrontAnchor { from?: [number, number]; anchor?: [number, number] }
 export interface PhotoExtra extends FrontAnchor { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; oculus?: boolean; balustrade?: boolean; stepRise?: number; trimColor?: string }
-export interface GlazedEntry extends FrontAnchor { type: 'glazed-entry'; width: number; height: number; depth: number; rows: number; canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean }
+export interface GlazedEntry extends FrontAnchor {
+  type: 'glazed-entry'; width: number; height: number; depth: number; rows: number; bottom?: number;
+  canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean;
+  fins?: { count: number; width: number; depth: number };
+}
 export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
 export interface UpperBlock { type: 'upper-block'; center: [number, number]; width: number; depth: number; bottom: number; height: number; color: string }
 export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; radius: number; height: number; floors: number; piers?: boolean }
@@ -28,7 +32,7 @@ export interface MassExtra extends FrontAnchor {
   width: number; depth: number; height: number; bottom?: number; onGrade?: boolean;
   material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal' | 'open'; color?: string;
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
-  entrySashes?: boolean; doorSpan?: number; plinth?: number; columns?: number;
+  entrySashes?: boolean; doorSpan?: number; doorOffset?: number; plinth?: number; columns?: number;
   roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; clock?: boolean; band?: boolean;
 }
 /** A flight of steps descending from the building's floor (or `top` m above its base) out to the grade, with cheek walls. */

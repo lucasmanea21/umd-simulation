@@ -92,8 +92,10 @@ function xfinity(group: THREE.Group, b: Building, y: number, detail: Detail, hf:
     piece(face, new THREE.CylinderGeometry(.45, .55, h, near ? 16 : 6), cream, x, h / 2, 6.3);
     box(face, cream, 1.45, .26, 1.45, x, .13, 6.3);
   }
-  const stairWidth = w + 7, landing = 7.5, run = 13;
-  const foot = Math.min(grade(-stairWidth / 2, landing + run), grade(0, landing + run), grade(stairWidth / 2, landing + run));
+  // Keep the south flight within the passage to the newer mapped basketball building.
+  const stairWidth = w + 7, landing = 5.2, run = 11.6;
+  const foot = Math.min(plaza - .35, Math.max(grade(-stairWidth / 2, landing + run),
+    grade(0, landing + run), grade(stairWidth / 2, landing + run)) + .03);
   const rise = plaza - foot, steps = near ? Math.ceil(rise / .18) : 6;
   box(face, 0xcac6b9, stairWidth, rise + .5, landing, 0, -(rise + .5) / 2, landing / 2);
   for (let i = 0; i < steps; i++) {

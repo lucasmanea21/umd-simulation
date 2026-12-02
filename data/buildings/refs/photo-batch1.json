@@ -25,15 +25,15 @@
     },
     "shot": {
       "pos": [
-        -271,
-        -181
+        -274,
+        -171
       ],
       "look": [
-        -314,
-        -211
+        -316,
+        -209
       ],
-      "pitch": 0.23,
-      "fov": 63
+      "pitch": 0.21,
+      "fov": 59
     },
     "referenceThumbnail": "jones-umd"
   },
@@ -72,27 +72,27 @@
     },
     "shot": {
       "pos": [
-        31,
-        -994
+        122,
+        -1000
       ],
       "look": [
-        62,
-        -1011
+        72,
+        -1020
       ],
       "pitch": 0.25,
-      "fov": 73,
+      "fov": 69,
       "extraViews": [
         {
           "name": "xfinity-roofline",
           "pos": [
-            -36,
-            -1129
+            -47,
+            -1134
           ],
           "look": [
-            27,
-            -1103
+            51,
+            -1089
           ],
-          "pitch": 0.22,
+          "pitch": 0.14,
           "fov": 66,
           "referenceThumbnail": "xfinity-center-1"
         }
@@ -126,15 +126,15 @@
     },
     "shot": {
       "pos": [
-        -355,
-        334
+        -357,
+        287
       ],
       "look": [
-        -403,
-        320
+        -402,
+        321
       ],
-      "pitch": 0.15,
-      "fov": 59
+      "pitch": 0.135,
+      "fov": 64
     },
     "referenceThumbnail": "fm-van-munching"
   },
@@ -181,15 +181,16 @@
     },
     "shot": {
       "pos": [
-        -594,
-        -523
+        -567,
+        -526
       ],
       "look": [
         -656,
-        -508
+        -509
       ],
-      "pitch": 0.14,
-      "fov": 66
+      "pitch": -0.02,
+      "fov": 58,
+      "fly": 14
     },
     "referenceThumbnail": "clarice-exterior"
   },
@@ -406,15 +407,16 @@
     },
     "shot": {
       "pos": [
-        78,
+        69,
         -79
       ],
       "look": [
-        54,
-        -106
+        48,
+        -104
       ],
-      "pitch": 0.25,
-      "fov": 66
+      "pitch": -0.04,
+      "fov": 64,
+      "fly": 7
     },
     "referenceThumbnail": "fm-esj"
   },
@@ -653,15 +655,16 @@
     },
     "shot": {
       "pos": [
-        368,
-        120
+        359,
+        118
       ],
       "look": [
-        335,
-        91
+        337,
+        89
       ],
-      "pitch": 0.22,
-      "fov": 57
+      "pitch": -0.06,
+      "fov": 65,
+      "fly": 10
     },
     "referenceThumbnail": "thurgood-marshall-hall-1"
   },
@@ -746,15 +749,15 @@
     },
     "shot": {
       "pos": [
-        -146,
-        68
+        -151.5,
+        78
       ],
       "look": [
-        -151,
-        112
+        -151.1,
+        111
       ],
-      "pitch": 0.16,
-      "fov": 58
+      "pitch": 0.2,
+      "fov": 52
     },
     "referenceThumbnail": "tydings-hall-0"
   },
@@ -801,15 +804,15 @@
     },
     "shot": {
       "pos": [
-        185,
-        192.9
+        191.5,
+        192.7
       ],
       "look": [
-        154,
-        192.8
+        145,
+        192.85
       ],
-      "pitch": 0.36,
-      "fov": 62
+      "pitch": 0.28,
+      "fov": 56
     },
     "referenceThumbnail": "memorial-chapel-1"
   },
@@ -877,14 +880,14 @@
     },
     "shot": {
       "pos": [
-        -83,
-        158
+        -70.5,
+        153
       ],
       "look": [
-        -89,
-        125
+        -70.5,
+        129
       ],
-      "pitch": 0.17,
+      "pitch": 0.22,
       "fov": 62
     },
     "referenceThumbnail": "fm-taliaferro"
@@ -1103,14 +1106,14 @@
     },
     "shot": {
       "pos": [
-        -140,
-        175
+        -132,
+        176.3
       ],
       "look": [
-        -156,
-        176
+        -157,
+        176.6
       ],
-      "pitch": 0.31,
+      "pitch": 0.35,
       "fov": 58
     },
     "referenceThumbnail": "morrill-hall-2"
@@ -1366,15 +1369,15 @@
         {
           "name": "chemistry-wing-1",
           "pos": [
-            159,
-            -472
+            137,
+            -470
           ],
           "look": [
-            186,
-            -460
+            164,
+            -451
           ],
-          "pitch": 0.25,
-          "fov": 72,
+          "pitch": 0.27,
+          "fov": 64,
           "referenceThumbnail": "chemistry-2024"
         }
       ]
@@ -1863,15 +1866,15 @@
     },
     "shot": {
       "pos": [
-        -282,
-        -718
+        -283,
+        -721
       ],
       "look": [
-        -303,
+        -306,
         -729
       ],
-      "pitch": 0.22,
-      "fov": 64
+      "pitch": 0.21,
+      "fov": 57
     },
     "referenceThumbnail": "la-plata-hall-card"
   },
@@ -1939,15 +1942,15 @@
     },
     "shot": {
       "pos": [
-        -383,
-        -692
+        -384,
+        -686
       ],
       "look": [
-        -379,
+        -380,
         -669
       ],
-      "pitch": 0.26,
-      "fov": 64
+      "pitch": 0.22,
+      "fov": 61
     },
     "referenceThumbnail": "ellicott-hall-exterior-front"
   },
@@ -2015,15 +2018,15 @@
     },
     "shot": {
       "pos": [
-        74,
-        548
+        52,
+        539
       ],
       "look": [
-        76,
-        520
+        75,
+        511
       ],
-      "pitch": 0.23,
-      "fov": 66
+      "pitch": 0.22,
+      "fov": 62
     },
     "referenceThumbnail": "fm-scc4"
   },
@@ -2129,14 +2132,14 @@
     },
     "shot": {
       "pos": [
-        -645,
-        -667
+        -653,
+        -675
       ],
       "look": [
-        -669,
-        -699
+        -672,
+        -704
       ],
-      "pitch": 0.22,
+      "pitch": 0.21,
       "fov": 63
     },
     "referenceThumbnail": "denton-hall-card"
@@ -2171,11 +2174,11 @@
         -778
       ],
       "look": [
-        -679,
+        -676,
         -792
       ],
-      "pitch": 0.25,
-      "fov": 62
+      "pitch": 0.24,
+      "fov": 58
     },
     "referenceThumbnail": "easton-hall-card"
   },
