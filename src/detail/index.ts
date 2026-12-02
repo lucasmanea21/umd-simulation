@@ -11,7 +11,8 @@ import { makeTiles } from '../perf/tiles';
 import { CAR_COLORS, buildParkedCars, type ParkedCar } from './cars';
 import { signFaces, type Sign } from './signs';
 import type { Spot } from '../nav/spots';
-import { MODELS, MODEL_TRIS } from './models';
+import { LAMP_LENS, MODELS, MODEL_TRIS } from './models';
+import type { Daylight } from '../materials/daylight';
 import { Soup, rgb, type RGB } from './soup';
 import { COMMON_GLSL } from '../materials/glsl';
 import { NO_STALLS, NearestLine, mulberry32, obb, sportMarkings, stallStripes, trackLines } from './layout';
@@ -30,7 +31,7 @@ const ENT_NAME = ['entrance', 'main entrance', 'service entrance', 'emergency en
 
 interface Chunk { bounds: THREE.Box3; far: THREE.Object3D[]; mid: THREE.Object3D[]; near: THREE.Object3D[] }
 
-export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality, markers: { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }[] = [], spots: Spot[] = []) {
+export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, quality: Quality, markers: { id: number; kind: number; bi: number; x: number; z: number; nx: number; nz: number; y0: number; w: number; h: number }[], spots: Spot[], night: Daylight['night']) {
   const tiles = makeTiles(hf), D = world.detail;
   const root = new THREE.Group(); root.name = 'detail';
   const chunks = new Map<number, Chunk>();
@@ -47,16 +48,17 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   const low = quality.name === 'low' || quality.name === 'mobile';
   const flatMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   flatMat.onBeforeCompile = shader => {
+    shader.uniforms.uNight = night;
     shader.vertexShader = 'attribute float detailSurface; flat varying float vDetailSurface; varying vec3 vDetailPoint;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vDetailSurface = detailSurface;
         vDetailPoint = (modelMatrix * vec4(position, 1.0)).xyz;`);
-    shader.fragmentShader = 'flat varying float vDetailSurface; varying vec3 vDetailPoint; uniform vec3 uSkyH, uSkyZ, uGround;\n'
+    shader.fragmentShader = 'flat varying float vDetailSurface; varying vec3 vDetailPoint; uniform vec3 uSkyH, uSkyZ, uGround; uniform float uNight;\n'
       + COMMON_GLSL + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-        if (vDetailSurface > 2.5) {
+        if (vDetailSurface == 3.0) {
           float leaf = fNoise(vDetailPoint.xz * 16.0 + vDetailPoint.y * 8.0);
           diffuseColor.rgb *= mix(0.65, 1.36, leaf);
-        } else if (vDetailSurface > 0.5) {
+        } else if (vDetailSurface > 0.5 && vDetailSurface < 2.5) {
           vec3 q = vDetailPoint;
           vec3 n = abs(cross(dFdx(q), dFdy(q)));
           vec2 uv = n.y > max(n.x, n.z) ? q.xz : vec2(n.x > n.z ? q.z : q.x, q.y);
@@ -70,7 +72,8 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
           float grain = fNoise(q.xz * 18.0 + q.y * 11.0);
           float variation = mix(0.79, 1.21, fH21(floor(uv)));
           diffuseColor.rgb *= mix(variation * mix(0.86, 1.09, grain), brick ? 1.28 : 0.62, mortar * 0.78);
-        }`);
+        }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (vDetailSurface == ${LAMP_LENS}.0) totalEmissiveRadiance += vec3(2.2, 1.45, 0.68) * uNight;`);
   };
   const counts: Record<string, number> = {};
   const bump = (k: string, n = 1) => { counts[k] = (counts[k] ?? 0) + n; };
@@ -209,15 +212,20 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   // furniture: template geometry transformed into the chunk's merged mesh (one draw call per chunk and range group, not per type)
   const mq = new THREE.Quaternion(), mv = new THREE.Vector3(), mm = new THREE.Matrix4(), ones = new THREE.Vector3(1, 1, 1);
   let placed = 0;
+  const lampPools: { x: number; z: number }[] = [];
   for (const [key, list] of inst) {
     const model = key.split('|')[1], g = MODELS[model], P = g.attributes.position, C = g.attributes.color;
+    const surfaces = g.attributes.detailSurface;
     for (const it of list) {
+      if (model === 'lamp') lampPools.push(it);
       const m = soupFor(it.x, it.z, FAR.has(model) ? 'far' : 'mid'), fid = m.items.push(it.item) - 1;
       mm.compose(mv.set(it.x, hf.heightAt(it.x, it.z), it.z), mq.setFromAxisAngle(up, it.yaw), ones);
       for (let i = 0; i < P.count; i += 3) {
         const v = [0, 1, 2].map((k) => { mv.fromBufferAttribute(P, i + k).applyMatrix4(mm); return [mv.x, mv.y, mv.z]; });
+        m.soup.surfaceKind = surfaces.getX(i);
         m.soup.tri(v[0], v[1], v[2], [C.getX(i), C.getY(i), C.getZ(i)], fid);
       }
+      m.soup.surfaceKind = 0;
       placed++;
     }
   }
@@ -454,5 +462,5 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
     let vis = 0, meshes = 0; root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { meshes++; if (o.visible) vis++; } });
     return { counts: { ...counts, scatterLamps: scatter, instances: instanced }, meshes, visibleMeshes: vis, chunks: chunks.size, mergedTris, parkingLots: lots, pitchesMarked, templateTris: tris };
   };
-  return { doorMarkers, root, contactShadows, update, raycast, summary, counts, scatterLamps: scatter };
+  return { doorMarkers, root, contactShadows, lampPools, update, raycast, summary, counts, scatterLamps: scatter };
 }

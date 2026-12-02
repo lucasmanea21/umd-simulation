@@ -1,7 +1,18 @@
 import * as THREE from 'three';
 import { mulberry32 } from './geo';
+import { lunarPosition, solarPosition } from './astro';
+import { createDaylightUniforms } from './materials/daylight';
 
-export const SKY_COLORS = { horizon: new THREE.Color(0xa7bed4), zenith: new THREE.Color(0x356fa8), ground: new THREE.Color(0x6d8070) };
+const palette = (horizon: number, blue: number, zenith: number, ground: number, skyLight: number, bounce: number, key: number) => ({
+  horizon: new THREE.Color(horizon), blue: new THREE.Color(blue), zenith: new THREE.Color(zenith), ground: new THREE.Color(ground),
+  skyLight: new THREE.Color(skyLight), bounce: new THREE.Color(bounce), key: new THREE.Color(key),
+});
+const day = palette(0xa7bed4, 0x79a8d1, 0x356fa8, 0x6d8070, 0xd9e8ff, 0xb9aca0, 0xffdfb8);
+const dawn = palette(0xe4a28d, 0x8b9ac8, 0x334a82, 0x6d626e, 0xc3caec, 0x918076, 0xffbd8b);
+const dusk = palette(0xee9b71, 0x8b82ad, 0x38477b, 0x6a5560, 0xd5bcd7, 0x8d7464, 0xffad6c);
+const dark = palette(0x202c47, 0x101b33, 0x080f22, 0x192132, 0x91acdc, 0x797581, 0xa2bdeb);
+
+export const SUN_DISTANCE = 300;
 
 // Two tree ridges and scattered low rooflines, baked as angular height profiles.
 function horizonProfile() {
@@ -54,28 +65,34 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
-  // Art-directed clear afternoon. Azimuth runs clockwise from north, with +X east and +Z south.
-  const azimuth = THREE.MathUtils.degToRad(230), elevation = THREE.MathUtils.degToRad(37);
-  const sunDir = new THREE.Vector3(
-    Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), -Math.cos(azimuth) * Math.cos(elevation),
-  );
-  const sun = new THREE.DirectionalLight(0xffdfb8, 1.95);
-  sun.position.copy(sunDir).multiplyScalar(300);
-  const hemisphere = new THREE.HemisphereLight(0xd9e8ff, 0xb9aca0, 1.22);
+  // The initial daytime palette is also the high-tier environment map's source.
+  const sunDir = new THREE.Vector3(-0.61, 0.60, 0.51).normalize();
+  const keyDirection = sunDir.clone();
+  const moonDir = new THREE.Vector3();
+  const sun = new THREE.DirectionalLight(day.key, 1.95);
+  sun.position.copy(keyDirection).multiplyScalar(SUN_DISTANCE);
+  const hemisphere = new THREE.HemisphereLight(day.skyLight, day.bounce, 1.22);
+  const daylight = createDaylightUniforms(keyDirection, sun, hemisphere);
 
-  const { horizon, zenith } = SKY_COLORS;
-  scene.background = horizon;
-  scene.fog = new THREE.Fog(horizon, ...fogRange);
+  const colors = { horizon: day.horizon.clone(), zenith: day.zenith.clone(), ground: day.ground.clone() };
+  const blue = day.blue.clone();
+  scene.background = colors.horizon;
+  const fog = scene.fog = new THREE.Fog(colors.horizon, ...fogRange);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     // These display-referred colors are authored to meet Three's output-space fog.
     toneMapped: false,
     uniforms: {
-      zenith: { value: zenith },
-      blue: { value: new THREE.Color(0x79a8d1) },
-      horizon: { value: horizon },
+      zenith: { value: colors.zenith },
+      blue: { value: blue },
+      horizon: { value: colors.horizon },
       sun: { value: sunDir },
+      moon: { value: moonDir },
+      sunGlow: { value: 1 },
+      cloudLight: { value: 1 },
+      stars: { value: 0 },
+      moonGlow: { value: 0 },
       skyline: { value: horizonProfile() },
     },
     vertexShader: `
@@ -89,7 +106,8 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       #define CLOUDS ${detail > 0 ? 'true' : 'false'}
       #define OCT ${detail > 1 ? 5 : 3}
       varying vec3 vDir;
-      uniform vec3 zenith, blue, horizon, sun;
+      uniform vec3 zenith, blue, horizon, sun, moon;
+      uniform float sunGlow, cloudLight, stars, moonGlow;
       uniform sampler2D skyline;
       float h21(vec2 p){
         #if OCT > 3
@@ -111,9 +129,20 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
         float angle = 1.0 - clamp(dot(dir, sun), 0.0, 1.0);
         float halo = exp(-angle * 18.0) * smoothstep(0.0, 0.15, h);
         float disk = 1.0 - smoothstep(0.000011, 0.000016, angle);
-        color = mix(color, vec3(1.0, 0.83, 0.59), halo * 0.38 + disk * 0.60);
+        color = mix(color, vec3(1.0, 0.83, 0.59), (halo * 0.38 + disk * 0.60) * sunGlow);
+        if (stars > 0.0 && h > 0.025) {
+          vec2 uv = vec2(atan(dir.z, dir.x) / 6.2831853, asin(h) / 3.1415927) * vec2(512.0, 256.0);
+          vec2 cell = floor(uv);
+          float seed = h21(cell);
+          if (seed > 0.977) {
+            vec2 pos = vec2(h21(cell + 17.0), h21(cell - 13.0)) * 0.62 + 0.19;
+            float radius = length(fract(uv) - pos);
+            color += vec3(0.55, 0.68, 0.91) * (1.0 - smoothstep(0.035, 0.16, radius))
+              * (0.25 + 0.75 * smoothstep(0.977, 1.0, seed)) * stars * smoothstep(0.025, 0.15, h);
+          }
+        }
         // cumulus layer projected onto a plane, thinning toward the horizon; lit from the sun side
-        if (CLOUDS && dir.y > 0.02) {
+        if (CLOUDS && cloudLight > 0.0 && dir.y > 0.02) {
           vec2 cp = dir.xz / (dir.y + 0.12) * 0.9;
           #if OCT > 3
           float c = smoothstep(0.52, 0.78, fbm(cp * 1.3) * 0.75 + fbm(cp * 4.0) * 0.25);
@@ -123,7 +152,20 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
           c *= smoothstep(0.02, 0.22, dir.y);
           float lit = 0.8 + 0.2 * clamp(dot(normalize(vec3(cp.x, 0.4, cp.y)), sun) * 0.5 + 0.5, 0., 1.);
           vec3 cc = mix(vec3(0.78, 0.82, 0.88), vec3(1.0, 0.99, 0.96), lit);
-          color = mix(color, cc, c * 0.85);
+          color = mix(color, cc, c * 0.85 * cloudLight);
+        }
+        if (moonGlow > 0.0) {
+          float alignment = dot(dir, moon);
+          if (alignment > 0.99994) {
+            // Light the visible hemisphere of the disc from the actual direction of the Sun.
+            vec3 offset = (dir - moon * alignment) / 0.0085;
+            float r2 = dot(offset, offset);
+            vec3 surface = offset - moon * sqrt(max(0.0, 1.0 - r2));
+            float phase = smoothstep(-0.04, 0.08, dot(surface, sun));
+            float maria = 0.85 + 0.15 * vn(offset.xy * 5.0 + 17.0);
+            color = mix(color, vec3(0.91, 0.95, 1.0) * (0.016 + 0.90 * phase * maria),
+              (1.0 - smoothstep(0.83, 1.02, r2)) * moonGlow);
+          }
         }
         if (dir.y < 0.105) {
           const float radius = 1920.0;
@@ -157,5 +199,49 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     scene.environmentIntensity = 0.38;
     pmrem.dispose();
   } catch (e) { console.warn('environment map unavailable', e); }
-  return { sky, sun, sunDir, hemisphere };
+  const smooth = THREE.MathUtils.smoothstep;
+  const lerp = THREE.MathUtils.lerp;
+  function setTime(date: Date) {
+    const solar = solarPosition(date);
+    const lunar = lunarPosition(date, solar);
+    const altitude = solar.altitude;
+    sunDir.set(...solar.direction);
+    moonDir.set(...lunar.direction);
+    const twilight = 1 - smooth(altitude, 1, 20);
+    const darkness = 1 - smooth(altitude, -13, -2);
+    const warm = sunDir.x > 0 ? dawn : dusk;
+    const blend = (name: keyof typeof day, into: THREE.Color) =>
+      into.copy(day[name]).lerp(warm[name], twilight).lerp(dark[name], darkness);
+
+    blend('horizon', colors.horizon);
+    blend('blue', blue);
+    blend('zenith', colors.zenith);
+    blend('ground', colors.ground);
+    blend('skyLight', hemisphere.color);
+    blend('bounce', hemisphere.groundColor);
+    blend('key', sun.color);
+    fog.color.copy(colors.horizon);
+
+    const moonAbove = smooth(lunar.altitude, -1, 12);
+    const sunlight = smooth(altitude, -4, 19);
+    const moonlight = 0.018 + 0.24 * moonAbove * lunar.illuminated;
+    keyDirection.copy(moonDir).lerp(sunDir, smooth(altitude, -5, 0)).normalize();
+    sun.intensity = lerp(moonlight, 1.95, sunlight);
+    sun.position.copy(sun.target.position).addScaledVector(keyDirection, SUN_DISTANCE);
+    hemisphere.intensity = lerp(0.23, 1.22, smooth(altitude, -12, 14));
+    scene.environmentIntensity = lerp(0.018, 0.38, sunlight);
+
+    daylight.night.value = 1 - smooth(altitude, -9, -1);
+    daylight.sync();
+    const u = mat.uniforms;
+    u.sunGlow.value = smooth(altitude, -10, 4);
+    u.cloudLight.value = smooth(altitude, -12, 16);
+    u.stars.value = 1 - smooth(altitude, -14, -5);
+    u.moonGlow.value = smooth(lunar.altitude, -0.5, 2) * (1 - smooth(altitude, -3, 10));
+    return {
+      sunAltitude: altitude, sunAzimuth: solar.azimuth, moonAltitude: lunar.altitude, moonIlluminated: lunar.illuminated,
+      moonVisible: u.moonGlow.value > 0, stars: u.stars.value, lampGlow: daylight.night.value, litWindows: daylight.night.value,
+    };
+  }
+  return { sky, sun, sunDir, keyDirection, daylight, colors, setTime };
 }
