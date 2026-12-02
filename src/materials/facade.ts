@@ -18,6 +18,7 @@ import { COMMON_GLSL } from './glsl';
 import { flatRoofTexture } from './textures';
 import { BUILDING_TEXTURE_METRES, BUILDING_TEXTURE_REF, buildingTextures } from './buildingTextures';
 import { WINDOW, RECESSED_WALL, WINDOW_SASH } from '../buildings/windows';
+import { daylightUniforms, vertexLambert, type Daylight } from './daylight';
 
 export const FAC_STYLE = { brickTrad: 0, brickModern: 1, precast: 2, glass: 3, garage: 4, flatRoof: 5, shingle: 6, equipment: 7, plainBrick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trim: 14, siding: 15 } as const;
 
@@ -353,13 +354,16 @@ export function createFacadeMaterial(
   sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color },
   tier: string,
   kit = false,
+  daylight?: Daylight,
 ) {
   const pbr = tier === 'high';
+  const light = tier === 'med' && daylight ? daylightUniforms(daylight) : undefined;
   const mat = pbr
     ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.name = 'facade';
   mat.onBeforeCompile = (shader) => {
+    if (light) vertexLambert(shader, light);
     Object.assign(shader.uniforms, {
       tBrickA: { value: buildingTextures.brick }, tBrickN: { value: buildingTextures.brickNormal },
       tSlateA: { value: buildingTextures.slate }, tStoneA: { value: buildingTextures.stone },
@@ -380,8 +384,8 @@ export function createFacadeMaterial(
         // A modest warm masonry bounce keeps shaded elevations readable under the shared daylight.
         totalEmissiveRadiance += diffuseColor.rgb * fBrick * vec3(0.18, 0.15, 0.13);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
-      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;');
+    if (pbr) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         // Match the two wall UV axes to the view-space tangent frame. Brick top surfaces use the base normal.
         vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
         vec2 st0 = dFdx(vFUv), st1 = dFdy(vFUv);
@@ -394,6 +398,6 @@ export function createFacadeMaterial(
           normal = normalize(frame * vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))));
         }`);
   };
-  mat.customProgramCacheKey = () => 'facade-v6-' + tier + (kit ? '-kit' : '');
+  mat.customProgramCacheKey = () => 'facade-v7-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '');
   return mat;
 }

@@ -511,6 +511,13 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_McKeldin_Jiminez.JPG/500px-UMD_McKeldin_Jiminez.JPG"
+   },
+   {
+    "title": "Jimenez Hall southwest entrance",
+    "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-034",
+    "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+    "license": "Copyright, visual reference only",
+    "imageUrl": "https://facilities.umd.edu/sites/default/files/UMDBuildings/034.jpg"
    }
   ],
   "params": {
@@ -520,39 +527,54 @@
    "roofRise": 3.8,
    "dormers": 6,
    "chimneys": 1,
-   "base": 2.6,
+   "base": 0,
    "portico": {
-    "columns": 2,
+    "columns": 4,
     "order": "tuscan",
     "pediment": true,
-    "width": 7,
-    "height": 8,
-    "depth": 2.6,
-    "stepRise": 1.0
+    "width": 11.2,
+    "height": 7.6,
+    "depth": 3.3,
+    "stepRise": 3.8,
+    "arcade": true
    },
    "brickColor": "#955342",
    "trimColor": "#e3ddd2",
-   "frontBearing": 90,
+   "frontBearing": 180,
    "windowWidth": 1.23,
-   "windowHeight": 2.12
+   "windowHeight": 2.12,
+   "windowSpacing": 3.4
   },
   "seen": [
-   "Brick block with raised limestone portico foundation and side wings",
-   "Gray hipped slate with small dormers",
-   "Dark red brick and white columns on a buff stone base",
-   "Tall divided-light sash",
-   "East-facing pedimented entrance on arched limestone base",
-   "Arcaded grade below the projecting pavilion"
+   "Four white columns on a three-opening limestone arcade at the southwest entry, a plain pediment and broad stone stairs",
+   "White sash and shed dormers on a low dark roof"
   ],
   "estimated": [
-   "bay count",
-   "portico column count (distant photo)",
-   "facing toward the Mall",
-   "all dimensions",
-   "The primary photo shows Jimenez in the background. Bay placement and roof dimensions rely on this partial evidence."
+   "Roof pitch, dormer geometry, window spacing and grades beneath the lower flight were estimated from the Facilities Management photograph."
   ],
-  "changed": "Increased the roof run and dormer rhythm around the two-column entry.",
-  "confidence": "low"
+  "changed": "Replaced the two-column entry with a four-column portico, pale three-bay arcade and broad stairs on the mapped southwest frontage.",
+  "confidence": "low",
+  "extras": [
+   {
+    "type": "stair",
+    "anchor": [
+     -197.6,
+     -80.7
+    ],
+    "from": [
+     -198,
+     -50
+    ],
+    "onGrade": true,
+    "top": 0.75,
+    "width": 11.2,
+    "run": 5.1,
+    "landing": 1.6,
+    "out": 3.3,
+    "rails": 2,
+    "cheeks": false
+   }
+  ]
  },
  {
   "id": "morrill-hall",

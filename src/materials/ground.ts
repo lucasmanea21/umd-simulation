@@ -6,8 +6,9 @@ import { COMMON_GLSL } from './glsl';
 import { concreteTexture, paverTexture } from './textures';
 import { asphaltAggregate, lawnGrain } from './groundTextures';
 import type { bakeGroundShadows } from '../perf/ground-shadows';
+import { daylightUniforms, vertexLambert, type Daylight } from './daylight';
 
-interface GroundLight { direction: THREE.Vector3; sun: THREE.DirectionalLight; hemisphere: THREE.HemisphereLight; terrainOnly?: boolean }
+interface GroundLight extends Daylight { terrainOnly?: boolean }
 
 export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10, curb: 11, bank: 12, waterCut: 13, rail: 14 } as const;
 /** Marking flags carried by road triangles. */
@@ -117,12 +118,7 @@ const FRAG_RIBBON = `
 `;
 
 export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false, near: [number, number] = [60, 115], light?: GroundLight) {
-  const vertexLight = light && {
-    groundSun: { value: light.sun.color.clone().multiplyScalar(light.sun.intensity / Math.PI) },
-    groundSunDir: { value: light.direction },
-    groundSky: { value: light.hemisphere.color.clone().multiplyScalar(light.hemisphere.intensity / Math.PI) },
-    groundBounce: { value: light.hemisphere.groundColor.clone().multiplyScalar(light.hemisphere.intensity / Math.PI) },
-  };
+  const vertexLight = light && daylightUniforms(light);
   const tex = { tGrass: lawnGrain(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
   // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
   for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }
@@ -135,18 +131,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
     const terrain = variant === 'terrain';
     const useVertexLight = vertexLight && (!light.terrainOnly || terrain);
     m.onBeforeCompile = (shader) => {
-      if (useVertexLight) {
-        Object.assign(shader.uniforms, vertexLight);
-        shader.vertexShader = 'uniform vec3 groundSun, groundSunDir, groundSky, groundBounce; varying vec3 vGroundLight;\n'
-          + shader.vertexShader.replace('#include <normal_vertex>', `#include <normal_vertex>
-            vec3 n = normalize(mat3(modelMatrix) * normal);
-            vGroundLight = groundSun * max(0.0, dot(n, groundSunDir)) + mix(groundBounce, groundSky, n.y * 0.5 + 0.5);
-          `);
-        shader.fragmentShader = 'varying vec3 vGroundLight;\n' + shader.fragmentShader.replace(
-          'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;',
-          'vec3 outgoingLight = vGroundLight * diffuseColor.rgb;',
-        );
-      }
+      if (useVertexLight) vertexLambert(shader, vertexLight);
       Object.entries(tex).forEach(([k, v]) => { shader.uniforms[k] = { value: v }; });
       shader.uniforms.uWaterTime = waterTime;
       shader.uniforms.tShadow = shadow; shader.uniforms.uShadowRect = shadowRect;

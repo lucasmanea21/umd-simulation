@@ -193,26 +193,28 @@ export function georgianPieces(footprint: Footprint, p: FacadeParams = {}): Grou
         if (portico) {
           const width = Math.min(portico.width ?? Math.max(3, edge.length * .32), edge.length * .95);
           const depth = portico.depth ?? Math.max(1.8, width * .25);
-          const assembly = { ...portico, width, height: portico.height ?? height * .72, depth };
-          if (p.base && p.base > 1) { // arcade under the portico: three dark arched openings in the stone base
+          const assembly = { ...portico, width, height: portico.height ?? height * .72, depth, detail: portico.detail ?? high };
+          const arcadedBase = portico.arcade ? portico.stepRise ?? p.base ?? 0 : 0;
+          const base = arcadedBase || p.base || 0;
+          if (base > 1) { // arcade under the portico: three dark arched openings in the stone base
             const aw = Math.min(2.6, width / 4), openingZ = portico.arcade ? depth + .092 : .075;
-            if (portico.arcade) {
-              box(wall, m.stone, width + .28, p.base, depth + .1, 0, p.base / 2, depth / 2);
-              box(wall, m.trim, width + .46, .28, depth + .38, 0, p.base - .16, depth / 2);
+            if (arcadedBase) {
+              box(wall, m.stone, width + .28, base, depth + .1, 0, base / 2, depth / 2);
+              box(wall, m.trim, width + .46, .28, depth + .38, 0, base - .16, depth / 2);
             }
             for (let a = -1; a <= 1; a++) {
-              const x = a * aw * 1.5, top = portico.arcade ? p.base - aw / 2 - .46 : p.base * .7;
-              const openingHeight = Math.max(.25, portico.arcade ? top : p.base * .6);
-              box(wall, m.glass, aw, openingHeight, .04, x, portico.arcade ? openingHeight / 2 : p.base * .4, openingZ);
+              const x = a * aw * 1.5, top = arcadedBase ? base - aw / 2 - .46 : base * .7;
+              const openingHeight = Math.max(.25, arcadedBase ? top : base * .6);
+              box(wall, m.glass, aw, openingHeight, .04, x, arcadedBase ? openingHeight / 2 : base * .4, openingZ);
               const arch = new Mesh(new CircleGeometry(aw / 2, 14, 0, Math.PI), m.glass);
               arch.position.set(x, top, openingZ + .022);
               wall.add(arch);
             }
           }
-          if (portico.arcade && p.base) {
-            wall.add(entrancePortico({ ...assembly, stepRise: p.base }, m));
+          if (arcadedBase) {
+            wall.add(entrancePortico({ ...assembly, stepRise: arcadedBase }, m));
             const upperDoor = fanlightDoor(2.1, 2.6, m);
-            upperDoor.position.y = p.base;
+            upperDoor.position.y = arcadedBase;
             wall.add(upperDoor);
           } else wall.add(columnedFront(assembly, m));
         } else {

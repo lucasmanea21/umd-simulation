@@ -57,7 +57,12 @@ async function main() {
   const container = document.getElementById('app')!;
   const aa = params.get('aa');
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: false, stencil: true, antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' });
+  // Medium resolves its multisampled scene in the post-process target. The output quad needs one sample.
+  const mediumTarget = quality.name === 'med' && aa !== 'off' && aa !== 'fxaa';
+  const context = canvas.getContext('webgl2', {
+    alpha: false, depth: !mediumTarget, stencil: !mediumTarget,
+    antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' && !mediumTarget,
+  });
   try { if (!context) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ canvas, context }); } catch (e) { // no WebGL: say so clearly instead of a blank page
     ui.noWebGL(); window.__umd!.error = 'WebGL is not available'; (window.__umd as any).webgl = false; console.warn('WebGL unavailable:', e); return;
   }
@@ -70,7 +75,7 @@ async function main() {
     Object.assign(renderer.domElement.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
   };
   const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
-  const msaa = context.getContextAttributes()?.antialias === true;
+  const msaa = context.getContextAttributes()?.antialias === true || (mediumTarget && renderer.capabilities.maxSamples > 0);
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
   // Medium's multisampled scene has already resolved its geometry edges.
   const fastFxaa = quality.name === 'low' || quality.name === 'mobile' || (quality.name === 'med' && msaa);
@@ -89,12 +94,12 @@ async function main() {
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const vertexLight = quality.shadows ? undefined :
-    { direction: sunDir, sun, hemisphere, terrainOnly: quality.name === 'med' };
+  const daylight = { direction: sunDir, sun, hemisphere };
+  const vertexLight = quality.shadows ? undefined : { ...daylight, terrainOnly: quality.name === 'med' };
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
   const groundMaterials = createGroundMaterials(SKY_COLORS, quality.name !== 'high', near, vertexLight);
-  const wallMat = createFacadeMaterial(SKY_COLORS, quality.name);
-  const kitMat = createFacadeMaterial(SKY_COLORS, quality.name, true);
+  const wallMat = createFacadeMaterial(SKY_COLORS, quality.name, false, daylight);
+  const kitMat = createFacadeMaterial(SKY_COLORS, quality.name, true, daylight);
   const treeMat = treeMaterial();
 
   const ground = buildGround(world, hf, groundMaterials, quality);
@@ -167,7 +172,8 @@ async function main() {
     bld.update(camera);
     updateShadows?.(camera.position);
     renderer.info.reset();
-    if (useFxaa() && fxaa) fxaa(scene, camera);
+    const filterEdges = useFxaa();
+    if (fxaa && (mediumTarget || filterEdges)) fxaa(scene, camera, filterEdges);
     else renderer.render(scene, camera);
   };
   let updateNet: ((now: number) => void) | undefined;

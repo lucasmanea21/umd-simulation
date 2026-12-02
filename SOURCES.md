@@ -566,3 +566,7 @@ The [photo batch manifest](data/buildings/refs/photo-batch1.json) records each m
 | [SECU seating chart, p. 2](https://static.umterps.com/custompages/perseat/examples/demo/images/2025-26_Benefits.pdf#page=2) and [Maryland Athletics gameday guide](https://umterps.com/sports/2018/8/17/football-game-day-info-guide) | Maryland Athletics and Terrapin Club | Deck and suite relationships, end-zone color blocks, and XFINITY's south Gate A. Photographs supply visual evidence for seat finishes and west gate. |
 
 These references informed procedural geometry. Their photographs, floor plans and diagrams were used for visual comparison only. Mapped footprints, entrance nodes and the existing terrain anchor the estimates. The terrace levels, stair dimensions and roof layouts were inferred from visible features.
+
+[Jimenez Hall’s Facilities Management exterior photo](https://facilities.umd.edu/info-resources/building-inventory/bldg-034) shows four columns above a three-bay limestone arcade, a broad stair and white shed dormers. University of Maryland Facilities Management is the credited publisher and the photographer is uncredited. The copyrighted image was used as a visual reference. The earlier Commons photo shows Jimenez in the background.
+
+[Maryland Athletics’ Barry P. Gossett Basketball Performance Center listing](https://umterps.com/facilities/barry-p-gossett-basketball-performance-center/1163) documents a newer neighbor to XFINITY. The neighboring mapped volume appears in the current south approach and was absent from the older comparison photos.

@@ -301,12 +301,14 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       const n = span < 0 ? 0 : Math.min(spec.dormers, 1 + Math.floor(span / spec.dormerSpacing));
       for (const side of [-1, 1] as const) {
         const key = side < 0 ? 'v0' : 'v1';
-        if (!isB(key)) continue;
+        if (!fitted && !isB(key)) continue;
         spec.addDetail(() => {
           for (let k = 0; k < n; k++) {
             const u = n === 1 ? uc : r.u0 + margin + span * k / (n - 1);
             if (fitted) {
-              const v = (side < 0 ? r.v0 : r.v1) - side * .8;
+              const edge = side < 0 ? r.v0 : r.v1;
+              if (inside(...P(r, u, edge + side * 2.6))) continue;
+              const v = edge - side * .8;
               if (!inside(...P(r, u - .75, v)) || !inside(...P(r, u + .75, v))) continue;
             }
             dormer(s, r, u, side, spec, pp, fac, trimFac, plainFac);
@@ -329,11 +331,18 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
   });
   if (fitted) {
     // Close the gable cuts and angled bays where roof planes cross the actual wall line.
-    const heightAt = (x: number, z: number) => wings.reduce((height, r) => {
-      const gable = (r.plan?.type ?? spec.type) === 'gable';
-      const pitch = Math.min(p, spec.maxRise / ((r.v1 - r.v0) / 2));
-      return Math.max(height, wingRun(r, x, z, gable) * pitch);
-    }, 0);
+    const profiles = wings.map(r => ({
+      r, gable: (r.plan?.type ?? spec.type) === 'gable',
+      pitch: Math.min(p, spec.maxRise / ((r.v1 - r.v0) / 2)),
+    }));
+    const sectionAt = (x: number, z: number) => {
+      let rise = 0, roof = profiles[0];
+      for (const profile of profiles) {
+        const h = wingRun(profile.r, x, z, profile.gable) * profile.pitch;
+        if (h > rise) { rise = h; roof = profile; }
+      }
+      return { rise, roof };
+    };
     for (const ring of [poly.outer, ...poly.holes]) for (let i = 0; i < ring.length; i += 2) {
       const j = (i + 2) % ring.length, x = ring[i], z = ring[i + 1];
       const dx = ring[j] - x, dz = ring[j + 1] - z, len = Math.hypot(dx, dz);
@@ -344,11 +353,14 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       for (let k = 0; k < count; k++) {
         const t0 = k / count, t1 = (k + 1) / count;
         const x0 = x + dx * t0, z0 = z + dz * t0, x1 = x + dx * t1, z1 = z + dz * t1;
-        const h0 = heightAt(x0, z0), h1 = heightAt(x1, z1), y = spec.wallTop;
+        const h0 = sectionAt(x0, z0).rise, h1 = sectionAt(x1, z1).rise, y = spec.wallTop;
         if (Math.max(h0, h1) < .02) continue;
         const u0 = t0 * len, u1 = t1 * len, v = y - spec.bottom;
+        const { gable, r } = sectionAt((x0 + x1) / 2, (z0 + z1) / 2).roof;
+        const brick = gable && Math.abs(r.ax * nx + r.az * nz) > .95;
         s.quadF([x0, y, z0], [x1, y, z1], [x1, y + h1, z1], [x0, y + h0, z0],
-          spec.wallRgb, spec.bid, brickFac, [nx * sign, 0, nz * sign], [u0, v, u1, v, u1, v + h1, u0, v + h0]);
+          brick ? spec.wallRgb : spec.roofRgb, spec.bid, brick ? brickFac : fac, [nx * sign, 0, nz * sign],
+          [u0, v, u1, v, u1, v + h1, u0, v + h0]);
       }
     }
   }

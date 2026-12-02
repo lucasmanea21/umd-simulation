@@ -80,7 +80,23 @@
         -1011
       ],
       "pitch": 0.25,
-      "fov": 73
+      "fov": 73,
+      "extraViews": [
+        {
+          "name": "xfinity-roofline",
+          "pos": [
+            -36,
+            -1129
+          ],
+          "look": [
+            27,
+            -1103
+          ],
+          "pitch": 0.22,
+          "fov": 66,
+          "referenceThumbnail": "xfinity-center-1"
+        }
+      ]
     },
     "referenceThumbnail": "xfinity-center-0"
   },
@@ -663,6 +679,13 @@
         "license": "CC BY-SA 3.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
         "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/UMD_McKeldin_Jiminez.JPG/500px-UMD_McKeldin_Jiminez.JPG"
+      },
+      {
+        "title": "Jimenez Hall southwest entrance",
+        "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory/bldg-034",
+        "author": "University of Maryland Facilities Management (publisher, photographer uncredited)",
+        "license": "Copyright, visual reference only",
+        "imageUrl": "https://facilities.umd.edu/sites/default/files/UMDBuildings/034.jpg"
       }
     ],
     "features": {
@@ -671,22 +694,22 @@
       "roof": "Gray hipped slate with small dormers",
       "walls": "Dark red brick and white columns on a buff stone base",
       "windows": "Tall divided-light sash",
-      "entrance": "East-facing pedimented entrance on arched limestone base",
-      "distinctive": "Arcaded grade below the projecting pavilion"
+      "entrance": "Four-column pediment over a three-bay limestone arcade and broad stairs",
+      "distinctive": "White shed dormers and pediment above a raised arcade"
     },
     "shot": {
       "pos": [
-        -152,
-        -83
+        -197.2,
+        -52.5
       ],
       "look": [
-        -178,
-        -101
+        -197.6,
+        -81
       ],
-      "pitch": 0.12,
-      "fov": 58
+      "pitch": 0.22,
+      "fov": 64
     },
-    "referenceThumbnail": "jimenez-hall-0"
+    "referenceThumbnail": "fm-jimenez"
   },
   {
     "osmId": 23546167,

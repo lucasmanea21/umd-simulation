@@ -224,7 +224,7 @@ function stadium(group: THREE.Group, field: number[], hf: Heightfield, detail: D
     box(fieldGroup, 0xa76548, 5, 3.6, .9, wallX - 3.2, gateY + 1.65, z);
     if (i < 8) {
       box(fieldGroup, 0x84959a, .12, 2.66, gateW / 8 - .9, wallX - 5.3, gateY + 1.36, z + gateW / 16);
-      for (let k = 1; k <= 4; k++)
+      if (near) for (let k = 1; k <= 4; k++)
         box(fieldGroup, 0x383c3b, .22, 2.68, .105, wallX - 5.4, gateY + 1.36, z + gateW / 8 * k / 5);
     }
   }

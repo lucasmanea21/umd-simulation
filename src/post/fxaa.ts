@@ -6,6 +6,9 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: b
   const target = Object.assign(new THREE.WebGLRenderTarget(1, 1, {
     samples: msaa ? Math.min(renderer.capabilities.maxSamples, 4) : 0,
     stencilBuffer: true,
+    // The full-screen pass reads only color. Depth and stencil are needed in the scene pass.
+    resolveDepthBuffer: false,
+    resolveStencilBuffer: false,
     colorSpace: THREE.SRGBColorSpace,
     internalFormat: 'RGBA8',
     minFilter: THREE.LinearFilter,
@@ -17,7 +20,7 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: b
   });
   const material = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false,
-    uniforms: { image: { value: target.texture }, texel: { value: new THREE.Vector2() } },
+    uniforms: { image: { value: target.texture }, texel: { value: new THREE.Vector2() }, filterEdges: { value: true } },
     vertexShader: `
       varying vec2 vUv;
       void main() {
@@ -27,10 +30,15 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: b
     fragmentShader: fast ? `
       uniform sampler2D image;
       uniform vec2 texel;
+      uniform bool filterEdges;
       varying vec2 vUv;
       float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
       void main() {
         vec3 center = texture2D(image, vUv).rgb;
+        if (!filterEdges) {
+          gl_FragColor = vec4(center, 1.0);
+          return;
+        }
         float c = luma(center);
         float x = luma(texture2D(image, vUv + vec2(texel.x, 0.0)).rgb);
         float y = luma(texture2D(image, vUv + vec2(0.0, texel.y)).rgb);
@@ -77,7 +85,7 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: b
   const screen = new THREE.Scene();
   screen.add(triangle);
   const screenCamera = new THREE.Camera();
-  return (scene: THREE.Scene, camera: THREE.Camera) => {
+  return (scene: THREE.Scene, camera: THREE.Camera, filterEdges: boolean) => {
     renderer.getDrawingBufferSize(size);
     if (target.width !== size.x || target.height !== size.y) {
       target.setSize(size.x, size.y);
@@ -86,6 +94,7 @@ export function createFxaa(renderer: THREE.WebGLRenderer, msaa: boolean, fast: b
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
+    material.uniforms.filterEdges.value = filterEdges;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
     renderer.render(screen, screenCamera);

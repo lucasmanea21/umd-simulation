@@ -313,7 +313,8 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
       }
       const batch = batchFacade(group, false, undefined, x.type === 'upper-block' || x.type === 'mass' || x.type === 'stair' ? shader : undefined);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
-      batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || x.type === 'stair' || (x.type === 'mass' && (x.width * x.height < 90 || x.onGrade));
+      batch.userData.stairDetail = x.type === 'stair';
+      batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || (x.type === 'mass' && (x.width * x.height < 90 || x.onGrade));
       root.add(batch); pickables.push(batch);
     }
   }

@@ -91,7 +91,15 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       varying vec3 vDir;
       uniform vec3 zenith, blue, horizon, sun;
       uniform sampler2D skyline;
-      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float h21(vec2 p){
+        #if OCT > 3
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+        #else
+          vec3 q = fract(vec3(p.xyx) * 0.1031);
+          q += dot(q, q.yzx + 33.33);
+          return fract((q.x + q.y) * q.z);
+        #endif
+      }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
         return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
       float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < OCT; i++) { s += a * vn(p); p = p * 2.03 + 17.; a *= .5; } return s; }
