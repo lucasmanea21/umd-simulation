@@ -11,6 +11,16 @@ import { offsetVertices, type RingEdge } from './trim';
 
 export const ROOF_STYLE = 6, PLAIN_BRICK = 8, PLAIN = 9, TRIM = 14;
 
+/** Photo-estimated ridge spans, in world metres. Bearing runs along the ridge from +x toward +z. */
+export interface RoofWing {
+  center: [number, number];
+  length: number;
+  width: number;
+  bearing?: number;
+  type?: 'hip' | 'gable';
+  dormers?: boolean;
+}
+
 export interface RoofSpec {
   type: 'hip' | 'gable';
   /** Rise per metre of run (tan of the pitch). */
@@ -26,11 +36,12 @@ export interface RoofSpec {
   /** Dormer spacing along the slope (metres). */
   dormerSpacing: number;
   maxRise: number;
+  wings?: RoofWing[];
 }
 
 export interface RoofResult { ok: boolean; ridge: number; wings: number; dormers: number; chimneys: number; tris: number; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
-type Rect = { cx: number; cz: number; ax: number; az: number; bx: number; bz: number; u0: number; u1: number; v0: number; v1: number };
+type Rect = { cx: number; cz: number; ax: number; az: number; bx: number; bz: number; u0: number; u1: number; v0: number; v1: number; plan?: RoofWing };
 
 function minRectAngle(r: number[]) {
   let best = { a: 0, area: Infinity };
@@ -132,11 +143,16 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
   const t0 = s.tris;
   const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
   const footArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
-  let wings = splitWings(poly).map((w) => rectOf(w.ring.map((v, i) => v + (i % 2 ? w.cz : w.cx))));
+  let wings = spec.wings?.map((plan): Rect => {
+    const [cx, cz] = plan.center, angle = (plan.bearing ?? 0) * Math.PI / 180;
+    const ax = Math.cos(angle), az = Math.sin(angle);
+    return { cx, cz, ax, az, bx: -az, bz: ax, u0: -plan.length / 2, u1: plan.length / 2,
+      v0: -plan.width / 2, v1: plan.width / 2, plan };
+  }) ?? splitWings(poly).map(w => rectOf(w.ring.map((v, i) => v + (i % 2 ? w.cz : w.cx))));
   wings = wings.filter((r) => (r.u1 - r.u0) >= 2.4 && (r.v1 - r.v0) >= 2.4);
   // convex single wing given as the raw ring: require a near-rectangular plan
   const covered = wings.reduce((a, r) => a + (r.u1 - r.u0) * (r.v1 - r.v0), 0);
-  if (!wings.length || (wings.length === 1 && covered > footArea * 1.06)) {
+  if (!wings.length || (!spec.wings && wings.length === 1 && covered > footArea * 1.06)) {
     const fallback = polygonHip(s, poly, spec);
     if (fallback) return fallback;
     if (!wings.length || covered > footArea * 1.18) {
@@ -157,7 +173,9 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       const samples = [0.15, 0.5, 0.85].map((f) => lo + (hi - lo) * f);
       const pt = (t: number, d: number) => alongU ? P(r, t, at + sign * d) : P(r, at + sign * d, t);
       const outside = samples.every((t) => !inside(...pt(t, 0.8)));
-      if (outside) {
+      if (r.plan) {
+        sides.push({ key, boundary: outside });
+      } else if (outside) {
         // push the side out to the wall (wing rectangles are cut from a 1 m grid, so they sit up to ~1 m inside it)
         let dmin = 2;
         for (const t of samples) { let d = 0; while (d < 2 && inside(...pt(t, d + 0.05))) d += 0.05; dmin = Math.min(dmin, d); }
@@ -179,7 +197,7 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
     ridgeTop = Math.max(ridgeTop, H);
     if (wi === 0) { const [x, z] = P(r, (r.u0 + r.u1) / 2, (r.v0 + r.v1) / 2); crown = { x, y: H, z, ax: r.ax, az: r.az }; }
     const vc = (r.v0 + r.v1) / 2;
-    const gable = spec.type === 'gable' && wings.length === 1;
+    const gable = r.plan ? (r.plan.type ?? spec.type) === 'gable' : spec.type === 'gable' && wings.length === 1;
     const rl = gable ? L + ov : Math.max(0, L - W); // half ridge length
     const uc = (r.u0 + r.u1) / 2;
     // Give each roof a precise section at the wall. Inner wing overlaps are covered by the neighbouring slope.
@@ -234,7 +252,7 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       s.quadF([a[0], a[1] - fasciaH, a[2]], [b[0], b[1] - fasciaH, b[2]], inB, inA, spec.trimRgb.map((c) => c * 0.72), spec.bid, trimFac, [0, -1, 0]);
     }
     // 3. dormers along both long slopes (outer sides only), clear of the hips
-    if (spec.dormers && rise >= 2.4 && W >= 4.1) {
+    if (spec.dormers && r.plan?.dormers !== false && rise >= 2.4 && W >= 4.1) {
       const margin = (gable ? 1.6 : W + 1.0), span = (r.u1 - r.u0) - 2 * margin;
       const n = span < 0 ? 0 : Math.min(spec.dormers, 1 + Math.floor(span / spec.dormerSpacing));
       for (const side of [-1, 1] as const) {

@@ -2414,42 +2414,59 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Entrance surround size and stair rise"
+   "Entrance surround size and stair rise",
+   "Door nodes locate the pavilion on the mapped frontage. Limestone modules and the landing and stair heights are estimated from the photo and local grade."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the entrance pavilion with pale courses, glazed door leaves, framed sashes and a grade-matched landing.",
   "confidence": "medium",
   "extras": [
    {
     "type": "mass",
     "from": [
      -269,
-     -727
+     -729
     ],
     "width": 13,
     "depth": 1.4,
     "height": 4.8,
     "material": "stone",
-    "doors": 1,
+    "doors": 2,
     "windows": [
      1,
-     2
+     5
     ],
     "cornice": true,
     "band": true,
-    "onGrade": true
+    "onGrade": true,
+    "anchor": [
+     -303.2,
+     -729.3
+    ],
+    "entrySashes": true,
+    "out": -0.12,
+    "bottom": 0.65,
+    "doorSpan": 11.3
    },
    {
     "type": "stair",
+    "anchor": [
+     -303.2,
+     -729.3
+    ],
     "from": [
      -269,
-     -727
+     -729
     ],
-    "out": 1.4,
-    "width": 7,
-    "top": 1.0,
+    "width": 11,
+    "out": 1.27,
+    "onGrade": true,
+    "top": 0.65,
+    "run": 4,
+    "landing": 1.8,
     "rails": 2,
-    "color": "#a86a55",
-    "cheekColor": "#9a5a45"
+    "color": "#c5b9a7",
+    "cheekColor": "#a56b53",
+    "cheeks": true
    }
   ]
  },
@@ -2540,16 +2557,17 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Ground-storey front width"
+   "Ground-storey front width",
+   "Door nodes locate the pavilion on the mapped frontage. Limestone modules and the landing and stair heights are estimated from the photo and local grade."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the entrance pavilion with pale courses, glazed door leaves, framed sashes and a grade-matched landing.",
   "confidence": "medium",
   "extras": [
    {
     "type": "mass",
     "from": [
-     -382,
-     -701
+     -380,
+     -703
     ],
     "width": 28,
     "depth": 1.6,
@@ -2558,11 +2576,40 @@
     "doors": 2,
     "windows": [
      1,
-     4
+     10
     ],
     "cornice": true,
     "band": true,
-    "onGrade": true
+    "onGrade": true,
+    "anchor": [
+     -379,
+     -668.7
+    ],
+    "entrySashes": true,
+    "out": -0.12,
+    "bottom": 0.42,
+    "doorSpan": 3.5
+   },
+   {
+    "type": "stair",
+    "anchor": [
+     -379,
+     -668.7
+    ],
+    "from": [
+     -380,
+     -703
+    ],
+    "width": 13,
+    "out": 1.4700000000000002,
+    "onGrade": true,
+    "top": 0.42,
+    "run": 3,
+    "landing": 1.8,
+    "rails": 2,
+    "color": "#c5b9a7",
+    "cheekColor": "#a56b53",
+    "cheeks": false
    }
   ]
  },
@@ -2595,9 +2642,9 @@
     "type": "portico",
     "columns": 4,
     "order": "doric",
-    "width": 7.6,
+    "width": 6.9,
     "height": 4.4,
-    "depth": 2.4,
+    "depth": 2.15,
     "pediment": false,
     "stepRise": 1.0,
     "from": [
@@ -2605,7 +2652,11 @@
      -724
     ],
     "oculus": false,
-    "trimColor": "#d9d4c6"
+    "trimColor": "#d9d4c6",
+    "anchor": [
+     -218.8,
+     -724.3
+    ]
    }
   ],
   "seen": [
@@ -2621,7 +2672,7 @@
    "Metric dimensions, colour calibration and elevations outside the source view",
    "Porch size"
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Reduced the limestone porch to the scale of its photographed entry and aligned it with the mapped central wall.",
   "confidence": "medium"
  },
  {
@@ -2659,9 +2710,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Ground-floor surround layout"
+   "Ground-floor surround layout",
+   "Arch and sash modules placed between the mapped east-side entries."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Kept the entrance in brick and traced its pale arched sash surrounds and central entry.",
   "confidence": "medium",
   "extras": [
    {
@@ -2670,18 +2722,25 @@
      -548,
      -746
     ],
-    "width": 20,
+    "width": 16.5,
     "depth": 0.35,
-    "height": 4.6,
-    "material": "stone",
+    "height": 4.35,
+    "material": "brick",
     "doors": 1,
     "windows": [
      1,
-     4
+     6
     ],
     "arched": true,
-    "band": true,
-    "onGrade": true
+    "band": false,
+    "onGrade": true,
+    "anchor": [
+     -572.6,
+     -729.7
+    ],
+    "out": -0.24,
+    "color": "#a36851",
+    "entrySashes": true
    }
   ]
  },
@@ -2720,15 +2779,16 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Entrance pavilion width, depth and height (estimated from the brick coursing in the photo)"
+   "Entrance pavilion width, depth and height (estimated from the brick coursing in the photo)",
+   "Door nodes locate the pavilion on the mapped frontage. Limestone modules and the landing and stair heights are estimated from the photo and local grade."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the entrance pavilion with pale courses, glazed door leaves, framed sashes and a grade-matched landing.",
   "confidence": "medium",
   "extras": [
    {
     "type": "mass",
     "from": [
-     -648,
+     -647,
      -646
     ],
     "width": 17,
@@ -2738,12 +2798,41 @@
     "doors": 2,
     "windows": [
      1,
-     5
+     6
     ],
     "arched": true,
     "cornice": true,
     "band": true,
-    "onGrade": true
+    "onGrade": true,
+    "anchor": [
+     -669.6,
+     -699
+    ],
+    "entrySashes": true,
+    "out": -0.12,
+    "bottom": 0.85,
+    "doorSpan": 14
+   },
+   {
+    "type": "stair",
+    "anchor": [
+     -669.6,
+     -699
+    ],
+    "from": [
+     -647,
+     -646
+    ],
+    "width": 18,
+    "out": 5.37,
+    "onGrade": true,
+    "top": 0.85,
+    "run": 5,
+    "landing": 1.8,
+    "rails": 2,
+    "color": "#c5b9a7",
+    "cheekColor": "#a56b53",
+    "cheeks": true
    }
   ]
  },
@@ -2782,9 +2871,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Entrance front width and projection"
+   "Entrance front width and projection",
+   "Door nodes locate the pavilion on the mapped frontage. Limestone modules and the landing and stair heights are estimated from the photo and local grade."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the entrance pavilion with pale courses, glazed door leaves, framed sashes and a grade-matched landing.",
   "confidence": "medium",
   "extras": [
    {
@@ -2800,12 +2890,40 @@
     "doors": 1,
     "windows": [
      1,
-     4
+     7
     ],
     "arched": true,
     "cornice": true,
     "band": true,
-    "onGrade": true
+    "onGrade": true,
+    "anchor": [
+     -678.4,
+     -791.9
+    ],
+    "entrySashes": true,
+    "out": -0.12,
+    "bottom": 0.78
+   },
+   {
+    "type": "stair",
+    "anchor": [
+     -678.4,
+     -791.9
+    ],
+    "from": [
+     -659,
+     -785
+    ],
+    "width": 12,
+    "out": 3.0700000000000003,
+    "onGrade": true,
+    "top": 0.78,
+    "run": 4,
+    "landing": 1.8,
+    "rails": 2,
+    "color": "#c5b9a7",
+    "cheekColor": "#a56b53",
+    "cheeks": true
    }
   ]
  },
@@ -2844,15 +2962,16 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Ground-storey entrance front width"
+   "Ground-storey entrance front width",
+   "Door nodes locate the pavilion on the mapped frontage. Limestone modules and the landing and stair heights are estimated from the photo and local grade."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Rebuilt the entrance pavilion with pale courses, glazed door leaves, framed sashes and a grade-matched landing.",
   "confidence": "medium",
   "extras": [
    {
     "type": "mass",
     "from": [
-     -412,
+     -411,
      -735
     ],
     "width": 26,
@@ -2862,11 +2981,40 @@
     "doors": 2,
     "windows": [
      1,
-     4
+     9
     ],
     "cornice": true,
     "band": true,
-    "onGrade": true
+    "onGrade": true,
+    "anchor": [
+     -435.2,
+     -727
+    ],
+    "entrySashes": true,
+    "out": -0.12,
+    "bottom": 0.55,
+    "doorSpan": 9.1
+   },
+   {
+    "type": "stair",
+    "anchor": [
+     -435.2,
+     -727
+    ],
+    "from": [
+     -411,
+     -735
+    ],
+    "width": 18,
+    "out": 1.27,
+    "onGrade": true,
+    "top": 0.55,
+    "run": 3.8,
+    "landing": 1.8,
+    "rails": 2,
+    "color": "#c5b9a7",
+    "cheekColor": "#a56b53",
+    "cheeks": false
    }
   ]
  },
@@ -3055,7 +3203,68 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.5
+   "roofRise": 5.5,
+   "roofWings": [
+    {
+     "center": [
+      -55,
+      399.4
+     ],
+     "length": 64,
+     "width": 16.9,
+     "bearing": -1.3
+    },
+    {
+     "center": [
+      -54.5,
+      447.4
+     ],
+     "length": 70,
+     "width": 15.8,
+     "bearing": -1.3
+    },
+    {
+     "center": [
+      -79.5,
+      422.1
+     ],
+     "length": 62.2,
+     "width": 17.4,
+     "bearing": 88.7
+    },
+    {
+     "center": [
+      -32,
+      421.2
+     ],
+     "length": 64.5,
+     "width": 17.4,
+     "bearing": 88.7
+    },
+    {
+     "center": [
+      -84.9,
+      450.7
+     ],
+     "length": 11,
+     "width": 10,
+     "bearing": 89,
+     "type": "hip",
+     "dormers": false
+    },
+    {
+     "center": [
+      -24.6,
+      449.1
+     ],
+     "length": 11,
+     "width": 10,
+     "bearing": 89,
+     "type": "hip",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Interlocking block wings with a projecting corner tower",
@@ -3068,9 +3277,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3097,7 +3307,50 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.5
+   "roofRise": 5.5,
+   "roofWings": [
+    {
+     "center": [
+      -56.8,
+      361.6
+     ],
+     "length": 62.5,
+     "width": 17.9,
+     "bearing": -1.5
+    },
+    {
+     "center": [
+      -57.8,
+      335.5
+     ],
+     "length": 46,
+     "width": 16.2,
+     "bearing": 88.5
+    },
+    {
+     "center": [
+      -83.5,
+      368.2
+     ],
+     "length": 11,
+     "width": 10.5,
+     "bearing": 88.5,
+     "type": "hip",
+     "dormers": false
+    },
+    {
+     "center": [
+      -30.4,
+      366.6
+     ],
+     "length": 11.5,
+     "width": 10.2,
+     "bearing": 88.5,
+     "type": "hip",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Long straight wing linked to raised projecting corner",
@@ -3110,9 +3363,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3139,7 +3393,59 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.8
+   "roofRise": 5.8,
+   "roofWings": [
+    {
+     "center": [
+      152.5,
+      510.1
+     ],
+     "length": 43,
+     "width": 19,
+     "type": "hip"
+    },
+    {
+     "center": [
+      202,
+      475.5
+     ],
+     "length": 35,
+     "width": 18,
+     "type": "hip"
+    },
+    {
+     "center": [
+      219.8,
+      493
+     ],
+     "length": 49,
+     "width": 17,
+     "bearing": 89,
+     "type": "gable"
+    },
+    {
+     "center": [
+      205.9,
+      510.2
+     ],
+     "length": 48.5,
+     "width": 17.4,
+     "bearing": 1,
+     "type": "hip"
+    },
+    {
+     "center": [
+      200,
+      510.3
+     ],
+     "length": 18.3,
+     "width": 8.5,
+     "bearing": 90,
+     "type": "gable",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Folded courtyard enclosure with two tower end bays",
@@ -3152,9 +3458,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3181,7 +3488,41 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.5
+   "roofRise": 5.5,
+   "roofWings": [
+    {
+     "center": [
+      75.8,
+      512.2
+     ],
+     "length": 93.7,
+     "width": 20.1,
+     "bearing": -1.3
+    },
+    {
+     "center": [
+      49.4,
+      516
+     ],
+     "length": 13.2,
+     "width": 9.3,
+     "bearing": 88.7,
+     "type": "gable",
+     "dormers": false
+    },
+    {
+     "center": [
+      103.2,
+      514.7
+     ],
+     "length": 13.1,
+     "width": 10.5,
+     "bearing": 88.7,
+     "type": "gable",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Long narrow wing with alternating projections along court",
@@ -3194,9 +3535,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3223,7 +3565,51 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.8
+   "roofRise": 5.8,
+   "roofWings": [
+    {
+     "center": [
+      -201.3,
+      349.7
+     ],
+     "length": 50.7,
+     "width": 18.5,
+     "bearing": 88,
+     "type": "hip"
+    },
+    {
+     "center": [
+      -197,
+      331.6
+     ],
+     "length": 35,
+     "width": 18.2,
+     "bearing": -2,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -190.1,
+      365.5
+     ],
+     "length": 51.4,
+     "width": 19.5,
+     "bearing": -2,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -209.3,
+      366.4
+     ],
+     "length": 14.4,
+     "width": 12,
+     "bearing": 88,
+     "type": "hip",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Chamfered corner turret at the end of a long wing",
@@ -3236,9 +3622,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3265,7 +3652,51 @@
    "parapet": 0.35,
    "dormerSpacing": 3.6,
    "pattern": "cream-attic",
-   "roofRise": 5.8
+   "roofRise": 5.8,
+   "roofWings": [
+    {
+     "center": [
+      -200.7,
+      414.5
+     ],
+     "length": 52.7,
+     "width": 17.7,
+     "bearing": 88,
+     "type": "hip"
+    },
+    {
+     "center": [
+      -188.1,
+      397.6
+     ],
+     "length": 50.2,
+     "width": 19.5,
+     "bearing": -2,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -194.8,
+      432.2
+     ],
+     "length": 36.1,
+     "width": 19.3,
+     "bearing": -2,
+     "type": "gable"
+    },
+    {
+     "center": [
+      -208.5,
+      430.2
+     ],
+     "length": 15,
+     "width": 12,
+     "bearing": 88,
+     "type": "hip",
+     "dormers": false
+    }
+   ],
+   "roofHex": 5593178
   },
   "seen": [
    "Prominent angled corner and long stepped wings",
@@ -3278,9 +3709,10 @@
   ],
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view",
-   "Roof rise"
+   "Roof rise",
+   "Ridge spans, pitch and dormer count fitted to the mapped outline and visible roof silhouette."
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
+  "changed": "Added roof spans at the main wings and projections, with slate eaves and dormers over cream attic bays.",
   "confidence": "medium"
  },
  {
@@ -3319,7 +3751,27 @@
   "estimated": [
    "Metric dimensions, colour calibration and elevations outside the source view"
   ],
-  "changed": "Matched the facade, roof and opening layout to the reference elevation on the mapped footprint.",
-  "confidence": "medium"
+  "changed": "Kept the stepped flat roof and set a pale stone entrance surround at the chamfered corner.",
+  "confidence": "medium",
+  "extras": [
+   {
+    "type": "mass",
+    "center": [
+     -207.5,
+     459.9
+    ],
+    "facing": [
+     -225,
+     440
+    ],
+    "width": 5.1,
+    "depth": 1.3,
+    "height": 5.9,
+    "material": "stone",
+    "doors": 1,
+    "cornice": true,
+    "onGrade": true
+   }
+  ]
  }
 ]

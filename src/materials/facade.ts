@@ -219,8 +219,8 @@ const FRAG_COLOR = /* glsl */ `
             wh = floorH * (base ? 0.62 : 0.40);
             panes = 2.0;
             if (base && pattern > 1.5 && pattern < 2.5) {
-              float course = fCov(abs(fract(q.y / 0.48) - 0.5) * 0.48 - 0.23, fw);
-              wallCol = vec3(0.64, 0.60, 0.52) * (1.0 - 0.16 * course);
+              float joint = fCov(min(mod(q.y, 0.48), 0.48 - mod(q.y, 0.48)) - 0.012, fw);
+              wallCol = vec3(0.67, 0.63, 0.55) * (1.0 - 0.19 * joint);
               fBrick = 0.0;
             }
           } else if (pattern < 4.5) {
@@ -235,13 +235,15 @@ const FRAG_COLOR = /* glsl */ `
             panes = 2.0;
             if (base || stack) wallCol = mix(wallCol, vec3(0.51, 0.46, 0.39), base ? 0.87 : 0.35);
           } else if (pattern < 6.5) {
-            bool projection = len > 3.5 * bayW && (mod(bay, 5.0) == 2.0 || cornerU < bayW * 0.9);
-            wl = bayW * (projection ? 0.66 : 0.44);
-            wh = floorH * (projection ? 0.65 : 0.52);
-            if (projection || fl > nF - 1.5) {
-              wallCol = mix(wallCol, vec3(0.66, 0.62, 0.53), fl > nF - 1.5 ? 0.9 : 0.62);
-              fBrick *= 0.3;
-            }
+            bool attic = fl > nF - 1.5;
+            bool projection = len > 8.0 && len < 14.0 && bay == floor(len / bayW * 0.5);
+            wl = bayW * (projection ? 0.69 : 0.43);
+            wh = floorH * (projection ? 0.72 : attic ? 0.48 : 0.54);
+            panes = projection ? 3.0 : 2.0;
+            float bayPanel = projection && !base ? fCov(abs(bu) - bayW * 0.46, fw) : 0.0;
+            float cream = max(bayPanel, attic ? 1.0 : 0.0);
+            wallCol = mix(wallCol, vec3(0.70, 0.66, 0.58), cream);
+            fBrick *= 1.0 - cream;
           } else if (pattern > 8.5) {
             wh = floorH * (base ? 0.7 : 0.62);
             wl = clamp(bayW * 0.45, 1.05, 1.7);
@@ -252,10 +254,13 @@ const FRAG_COLOR = /* glsl */ `
         if (hasWin && !isDoorBay && floorH >= wh + 0.46 && q.y - fv + sill > vGround + 0.18) {
           if (!cutWall) win = fWindow(wc, hs, Nw, vFacB.z, (dorm ? 0.12 : 0.17) * depth, vec2(panes, dorm ? (pattern > 0.5 ? 2.0 : 1.0) : 4.0), 1.0,
                         dorm ? vec3(0.55, 0.53, 0.50) : vec3(0.69, 0.65, 0.56), brickCol * 0.93, rnd, blind, fw, fdist);
-          if (pattern == 3.0 && fl < 0.5 && wc.y > hs.y - hs.x)
-            win.a *= fCov(length(vec2(wc.x, wc.y - hs.y + hs.x)) - hs.x, fw);
+          if (pattern == 3.0 && fl < 0.5 && wc.y > hs.y - hs.x) {
+            float arch = length(vec2(wc.x, wc.y - hs.y + hs.x)) - hs.x;
+            win.a *= fCov(arch, fw);
+            trimMask = max(trimMask, fCov(arch - 0.11, fw) - fCov(arch, fw));
+          }
           // stone sill with a cast shadow under it; head: keystone lintel (Georgian) or soldier course (residence)
-          if (!cutWall) trimMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.055), vec2(hs.x + 0.1, 0.055)), fw);
+          if (!cutWall) trimMask = max(trimMask, fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.055), vec2(hs.x + 0.1, 0.055)), fw));
           concMask = fCov(fSdBox(wc - vec2(0.0, -hs.y - 0.2), vec2(hs.x + 0.06, 0.1)), fw) * 0.35;
           if (dorm) concMask = max(concMask, fCov(fSdBox(wc - vec2(0.0, hs.y + 0.11), vec2(hs.x + 0.04, 0.11)), fw) * 0.3);
           else {
@@ -298,6 +303,10 @@ const FRAG_COLOR = /* glsl */ `
         col = mix(gl2, sp, spandrel);
         col = mix(col, vec3(0.14, 0.15, 0.16), max(mv, mh) * (1.0 - spandrel * 0.5));
         col *= 1.0 - 0.30 * (1.0 - smoothstep(spand, spand + 0.27, fv)) * (1.0 - spandrel);
+        if (pattern == 10.0) {
+          float fin = fCov(abs(fract(q.y / 0.30) - 0.5) * 0.30 - 0.037, fw);
+          col = mix(col, vec3(0.17, 0.20, 0.23), fin * (1.0 - smoothstep(25.0, 170.0, fdist)));
+        }
         float edge = max(pier, max(step(wallH - 0.35, q.y), step(qy, 0.20)));
         col = mix(col, vec3(0.18, 0.19, 0.20) * stoneAt(q), edge);
         wallCol = col; fRough = mix(0.3, 0.6, spandrel);

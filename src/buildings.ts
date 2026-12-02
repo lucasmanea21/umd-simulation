@@ -7,7 +7,7 @@ import { chunkKey, mulberry32, pip, triangulate } from './geo';
 import type { BSoup } from './buildings/soup';
 import { BuildingChunk } from './buildings/chunk';
 import { offsetVertices, sweepBand, type RingEdge } from './buildings/trim';
-import { pitchedRoof } from './buildings/roofs';
+import { pitchedRoof, type RoofWing } from './buildings/roofs';
 import { wallGrade } from './buildings/grade';
 import { entrySteps } from './buildings/entry';
 import { addPavilion } from './buildings/pavilion';
@@ -54,6 +54,7 @@ const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i +
 export interface BuildingOverride { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean; roof?: 'hip' | 'gable' | 'flat';
   height?: number;
   roofRise?: number;
+  roofWings?: RoofWing[];
   roofHex?: number;
   parapet?: number;
   dormerSpacing?: number;
@@ -69,7 +70,7 @@ export interface BuildingOverride { style: number; wallHex: number; floors: numb
 
 // Packed above the door bay and corner flags in aFacB.x. Keep in sync with the facade shader.
 export const FACADE_PATTERNS = { 'small-sash': 1, 'limestone-base': 2, 'arched-base': 3, 'paired-sash': 4,
-  'vertical-glass': 5, 'cream-attic': 6, 'panel-slots': 7, 'stone-bands': 8, 'tall-sash': 9 } as const;
+  'vertical-glass': 5, 'cream-attic': 6, 'panel-slots': 7, 'stone-bands': 8, 'tall-sash': 9, 'glass-fins': 10 } as const;
 export type FacadePattern = keyof typeof FACADE_PATTERNS;
 
 export interface BuildingIndex { list: Building[]; byIdx: Building[] }
@@ -347,6 +348,7 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
           dormers: (ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55)) ? detail.dormers : 0,
           chimneys: georgian ? (rnd() < 0.85 ? detail.chimneys : 0) : house ? 1 : 0,
           dormerSpacing: ov?.dormerSpacing ?? 6.6,
+          wings: ov?.roofWings,
           addDetail: add => s.detail(detail.roof, add),
         });
         if (!roofRes.ok) pitched = false;

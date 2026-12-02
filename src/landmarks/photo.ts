@@ -4,6 +4,7 @@
 import photoJson from '../../data/landmarks/photo-match.json';
 import type { FacadeParams } from '../kit';
 import type { BuildingOverride } from '../buildings';
+import type { RoofWing } from '../buildings/roofs';
 import type { Building, World } from '../world';
 import type { LandmarkMatch } from './match';
 
@@ -12,26 +13,29 @@ export type ShaderOverride = Omit<BuildingOverride, 'wallHex' | 'avoidDoors' | '
   & { wallHex: string; flat?: boolean };
 /** Projecting horizontal slabs at every floor line (curtain-wall buildings such as Iribe). */
 export interface BandsExtra { type: 'bands'; color: string; depth: number; thickness: number; fromFloor: number; /** Only these OSM ways (parts) get bands. */ ways?: number[] }
-export interface PhotoExtra { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; oculus?: boolean; balustrade?: boolean; stepRise?: number; from?: [number, number]; trimColor?: string }
-export interface GlazedEntry { type: 'glazed-entry'; from: [number, number]; width: number; height: number; depth: number; rows: number; canopy?: number; color?: string }
+/** A point on a specific frontage, for mapped entrances that split a long wall into several edges. */
+export interface FrontAnchor { from?: [number, number]; anchor?: [number, number] }
+export interface PhotoExtra extends FrontAnchor { type: 'portico'; columns: 2 | 4 | 6; order: 'doric' | 'ionic' | 'corinthian' | 'tuscan' | 'square'; width: number; height: number; depth: number; pediment: boolean; oculus?: boolean; balustrade?: boolean; stepRise?: number; trimColor?: string }
+export interface GlazedEntry extends FrontAnchor { type: 'glazed-entry'; width: number; height: number; depth: number; rows: number; canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean }
 export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
 export interface UpperBlock { type: 'upper-block'; center: [number, number]; width: number; depth: number; bottom: number; height: number; color: string }
 export interface GlazedDrum { type: 'glazed-drum'; center: [number, number]; radius: number; height: number; floors: number }
 /** A photo-read volume beside or in front of the mapped walls: limestone entrance pavilions, glass stair towers, clock towers,
  *  theatre fly towers. Placed on the wall that faces `from` (offset `along` the wall, back face `out` m from it) or at `center`
  *  facing `facing`. All sizes are estimates read from the credited photos. */
-export interface MassExtra {
-  type: 'mass'; from?: [number, number]; along?: number; out?: number; center?: [number, number]; facing?: [number, number];
+export interface MassExtra extends FrontAnchor {
+  type: 'mass'; along?: number; out?: number; center?: [number, number]; facing?: [number, number];
   width: number; depth: number; height: number; bottom?: number; onGrade?: boolean;
   material: 'brick' | 'stone' | 'glass' | 'white' | 'panel' | 'dark' | 'metal'; color?: string;
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
+  entrySashes?: boolean; doorSpan?: number; plinth?: number; columns?: number;
   roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; clock?: boolean; band?: boolean;
 }
 /** A flight of steps descending from the building's floor (or `top` m above its base) out to the grade, with cheek walls. */
-export interface StairExtra { type: 'stair'; from: [number, number]; along?: number; out?: number; width: number; top?: number; run?: number; landing?: number; cheeks?: boolean; rails?: number; color?: string; cheekColor?: string }
+export interface StairExtra extends FrontAnchor { type: 'stair'; along?: number; out?: number; width: number; top?: number; onGrade?: boolean; run?: number; landing?: number; cheeks?: boolean; rails?: number; color?: string; cheekColor?: string }
 export interface PhotoEntry {
   id: string; kind: 'kit' | 'shader' | 'bespoke' | 'prop'; landmarkId?: string; osmWay?: number; osmWays?: number[]; osmRelation?: number; name?: string;
-  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; extras?: (PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra)[];
+  photos: PhotoRef[]; params?: FacadeParams; shader?: ShaderOverride; roofWings?: RoofWing[]; extras?: (PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra)[];
   seen: string[]; estimated: string[]; changed: string; confidence: 'high' | 'medium' | 'low';
 }
 export const PHOTO_ENTRIES = photoJson as unknown as PhotoEntry[];

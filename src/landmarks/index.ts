@@ -70,8 +70,8 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
     if (!o) continue;
     const avoidDoors: NonNullable<BuildingOverride['avoidDoors']> = [];
     for (const extra of photo.byBuilding.get(b.idx)?.extras ?? []) {
-      if (extra.type !== 'portico' && extra.type !== 'glazed-entry' && extra.type !== 'stair' && !(extra.type === 'mass' && extra.from)) continue;
-      const edge = frontEdge(b, ...(extra.from ?? [0, 0]));
+      if (extra.type !== 'portico' && extra.type !== 'glazed-entry' && extra.type !== 'stair' && !(extra.type === 'mass' && (extra.from || extra.anchor))) continue;
+      const edge = frontEdge(b, extra);
       const along = extra.type === 'stair' || extra.type === 'mass' ? extra.along ?? 0 : 0;
       if (edge) avoidDoors.push([edge.mx - edge.nz * along, edge.mz + edge.nx * along, extra.width / 2 + 3]);
     }
@@ -84,16 +84,16 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
     if (!m.building || !m.primary || !GENERIC_PATH.has(m.landmark.id)) continue;
     const b = m.building, e = photo.byLandmark.get(m.landmark.id);
     const p = { ...(m.landmark.facadeHints ?? {}), ...(e?.params ?? {}) } as import('../kit').FacadeParams;
-    const extras: Extra[] = [];
+    const extras: Extra[] = [...(e?.extras ?? [])];
     const avoid: [number, number, number][] = [];
     if (p.portico) {
-      const pe = frontEdge(b, 0, 0);
+      const pe = frontEdge(b, {});
       const width = p.portico.width ?? 12;
       extras.push({ type: 'portico', columns: p.portico.columns as 2 | 4 | 6, order: (p.portico.order ?? 'tuscan') as 'tuscan', width, height: p.portico.height ?? 8.6, depth: p.portico.depth ?? 3, pediment: p.portico.pediment ?? true, oculus: p.portico.oculus, stepRise: p.portico.stepRise ?? 0.8, balustrade: !!(p.portico as { balustrade?: boolean }).balustrade, trimColor: p.trimColor });
       if (pe) avoid.push([pe.mx, pe.mz, width / 2 + 4]); // the stair flares past the columns
     }
     if (p.cupola) extras.push({ type: 'cupola', options: p.cupola });
-    facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', roofRise: p.roofRise, avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
+    facadeOverrides.set(b.id, { style: 0, wallHex: parseInt((p.brickColor ?? '#9a4532').slice(1), 16), floors: p.floors ?? null, bayTarget: p.windowSpacing ?? 3.4, roof: p.roofType === 'flat' ? 'flat' : p.roofType === 'gable' ? 'gable' : 'hip', roofRise: p.roofRise, roofWings: e?.roofWings, avoidDoors: avoid, dormers: (p.dormers ?? 0) > 0 });
     genericExtras.push({ idx: b.idx, id: m.landmark.id, extras });
   }
   // Annexes and wings mapped as separate outlines that touch a kit landmark take its brick, window module and a flat roof,
@@ -157,7 +157,8 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       for (const i of f.infos) model.set(i.idx, { kind: i.photo ? 'photo-matched' : i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic', note: MODEL_NOTE[i.photo ? 'photo-matched' : i.kind === 'landmark-hints' ? 'kit-landmark-hints' : 'kit-generic-academic'] + (i.fallback ? ' Concave footprint: some wings use the kit’s plain brick fallback.' : '') + (i.wings > 1 ? ` Footprint split into ${i.wings} rectangular wings.` : '') });
       for (const v of venues.infos) { model.set(v.idx, { kind: v.kind === 'stadium-bowl' ? 'bespoke-bowl' : v.kind === 'arena-roof' ? 'bespoke-arena-roof' : 'bespoke-facade', note: v.note }); const g = geom.get(v.idx); if (g) g.topY = v.topY; }
       const extrasInput: ExtrasInput[] = [];
-      for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
+      const genericIndices = new Set(genericExtras.map(({ idx }) => idx));
+      for (const [idx, entry] of photo.byBuilding) { const g = geom.get(idx); if (entry.extras?.length && g && !world.buildings[idx].hidden && !genericIndices.has(idx)) extrasInput.push({ id: entry.id, building: world.buildings[idx], baseY: g.baseY, extras: entry.extras }); }
       for (const { idx, id, extras } of genericExtras) { const g = geom.get(idx); if (g) extrasInput.push({ id, building: world.buildings[idx], baseY: g.baseY, extras, crown: crowns?.get(idx) }); }
       const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z), { material: wallMaterial });
       root.add(ex.root); pickables.push(...ex.pickables);

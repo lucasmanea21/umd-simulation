@@ -3,22 +3,26 @@ import * as THREE from 'three';
 import { balustrade, columnedFront, cupola, kitMaterials, masonryVolume, type CupolaOptions } from '../kit';
 import { batchFacade, type FacadeShaderOptions } from '../kit/batches';
 import type { Building } from '../world';
-import type { BandsExtra, BarrelExtra, GlazedDrum, GlazedEntry, MassExtra, PhotoExtra, StairExtra, UpperBlock } from './photo';
+import type { BandsExtra, BarrelExtra, FrontAnchor, GlazedDrum, GlazedEntry, MassExtra, PhotoExtra, StairExtra, UpperBlock } from './photo';
 import { arenaRoof, box, curtainWall, piece } from '../kit/bespoke';
 
 export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra | { type: 'cupola'; options: CupolaOptions };
 export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number } }
 
-/** Longest outer edge whose outward normal points at (tx, tz); returns midpoint + normal. */
-export function frontEdge(b: Building, tx: number, tz: number) {
+/** Pick the wall seen from `from`, optionally at a mapped point on that frontage. */
+export function frontEdge(b: Building, { from: [tx, tz] = [0, 0], anchor }: FrontAnchor) {
   const r = b.polys[0].outer; let best: { mx: number; mz: number; nx: number; nz: number; len: number } | null = null, score = -Infinity;
   let area = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; area += r[i] * r[j + 1] - r[j] * r[i + 1]; }
   const sign = area > 0 ? 1 : -1;
   for (let i = 0; i < r.length; i += 2) {
-    const j = (i + 2) % r.length, dx = r[j] - r[i], dz = r[j + 1] - r[i + 1], len = Math.hypot(dx, dz); if (len < 8) continue;
-    const nx = (dz / len) * sign, nz = (-dx / len) * sign, mx = (r[i] + r[j]) / 2, mz = (r[i + 1] + r[j + 1]) / 2;
+    const j = (i + 2) % r.length, dx = r[j] - r[i], dz = r[j + 1] - r[i + 1], len = Math.hypot(dx, dz);
+    if (len < (anchor ? .6 : 8)) continue;
+    const ux = dx / len, uz = dz / len;
+    const t = anchor ? THREE.MathUtils.clamp((anchor[0] - r[i]) * ux + (anchor[1] - r[i + 1]) * uz, 0, len) : len / 2;
+    const nx = uz * sign, nz = -ux * sign, mx = r[i] + ux * t, mz = r[i + 1] + uz * t;
     const toward = Math.max(0, nx * (tx - mx) + nz * (tz - mz)) / (Math.hypot(tx - mx, tz - mz) || 1);
-    const s = len * toward ** 3; if (s > score) { score = s; best = { mx, mz, nx, nz, len }; }
+    const s = anchor ? 2 * toward - Math.hypot(anchor[0] - mx, anchor[1] - mz) : len * toward ** 3;
+    if (s > score) { score = s; best = { mx, mz, nx, nz, len }; }
   }
   return best;
 }
@@ -28,7 +32,7 @@ const hex = (c: string | undefined, d: number) => c ? parseInt(c.slice(1), 16) :
 const MASS_COLOR = { brick: 0x9a5a45, stone: 0xcdc3ae, glass: 0x4a6577, white: 0xe6e4dc, panel: 0xc9c5ba, dark: 0x2f3236, metal: 0x8c959a } as const;
 
 /** Volume read from a photo (see MassExtra). Local frame: +z is the front (outward), x along the wall, y up from the base. */
-function massVolume(group: THREE.Group, x: MassExtra, m: ReturnType<typeof kitMaterials>) {
+function massVolume(group: THREE.Group, x: MassExtra) {
   const { width: w, depth: d, height: h } = x;
   const color = hex(x.color, MASS_COLOR[x.material]);
   const trim = 0xe2ddd0, opening = 0x23282d, glassC = 0x3f5a6b;
@@ -59,34 +63,69 @@ function massVolume(group: THREE.Group, x: MassExtra, m: ReturnType<typeof kitMa
     const g = new THREE.Group(); g.position.z = d / 2 + .02;
     curtainWall(g, w * .86, h * .9, Math.max(1, Math.round(h / 4)), 'far'); group.add(g);
   }
-  if (x.windows) {
-    const [rows, cols] = x.windows, fh = (h - (x.doors ? 3.6 : 0)) / rows, y0 = x.doors ? 3.6 : 0;
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const cx = (c + .5) * w / cols - w / 2, cy = y0 + (r + .5) * fh;
-      const ww = Math.min(1.5, w / cols * .5), wh = fh * .58;
-      box(group, glassC, ww, wh, .06, cx, cy, d / 2 + .02);
-      box(group, trim, ww + .3, .14, .2, cx, cy - wh / 2 - .07, d / 2 + .08);
-      if (x.arched) piece(group, new THREE.CylinderGeometry(ww / 2, ww / 2, .06, 10, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), glassC, cx, cy + wh / 2, d / 2 + .02);
+  if (x.plinth) {
+    box(group, 0xc3b9a2, w * 1.16, x.plinth, d * 1.16, 0, -x.plinth / 2, 0);
+    box(group, 0xd7cfbe, w * 1.21, .22, d * 1.21, 0, -.11, 0);
+  }
+  if (x.columns) {
+    const canopy = box(group, color, w + .45, .34, d + .5, 0, h, 0);
+    if (x.roof === 'flat') canopy.position.y -= .17;
+    for (let i = 0; i < x.columns; i++) {
+      const px = ((i / Math.max(1, x.columns - 1)) - .5) * (w - .5);
+      box(group, trim, .28, h, .34, px, h / 2, d / 2 - .18);
     }
   }
-  if (x.doors) {
-    for (let i = 0; i < x.doors; i++) {
-      const cx = x.doors === 1 ? 0 : (i / (x.doors - 1) - .5) * w * .6;
+  const doorXs = Array.from({ length: x.doors ?? 0 }, (_, i) =>
+    x.doors === 1 ? 0 : (i / (x.doors! - 1) - .5) * (x.doorSpan ?? w * .6));
+  const arch = (px: number, py: number, radius: number, depth: number, tint: number) =>
+    piece(group, new THREE.CircleGeometry(radius, 12, 0, Math.PI), tint, px, py, d / 2 + depth);
+  if (x.windows) {
+    const [rows, cols] = x.windows, y0 = doorXs.length && !x.entrySashes ? 3.6 : 0, fh = (h - y0) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const cx = (c + .5) * w / cols - w / 2, cy = y0 + (r + .5) * fh - (x.entrySashes ? .35 : 0);
+      const ww = Math.min(x.entrySashes ? 1.85 : 1.5, w / cols * .58), wh = fh * .52;
+      if (x.entrySashes && doorXs.some(dx => Math.abs(cx - dx) < (ww + 2.6) / 2 + .1)) continue;
+      box(group, trim, ww + .2, wh + .2, .08, cx, cy, d / 2 + .045);
+      box(group, glassC, ww, wh, .06, cx, cy, d / 2 + .093);
+      box(group, trim, ww + .3, .14, .2, cx, cy - wh / 2 - .07, d / 2 + .08);
+      box(group, trim, ww, .05, .06, cx, cy + wh * .22, d / 2 + .13);
+      box(group, trim, .045, wh, .06, cx, cy, d / 2 + .13);
+      if (x.arched) {
+        arch(cx, cy + wh / 2, ww / 2 + .1, .085, trim);
+        arch(cx, cy + wh / 2, ww / 2, .13, glassC);
+      }
+    }
+  }
+  for (const cx of doorXs) {
       box(group, trim, 2.6, 3.3, .14, cx, 1.65, d / 2 + .04);
       box(group, opening, 1.9, 2.75, .08, cx, 1.38, d / 2 + .1);
-      if (x.arched) piece(group, new THREE.CylinderGeometry(.95, .95, .08, 12, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), opening, cx, 2.75, d / 2 + .1);
-      box(group, trim, 3.1, .3, .5, cx, 3.45, d / 2 + .2);
-    }
+      box(group, trim, .07, 2.52, .03, cx, 1.3, d / 2 + .155);
+      box(group, trim, 1.9, .07, .03, cx, 2.22, d / 2 + .155);
+      if (x.arched) {
+        arch(cx, 2.47, 1.14, .16, trim);
+        arch(cx, 2.47, .94, .17, opening);
+      } else box(group, trim, 3.1, .3, .5, cx, 3.45, d / 2 + .2);
   }
-  if (x.band) box(group, trim, w * .7, .55, .08, 0, h - 1.25, d / 2 + .05);
+  if (x.band) box(group, trim, w * .86, .32, .1, 0, h - .37, d / 2 + .05);
   if (x.cornice) {
     box(group, x.material === 'brick' ? trim : color + 0x080808 > 0xffffff ? color : color + 0x080808, w + .5, .42, d + .5, 0, h + .21, 0);
   }
   if (x.clock) {
-    for (const [px, pz, ry] of [[0, d / 2, 0], [0, -d / 2, Math.PI], [w / 2, 0, Math.PI / 2], [-w / 2, 0, -Math.PI / 2]] as const) {
+    box(group, 0xd4cab0, w + .1, h * .26, d + .1, 0, h * .87, 0);
+    for (const [px, pz, ry] of [[0, d / 2, 0], [0, -d / 2, Math.PI]] as const) {
       const r = Math.min(w, d) * .3;
-      const face = piece(group, new THREE.CircleGeometry(r, 20), 0xf1eee4, px + Math.sin(ry) * .06, h * .84, pz + Math.cos(ry) * .06); face.rotation.y = ry;
-      const ring = piece(group, new THREE.RingGeometry(r, r * 1.12, 20), 0x2d3033, px + Math.sin(ry) * .07, h * .84, pz + Math.cos(ry) * .07); ring.rotation.y = ry;
+      const clock = new THREE.Group();
+      clock.position.set(px, h * .86, pz + Math.cos(ry) * .065); clock.rotation.y = ry;
+      piece(clock, new THREE.CircleGeometry(r, 24), 0xf1eee4);
+      piece(clock, new THREE.RingGeometry(r * .96, r * 1.08, 24), 0x3c3934, 0, 0, .012);
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        const tick = box(clock, 0x48433a, .035, r * .19, .015, r * .78 * Math.sin(a), r * .78 * Math.cos(a), .017);
+        tick.rotation.z = -a;
+      }
+      box(clock, 0x403a31, .038, r * .66, .021, r * .14, r * .19, .02).rotation.z = -.63;
+      box(clock, 0x403a31, .048, r * .49, .022, -r * .21, r * .04, .025).rotation.z = 1.38;
+      group.add(clock);
     }
   }
   const top = h + (x.cornice ? .42 : 0), rise = x.roofRise ?? Math.min(w, d) * .35, rc = hex(x.roofColor, 0x4f555c);
@@ -111,7 +150,6 @@ function massVolume(group: THREE.Group, x: MassExtra, m: ReturnType<typeof kitMa
     const slab = box(group, rc, w + 1, .45, d + 2.5, 0, top + rise / 2, 1.25); slab.rotation.x = -Math.atan2(rise, d + 2.5);
     box(group, 0x7a4f32, w + .8, .08, d + 2.3, 0, top + rise / 2 - .26, 1.25).rotation.x = -Math.atan2(rise, d + 2.5);
   }
-  void m;
 }
 
 /** Steps from the floor level at the wall down to the grade in front (see StairExtra). Local +z points away from the wall. */
@@ -197,24 +235,29 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
         if (x.type === 'mass' && x.center) {
           [cx, cz] = x.center; const f = x.facing ?? [cx, cz + 1]; rot = Math.atan2(f[0] - cx, f[1] - cz);
         } else {
-          const e = frontEdge(building, ...(x.from ?? [0, 0])); if (!e) continue;
+          const e = frontEdge(building, x); if (!e) continue;
           const along = x.along ?? 0, out = (x.out ?? 0) + depth / 2;
           cx = e.mx - e.nz * along + e.nx * out; cz = e.mz + e.nx * along + e.nz * out; rot = Math.atan2(e.nx, e.nz);
         }
         if (x.type === 'mass') {
-          massVolume(group, x, m);
-          const gy = x.onGrade ? Math.min(...[[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([a, b]) => ground(cx + a * x.width * .45, cz + b * x.depth * .45))) : baseY;
+          massVolume(group, x);
+          const sn = Math.sin(rot), cs = Math.cos(rot);
+          const samples = [[0, 0], [-.48, .48], [.48, .48], [-.48, -.48], [.48, -.48]].map(([a, b]) =>
+            ground(cx + cs * a * x.width + sn * b * x.depth, cz - sn * a * x.width + cs * b * x.depth));
+          const gy = x.onGrade ? Math.max(...samples.slice(0, 3)) : baseY;
           group.position.set(cx, gy + (x.bottom ?? 0), cz);
-          if (x.onGrade && gy + (x.bottom ?? 0) > ground(cx, cz) - .05) box(group, MASS_COLOR.stone, x.width, 3, x.depth, 0, -1.5, 0);
+          const foundation = gy + (x.bottom ?? 0) - Math.min(...samples) + .25;
+          if (x.onGrade && foundation > .25 && !x.plinth)
+            box(group, hex(x.color, MASS_COLOR[x.material]), x.width, foundation, x.depth, 0, -foundation / 2, 0);
         } else {
-          const top = baseY + (x.top ?? 0);
-          const steps = Math.round(Math.max(0, top - ground(cx, cz)) / .16);
-          const run = x.run ?? steps * .34;
-          const foot = ground(cx + Math.sin(rot) * ((x.landing ?? 1.6) + run), cz + Math.cos(rot) * ((x.landing ?? 1.6) + run));
-          const rise = Math.max(.32, top - foot);
-          stairFlight(group, x, rise);
-          group.position.set(cx, top - rise, cz);
-          box(group, MASS_COLOR.stone, x.width + .9, 2.5, (x.landing ?? 1.6) + (x.run ?? Math.round(rise / .16) * .34), 0, -1.25, ((x.landing ?? 1.6) + (x.run ?? Math.round(rise / .16) * .34)) / 2);
+          const grade = ground(cx, cz), top = (x.onGrade ? grade : baseY) + (x.top ?? 0);
+          const run = x.run ?? Math.max(.68, Math.round(Math.max(0, top - grade) / .16) * .34);
+          const depth = (x.landing ?? 1.6) + run;
+          const foot = ground(cx + Math.sin(rot) * depth, cz + Math.cos(rot) * depth);
+          if (top <= foot + .1) continue;
+          stairFlight(group, { ...x, run }, top - foot);
+          group.position.set(cx, foot, cz);
+          box(group, hex(x.cheekColor, MASS_COLOR.stone), x.width, 1.8, depth, 0, -.9, depth / 2);
         }
         group.rotation.y = rot;
       } else if (x.type === 'glazed-drum') {
@@ -231,8 +274,8 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
         }
         piece(group, new THREE.CylinderGeometry(x.radius * 1.04, x.radius * 1.04, .5, sides), 0xdedbcf, 0, x.height + .23, 0);
       } else {
-        const e = frontEdge(building, ...(x.from ?? [0, 0])); if (!e) continue;
-        const width = Math.min(x.width, e.len * 0.8);
+        const e = frontEdge(building, x); if (!e) continue;
+        const width = x.anchor ? x.width : Math.min(x.width, e.len * 0.8);
         if (x.type === 'portico') {
           const trim = x.trimColor ? kitMaterials({ trimColor: x.trimColor }) : m;
           group.add(columnedFront({ columns: x.columns, order: x.order, width, height: x.height, depth: x.depth, pediment: x.pediment, oculus: x.oculus, stepRise: x.stepRise }, trim));
@@ -247,10 +290,21 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
           glazed.position.z = x.depth;
           curtainWall(glazed, width, x.height, x.rows, 'near');
           group.add(glazed);
-          for (const side of [-1, 1]) box(group, color, 0.24, x.height, x.depth + 0.1, side * width / 2, x.height / 2, x.depth / 2);
+          const surround = hex(x.surround, color);
+          for (const side of [-1, 1]) box(group, surround, x.surround ? .65 : .24, x.height, x.depth + 0.3, side * width / 2, x.height / 2, x.depth / 2);
+          if (x.surround) box(group, surround, width + .65, .42, x.depth + .28, 0, x.height - .04, x.depth / 2);
+          if (x.door) {
+            for (const side of [-1, 1]) {
+              box(group, 0xd8d6ca, 1.36, 2.5, .15, side * .69, 1.25, x.depth + .19);
+              box(group, 0x3b5662, 1.18, 2.05, .04, side * .69, 1.31, x.depth + .28);
+            }
+          }
           if (x.canopy) {
-            box(group, color, width + 0.6, 0.25, x.canopy + x.depth, 0, x.height, (x.canopy + x.depth) / 2);
-            for (const side of [-1, 1]) box(group, color, 0.19, x.height, 0.19, side * (width / 2 - 0.38), x.height / 2, x.canopy + x.depth - 0.25);
+            const length = x.canopy + x.depth, rise = x.canopyRise ?? 0;
+            const canopy = box(group, color, width + .6, .28, Math.hypot(length, rise), 0, x.height + rise / 2, length / 2);
+            canopy.rotation.x = -Math.atan2(rise, length);
+            for (const side of [-1, 1]) box(group, surround, rise ? .4 : .19, x.height + rise, rise ? .45 : .19,
+              side * (width / 2 - .38), (x.height + rise) / 2, length - .25);
           }
         }
         // stand on the terrain in front of the wall (the building base is its lowest ground point)

@@ -28,7 +28,7 @@ export function buildSpots(world: World, lm: Landmarks, grid: CollisionGrid): Sp
   const byId = new Map<string, Ring[]>();
   const pts = new Map<string, { x: number; z: number }>();
   const stamp = lm.match.matches.find(m => m.landmark.id === 'stamp-student-union' && m.primary)?.building;
-  const stampFront = stamp && frontEdge(stamp, 0, 0);
+  const stampFront = stamp && frontEdge(stamp, {});
   for (const m of lm.match.matches) {
     const rings = byId.get(m.landmark.id) ?? byId.set(m.landmark.id, []).get(m.landmark.id)!;
     if (m.building) for (const p of m.building.polys) rings.push(p.outer);
