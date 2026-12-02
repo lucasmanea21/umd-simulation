@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { loadWorld } from './world';
 import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
-import { buildBuildings, CollisionGrid } from './buildings';
+import { buildBuildings } from './buildings';
+import { playerCollisionGrid } from './camera/orbit';
 import { buildTrees, treeMaterial } from './trees';
 import { roadMask } from './masks';
 import { buildDetail } from './detail';
@@ -111,9 +112,10 @@ async function main() {
   const bld = buildBuildings(world, hf, wallMat, quality, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
-  const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
+  const grid = playerCollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
-  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
+  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l), params.get('cam'));
+  scene.add(player.avatarRoot);
   player.spawn(0, 0, Math.PI / 2);
   const nav = new Nav(world, lm, grid, player);
   const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);

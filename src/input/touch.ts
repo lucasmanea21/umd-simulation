@@ -36,12 +36,19 @@ export function installTouch(
   });
   run.setAttribute('aria-pressed', 'false');
 
+  const camera = button('View', 'touch-camera', () => {
+    player.toggleCamera();
+    camera.setAttribute('aria-pressed', String(player.preferredCamera === 'tp'));
+  });
+  camera.setAttribute('aria-label', 'Third-person camera');
+  camera.setAttribute('aria-pressed', String(player.preferredCamera === 'tp'));
+
   const stick = document.createElement('div');
   stick.className = 'touch-stick';
   stick.setAttribute('aria-hidden', 'true');
   const knob = document.createElement('div');
   stick.append(knob);
-  root.append(tools, run, stick);
+  root.append(tools, run, camera, stick);
   document.body.append(root);
 
   let move: Contact | undefined;

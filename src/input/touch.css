@@ -29,7 +29,7 @@ html, body {
   z-index: 5;
   user-select: none;
 }
-.touch-tools, .touch-run, .touch-stick {
+.touch-tools, .touch-run, .touch-camera, .touch-stick {
   position: absolute;
 }
 .touch-tools {
@@ -54,6 +54,10 @@ html, body {
   bottom: calc(40px + env(safe-area-inset-bottom));
   min-width: 64px;
   min-height: 54px !important;
+}
+.touch-camera {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(102px + env(safe-area-inset-bottom));
 }
 .touch-run[aria-pressed='true'] {
   background: #ffce46;

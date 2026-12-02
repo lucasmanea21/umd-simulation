@@ -1,12 +1,10 @@
 import * as THREE from 'three';
 import { EYE } from '../player';
+import { Student } from '../avatar/student';
 import type { State } from './transport';
 
 export type Sample = { at: number; pos: THREE.Vector3; facing: THREE.Quaternion };
 const up = new THREE.Vector3(0, 1, 0);
-const body = new THREE.CapsuleGeometry(0.26, 0.72, 3, 8);
-const head = new THREE.SphereGeometry(0.19, 8, 6);
-const visor = new THREE.BoxGeometry(0.24, 0.08, 0.08);
 
 export function sample([x, y, z, yaw]: State, at: number): Sample {
   return {
@@ -18,57 +16,53 @@ export function sample([x, y, z, yaw]: State, at: number): Sample {
 
 export class Avatar {
   readonly root = new THREE.Group();
-  private readonly suit: THREE.MeshLambertMaterial;
-  private readonly face = new THREE.MeshLambertMaterial({ color: 0x282e36, transparent: true });
+  readonly student = new Student(true);
   private readonly label = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false }));
   private name = '';
+  private lastUpdate?: number;
 
-  constructor(id: string) {
-    let hash = 0;
-    for (const c of id) hash = Math.imul(hash, 31) + c.charCodeAt(0) | 0;
-    this.suit = new THREE.MeshLambertMaterial({
-      color: new THREE.Color().setHSL((hash >>> 0) % 360 / 360, 0.75, 0.55),
-      transparent: true,
-    });
+  constructor() {
     this.root.name = 'Remote player';
-    const torso = new THREE.Mesh(body, this.suit);
-    torso.position.y = 0.64;
-    const helmet = new THREE.Mesh(head, this.suit);
-    helmet.position.y = 1.45;
-    const eyes = new THREE.Mesh(visor, this.face);
-    eyes.position.set(0, 1.47, -0.16);
-    this.label.position.y = 1.96;
-    this.root.add(torso, helmet, eyes, this.label);
+    this.label.position.y = 2.03;
+    this.root.add(this.student.mesh, this.label);
   }
 
   update(name: string, samples: Sample[], time: number, opacity: number) {
     if (name !== this.name) this.rename(name);
-    this.suit.opacity = this.face.opacity = this.label.material.opacity = opacity;
+    this.student.fade(opacity);
+    this.label.material.opacity = opacity;
+    const dt = Math.min(0.25, (time - (this.lastUpdate ?? time)) / 1000);
+    this.lastUpdate = time;
     while (samples.length > 2 && samples[1].at <= time) samples.shift();
     const [a, b] = samples;
     this.root.position.copy(a.pos);
     this.root.quaternion.copy(a.facing);
-    if (!b) return;
-    const elapsed = b.at - a.at;
-    // Snap across teleports and avoid estimating velocity from stationary heartbeats.
-    if (a.pos.distanceToSquared(b.pos) > 400 || elapsed < 12 || elapsed > 350) {
-      if (time >= b.at) {
-        this.root.position.copy(b.pos);
-        this.root.quaternion.copy(b.facing);
+    let speed = 0;
+    if (b) {
+      const elapsed = b.at - a.at;
+      // Snap across teleports and avoid estimating velocity from stationary heartbeats.
+      if (a.pos.distanceToSquared(b.pos) > 400 || elapsed < 12 || elapsed > 350) {
+        if (time >= b.at) {
+          this.root.position.copy(b.pos);
+          this.root.quaternion.copy(b.facing);
+        }
+      } else {
+        const ratio = Math.max(0, (Math.min(time, b.at + 90) - a.at) / elapsed);
+        this.root.position.lerp(b.pos, ratio);
+        this.root.quaternion.slerp(b.facing, Math.min(1, ratio));
+        if (ratio > 0 && time <= b.at + 90) {
+          speed = Math.hypot(b.pos.x - a.pos.x, b.pos.z - a.pos.z) * 1000 / elapsed;
+        }
       }
-      return;
     }
-    const ratio = Math.max(0, (Math.min(time, b.at + 90) - a.at) / elapsed);
-    this.root.position.lerp(b.pos, ratio);
-    this.root.quaternion.slerp(b.facing, Math.min(1, ratio));
+    this.student.animate(speed, dt);
   }
 
   dispose() {
     this.root.removeFromParent();
     this.label.material.map?.dispose();
     this.label.material.dispose();
-    this.suit.dispose();
-    this.face.dispose();
+    this.student.dispose();
   }
 
   private rename(name: string) {
