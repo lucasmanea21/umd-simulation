@@ -21,7 +21,7 @@ export interface FrontAnchor { from?: [number, number]; anchor?: [number, number
 export interface PhotoExtra extends FrontAnchor, PorticoOptions { type: 'portico'; balustrade?: boolean; trimColor?: string }
 export interface GlazedEntry extends FrontAnchor {
   type: 'glazed-entry'; width: number; height: number; depth: number; rows: number; bottom?: number;
-  canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean;
+  canopy?: number; canopyRise?: number; color?: string; surround?: string; door?: boolean; arched?: boolean;
   fins?: { count: number; width: number; depth: number };
 }
 export interface BarrelExtra { type: 'barrel'; width: number; length: number; spring: number; rise: number; center: [number, number]; bearing: number }
@@ -37,6 +37,7 @@ export interface MassExtra extends FrontAnchor {
   cornice?: boolean; doors?: number; windows?: [number, number]; arched?: boolean; glassFront?: boolean;
   entrySashes?: boolean; doorSpan?: number; doorOffset?: number; plinth?: number; columns?: number;
   roof?: 'flat' | 'hip' | 'pyramid' | 'gable' | 'shed'; roofRise?: number; roofColor?: string; clock?: boolean; band?: boolean;
+  balconies?: number; patternedBand?: boolean; oculus?: boolean;
 }
 /** A flight of steps descending from the building's floor (or `top` m above its base) out to the grade, with cheek walls. */
 export interface StairExtra extends FrontAnchor { type: 'stair'; along?: number; out?: number; width: number; top?: number; onGrade?: boolean; run?: number; landing?: number; cheeks?: boolean; rails?: number; color?: string; cheekColor?: string }

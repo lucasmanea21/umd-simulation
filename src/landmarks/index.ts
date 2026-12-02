@@ -169,9 +169,10 @@ export function createLandmarks(world: World, hf: Heightfield, quality: Quality,
       const ex = buildExtras(extrasInput, (x, z) => hf.heightAt(x, z), { material: wallMaterial });
       root.add(ex.root); pickables.push(...ex.pickables);
       for (const object of ex.pickables) {
-        const distance = object.userData.nearby ? quality.facadeDetail * 1.4
-          : object.userData.stairDetail ? quality.facadeDetail * 1.2
-          : object.userData.entranceDetail ? quality.facadeDetail * 3 : quality.far;
+        const { photoBatch2, stairDetail, entranceDetail } = object.userData;
+        const distance = stairDetail ? quality.facadeDetail * 1.2
+          : photoBatch2 ? quality.facadeDetail * (entranceDetail ? 1.4 : 3)
+          : entranceDetail ? quality.facadeDetail * 3 : quality.far;
         chunks.push({ object, bounds: new THREE.Box3().setFromObject(object), distance, within: undefined });
       }
       for (const [idx, entry] of photo.byBuilding) if (entry.kind === 'shader' && !model.has(idx)) model.set(idx, { kind: 'photo-matched', note: MODEL_NOTE['photo-matched'] });

@@ -3933,28 +3933,26 @@
    "status": "photo-found",
    "photos": [
     {
-     "title": "File:Westgate entrance, SECU Stadium.jpg",
-     "pageUrl": "https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg",
-     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/1/12/Westgate_entrance%2C_SECU_Stadium.jpg",
-     "author": "Ser Amantio di Nicolao",
-     "license": "CC BY-SA 4.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-     "date": "2025-04-19",
-     "view": "Westgate entrance of SECU Stadium, frontal, with the stadium scoreboard back behind"
+     "title": "UMD Facilities exterior photo, West Gate (building 297)",
+     "pageUrl": "https://facilities.umd.edu/info-resources/building-inventory?page=10",
+     "imageUrl": "https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/297.jpg?itok=bIZbrSqs",
+     "author": "UMD Facilities Management",
+     "license": "Copyright, visual reference only",
+     "view": "Three-quarter view of the booth from the drive, showing the white front gable and side door"
     }
    ],
    "features": {
-    "massing": "Low single-storey brick gate building / ticket pavilion, long and narrow, centred on a taller gabled gate arch",
+    "massing": "Compact single-storey rectangular guard booth on the Stadium Drive entrance island",
     "floors": "1",
-    "roof": "low-pitch grey standing-seam metal hip/shed roofs; central small front gable over gate",
-    "walls": "red brick with buff stone base; brick piers",
-    "windows": "small multi-pane windows in ticket/customer-service sections",
-    "columns": "brick piers between arched openings",
-    "entrances": "central gated arch with iron gate and 'WESTGATE' sign plaque; 4 round-arched side gate openings with iron grilles",
-    "distinctive": "brick gate pavilion with 'WESTGATE' name over the central arch, huge black-clad scoreboard structure with red M rising behind"
+    "roof": "Dark slate-look gable with white rake trim, deep eaves and a half-round louvred vent",
+    "walls": "Red brick corner piers framing white painted panels",
+    "windows": "Paired white multi-light windows; glazed upper part of the side door",
+    "columns": "Brick corner piers",
+    "entrances": "Single white door on the long side at road grade",
+    "distinctive": "White gable and glazed panel infill framed by four red-brick corner piers"
    },
-   "confidence": "low",
-   "notes": "OSM 'West Gate' at 38.99199,-76.95046 is some 250-300 m west/northwest of SECU Stadium's west end; check whether it is the stadium Westgate entry pavilion or a different campus gate/guard building. The photo shows the stadium Westgate."
+   "confidence": "high",
+   "notes": "UMD Facilities lists this booth as building 297 at Stadium Drive and MD 193. The previous stadium Westgate photograph depicts another location."
   },
   {
    "name": "Paint Branch Gate",

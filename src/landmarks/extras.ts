@@ -9,6 +9,31 @@ import { arenaRoof, box, curtainWall, piece } from '../kit/bespoke';
 export type Extra = PhotoExtra | BandsExtra | GlazedEntry | BarrelExtra | UpperBlock | GlazedDrum | MassExtra | StairExtra | CupolaExtra;
 export interface ExtrasInput { id: string; building: Building; baseY: number; extras: Extra[]; crown?: { x: number; y: number; z: number; ax: number; az: number }; nearby?: boolean }
 
+function archedGlazing(group: THREE.Group, width: number, height: number, frame: number) {
+  const radius = width / 2, spring = height - radius;
+  const opening = (r: number, bottom: number) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-r, bottom);
+    shape.lineTo(r, bottom);
+    shape.lineTo(r, spring);
+    shape.absarc(0, spring, r, 0, Math.PI, false);
+    shape.closePath();
+    return new THREE.ShapeGeometry(shape, 12);
+  };
+  piece(group, opening(radius + .16, -.08), frame, 0, 0, -.02);
+  piece(group, opening(radius, 0), 0x455b67);
+  for (let n = -2; n <= 2; n++) {
+    const x = n * radius / 3;
+    const h = spring + Math.sqrt(radius * radius - x * x) - .07;
+    box(group, frame, .075, h, .065, x, h / 2, .03);
+  }
+  for (let y = .67; y < height - .35; y += 1.08) {
+    const d = Math.max(0, y - spring);
+    const w = 2 * Math.sqrt(radius * radius - d * d) - .08;
+    box(group, frame, w, .075, .065, 0, y, .03);
+  }
+}
+
 /** Pick the wall seen from `from`, optionally at a mapped point on that frontage. */
 export function frontEdge(b: Building, { from: [tx, tz] = [0, 0], anchor }: FrontAnchor) {
   const r = b.polys[0].outer; let best: { mx: number; mz: number; nx: number; nz: number; len: number } | null = null, score = -Infinity;
@@ -106,6 +131,30 @@ function massVolume(group: THREE.Group, x: MassExtra) {
       } else box(group, trim, 3.1, .3, .5, cx, 3.45, d / 2 + .2);
   }
   if (x.band) box(group, trim, w * .86, .32, .1, 0, h - .37, d / 2 + .05);
+  if (x.patternedBand) {
+    const face = d / 2 + .035, y = h - .74;
+    box(group, 0xa45b45, w, .98, .21, 0, y, face);
+    for (let i = 0; i < Math.floor(w / .53); i++) {
+      const px = (i + .5) * .53 - w / 2;
+      box(group, i % 2 ? 0xb28651 : 0x593a30, .29, .29, .025, px, y, face + .12).rotation.z = Math.PI / 4;
+      box(group, 0xb66b46, .18, .18, .027, px, y, face + .14).rotation.z = Math.PI / 4;
+    }
+  }
+  if (x.balconies) {
+    const floorH = h / x.balconies;
+    for (let floor = 0; floor < x.balconies; floor++) {
+      const y = floor * floorH;
+      box(group, 0x627984, w, .23, d, 0, y + .06, 0);
+      if (floor === 0) continue;
+      for (const bar of [.16, .94]) box(group, 0xe7e3d8, w, .045, .048, 0, y + bar, d / 2);
+      for (let k = 0; k <= 10; k++) box(group, 0xe7e3d8, .03, .81, .036, (k / 10 - .5) * w, y + .53, d / 2);
+    }
+  }
+  if (x.oculus) {
+    const radius = Math.min(.61, w * .24);
+    piece(group, new THREE.CircleGeometry(radius + .10, 20), trim, 0, h - 1.05, d / 2 + .04);
+    piece(group, new THREE.CircleGeometry(radius, 20), 0x4c3434, 0, h - 1.05, d / 2 + .052);
+  }
   if (x.cornice) {
     box(group, x.material === 'brick' ? trim : color + 0x080808 > 0xffffff ? color : color + 0x080808, w + .5, .42, d + .5, 0, h + .21, 0);
   }
@@ -287,11 +336,14 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
           const color = x.color ? parseInt(x.color.slice(1), 16) : 0xb9b7ad;
           const glazed = new THREE.Group();
           glazed.position.z = x.depth;
-          curtainWall(glazed, width, x.height, x.rows, 'near');
-          group.add(glazed);
           const surround = hex(x.surround, color);
-          for (const side of [-1, 1]) box(group, surround, x.surround ? .65 : .24, x.height, x.depth + 0.3, side * width / 2, x.height / 2, x.depth / 2);
-          if (x.surround) box(group, surround, width + .65, .42, x.depth + .28, 0, x.height - .04, x.depth / 2);
+          if (x.arched && x.height >= width / 2) archedGlazing(glazed, width, x.height, surround);
+          else curtainWall(glazed, width, x.height, x.rows, 'near');
+          group.add(glazed);
+          if (!x.arched) {
+            for (const side of [-1, 1]) box(group, surround, x.surround ? .65 : .24, x.height, x.depth + 0.3, side * width / 2, x.height / 2, x.depth / 2);
+            if (x.surround) box(group, surround, width + .65, .42, x.depth + .28, 0, x.height - .04, x.depth / 2);
+          }
           if (x.fins) {
             const { count, width: finWidth, depth } = x.fins;
             for (let i = 1; i < count; i++) {
@@ -321,7 +373,7 @@ export function buildExtras(entries: ExtrasInput[], ground: (x: number, z: numbe
       const batch = batchFacade(group, false, undefined, x.type === 'upper-block' || x.type === 'mass' || x.type === 'stair' ? shader : undefined);
       batch.userData.bid = building.idx; batch.name = 'extra:' + id + (x.type === 'cupola' ? ':cupola' : '');
       batch.userData.stairDetail = x.type === 'stair';
-      batch.userData.nearby = nearby && (x.type === 'portico' || x.type === 'glazed-entry');
+      batch.userData.photoBatch2 = nearby;
       batch.userData.entranceDetail = x.type === 'portico' || x.type === 'glazed-entry' || (x.type === 'mass' && (x.width * x.height < 90 || x.onGrade));
       root.add(batch); pickables.push(batch);
     }

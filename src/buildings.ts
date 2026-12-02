@@ -51,11 +51,12 @@ function obb(r: number[]) {
 const ringArea = (r: number[]) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
 
 /** Per-building facade override (photo-matched shader entries, campus style presets). Values are estimates. */
-export interface BuildingOverride { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean; roof?: 'hip' | 'gable' | 'flat';
+export interface BuildingOverride { style: number; wallHex: number; floors: number | null; bayTarget: number; noDoors?: boolean; roof?: 'hip' | 'gable' | 'shed' | 'gambrel' | 'flat';
   height?: number;
   roofRise?: number;
   roofWings?: RoofWing[];
   roofHex?: number;
+  gableHex?: number;
   parapet?: number;
   dormerSpacing?: number;
   /** Leave short return walls unfenestrated when they are blank in the reference. */
@@ -333,13 +334,14 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       const house = HOUSE.test(b.type);
       // ---- roof plan: tagged shape, a photo-matched override, or an estimate (labelled "(inferred)") ----
       let shape = b.roof?.shape, inferredRoof = false;
-      if (ov?.roof) shape = ov.roof === 'flat' ? 'flat' : ov.roof === 'gable' ? 'gabled' : 'hipped';
+      if (ov?.roof) shape = ov.roof === 'gable' ? 'gabled' : ov.roof === 'hip' ? 'hipped' : ov.roof;
       else if (!shape && !b.minHeight && !b.part) {
         if (georgian && top - bottom > 5 && top - bottom <= 30 && polyArea <= 9000) { shape = rnd() < 0.83 ? 'hipped' : 'gabled'; inferredRoof = true; }
         else if (house && polyArea >= 30) { shape = rnd() < 0.7 ? 'gabled' : 'hipped'; inferredRoof = true; }
         else if (style === S.siding && /^(shed|garage|garages|hut|barn|cabin)$/.test(b.type) && polyArea >= 12 && polyArea <= 300) { shape = 'gabled'; inferredRoof = true; }
       }
-      let pitched = /^(gabled|hipped|pyramidal|half-hipped|gambrel|mansard|saltbox)$/.test(shape ?? '') && !b.minHeight;
+      const section = ov?.roof === 'shed' || ov?.roof === 'gambrel' ? ov.roof : undefined;
+      let pitched = (!!section || /^(gabled|hipped|pyramidal|half-hipped|gambrel|mansard|saltbox)$/.test(shape ?? '')) && !b.minHeight;
       const span = o ? Math.min(o.maxU - o.minU, o.maxV - o.minV) : 20;
       const pitch = house ? 0.58 : style === S.siding ? 0.42 : 0.62;
       const maxRise = ov?.roofRise ?? Math.min(house ? 4.5 : style === S.siding ? 2.5 : 5.2, b.roof?.height ?? Infinity);
@@ -355,11 +357,13 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
         const roofHex = ov?.roofHex ?? (b.roof?.colour || b.roof?.material ? col.roof : house || style === S.siding ? ASPHALT_SHINGLE[Math.floor(rnd() * ASPHALT_SHINGLE.length)] : SLATE[Math.floor(rnd() * SLATE.length)]);
         roofRes = pitchedRoof(s, poly, {
           type: shape === 'gabled' || shape === 'saltbox' ? 'gable' : 'hip', pitch, wallTop: roofWallTop, bottom, overhang: house ? 0.31 : style === S.siding ? 0.25 : 0.34, maxRise: roofRiseLimit,
-          roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb], bid, seed,
+          roofRgb: C(roofHex, 0.94 + rnd() * 0.12), trimRgb: C(house ? 0xe8e4da : TRIM_WHITE), wallRgb: [wr, wg, wb],
+          gableRgb: ov?.gableHex != null ? C(ov.gableHex) : undefined, bid, seed,
           dormers: (ov?.dormers ?? (georgian && roofWallTop - bottom >= 7 && !b.part && rnd() < 0.55)) ? detail.dormers : 0,
           chimneys: georgian ? (rnd() < 0.85 ? detail.chimneys : 0) : house ? 1 : 0,
           dormerSpacing: ov?.dormerSpacing ?? 6.6,
           wings: ov?.roofWings,
+          section,
           addDetail: add => s.detail(detail.roof, add),
         });
         if (!roofRes.ok) pitched = false;

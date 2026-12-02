@@ -1049,8 +1049,7 @@
   "name": "West Gate",
   "category": "landmark",
   "priority": "high",
-  "note": "The sourced Westgate photo shows the SECU Stadium gate, about 250–300 m from this footprint. Generic appearance retained.",
-  "photoStatus": "photo-found",
+  "photoStatus": "matched",
   "ref": "refs/photo-batch2.json#24942384"
  },
  {

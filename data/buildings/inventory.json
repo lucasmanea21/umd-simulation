@@ -2391,7 +2391,7 @@
     },
     "category": "landmark",
     "priority": "high",
-    "photoStatus": "photo-found"
+    "photoStatus": "matched"
   },
   {
     "rank": 172,

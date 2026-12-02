@@ -149,18 +149,20 @@ const FRAG_COLOR = /* glsl */ `
         float rib = step(0.5, fract(e.x * 2.5)) * 0.1;
         col = tint * (0.85 + rib); fRough = 0.55; fMetal = 0.35;
       }
-    } else if (style == 16.0) {
-      float row = fract(q.x / 0.79);
-      float rail = fCov(abs(row - 0.38) * 0.79 - 0.11, max(fwidth(q.x), 0.001));
-      float aisle = fCov(abs(fract(q.y / 8.5) - 0.5) * 8.5 - 0.56, max(fwidth(q.y), 0.001));
-      col = mix(tint * 0.78, vec3(0.58, 0.60, 0.60), rail * (1.0 - aisle));
     } else if (style > 14.5) {
-      // Small service buildings and sheds: shallow lap siding over a concrete base.
-      float course = fract(q.y / 0.21);
-      float joint = fCov(min(course, 1.0 - course) * 0.21 - 0.012, max(fwidth(q.y), 0.001));
-      vec3 grain = tint * stoneAt(panelUv(vWPos, Nw));
-      vec3 siding = grain * (0.91 + 0.15 * course - 0.22 * joint);
-      col = mix(grain * 0.76, siding, smoothstep(0.28, 0.31, q.y)) * ao;
+      if (style == 16.0) {
+        float row = fract(q.x / 0.79);
+        float rail = fCov(abs(row - 0.38) * 0.79 - 0.11, max(fwidth(q.x), 0.001));
+        float aisle = fCov(abs(fract(q.y / 8.5) - 0.5) * 8.5 - 0.56, max(fwidth(q.y), 0.001));
+        col = mix(tint * 0.78, vec3(0.58, 0.60, 0.60), rail * (1.0 - aisle));
+      } else {
+        // Small service buildings and sheds: shallow lap siding over a concrete base.
+        float course = fract(q.y / 0.21);
+        float joint = fCov(min(course, 1.0 - course) * 0.21 - 0.012, max(fwidth(q.y), 0.001));
+        vec3 grain = tint * stoneAt(panelUv(vWPos, Nw));
+        vec3 siding = grain * (0.91 + 0.15 * course - 0.22 * joint);
+        col = mix(grain * 0.76, siding, smoothstep(0.28, 0.31, q.y)) * ao;
+      }
     } else if (style > 13.5) {
       col = tint * stoneAt(panelUv(vWPos, Nw)) * ao;
     } else if (style > 9.5) {
@@ -209,6 +211,10 @@ const FRAG_COLOR = /* glsl */ `
         wallCol *= 1.0 + 0.10 * shaft * step(2.5, mod(bay, 4.0));
       }
       bool hasWin = flags < 64.0 && bayW > 1.5 && len > 2.0 && wallH - plinth > 2.4 && qy > 0.0 && qy < wallH - plinth && q.y > vGround + 0.14;
+      #ifndef FACADE_PBR
+        // From the end of the facade fade, glazing and trim contribute no color.
+        hasWin = hasWin && (sash || facadeDetail > 0.0);
+      #endif
       float depth = sash ? 0.0 : relief;
       if (style < 0.5) {
         // Georgian / residence-hall brick

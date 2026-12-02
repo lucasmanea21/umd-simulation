@@ -37,7 +37,7 @@ photos that were actually viewed. `no-photo` and `skip-or-simple` are the other 
 | Anacostia (place_number 332) | Not in the Facilities inventory or umd.io. Stale or wrong label. Recorded as `no-photo`. |
 | Shipley Field House | The baseball grandstand at Bob "Turtle" Smith Stadium (bldg 159) |
 | North Gate | A small guard booth (bldg 295), not the brick gateway. The brick piers and lodge are bldg 299, Gate House. |
-| West Gate | Only photo found is the SECU Stadium "WESTGATE" entrance, about 250–300 m from the OSM point. Low confidence. |
+| West Gate | The first reference showed SECU Stadium’s Westgate. The [UMD Facilities listing](https://facilities.umd.edu/info-resources/building-inventory?page=10) provides an exterior photo of the mapped Stadium Drive booth (297). |
 | WeWork | umd.io calls this footprint Plant Operations & Maintenance Shops (006). The photo shows a WeWork with a large Maryland-flag "M" mural. |
 | UMGC/Inn & Conference Center | Now signed as the College Park Marriott Hotel & Conference Center. The two UMGC ways need checking: one chunk thinks way 1495484497 is the Inn (bldg 345), not the Services Center (346). |
 

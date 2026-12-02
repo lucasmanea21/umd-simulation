@@ -30,6 +30,7 @@ export interface RoofSpec {
   bottom: number;
   overhang: number;
   roofRgb: V3; trimRgb: V3; wallRgb: V3;
+  gableRgb?: V3;
   bid: number; seed: number;
   dormers: number; chimneys: number;
   addDetail: (add: () => void) => void;
@@ -37,6 +38,7 @@ export interface RoofSpec {
   dormerSpacing: number;
   maxRise: number;
   wings?: RoofWing[];
+  section?: 'shed' | 'gambrel';
 }
 
 export interface RoofResult { ok: boolean; ridge: number; wings: number; dormers: number; chimneys: number; tris: number; crown?: { x: number; y: number; z: number; ax: number; az: number } }
@@ -168,7 +170,62 @@ function polygonHip(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult | null {
     crown: { x: summit[0], z: summit[1], y: ridge, ax: main.ax, az: main.az } };
 }
 
+/** Profile a small mapped shed or barn, clipping each slope to the mapped walls. */
+function sectionRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
+  const t0 = s.tris, r = rectOf(poly.outer);
+  const rise = Math.min(spec.maxRise, (r.v1 - r.v0) * spec.pitch * .5);
+  const profile = spec.section === 'shed' ? [[0, 0], [1, 1]]
+    : [[0, 0], [.21, .71], [.5, 1], [.79, .71], [1, 0]];
+  const width = r.v1 - r.v0, along = (x: number, z: number) => (x - r.cx) * r.ax + (z - r.cz) * r.az;
+  const across = (x: number, z: number) => ((x - r.cx) * r.bx + (z - r.cz) * r.bz - r.v0) / width;
+  const point = (u: number, v: number, y: number): V3 => [r.cx + u * r.ax + v * r.bx, y, r.cz + u * r.az + v * r.bz];
+  const h = (t: number) => {
+    for (let i = 1; i < profile.length; i++) {
+      const [b, hb] = profile[i], [a, ha] = profile[i - 1];
+      if (t <= b + 1e-6) return spec.wallTop + rise * (ha + (hb - ha) * Math.max(0, (t - a) / (b - a)));
+    }
+    return spec.wallTop + rise * profile.at(-1)![1];
+  };
+  const roof = [1, 3, 3, ROOF_STYLE, -1, spec.seed, 0], wall = [1, 3, 3, PLAIN_BRICK, -1, spec.seed, 0];
+  const endWall = spec.section === 'shed' ? ROOF_STYLE : PLAIN_BRICK;
+  const { verts, idx } = triangulate(poly.outer, poly.holes);
+  for (let i = 1; i < profile.length; i++) {
+    const a = profile[i - 1][0], b = profile[i][0], av = r.v0 + a * width, bv = r.v0 + b * width;
+    const plane = [point(r.u0, av, h(a)), point(r.u1, av, h(a)), point(r.u1, bv, h(b)), point(r.u0, bv, h(b))];
+    for (let j = 0; j < idx.length; j += 3) {
+      const clipped = clipFace(plane, verts[idx[j]], verts[idx[j + 1]], verts[idx[j + 2]]);
+      for (let k = 1; k < clipped.length - 1; k++) {
+        const face = [clipped[0], clipped[k], clipped[k + 1]];
+        const uv = face.flatMap(([x, y, z]) => [along(x, z), across(x, z) * width + (y - spec.wallTop) * .25]);
+        s.triF(face[0], face[1], face[2], spec.roofRgb, spec.bid, roof, [0, 1, 0], uv);
+      }
+    }
+  }
+  for (const ring of [poly.outer, ...poly.holes]) for (let i = 0; i < ring.length; i += 2) {
+    const j = (i + 2) % ring.length, x = ring[i], z = ring[i + 1];
+    const dx = ring[j] - x, dz = ring[j + 1] - z, len = Math.hypot(dx, dz);
+    if (len < .01) continue;
+    const a = across(x, z), b = across(x + dx, z + dz);
+    const cuts = [0, 1, ...profile.slice(1, -1).map(([v]) => (v - a) / (b - a)).filter(t => t > 0 && t < 1)].sort((u, v) => u - v);
+    const nx = dz / len, nz = -dx / len;
+    const inside = pip(x + dx / 2 + nx * .15, z + dz / 2 + nz * .15, poly.outer)
+      && !poly.holes.some(hole => pip(x + dx / 2 + nx * .15, z + dz / 2 + nz * .15, hole));
+    const facing = inside ? [-nx, 0, -nz] : [nx, 0, nz];
+    const at = (t: number, y: number) => [x + t * dx, y, z + t * dz];
+    for (let k = 1; k < cuts.length; k++) {
+      const u = cuts[k - 1], v = cuts[k], y0 = h(a + (b - a) * u), y1 = h(a + (b - a) * v);
+      const base = spec.wallTop, m = base - spec.bottom;
+      s.quadF(at(u, base), at(v, base), at(v, y1), at(u, y0),
+        endWall === ROOF_STYLE ? spec.roofRgb : spec.wallRgb, spec.bid, endWall === ROOF_STYLE ? roof : wall, facing,
+        [u * len, m, v * len, m, v * len, y1 - spec.bottom, u * len, y0 - spec.bottom]);
+    }
+  }
+  const [x, y, z] = point((r.u0 + r.u1) / 2, spec.section === 'shed' ? r.v1 : (r.v0 + r.v1) / 2, spec.wallTop + rise);
+  return { ok: true, ridge: y, wings: 1, dormers: 0, chimneys: 0, tris: s.tris - t0, crown: { x, y, z, ax: r.ax, az: r.az } };
+}
+
 export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
+  if (spec.section) return sectionRoof(s, poly, spec);
   const t0 = s.tris;
   const inside = (x: number, z: number) => pip(x, z, poly.outer) && !poly.holes.some((h) => pip(x, z, h));
   const footArea = ringArea(poly.outer) - poly.holes.reduce((a, h) => a + ringArea(h), 0);
@@ -266,7 +323,8 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
       // brick gable walls at the wall line (only on outer walls) and rake boards along the verge
       for (const [u, key, sgn] of [[r.u0, 'u0', -1], [r.u1, 'u1', 1]] as const) {
         const A = Y(P(r, u, r.v0), spec.wallTop), B = Y(P(r, u, r.v1), spec.wallTop), C = Y(P(r, u, vc), H);
-        if (isB(key)) s.triF(A, B, C, spec.wallRgb, spec.bid, brickFac, [r.ax * sgn, 0, r.az * sgn], [0, spec.wallTop - spec.bottom, 2 * W, spec.wallTop - spec.bottom, W, H - spec.bottom]);
+        if (isB(key)) s.triF(A, B, C, spec.gableRgb ?? spec.wallRgb, spec.bid, spec.gableRgb ? trimFac : brickFac,
+          [r.ax * sgn, 0, r.az * sgn], [0, spec.wallTop - spec.bottom, 2 * W, spec.wallTop - spec.bottom, W, H - spec.bottom]);
         const eu = sgn < 0 ? eu0 : eu1;
         const ea = Y(P(r, eu, ev0), ye), eb = Y(P(r, eu, ev1), ye), ec = Y(P(r, eu, vc), H);
         for (const [a2, b2] of [[ea, ec], [ec, eb]] as const) s.quadF(a2, b2, [b2[0], b2[1] - 0.24, b2[2]], [a2[0], a2[1] - 0.24, a2[2]], spec.trimRgb, spec.bid, trimFac, [r.ax * sgn, 0, r.az * sgn]);
@@ -359,7 +417,8 @@ export function pitchedRoof(s: BSoup, poly: Poly, spec: RoofSpec): RoofResult {
         const { gable, r } = sectionAt((x0 + x1) / 2, (z0 + z1) / 2).roof;
         const brick = gable && Math.abs(r.ax * nx + r.az * nz) > .95;
         s.quadF([x0, y, z0], [x1, y, z1], [x1, y + h1, z1], [x0, y + h0, z0],
-          brick ? spec.wallRgb : spec.roofRgb, spec.bid, brick ? brickFac : fac, [nx * sign, 0, nz * sign],
+          brick ? spec.gableRgb ?? spec.wallRgb : spec.roofRgb, spec.bid,
+          brick ? (spec.gableRgb ? trimFac : brickFac) : fac, [nx * sign, 0, nz * sign],
           [u0, v, u1, v, u1, v + h1, u0, v + h0]);
       }
     }
