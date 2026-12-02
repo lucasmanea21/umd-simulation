@@ -1,22 +1,25 @@
 import * as THREE from 'three';
 import { EYE } from '../player';
 import { Student } from '../avatar/student';
+import { JetFlame } from '../avatar/jet-flame';
 import type { State } from './transport';
 
-export type Sample = { at: number; pos: THREE.Vector3; facing: THREE.Quaternion };
+export type Sample = { at: number; pos: THREE.Vector3; facing: THREE.Quaternion; jet: 0 | 1 };
 const up = new THREE.Vector3(0, 1, 0);
 
-export function sample([x, y, z, yaw]: State, at: number): Sample {
+export function sample([x, y, z, yaw, , jet = 0]: State, at: number): Sample {
   return {
     at,
     pos: new THREE.Vector3(x, y - EYE, z),
     facing: new THREE.Quaternion().setFromAxisAngle(up, yaw),
+    jet,
   };
 }
 
 export class Avatar {
   readonly root = new THREE.Group();
   readonly student = new Student();
+  private readonly flame = new JetFlame();
   private readonly label = new THREE.Sprite(new THREE.SpriteMaterial({ depthWrite: false }));
   private name = '';
   private lastUpdate?: number;
@@ -24,10 +27,11 @@ export class Avatar {
   constructor() {
     this.root.name = 'Remote player';
     this.label.position.y = 2.03;
+    this.student.mesh.add(this.flame);
     this.root.add(this.student.mesh, this.label);
   }
 
-  update(name: string, samples: Sample[], time: number, opacity: number) {
+  update(name: string, samples: Sample[], time: number, opacity: number, jetting: boolean, now: number) {
     if (name !== this.name) this.rename(name);
     this.student.fade(opacity);
     this.label.material.opacity = opacity;
@@ -56,7 +60,8 @@ export class Avatar {
         }
       }
     }
-    this.student.animate(speed, dt);
+    this.student.animate(jetting ? 0 : speed, dt);
+    this.flame.update(jetting, now);
   }
 
   dispose() {

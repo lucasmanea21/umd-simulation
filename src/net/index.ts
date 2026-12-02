@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { Player } from '../player';
 import { Avatar, sample, type Sample } from './avatars';
 import { makePresence } from './hud';
-import { TIMEOUT, type PoseSource, type State, type Transport } from './transport';
+import { JET_HEARTBEAT, JET_TIMEOUT, TIMEOUT, type PoseSource, type State, type Transport } from './transport';
 
 const SEND_INTERVAL = 80;
 const HEARTBEAT = 1500;
@@ -23,6 +23,11 @@ interface Peer {
   avatar?: Avatar;
 }
 
+function peerJet(peer: Peer, now: number): 0 | 1 {
+  const pose = peer.samples.at(-1);
+  return peer.left === undefined && pose?.jet === 1 && now - pose.at < JET_TIMEOUT ? 1 : 0;
+}
+
 type Mode = 'ws' | 'rtc' | 'relay' | 'rtc+relay' | 'solo';
 type RelayDiagnostics = { relayOpenCount: number; lastRelayError: string | null };
 
@@ -32,7 +37,7 @@ declare global {
       transport: Mode;
       count: number;
       name: string;
-      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource }[];
+      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource; jet: 0 | 1 }[];
     } & RelayDiagnostics;
   }
 }
@@ -63,6 +68,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         avatar: !!peer.avatar,
         walkPhase: peer.avatar?.student.phase ?? 0,
         via: peer.via ?? 'relay',
+        jet: peerJet(peer, performance.now()),
       })),
     }),
   });
@@ -150,8 +156,9 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       lastCheck = now;
       const { x, y, z } = player.pos;
       const yaw = Math.atan2(Math.sin(player.facing), Math.cos(player.facing));
-      const state: State = [quantize(x, 100), quantize(y, 100), quantize(z, 100), quantize(yaw, 1000), hud.name()];
-      if (now - lastSend >= HEARTBEAT || state.some((value, i) => value !== previous?.[i])) {
+      const jet = player.jet.jetting ? 1 : 0;
+      const state: State = [quantize(x, 100), quantize(y, 100), quantize(z, 100), quantize(yaw, 1000), hud.name(), jet];
+      if (now - lastSend >= (jet ? JET_HEARTBEAT : HEARTBEAT) || state.some((value, i) => value !== previous?.[i])) {
         transport.send(state);
         lastSend = now;
         previous = state;
@@ -183,7 +190,8 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         peer.avatar = new Avatar();
         scene.add(peer.avatar.root);
       }
-      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE);
+      peer.avatar.update(peer.name, peer.samples, now - peer.buffer,
+        peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE, peerJet(peer, now) === 1, now);
     }
   };
 }

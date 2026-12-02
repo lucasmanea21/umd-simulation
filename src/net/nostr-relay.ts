@@ -1,6 +1,6 @@
 import { etc, schnorr } from '@noble/secp256k1';
 import { RelaySocket } from './socket';
-import { isSessionId, readState, type PeerEvent, type State, type Transport } from './transport';
+import { isSessionId, JET_HEARTBEAT, JET_TIMEOUT, readState, type PeerEvent, type State, type Transport } from './transport';
 
 const PUBLIC_RELAYS = [
   'wss://relay.ditto.pub',
@@ -65,13 +65,15 @@ export function nostrRelayTransport(sid: string, override: string | null) {
     url, openedAt: 0, retryAt: 0, retryDelay: 0, publishAt: 0, publishDelay: 0,
   }));
   const seen = new Set<string>();
-  const peers = new Map<string, { pubkey: string; createdAt: number; seenAt: number; left: boolean }>();
+  const peers = new Map<string, { pubkey: string; createdAt: number; seenAt: number; left: boolean; seq?: number }>();
   let topic: string;
   let notify: (event: PeerEvent) => void = () => {};
   let timer: ReturnType<typeof setInterval> | undefined;
   let latest: State | undefined;
   let previous: State | undefined;
+  let latestAt = -Infinity;
   let lastSend = -Infinity;
+  let sequence = 0;
   let nextBye = -Infinity;
   let byeMessage: string | undefined;
   let cursor = 0;
@@ -102,6 +104,8 @@ export function nostrRelayTransport(sid: string, override: string | null) {
     const left = payload.bye === 1 && !('s' in payload);
     const state = left ? undefined : readState(payload.s);
     if (!left && (!state || 'bye' in payload)) return;
+    const seq = payload.seq;
+    if (seq !== undefined && (!Number.isSafeInteger(seq) || seq < 1)) return;
     const hash = await digest({ pubkey, created_at, kind, tags, content });
     if (etc.bytesToHex(hash) !== id || !await schnorr.verifyAsync(etc.hexToBytes(sig), hash, etc.hexToBytes(pubkey))) return;
     if (closed || seen.has(id)) return;
@@ -109,8 +113,9 @@ export function nostrRelayTransport(sid: string, override: string | null) {
     if (seen.size > 2048) seen.delete(seen.values().next().value!);
 
     const peer = peers.get(payload.sid);
-    if (peer && (peer.pubkey !== pubkey || peer.left || (!left && created_at < peer.createdAt))) return;
-    peers.set(payload.sid, { pubkey, createdAt: created_at, seenAt: now, left });
+    if (peer && (peer.pubkey !== pubkey || peer.left || (!left &&
+        (created_at < peer.createdAt || (peer.seq !== undefined && !(seq > peer.seq)))))) return;
+    peers.set(payload.sid, { pubkey, createdAt: created_at, seenAt: now, left, seq });
     if (state) notify({ type: 'update', id: payload.sid, state });
     else notify({ type: 'leave', id: payload.sid });
   }
@@ -204,12 +209,16 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       }).catch(() => {});
     }
     const state = latest;
-    if (!state || signing || (now - lastSend < HEARTBEAT && !state.some((v, i) => v !== previous?.[i]))) return;
+    if (!state || signing) return;
+    const jetting = state[5] === 1;
+    if (jetting && now - latestAt >= JET_TIMEOUT) return;
+    if (now - lastSend < (jetting ? JET_HEARTBEAT : HEARTBEAT) && !state.some((v, i) => v !== previous?.[i])) return;
     const sockets = nextSockets(now);
     if (!sockets.length) return;
     signing = true;
     lastSend = now;
-    void signedMessage(JSON.stringify({ v: 1, sid, s: state })).then(message => {
+    // The sequence distinguishes active jet heartbeats signed in the same Nostr second.
+    void signedMessage(JSON.stringify({ v: 1, sid, s: state, seq: ++sequence })).then(message => {
       if (closed) return;
       for (const socket of sockets) socket.send(message);
       previous = state;
@@ -222,7 +231,7 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       tick();
       if (links.length) timer = setInterval(tick, SEND_INTERVAL);
     },
-    send(state) { latest = state; },
+    send(state) { latest = state; latestAt = performance.now(); },
     onPeer(listener) { notify = listener; },
     close() {
       closed = true;

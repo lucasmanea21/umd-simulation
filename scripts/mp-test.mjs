@@ -18,6 +18,7 @@ function mockNostr() {
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0, maxPayload: 4096 });
   const subscriptions = new Map();
   const events = [];
+  const mutedPoses = new Set();
   server.on('connection', socket => {
     const filters = new Map();
     subscriptions.set(socket, filters);
@@ -38,7 +39,9 @@ function mockNostr() {
         await schnorr.verifyAsync(Buffer.from(sig, 'hex'), hash, Buffer.from(pubkey, 'hex'));
       socket.send(JSON.stringify(['OK', id, ok, ok ? '' : 'invalid: bad event']));
       if (!ok) return;
-      events.push(JSON.parse(content));
+      const event = JSON.parse(content);
+      events.push(event);
+      if (event.s && mutedPoses.has(event.sid)) return;
       for (const [subscriber, requests] of subscriptions) {
         for (const [subscription, req] of requests) {
           if (created_at >= req.since && req.kinds.includes(kind) &&
@@ -49,7 +52,7 @@ function mockNostr() {
       }
     }
   }
-  return { server, events };
+  return { server, events, mutedPoses };
 }
 
 async function waitForNamedAvatar(page, other) {
@@ -76,6 +79,69 @@ async function walkAndObserve(observer, walker) {
     object.name === 'Remote player' && object.position.x < x - 0.3), initial.position[0]);
 }
 
+async function jetAndObserve(observer, pilot, suspend, check, transport) {
+  // Hold the quantized pose still so a jet transition has to invalidate the send dedupe on its own.
+  const position = await pilot.evaluate(() => {
+    const { player } = window.__umdDebug;
+    player.clearKeys();
+    const update = player.update.bind(player);
+    player.update = () => {};
+    window.testJetStep = () => {
+      const { x, y, z } = player.pos;
+      const facing = player.facing;
+      update(1 / 60);
+      player.pos.set(x, y, z);
+      player.facing = facing;
+    };
+    window.restoreJetStep = () => { player.update = update; };
+    const { x, y, z } = player.pos;
+    return [x, y - 1.7, z];
+  });
+  await waitFor(observer, pos => window.__mp.peers[0]?.position.every((value, i) => Math.abs(pos[i] - value) < 0.006), position);
+  const initial = await observer.evaluate(() => window.__mp.peers[0]);
+  const expectFlame = (jet) => waitFor(observer, ({ id, jet }) => {
+    const peer = window.__mp.peers.find(peer => peer.id === id);
+    const avatar = window.__umdDebug.scene.children.find(object =>
+      object.name === 'Remote player' && object.userData.playerName === peer?.name);
+    return peer?.jet === jet && avatar?.getObjectByName('Jet flame')?.visible === Boolean(jet);
+  }, { id: initial.id, jet });
+  async function setSpace(down) {
+    if (down) await pilot.keyboard.down('Space');
+    else await pilot.keyboard.up('Space');
+    await pilot.evaluate(() => window.testJetStep());
+  }
+  try {
+    await setSpace(true);
+    await expectFlame(1);
+    check(`${transport} transmits jet-on without a change in position and shows the remote flame`,
+      await observer.evaluate(before => window.__mp.peers[0].position.every((value, i) => value === before[i]), initial.position));
+    await setSpace(false);
+    await expectFlame(0);
+    check(`${transport} clears the remote flame on release`, true);
+
+    await setSpace(true);
+    await expectFlame(1);
+    await observer.waitForTimeout(1250);
+    check(`${transport} refreshes the jet flag while the pose is stationary`,
+      await observer.evaluate(() => window.__mp.peers[0].jet === 1));
+    const resume = suspend(initial.id);
+    try {
+      const mutedAt = performance.now();
+      await expectFlame(0);
+      check(`${transport} expires the jet flag and flame while the silent peer stays online`,
+        performance.now() - mutedAt < 1750 && await observer.evaluate(() => window.__mp.count === 2));
+      await setSpace(false);
+    } finally { resume(); }
+  } finally {
+    await pilot.keyboard.up('Space');
+    await pilot.evaluate(() => {
+      window.restoreJetStep();
+      delete window.restoreJetStep;
+      delete window.testJetStep;
+    });
+  }
+}
+
 async function testComposite(check) {
   const vite = await createServer({
     configFile: false,
@@ -84,6 +150,12 @@ async function testComposite(check) {
   });
   try {
     const { compositeTransport } = await vite.ssrLoadModule('/src/net/composite.ts');
+    const { readState } = await vite.ssrLoadModule('/src/net/transport.ts');
+    const pose = [0, 0, 0, 0, 'Test Terp'];
+    check('pose validation accepts five components or a sixth binary jet flag',
+      readState(pose)?.[5] === 0 && readState([...pose, 0])?.[5] === 0 && readState([...pose, 1])?.[5] === 1 &&
+      [undefined, null, true, '1', 2, -1].every(jet => readState([...pose, jet]) === undefined) &&
+      readState(pose.slice(1)) === undefined && readState([...pose, 1, 0]) === undefined);
     const fakeTransport = () => ({
       join() {}, close() {},
       onPeer(listener) { this.emit = listener; },
@@ -129,14 +201,22 @@ try {
   await testApp(async ({ newClient, load, check }) => {
     const a = await newClient('A');
     const b = await newClient('B');
+    let pilotSocket;
+    relay.on('connection', (socket, request) => {
+      if (request.url === '/?pilot=1') pilotSocket = socket;
+    });
     await load(a, { room, mp, q: 'low' });
-    await load(b, { room, mp, q: 'low', pos: '0,5,90d' });
+    await load(b, { room, mp: mp + '/?pilot=1', q: 'low', pos: '0,5,90d' });
     await Promise.all([a, b].map(page => waitFor(page, () => window.__mp?.transport === 'ws')));
     await Promise.all([waitForNamedAvatar(a, b), waitForNamedAvatar(b, a)]);
     check('both WS clients show 2 online and the other player’s named avatar', true);
 
     await walkAndObserve(a, b);
     check('walking updates the remote pose and advances the shared student gait', true);
+    await jetAndObserve(a, b, () => {
+      pilotSocket.pause();
+      return () => pilotSocket.resume();
+    }, check, 'WS');
 
     const name = 'Test Terp';
     await b.locator('.mp-hud button').click();
@@ -198,6 +278,10 @@ try {
         window.__mp.lastRelayError === null && window.__mp.peers[0].via === 'relay')))).every(Boolean));
     await walkAndObserve(relayA, relayB);
     check('relay-only walking updates the remote pose and student gait', true);
+    await jetAndObserve(relayA, relayB, id => {
+      mock.mutedPoses.add(id);
+      return () => mock.mutedPoses.delete(id);
+    }, check, 'Nostr relay');
 
     const isolated = await newClient('isolated Nostr room');
     await load(isolated, { ...options, room: relayRoom + '-isolated' });

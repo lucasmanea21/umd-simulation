@@ -45,12 +45,13 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
         }
         profile = { id, state: null };
         members.set(socket, profile);
-      } else if (type === 's' && members && Array.isArray(value) && value.length === 5) {
+      } else if (type === 's' && members && Array.isArray(value) && (value.length === 5 || value.length === 6)) {
         const now = performance.now();
         if (now - last < 40) return;
-        const [x, y, z, yaw, playerName] = value;
+        const [x, y, z, yaw, playerName, jet] = value;
         if (![x, y, z, yaw].every(n => typeof n === 'number' && Math.abs(n) <= 100_000)
-          || typeof playerName !== 'string' || !playerName.trim() || playerName.length > 24) return;
+          || typeof playerName !== 'string' || !playerName.trim() || playerName.length > 24
+          || (value.length === 6 && jet !== 0 && jet !== 1)) return;
         last = now;
         profile.state = value;
         for (const peer of members.keys()) if (peer !== socket) send(peer, ['s', id, value]);

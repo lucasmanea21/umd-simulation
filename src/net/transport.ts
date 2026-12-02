@@ -1,4 +1,4 @@
-export type State = [x: number, y: number, z: number, yaw: number, name: string];
+export type State = [x: number, y: number, z: number, yaw: number, name: string, jet?: 0 | 1];
 export type PoseSource = 'rtc' | 'relay';
 
 export type PeerEvent =
@@ -6,6 +6,8 @@ export type PeerEvent =
   | { type: 'update'; id: string; state: State; via?: PoseSource };
 
 export const TIMEOUT = 15_000;
+export const JET_TIMEOUT = 1000;
+export const JET_HEARTBEAT = 500;
 
 export interface Transport {
   join(room: string, name: string): void;
@@ -22,10 +24,11 @@ export function isSessionId(value: unknown): value is string {
 export const cleanName = (name: string) => name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
 
 export function readState(value: unknown): State | undefined {
-  if (!Array.isArray(value) || value.length !== 5) return;
-  const [x, y, z, yaw, name] = value;
+  if (!Array.isArray(value) || (value.length !== 5 && value.length !== 6)) return;
+  const [x, y, z, yaw, name, jet = 0] = value;
   if (![x, y, z, yaw].every(n => typeof n === 'number' && Math.abs(n) <= 100_000)
-    || typeof name !== 'string' || name.length > 24) return;
+    || typeof name !== 'string' || name.length > 24
+    || (value.length === 6 && value[5] !== 0 && value[5] !== 1)) return;
   const cleaned = cleanName(name);
-  if (cleaned) return [x, y, z, yaw, cleaned];
+  if (cleaned) return [x, y, z, yaw, cleaned, jet];
 }

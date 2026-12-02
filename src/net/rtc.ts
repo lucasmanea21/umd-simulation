@@ -34,9 +34,10 @@ export function rtcTransport(sid: string): Transport {
       }, id);
       room.onError(() => {});
       void room.ready.catch(() => {});
-      const action = room.makeAction<[string, State]>('pose-v2');
+      const action = room.makeAction<[string, Required<State>]>('pose-v2');
       publish = (state, peer) => {
-        void action.send([sid, state], peer ? { target: peer } : undefined).catch(() => {});
+        const [x, y, z, yaw, name, jet = 0] = state;
+        void action.send([sid, [x, y, z, yaw, name, jet]], peer ? { target: peer } : undefined).catch(() => {});
       };
       room.onPeerJoin(({ peerId }) => {
         if (latest) publish?.(latest, peerId);
