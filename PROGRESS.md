@@ -421,3 +421,24 @@ the quiet reference. Another run of the final code recorded 34.7,
 - The Woods Hall browser probe verified cut sashes near the facade, shader walls farther away, culling when
   facing away, and detail restored on return. Twelve fresh captures with 0 render errors are in
   `/home/box/agent-work/umd-shots/after-lod/`. [Visual audit](QUALITY_AUDIT.md)
+
+## 2026-12-01 22:14 ET · Photo recreation batch 1
+
+- Reviewed and applied 54 inventory records using 81 distinct credited references, including the McKeldin Testudo references. The running scene loaded 54 building models and the separate statue record. There were no `no-photo` entries in this batch. The remaining 287 inventory records are pending. [Reference manifest](data/buildings/refs/photo-batch1.json) · [Photo credits](SOURCES.md#photo-recreation-batch-1--2026-12-01-et)
+- **Landmarks and academic buildings.** Van Munching, Clarice Smith, McKeldin Library, Stamp, Jeong H. Kim, Edward St. John, Hornbake, Symons, Marie Mount, LeFrak, Iribe, Thurgood Marshall, Jimenez, Tydings, Memorial Chapel, Francis Scott Key, Taliaferro, Miller Administration, Mitchell, A. James Clark, Shoemaker, Morrill, Rossborough Inn and its annex, Chemistry, School of Public Health, John S. Toll Physics, Glenn L. Martin and Tawes.
+- **Athletics.** Jones-Hill House, XFINITY Center, Eppley Recreation Center and SECU Stadium. SECU now has stepped asymmetric decks, aluminum and red seating sections, cross-aisles, exposed upper-deck supports, glazed suites and a lower Westgate entry. Removing the broad OSM track overlay clears the field markings and turf.
+- **Residences.** Prince Frederick, Centreville, Oakland, La Plata, Pyon-Chen, Ellicott, Cumberland, Elkton, Denton, Easton, Hagerstown, Johnson-Whittle, Queen Anne’s, Cambridge and South Campus Commons 1–7. Individual specs set sash spacing, grade-level materials, brick tones, blank returns, end bays, parapets, roof pitches and dormers. Larger glazing at Oakland, Prince Frederick, Pyon-Chen and Johnson-Whittle distinguishes them from the older brick halls.
+- **Testudo and Stamp.** The original McKeldin statue has a bronze finish, patterned shell, lifted head, splayed feet and an inscribed, bevelled stone pedestal. The duplicate OSM artwork proxy and nearby synthetic lamp were cleared from the approach. Stamp’s teleport point faces the portico across Campus Drive. Tree placement reserves the 42 m approach and retains the surveyed trees. The tree audit covers the sightline.
+- **Visual review.** 55 primary views and three supplementary views rendered without errors. PNGs are in `/home/box/agent-work/umd-shots/photo-batch1/` and the twelve paired sheets are in `compare/` within that directory. The refs manifest includes the camera poses and thumbnail names. Next review candidates include Edward St. John’s courtyard levels and roof junction, Clarice’s theatre volume heights, Van Munching’s clock tower, Thurgood Marshall’s upper terrace, the Chemistry addition, and the plaza grades and stairs around XFINITY and Memorial Chapel. Stadium section boundaries and detailed stand dimensions remain estimates.
+
+Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1. Cells give **FPS / draw calls / triangles**. The baseline is the local `f684c2f` rerun.
+
+| Tier | Render scale | Baseline | Batch 1 |
+| --- | ---: | ---: | ---: |
+| Low | 0.50 | 33.7 / 49 / 111,916 | 32.7 / 45 / 106,094 |
+| Med | 0.85 | 6.7 / 77 / 132,863 | 7.3 / 75 / 128,389 |
+| High | 0.80 | 4.0 / 124 / 242,829 | 4.7 / 116 / 227,736 |
+
+Medium reached the owner’s 7.3 FPS reference at 0.85×, with two fewer draws and 4,474 fewer triangles. Entrance attachments use distance culling, and static campus culling reuses the previous camera result. Medium keeps MSAA and uses the existing short FXAA pass plus vertex Lambert lighting for terrain. The two reports are `baseline.json` and `eval-optimized.json` in the shot directory.
+
+`npm run build`, `npm run eval`, `npm run smoke`, `npm run mp:test`, `npm run mobile:test`, and the standalone door, tree and terrain scripts passed on the final revision. Eval reported zero console errors. Smoke passed 58 checks, multiplayer passed 9 and mobile passed 22. All 537 door placements and 7,929 tree placements passed, including the Stamp entrance clearance. The terrain audit reported no out-of-tolerance road, path or area vertices and no open LOD seams. The optional public Nostr pairing probe timed out after 15 seconds.
