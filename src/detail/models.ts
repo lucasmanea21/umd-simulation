@@ -25,10 +25,14 @@ function bin(color: number) {
   });
 }
 
+export const LAMP_LENS = 4;
+
 export const MODELS: Record<string, THREE.BufferGeometry> = {
   lamp: make(s => {
     profile(s, [[0, 0.20], [0.14, 0.20], [0.20, 0.14], [0.77, 0.14], [0.90, 0.083], [5.15, 0.063], [5.23, 0.16]], DARK);
+    s.surfaceKind = LAMP_LENS;
     profile(s, [[5.22, 0.13], [5.39, 0.25], [5.64, 0.23], [5.84, 0.11], [5.87, 0]], LAMP, 8);
+    s.surfaceKind = 0;
     profile(s, [[5.75, 0.155], [5.84, 0.115], [5.93, 0.055], [5.98, 0]], DARK);
   }),
   bench: make(s => {

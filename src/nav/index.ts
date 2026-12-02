@@ -16,13 +16,14 @@ export function parsePos(v: string | null): { x: number; z: number; yaw: number 
   return { x, z, yaw };
 }
 
-export class Nav {
+export class Nav extends EventTarget {
   readonly spots: Spot[];
   readonly minimap: Minimap;
   private list: HTMLDivElement; private input: HTMLInputElement; private rows: HTMLDivElement;
   private shown: Spot[] = []; private sel = 0; open = false;
   private tag: HTMLDivElement;
   constructor(world: World, lm: Landmarks, grid: CollisionGrid, private player: Player) {
+    super();
     this.spots = buildSpots(world, lm, grid);
     this.minimap = new Minimap(world, (i) => lm.match.byBuilding.has(i));
     this.list = document.createElement('div');
@@ -41,7 +42,10 @@ export class Nav {
     this.input.addEventListener('input', () => { this.sel = 0; this.render(); });
     this.input.addEventListener('keydown', (e) => this.onListKey(e));
     this.tag = document.createElement('div');
-    this.tag.style.cssText = 'position:fixed;right:10px;bottom:30px;background:rgba(0,0,0,.55);color:#9df;font:12px system-ui,sans-serif;padding:3px 8px;border-radius:4px;z-index:5;display:none;pointer-events:none';
+    this.tag.dataset.navFlyHint = '';
+    this.tag.hidden = true;
+    this.tag.textContent = 'fly / noclip (F to exit) · Space up · C down';
+    this.tag.style.cssText = 'position:fixed;right:10px;bottom:30px;background:rgba(0,0,0,.55);color:#9df;font:12px system-ui,sans-serif;padding:3px 8px;border-radius:4px;z-index:5;pointer-events:none';
     document.body.appendChild(this.tag);
     addEventListener('keydown', (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.tagName === 'INPUT') return;
@@ -69,7 +73,12 @@ export class Nav {
     if (params.get('pos')) console.warn('?pos= expects x,z[,yaw]');
     return null;
   }
-  toggleFly() { const f = this.player.toggleFly(); this.tag.textContent = 'fly / noclip (F to exit) · Space up · C down'; this.tag.style.display = f ? 'block' : 'none'; return f; }
+  toggleFly() {
+    const flying = this.player.toggleFly();
+    this.tag.hidden = !flying;
+    this.dispatchEvent(new Event('flychange'));
+    return flying;
+  }
   setOpen(o: boolean, focus = true) {
     this.open = o; this.list.style.display = o ? 'block' : 'none'; this.player.setBlocked(o);
     if (o) { try { document.exitPointerLock(); } catch { /* */ } this.input.value = ''; this.sel = 0; this.render(); if (focus) this.input.focus(); }

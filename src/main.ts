@@ -4,12 +4,13 @@ import * as THREE from 'three';
 import { loadWorld } from './world';
 import { Heightfield } from './heightfield';
 import { buildGround } from './ground';
-import { buildBuildings, CollisionGrid } from './buildings';
+import { buildBuildings } from './buildings';
+import { playerCollisionGrid } from './camera/orbit';
 import { buildTrees, treeMaterial } from './trees';
 import { roadMask } from './masks';
 import { buildDetail } from './detail';
-import { makeDaylight, SKY_COLORS } from './sky';
-import { createFacadeMaterial } from './materials/facade';
+import { makeDaylight, SUN_DISTANCE } from './sky';
+import { createFacadeMaterial, installKitWindowGlow } from './materials/facade';
 import { buildingTexturesReady } from './materials/buildingTextures';
 import { setSurfaceLite } from './materials/lite';
 import { createAdaptiveScale } from './perf/adaptive';
@@ -18,6 +19,8 @@ import { createGroundMaterials } from './materials/ground';
 import { bakeGroundShadows } from './perf/ground-shadows';
 import { stabilizeTerrain } from './perf/terrain';
 import { Player } from './player';
+import { simTime } from './clock';
+import { locationIndex } from './location';
 import { UI } from './ui';
 import { showStyleProvenance } from './style';
 import { createLandmarks } from './landmarks';
@@ -91,16 +94,19 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
-  const { sky, sun, sunDir, hemisphere } = makeDaylight(renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0);
-  const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
+  const { sky, sun, sunDir, keyDirection, daylight, colors, setTime } = makeDaylight(
+    renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0,
+  );
+  let clock = simTime();
+  let lighting = setTime(clock.date);
+  const updateShadows = quality.shadows ? configureShadows(renderer, sun, keyDirection) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const daylight = { direction: sunDir, sun, hemisphere };
   const vertexLight = quality.shadows ? undefined : { ...daylight, terrainOnly: quality.name === 'med' };
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
-  const groundMaterials = createGroundMaterials(SKY_COLORS, quality.name !== 'high', near, vertexLight);
-  const wallMat = createFacadeMaterial(SKY_COLORS, quality.name, false, daylight);
-  const kitMat = createFacadeMaterial(SKY_COLORS, quality.name, true, daylight);
+  const groundMaterials = createGroundMaterials(colors, quality.name !== 'high', near, daylight.night, vertexLight);
+  const wallMat = createFacadeMaterial(colors, quality.name, false, daylight);
+  const kitMat = createFacadeMaterial(colors, quality.name, true, daylight);
   const treeMat = treeMaterial();
 
   const ground = buildGround(world, hf, groundMaterials, quality);
@@ -110,16 +116,26 @@ async function main() {
   const bld = buildBuildings(world, hf, wallMat, quality, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
-  const grid = new CollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
+  const litKitMaterials = installKitWindowGlow(lm.root, daylight.night);
+  const grid = playerCollisionGrid(bld.colliders.filter(({ b }) => !lm.skip.has(b.idx) || (b.minHeight ?? 0) < 2.5));
   // Spawn on McKeldin Mall facing west. Resolve all standing points before placing trees.
-  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l));
+  const player = new Player(camera, renderer.domElement, hf, grid, (l) => ui.setLocked(l), params.get('cam'));
+  scene.add(player.avatarRoot);
   player.spawn(0, 0, Math.PI / 2);
   const nav = new Nav(world, lm, grid, player);
   const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);
   trees.meshes.forEach((m) => scene.add(m));
-  const detail = buildDetail(world, hf, grid, quality, bld.markers, nav.spots); scene.add(detail.root);
-  const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows);
+  const detail = buildDetail(world, hf, grid, quality, bld.markers, nav.spots, daylight.night); scene.add(detail.root);
+  const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows, detail.lampPools);
   groundMaterials.setShadows(groundShadows);
+  const bakedSun = sunDir.clone();
+  const updateShadowStrength = () => {
+    const above = THREE.MathUtils.smoothstep(lighting.sunAltitude, -1, 10);
+    const aligned = THREE.MathUtils.smoothstep(bakedSun.dot(sunDir), Math.cos(9 * Math.PI / 180), Math.cos(4 * Math.PI / 180));
+    groundMaterials.setShadowStrength(above * (groundShadows.directional ? aligned : 1));
+    if (updateShadows) sun.castShadow = lighting.sunAltitude > 2;
+  };
+  updateShadowStrength();
   const spawnedBy = nav.applyParams(params);
   // --- NPCs --- students, bikes, cars, buses (src/npc); `?npc=off` disables
   const npc = buildNpc(world, hf, grid, quality, params); scene.add(npc.root);
@@ -173,17 +189,41 @@ async function main() {
     trees.update(camera);
     detail.update(camera);
     bld.update(camera);
-    updateShadows?.(camera.position);
+    if (updateShadows && sun.castShadow) {
+      updateShadows(camera.position);
+      sun.position.copy(sun.target.position).addScaledVector(keyDirection, SUN_DISTANCE);
+    }
     renderer.info.reset();
     const filterEdges = useFxaa();
     if (fxaa && (mediumTarget || filterEdges)) fxaa(scene, camera, filterEdges);
     else renderer.render(scene, camera);
   };
+  const findLocation = locationIndex(world);
+  let nextLight = 0;
+  let nextLocation = 0;
+  const updateLocation = (now: number) => {
+    if (now < nextLocation) return;
+    nextLocation = now + 250;
+    const location = findLocation(player.pos.x, player.pos.z);
+    extra.location = location;
+    ui.setLocation(location, clock.date);
+  };
   let updateNet: ((now: number) => void) | undefined;
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now); npc.update(dt, camera); // --- NPCs ---
+    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
+    if (now >= nextLight) {
+      nextLight = now + 2000;
+      const next = simTime();
+      if (next.date.getTime() !== clock.date.getTime()) {
+        clock = next;
+        lighting = setTime(clock.date);
+        extra.lighting = lighting;
+        updateShadowStrength();
+      }
+    }
+    updateLocation(now);
     renderFrame();
   });
 
@@ -194,11 +234,13 @@ async function main() {
     trees: trees.count, osmTrees: trees.osmCount, scatteredTrees: trees.scattered, terrainRes: world.terrain.res, terrainGrid: `${world.terrain.nx}x${world.terrain.nz}`,
     worldBytes: world.bytes, worldBytesUncompressed: world.bytesUncompressed, terrainTris: ground.terrainTris, overlayTris: ground.overlayTris, buildingTris: bld.tris,
     campusStyles: lm.styles.summary, species: trees.species, photoMatched: { buildings: lm.photo.byBuilding.size, photos: new Set([...lm.photo.byBuilding.values()].flatMap((e) => e.photos.map((p) => p.title))).size, entries: new Set([...lm.photo.byBuilding.values()]).size }, facadeStats: bld.stats, textures: ['brick', 'stone', 'shingle', 'flat roof', 'grass', 'paver', 'concrete', 'asphalt'],
-    detail: detail.summary(), brickPaths: ground.brickPaths,
+    detail: detail.summary(), brickPaths: ground.brickPaths, lighting, litKitMaterials, lampPools: detail.lampPools.length,
     landmarks: lm.match.counts, landmarkHeightOverrides: lm.heightOverrides, kitFacades: lm.facades.length, kitWings: lm.facades.reduce((n, f) => n + f.wings, 0), venues: lm.venues.length, props: lm.props.length,
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
   Object.defineProperty(extra, 'npc', { get: npc.stats, enumerable: true }); // --- NPCs --- live counts
+  nextLight = performance.now() + 2000;
+  updateLocation(performance.now());
   ui.ready(true);
   window.__umd!.ready = true;
   if (params.get('mp') !== 'off') requestAnimationFrame(() => {
@@ -217,7 +259,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

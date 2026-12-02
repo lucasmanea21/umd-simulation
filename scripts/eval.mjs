@@ -8,6 +8,9 @@
 //   npm run eval                 full run
 //   UMD_URL=http://... npm run eval   evaluate an already-running server
 //   UMD_EVAL_BASELINE=/path/to/baseline.json   save a prior run alongside the current measurements
+//   UMD_SAMPLE_MS=8000          FPS sample duration, default 3000 ms
+//   UMD_SETTLE_MS=5000          wait before a sample, default 1500 ms
+//   UMD_EVAL_SPAWN_ONLY=1       measure only medium spawn, using the same renderer setup
 //   CHROME=/path/to/chrome       override browser binary
 import { chromium } from 'playwright-core';
 import { build, preview } from 'vite';
@@ -22,6 +25,15 @@ const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/go
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--no-sandbox'];
 const QUERY = process.env.UMD_QUERY ?? 'autostart=1';
 const LOAD_TIMEOUT = Number(process.env.UMD_LOAD_TIMEOUT ?? 30000);
+const spawnOnly = process.env.UMD_EVAL_SPAWN_ONLY === '1';
+
+function duration(name, fallback, minimum) {
+  const ms = Number(process.env[name] ?? fallback);
+  if (!Number.isSafeInteger(ms) || ms < minimum || ms > 2_147_483_647) {
+    throw new Error(`${name} must be a whole number of milliseconds ≥ ${minimum}`);
+  }
+  return ms;
+}
 
 const log = (...a) => console.log('[eval]', ...a);
 
@@ -39,7 +51,7 @@ const baselinePath = process.env.UMD_EVAL_BASELINE;
 const baseline = baselinePath ? readReport(baselinePath) : existsSync(output) ? readReport(output).baseline : undefined;
 
 const viewport = { width: 1280, height: 720 };
-const settleMs = 1500, sampleMs = 3000;
+const settleMs = duration('UMD_SETTLE_MS', 1500, 0), sampleMs = duration('UMD_SAMPLE_MS', 3000, 1);
 const result = {
   date: new Date().toISOString(),
   environment: { renderer: 'Chrome headless / SwiftShader', viewport, deviceScaleFactor: 1, settleMs, sampleMs },
@@ -48,7 +60,7 @@ const result = {
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
 // Local metres and yaw radians. Spawn uses the application's normal spawn pose.
-const viewpoints = {
+const viewpoints = spawnOnly ? { spawn: null } : {
   spawn: null,
   stamp: [-150, -240, Math.PI / 2],
   stadium: [-350, -450, Math.PI / 3],
@@ -60,6 +72,8 @@ const viewpoints = {
 async function inspectCampusFacade(page) {
   return page.evaluate(() => {
     const { world, grid, player, inspect } = window.__umdDebug;
+    // Keep the existing wall-normal pick using the eye-height ray after measuring all views.
+    if (player.cameraMode === 'tp') player.toggleCamera();
     const targets = [
       [23502752, 'Model provenance photo-matched'], // Woods Hall
       [23502762, 'Model provenanceprocedural (generic estimate)'], // Terrapin Trail Parking Garage
@@ -91,7 +105,7 @@ async function inspectCampusFacade(page) {
 }
 
 try {
-  for (const tier of ['low', 'med', 'high']) {
+  for (const tier of spawnOnly ? ['med'] : ['low', 'med', 'high']) {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
     page.on('console', (m) => m.type() === 'error' && result.errors.push(tier + ': ' + m.text()));
     page.on('pageerror', (e) => result.errors.push(tier + ': ' + e.message));
@@ -122,9 +136,48 @@ try {
         views[name] = { position, fps, renderScale: Math.round((await page.evaluate(() => window.__umdDebug.adapt.ratio)) * 100) / 100, ...await page.evaluate(() => window.__umd.stats()) };
         log(tier, name, JSON.stringify(views[name]));
       }
-      result.metrics[tier].campusFacadeInspect = await inspectCampusFacade(page);
+      if (!spawnOnly) result.metrics[tier].campusFacadeInspect = await inspectCampusFacade(page);
     } finally {
       await page.close();
+    }
+  }
+  if (!spawnOnly) {
+    const schedule = { noon: '12:00', rush: '17:15', night: '23:00' };
+    const timeOfDay = result.timeOfDay = {};
+    for (const [label, t] of Object.entries(schedule)) {
+      const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+      page.on('console', m => m.type() === 'error' && result.errors.push(label + ': ' + m.text()));
+      page.on('pageerror', e => result.errors.push(label + ': ' + e.message));
+      try {
+        const url = new URL(server.url);
+        url.search = new URLSearchParams({ q: 'med', mp: 'off', t, day: 'wed' });
+        await page.goto(url.href, { waitUntil: 'load', timeout: LOAD_TIMEOUT });
+        await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: LOAD_TIMEOUT });
+        await page.waitForTimeout(settleMs);
+        const measured = await page.evaluate(async (ms) => {
+          if (window.__umd.error) throw new Error(window.__umd.error);
+          const fps = Math.round(await window.__umd.sampleFps(ms) * 10) / 10;
+          const { lighting, npc } = window.__umd.extra();
+          const { drawCalls, triangles } = window.__umd.stats();
+          return {
+            fps, drawCalls, triangles, sunAltitude: lighting.sunAltitude, npc,
+            renderScale: Math.round(window.__umdDebug.adapt.ratio * 100) / 100,
+          };
+        }, sampleMs);
+        timeOfDay[label] = { t, day: 'wed', ...measured };
+        log('med', label, JSON.stringify(timeOfDay[label]));
+      } finally {
+        await page.close();
+      }
+    }
+    result.checks.timeOfDay = Object.values(timeOfDay).every(({ sunAltitude, fps, drawCalls, triangles }) =>
+      Number.isFinite(sunAltitude) && fps > 0 && drawCalls > 0 && triangles > 0);
+    if (Object.values(timeOfDay).every(entry => entry.npc)) {
+      const count = ({ npc }) => npc.students + npc.cars + npc.bikes + npc.buses;
+      const nightCount = count(timeOfDay.night);
+      const pass = count(timeOfDay.noon) > nightCount && count(timeOfDay.rush) > nightCount;
+      result.softChecks = { fewerNpcsAtNight: pass };
+      if (!pass) log('WARN expected fewer NPCs at night than at noon and rush hour');
     }
   }
   const tiers = Object.entries(result.metrics);
@@ -141,7 +194,7 @@ try {
       classified === presets.academic + presets.residence && kitStyled === classified &&
       classified + Object.values(skipped).reduce((sum, count) => sum + count, 0) === extra.buildings + (skipped['hidden outline'] ?? 0);
   });
-  result.checks.campusFacadeInspect = tiers.every(([, measurement]) => measurement.campusFacadeInspect);
+  if (!spawnOnly) result.checks.campusFacadeInspect = tiers.every(([, measurement]) => measurement.campusFacadeInspect);
   result.checks.mediumSpawnDrawCalls = result.metrics.med.viewpoints.spawn.drawCalls <= spawnBudget.med;
   // detail pass: fidelity metrics read from window.__umd.extra()
   result.checks.treeSpecies = tiers.every(([, { extra }]) => Object.values(extra.species ?? {}).filter((n) => n > 10).length >= 6);

@@ -8,6 +8,20 @@
 Landmark metadata and reference photos (Wikimedia Commons, per-file licenses) are added by the landmarks slice.
 List every file, its URL, author and license here.
 
+## Live world astronomy
+
+- Solar altitude and azimuth use self-written Julian-century calculations from the NOAA solar calculator's Meeus equations. The observer is 38.986° N, 76.943° W. The world projection uses +X east, +Y up, and +Z south. [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html) · [World build projection](data/world/meta.json)
+- The smoke reference uses an independent calculation with NOAA's fractional-year equation of time and solar declination, at the −0.833° sunrise/sunset threshold. For June 21, 2026 in College Park it gives 05:42 and 20:36 EDT, rounded to the minute. The solar-noon altitude references are approximately 51.01° at the March equinox and 74.45° at the June solstice. [NOAA general solar position calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
+- Lunar position uses a self-written low-precision orbit with the largest longitude and latitude perturbations, distance correction, and spherical topocentric parallax. Illuminated fraction comes from the Sun–Moon elongation. [Paul Schlyter, Computing planetary positions](https://www.stjarnhimlen.se/comp/ppcomp.html#9)
+
+## ASSUMPTIONS (not verified)
+
+- Sky colours and atmospheric twilight use a clear-weather palette keyed to geometric solar altitude. Stars are a fixed procedural pattern, and the moon disc is enlarged for readability. The ephemeris omits local atmospheric refraction and observer elevation. Terrain and the existing procedural skyline shape the visible horizon.
+- Street-light operating hours, warm pool radius and brightness, and occupied windows are artistic estimates. Window selection uses a deterministic hash of facade bays and floors or nearby kit sash instances. Existing OSM and inferred Mall lamp positions supply the pool centres.
+- Ground shadows use the direction at load when the Sun is at least 8° above the horizon. The raster fades as the sun moves away from that direction and through twilight. A session loaded at night or with a low sun gets contact shadows through the next daylight period until reload. High quality also tracks daytime light using the existing real-time shadow map.
+- URL weekdays select a date in the current New York Sunday–Saturday week. Clock overrides use the earlier occurrence of repeated fall times and advance through missing spring times. Tick mode advances the resolved instant from the first clock call.
+- Location labels use named OSM geometries and inferred 35 m building and 25 m road distances. Where named areas overlap, the smaller bounding box takes precedence. The student and gait are procedural. The camera uses terrain and the mapped building footprints as ground-level obstructions.
+
 ## Exact queries used by the pipeline (slice 1)
 Run 2026-11-30 (US/Eastern evening; timestamps in `data/world/meta.json` → `osmFetched`, `terrain.fetched`, UTC 2026-12-01).
 Bounding box (S,W,N,E) = 38.9795,-76.9575,38.9985,-76.9245. User-Agent: `umd-campus-pipeline/0.1`.
@@ -601,6 +615,52 @@ to verify the recessed entrance and angular roof. [UMD Facilities building inven
 The Facilities exterior photo for building 297 shows the Stadium Drive booth with red-brick piers,
 white painted infill and a dark gable. [UMD Facilities West Gate listing](https://facilities.umd.edu/info-resources/building-inventory?page=10)
 
+## Edward St. John plaza (2026-12-02 ET)
+
+A two-storey brick mass was being drawn in the paved forecourt at the McKeldin-side
+entrance of the Edward St. John Learning and Teaching Center. It was OSM
+[way 697457106](https://www.openstreetmap.org/way/697457106), a `building:part`
+tagged `location=underground`, `layer=-1`, and `building:levels:underground=1`.
+John Kastner added it on 2019-06-15 in
+[changeset 71288499](https://www.openstreetmap.org/changeset/71288499) with the
+comment “Update ESJ. Tried to show that part of the building is underground with
+foot paths overtop.” It is a member of
+[relation 9692491](https://www.openstreetmap.org/relation/9692491) (outline
+[way 476961971](https://www.openstreetmap.org/way/476961971), the named ESJ
+building; the above-ground massing is
+[way 697457105](https://www.openstreetmap.org/way/697457105)).
+
+The pipeline treated that part as a free-standing 10.5 m building because its
+centroid sits west of the ESJ outline, so it was never parented. It is now
+hidden, and the footprint is a paved `plaza` (OSM grass islands kept as holes).
+The west entrance [node 6550152629](https://www.openstreetmap.org/node/6550152629)
+already faces that plaza.
+
+Sources for the open plaza, and for ESJ replacing older buildings on this site
+around 2017:
+
+- UMD Facilities Master Plan 2017–2030, accomplishments 2011–2017: “The yard east
+  of H.J. Patterson Hall has been transformed into a plaza as part of the Edward
+  St. John Learning and Teaching Center, which opened in spring, 2017.”
+  [PDF](https://facilities.umd.edu/sites/default/files/2023-01/Master%20Plan%20Update%202017.pdf)
+- [Ayers Saint Gross](https://ayerssaintgross.com/work/project/university-of-maryland-edward-st-john-learning-and-teaching-center/):
+  the center stands on the former site of Shriver Hall, between Holzapfel Hall,
+  Symons Hall, and Campus Drive (completed 2017).
+- [TCT Cost Consultants](https://www.tctcost.com/projects/umd-edward/): demolition
+  of the 30,000 GSF Shriver Laboratory and a 6,200 GSF portion of Holzapfel Hall;
+  renovation of the remaining Holzapfel Hall.
+- [The Diamondback, 12 August 2016](https://dbknews.com/2016/08/12/article_8f0cfcd2-8c5b-11e2-b745-0019bb30f31a-html/):
+  the new building was to be constructed between Campus Drive and the historic
+  front of Holzapfel facing McKeldin Mall; Shriver Hall was to be demolished.
+- [UMD Provost, ESJ photos](https://provost.umd.edu/resources/esjphotos)
+- [UMD Arboretum, pollinator garden](https://arboretum.umd.edu/pollinator-garden-edward-st-john-learning-and-teaching-center):
+  the garden is at the southwest corner of the building, facing H.J. Patterson
+  Hall and McKeldin Mall.
+
+The correction is recorded in `pipeline/overrides.json` so a world regen keeps it.
+The pipeline also hides any other `location=underground` or negative-`layer`
+building or part, and no longer snaps entrance nodes to hidden footprints.
+
 ## NPCs: students, cyclists, cars and buses (src/npc, 2026-12-02)
 
 No external assets or code. The people, bicycles and bus are self-made low-poly boxes (`src/npc/meshes.ts`) and the
@@ -642,8 +702,8 @@ None of these are UMD data. They are plausible defaults chosen for this simulati
   13/12/11/9/8.5/5.5 m/s for primary through service. Approaches from the lower-ranked road, and every residential,
   unclassified or service approach, stop at an intersection before entering (stop sign). Major-road approaches only
   yield. Cars stop for a mapped crosswalk while a walker is within 2.5 m of it. No traffic signals are modelled.
-- **Vehicle lights** use fixed dusk/dawn hours (lights ramp on 17:30–19:00 and off 06:00–07:30), not the sun
-  position.
+- **Vehicle lights** follow the computed sun altitude for the simulated date (`src/astro.ts`). They ramp from off at
+  +4° to fully on at −6° (civil dusk). Headlights and tail lights are emissive faces, not light sources.
 - **Walkers** move at 1.15–1.6 m/s and bikes at 3.6–5.6 m/s. A walker's lateral offset of up to 0.9 m from the
   path line is random.
 - **Spawning.** Trips run from a door, lot or lawn to one of ~26 "hub" places near the player, or back. The hubs are

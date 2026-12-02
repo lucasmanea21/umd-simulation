@@ -7,13 +7,14 @@ export interface ContactShadow { x: number; z: number; radius: number }
 
 export function bakeGroundShadows(
   world: World, hf: Heightfield, heights: ReadonlyMap<number, { baseY: number; topY: number }>,
-  trees: TreeRec[], contacts: ContactShadow[], sun: THREE.Vector3, realtime: boolean,
+  trees: TreeRec[], contacts: ContactShadow[], sun: THREE.Vector3, realtime: boolean, lamps: readonly { x: number; z: number }[],
 ) {
   const started = performance.now();
   const [x0, z0, x1, z1] = world.rect;
   const texel = 1.25;
   const width = Math.ceil((x1 - x0) / texel), height = Math.ceil((z1 - z0) / texel);
   const mask = new Uint8Array(width * height);
+  const pools = new Uint8Array(mask.length);
   type Point = [number, number];
   const pixel = (x: number, z: number): Point => [(x - x0) / texel - 0.5, (z - z0) / texel - 0.5];
   const edges: number[] = [];
@@ -35,7 +36,7 @@ export function bakeGroundShadows(
       }
     }
   }
-  function blob(x: number, z: number, radiusX: number, radiusZ: number, opacity: number) {
+  function blob(target: Uint8Array, x: number, z: number, radiusX: number, radiusZ: number, opacity: number) {
     const [cx, cy] = pixel(x, z), rx = radiusX / texel, ry = radiusZ / texel;
     const minX = Math.max(0, Math.ceil(cx - rx)), maxX = Math.min(width - 1, Math.floor(cx + rx));
     for (let y = Math.max(0, Math.ceil(cy - ry)); y <= Math.min(height - 1, Math.floor(cy + ry)); y++) {
@@ -46,18 +47,20 @@ export function bakeGroundShadows(
         const t = 1 - r2;
         const alpha = opacity * t * t * (3 - 2 * t);
         const j = row + px;
-        if (alpha > mask[j]) mask[j] = alpha;
+        if (alpha > target[j]) target[j] = alpha;
       }
     }
   }
-  const slopeX = -sun.x / sun.y, slopeZ = -sun.z / sun.y;
+  const directional = !realtime && sun.y >= Math.sin(8 * Math.PI / 180);
+  const divisor = directional ? sun.y : 1;
+  const slopeX = -sun.x / divisor, slopeZ = -sun.z / divisor;
   // Intersect the light ray with the DEM instead of projecting onto one horizontal plane.
   const project = (x: number, y: number, z: number): [number, number] => {
     let rise = Math.max(0, y - hf.heightAt(x, z));
     for (let i = 0; i < 3; i++) rise = Math.max(0, y - hf.heightAt(x + rise * slopeX, z + rise * slopeZ));
     return [x + rise * slopeX, z + rise * slopeZ];
   };
-  if (!realtime) {
+  if (directional) {
     for (const building of world.buildings) {
       if (building.hidden) continue;
       const heightsAtBuilding = heights.get(building.idx);
@@ -86,21 +89,30 @@ export function bakeGroundShadows(
     }
   }
   for (const t of trees) {
-    if (!realtime) {
+    if (directional) {
       const [x, z] = project(t.x, hf.heightAt(t.x, t.z) + t.h * 0.68, t.z);
       const radius = t.h * (t.sp === 4 ? 0.25 : 0.35);
-      blob(x, z, radius, radius * 0.88, 192);
+      blob(mask, x, z, radius, radius * 0.88, 192);
     }
     const contact = 1.25 + t.h * 0.055;
-    blob(t.x, t.z, contact, contact, 162);
+    blob(mask, t.x, t.z, contact, contact, 162);
   }
   for (const { x, z, radius } of contacts) {
     const r = Math.max(1.05, radius);
-    blob(x, z, r, r, 174);
+    blob(mask, x, z, r, r, 174);
   }
 
-  const texture = new THREE.DataTexture(mask, width, height, THREE.RedFormat);
-  texture.magFilter = texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return { texture, rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)), ms: Math.round(performance.now() - started), bytes: mask.length };
+  // Keep the daytime shadow lookup single-channel and upload the lamp mask when its shader needs it.
+  for (const { x, z } of lamps) blob(pools, x, z, 7.5, 7.5, 255);
+  const textureFor = (data: Uint8Array) => {
+    const texture = new THREE.DataTexture(data, width, height, THREE.RedFormat);
+    texture.magFilter = texture.minFilter = THREE.LinearFilter;
+    texture.needsUpdate = true;
+    return texture;
+  };
+  return {
+    texture: textureFor(mask), lampTexture: textureFor(pools), directional,
+    rect: new THREE.Vector4(x0, z0, 1 / (width * texel), 1 / (height * texel)),
+    ms: Math.round(performance.now() - started), bytes: mask.length + pools.length,
+  };
 }

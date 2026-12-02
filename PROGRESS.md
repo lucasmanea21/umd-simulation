@@ -519,3 +519,12 @@ Medium spawn matched the baseline FPS in the longer run, with 76 draws and 2,280
 The shorter medium samples had medians of 7.78 FPS at baseline and 7.55 FPS with Batch 2.
 The paired runs are `spawn-comparison.json` and `spawn-medium-long.json` in the shot directory.
 The original branch baseline and full acceptance run are `baseline.json` and `eval.json`.
+
+## Edward St. John plaza fix (2026-12-02 ET)
+
+The McKeldin-side ESJ entrance was blocked by a generic two-storey brick extrusion
+sitting in what is a paved plaza in reality. The footprint is OSM way 697457106,
+an underground `building:part` of ESJ (see SOURCES.md). The pipeline now hides
+underground parts, records that way in `pipeline/overrides.json`, paints the
+footprint as a paved plaza (keeping mapped grass islands as holes), and keeps the
+existing west entrance (node 6550152629, bearing ~178°, facing the plaza).

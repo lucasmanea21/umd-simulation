@@ -24,18 +24,20 @@ try {
           object.name === 'Remote player' && object.userData.playerName === expected);
         return mp?.count === 2 && mp.peers[0].name === expected && mp.peers[0].avatar &&
           document.querySelector('[data-mp-count]').textContent === '2 online' &&
-          avatar?.children.some(object => object.isSprite && object.material.map);
+          avatar?.children.some(object => object.isSprite && object.material.map) &&
+          avatar.children.some(object => object.geometry?.hasAttribute('studentLimb'));
       }, name);
     }
     check('both WS clients show 2 online and the other player’s named avatar', true);
 
-    const initial = await a.evaluate(() => window.__mp.peers[0].position[0]);
+    const initial = await a.evaluate(() => window.__mp.peers[0]);
     await b.keyboard.down('KeyW');
-    await waitFor(a, x => window.__mp.peers[0]?.position[0] < x - 0.4, initial);
+    await waitFor(a, before => window.__mp.peers[0]?.position[0] < before.position[0] - 0.4 &&
+      window.__mp.peers[0].walkPhase !== before.walkPhase, initial);
     await b.keyboard.up('KeyW');
     await waitFor(a, x => window.__umdDebug.scene.children.some(object =>
-      object.name === 'Remote player' && object.position.x < x - 0.3), initial);
-    check('walking updates the remote pose and rendered avatar', true);
+      object.name === 'Remote player' && object.position.x < x - 0.3), initial.position[0]);
+    check('walking updates the remote pose and advances the shared student gait', true);
 
     const name = 'Test Terp';
     await b.locator('.mp-hud button').click();
