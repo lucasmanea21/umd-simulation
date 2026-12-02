@@ -37,6 +37,41 @@ function horizonProfile() {
   return texture;
 }
 
+// The medium cloud layer is a static noise field. Cache its three octaves in
+// one small texture, while the shader still projects and relights it each frame.
+function cloudField() {
+  const size = 256, data = new Uint8Array(size * size);
+  const fract = (x: number) => x - Math.floor(x);
+  const mix = THREE.MathUtils.lerp;
+  const smooth = THREE.MathUtils.smoothstep;
+  const hash = (x: number, y: number) => {
+    const a = fract(x * 0.1031), b = fract(y * 0.1031);
+    const n = a * (b + 33.33) + b * (a + 33.33) + a * (a + 33.33);
+    return fract((a + b + 2 * n) * (a + n));
+  };
+  function noise(x: number, y: number) {
+    const i = Math.floor(x), j = Math.floor(y);
+    const u = smooth(x - i, 0, 1), v = smooth(y - j, 0, 1);
+    return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v);
+  }
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    // At the shader's 0.02 lower fade bound, projected coordinates stay within ±6.5.
+    let x = ((i + 0.5) / size - 0.5) * 13 * 1.6;
+    let y = ((j + 0.5) / size - 0.5) * 13 * 1.6;
+    let value = 0;
+    for (let weight = 0.5; weight >= 0.125; weight *= 0.5) {
+      value += weight * noise(x, y);
+      x = x * 2.03 + 17;
+      y = y * 2.03 + 17;
+    }
+    data[j * size + i] = Math.round(smooth(value, 0.5, 0.8) * 255);
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RedFormat);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 let heightFogInstalled = false;
 function installHeightFog() {
   if (heightFogInstalled) return;
@@ -94,6 +129,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       stars: { value: 0 },
       moonGlow: { value: 0 },
       skyline: { value: horizonProfile() },
+      cloudField: { value: detail === 1 ? cloudField() : null },
     },
     vertexShader: `
       varying vec3 vDir;
@@ -108,7 +144,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       varying vec3 vDir;
       uniform vec3 zenith, blue, horizon, sun, moon;
       uniform float sunGlow, cloudLight, stars, moonGlow;
-      uniform sampler2D skyline;
+      uniform sampler2D skyline, cloudField;
       float h21(vec2 p){
         #if OCT > 3
           return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -146,9 +182,9 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
           vec2 cp = dir.xz / (dir.y + 0.12) * 0.9;
           #if OCT > 3
           float c = smoothstep(0.52, 0.78, fbm(cp * 1.3) * 0.75 + fbm(cp * 4.0) * 0.25);
-#else
-          float c = smoothstep(0.5, 0.8, fbm(cp * 1.6));
-#endif
+          #else
+          float c = texture2D(cloudField, cp / 13.0 + 0.5).r;
+          #endif
           c *= smoothstep(0.02, 0.22, dir.y);
           float lit = 0.8 + 0.2 * clamp(dot(normalize(vec3(cp.x, 0.4, cp.y)), sun) * 0.5 + 0.5, 0., 1.);
           vec3 cc = mix(vec3(0.78, 0.82, 0.88), vec3(1.0, 0.99, 0.96), lit);
