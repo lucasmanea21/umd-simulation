@@ -72,7 +72,9 @@ async function main() {
   const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
   const msaa = context.getContextAttributes()?.antialias === true;
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
-  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa, quality.name === 'low' || quality.name === 'mobile');
+  // Medium's multisampled scene has already resolved its geometry edges.
+  const fastFxaa = quality.name === 'low' || quality.name === 'mobile' || (quality.name === 'med' && msaa);
+  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa, fastFxaa);
   resize(baseRatio);
   container.appendChild(renderer.domElement);
 
@@ -87,9 +89,8 @@ async function main() {
   const updateShadows = quality.shadows ? configureShadows(renderer, sun, sunDir) : undefined;
   if (updateShadows) scene.add(sun.target);
 
-  const vertexLight = quality.name === 'low' || quality.name === 'mobile'
-    ? { direction: sunDir, sun, hemisphere }
-    : undefined;
+  const vertexLight = quality.shadows ? undefined :
+    { direction: sunDir, sun, hemisphere, terrainOnly: quality.name === 'med' };
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
   const groundMaterials = createGroundMaterials(SKY_COLORS, quality.name !== 'high', near, vertexLight);
   const wallMat = createFacadeMaterial(SKY_COLORS, quality.name);

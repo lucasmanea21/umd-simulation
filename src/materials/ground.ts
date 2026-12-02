@@ -7,7 +7,7 @@ import { concreteTexture, paverTexture } from './textures';
 import { asphaltAggregate, lawnGrain } from './groundTextures';
 import type { bakeGroundShadows } from '../perf/ground-shadows';
 
-interface GroundLight { direction: THREE.Vector3; sun: THREE.DirectionalLight; hemisphere: THREE.HemisphereLight }
+interface GroundLight { direction: THREE.Vector3; sun: THREE.DirectionalLight; hemisphere: THREE.HemisphereLight; terrainOnly?: boolean }
 
 export const GROUND_KIND = { plain: 0, grass: 1, forest: 2, paver: 3, concrete: 4, asphalt: 5, parking: 6, water: 7, pitch: 8, track: 9, bare: 10, curb: 11, bank: 12, waterCut: 13, rail: 14 } as const;
 /** Marking flags carried by road triangles. */
@@ -133,8 +133,9 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...params });
     m.name = variant;
     const terrain = variant === 'terrain';
+    const useVertexLight = vertexLight && (!light.terrainOnly || terrain);
     m.onBeforeCompile = (shader) => {
-      if (vertexLight) {
+      if (useVertexLight) {
         Object.assign(shader.uniforms, vertexLight);
         shader.vertexShader = 'uniform vec3 groundSun, groundSunDir, groundSky, groundBounce; varying vec3 vGroundLight;\n'
           + shader.vertexShader.replace('#include <normal_vertex>', `#include <normal_vertex>
@@ -166,7 +167,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (variant === 'ribbon' && !lowDetail ? ' normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);' : ''));
     };
-    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (light ? '-vertex-light' : '') + '-v2';
+    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (useVertexLight ? '-vertex-light' : '') + '-v2';
     return m;
   };
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
