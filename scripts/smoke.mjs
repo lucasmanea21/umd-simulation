@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { checkDoors } from './doors-test.mjs';
 import { checkTerrain, terrainFailures, dataAudit } from './terrain-test.mjs';
 import { checkTrees } from './trees-test.mjs';
+import { campusFailures } from '../pipeline/campus.mjs';
+import { loadWorld } from '../pipeline/terrain-audit.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
@@ -169,7 +171,7 @@ try {
     if (scat) out.picks.scatter = show(scat);
     return out;
   });
-  const need = { lamp: 200, bench: 250, bin: 30, bikeRack: 150, flagpole: 10, entrance: 0, crossing: 200, fence: 80, wall: 100, hedge: 5, pitchMarkings: 20, parkingLots: 15, lampScatter: 20 };
+  const need = { lamp: 150, bench: 250, bin: 20, bikeRack: 150, flagpole: 5, entrance: 0, crossing: 200, fence: 80, wall: 100, hedge: 5, pitchMarkings: 20, parkingLots: 15, lampScatter: 20 };
   const lowCounts = Object.entries(need).filter(([k, n]) => (dx.counts[k] ?? 0) < n).map(([k, n]) => `${k} ${dx.counts[k] ?? 0}<${n}`);
   console.log('  detail counts:', JSON.stringify(dx.counts), 'brickPaths', dx.brick);
   check('detail counts present for every type', lowCounts.length === 0, lowCounts.join(', '));
@@ -191,10 +193,12 @@ try {
     check('doors: on terrain, on a footprint edge, facing out, fit their bay, no overlaps, <= 5 cm protrusion, clear of porticos', r.total >= 300 && r.failedDoors === 0, r.detail.join('; '));
     const dd = dataAudit(); console.log('  terrain data audit:', JSON.stringify({ ...dd.result, worstSegments: undefined }));
     check('terrain data: slope <= 45 deg, no spikes, road/path grades within limits', dd.failures.length === 0, dd.failures.join('; '));
+    const crop = campusFailures(loadWorld(join(ROOT, 'data/world/world.json.gz')));
+    check('campus crop: campus buildings and vector features inside the 40 m margin', crop.length === 0, crop.slice(0, 8).join('; '));
     const t = await checkTerrain(page); console.log('  terrain/drape:', JSON.stringify({ ...t, examples: undefined }));
     const tf = terrainFailures(t); check('terrain mesh and draping: no road/path vertex floats or is buried > 0.3 m, no seam gaps', tf.length === 0, tf.join('; '));
     const tr = await checkTrees(page); console.log('  trees:', JSON.stringify(tr));
-    check('trees: osm + procedural provenance, none on roads/buildings/water/pitches/parking, more than the 9293 before', tr.failTotal === 0 && tr.total > 9293 && tr.prov.osm > 0 && tr.prov.procedural > 0, JSON.stringify(tr.fails));
+    check('trees: OSM + procedural provenance, clear of roads/buildings/water/pitches/parking and inside campus buffer', tr.failTotal === 0 && tr.prov.osm > 0 && tr.prov.procedural > 6000, JSON.stringify(tr.fails));
     const click = await page.evaluate(() => {
       const d = window.__umdDebug, cam = d.camera, out = {};
       for (const p of [0, 2]) {
@@ -265,7 +269,7 @@ try {
   // crossing nodes
   const cn = await page.evaluate(() => { const c = window.__umd.extra().detail.counts; return { nodes: window.__umdDebug.world.detail.crossingNodes.length, drawn: c.crossingNode, covered: c.crossingNodeCovered, noRoad: c.crossingNodeNoRoad, unmarked: c.crossingNodeUnmarked, ways: c.crossing }; });
   console.log('  crossing nodes:', JSON.stringify(cn));
-  check('503 crossing nodes loaded and every one accounted for (drawn / covered by a mapped crossing way / unmarked)', cn.nodes === 503 && cn.drawn >= 100 && cn.drawn + cn.covered + cn.noRoad + cn.unmarked === 503, JSON.stringify(cn));
+  check('mapped crossing nodes loaded and every one accounted for', cn.nodes >= 100 && cn.drawn >= 25 && cn.drawn + cn.covered + cn.noRoad + cn.unmarked === cn.nodes, JSON.stringify(cn));
   // deep links on fresh loads
   const base = server.resolvedUrls.local[0];
   for (const [query, expect] of [['?at=testudo-alumni-center', 'at'], ['?pos=-150,-240,1.5708', 'pos'], ['?at=no-such-landmark&pos=100,50,90d', 'pos']]) {

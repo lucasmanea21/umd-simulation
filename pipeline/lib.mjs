@@ -9,8 +9,12 @@ export const OUT = join(ROOT, 'data/world');
 export const UA = 'umd-campus-pipeline/0.1 (open-data campus visualisation; cached, low volume)';
 
 export const ORIGIN = { lat: 38.9859, lon: -76.9423 };
-// Final bbox (see ARCHITECTURE.md / data/world/meta.json). Set by the bbox decision after inspecting the campus polygon.
+// Original source extent, retained so the existing OSM and 3DEP caches remain usable.
 export const BBOX = { south: 38.9795, west: -76.9575, north: 38.9985, east: -76.9245 };
+// Cover the north tip of the main ring and its margin. Overlap the source bbox for crossing ways.
+export const NORTH_BBOX = { south: 38.9982, west: -76.9505, north: 39.001, east: -76.9370 };
+export const CAMPUS_ID = 14718558;
+export const campusBoundaryQuery = `[out:json][timeout:30];(relation(${CAMPUS_ID});nwr["amenity"="university"]["name"~"University of Maryland",i](${Object.values(BBOX).join(',')}););out geom;`;
 
 export const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
@@ -29,12 +33,6 @@ export const unproject = (x, z) => [ORIGIN.lon + x / KX, ORIGIN.lat - z / KZ];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const log = (...a) => console.log('[pipeline]', ...a);
 
-async function fetchTimeout(url, opts, ms) {
-  const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), ms);
-  try { return await fetch(url, { ...opts, signal: ac.signal }); } finally { clearTimeout(t); }
-}
-
 /** Run an Overpass query with mirror fallback + backoff. Cached by name under pipeline/cache/osm/. */
 export async function overpass(name, query, { force = false } = {}) {
   const file = join(CACHE, 'osm', `${name}.json`);
@@ -45,11 +43,12 @@ export async function overpass(name, query, { force = false } = {}) {
     for (const ep of OVERPASS) {
       try {
         log(`overpass ${name} via ${new URL(ep).host} (round ${round + 1})`);
-        const res = await fetchTimeout(ep, {
+        const res = await fetch(ep, {
           method: 'POST',
           headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' },
           body: 'data=' + encodeURIComponent(query),
-        }, 30000);
+          signal: AbortSignal.timeout(30000),
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         const json = JSON.parse(text);

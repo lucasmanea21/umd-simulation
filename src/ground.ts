@@ -4,7 +4,7 @@ import type { World, Road, Poly } from './world';
 import { Heightfield } from './heightfield';
 import { TriSoup, triangulate, pip } from './geo';
 import { distanceToChunkSquared, type Quality } from './perf/quality';
-import { terrainTile } from './perf/terrain';
+import { terrainBackdrop, terrainTile } from './perf/terrain';
 import { clipEdge, makeTiles } from './perf/tiles';
 import { GROUND_FLAG, GROUND_KIND as K, isRibbonKind } from './materials/ground';
 
@@ -105,7 +105,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
   };
   const chunks = Array.from({ length: tiles.columns * tiles.rows }, (_, key) => {
     const col = key % tiles.columns, row = Math.floor(key / tiles.columns);
-    const tile = terrainTile(hf, col * tiles.cells, row * tiles.cells, tiles.cells, material.terrain, coverAt);
+    const tile = terrainTile(hf, col * tiles.cells, row * tiles.cells, tiles.cells, material.terrain, coverAt, !!world.campus);
     tile.mesh.receiveShadow = quality.shadows;
     return tile;
   });
@@ -330,12 +330,15 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     mesh.receiveShadow = quality.shadows && group !== 3;
     return [mesh];
   }));
+  const backdrop = world.campus && terrainBackdrop(hf, material.terrain, quality.far);
   const meshes = [...chunks.map(({ mesh }) => mesh), ...overlays.flat()];
+  if (backdrop) meshes.push(backdrop.mesh);
   const frustum = new THREE.Frustum(), viewProjection = new THREE.Matrix4();
   function update(camera: THREE.PerspectiveCamera) {
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    chunks.forEach(({ mesh, bounds, geometry }, key) => {
+    backdrop?.update(camera.position);
+    chunks.forEach(({ mesh, bounds, geometry, flat }, key) => {
       const d2 = distanceToChunkSquared(bounds, camera.position);
       const overlay = overlays[key];
       const showOverlay = d2 <= quality.overlays ** 2;
@@ -343,7 +346,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       mesh.visible = d2 <= quality.terrain ** 2 && frustum.intersectsBox(bounds);
       if (mesh.visible) {
         // Terrain under visible overlays always uses the original samples and diagonals.
-        const stride = d2 <= quality.fine ** 2 || (overlay.length > 0 && showOverlay) ? 1
+        const stride = flat && overlay.length === 0 ? 8 : d2 <= quality.fine ** 2 || (overlay.length > 0 && showOverlay) ? 1
           : d2 <= (quality.fine + tiles.size) ** 2 ? 4 : 8;
         mesh.geometry = geometry(stride);
       }

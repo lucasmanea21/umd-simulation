@@ -138,7 +138,7 @@ try {
   result.checks.campusFacadeInspect = tiers.every(([, measurement]) => measurement.campusFacadeInspect);
   result.checks.mediumSpawnDrawCalls = result.metrics.med.viewpoints.spawn.drawCalls <= spawnBudget.med;
   // detail pass: fidelity metrics read from window.__umd.extra()
-  result.checks.treeSpecies = tiers.every(([, { extra }]) => Object.values(extra.species ?? {}).filter((n) => n > 50).length >= 6);
+  result.checks.treeSpecies = tiers.every(([, { extra }]) => Object.values(extra.species ?? {}).filter((n) => n > 10).length >= 6);
   result.checks.proceduralMaterials = tiers.every(([, { extra }]) => (extra.textures?.length ?? 0) >= 8);
   result.checks.genericFacadeDetail = tiers.every(([, { extra }]) => (extra.facadeStats?.parapets ?? 0) > 100 && (extra.facadeStats?.doors ?? 0) > 300 && (extra.facadeStats?.hedges ?? 0) > 300);
   result.checks.photoMatched = tiers.every(([, { extra }]) => (extra.photoMatched?.buildings ?? 0) >= 18 && (extra.photoMatched?.photos ?? 0) >= 30);

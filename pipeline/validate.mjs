@@ -2,9 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { OUT, project, ORIGIN, BBOX } from './lib.mjs';
+import { OUT } from './lib.mjs';
 import { area, centroid } from './geom.mjs';
-import { auditTerrain, auditFailures } from './terrain-audit.mjs';
+import { campusFailures } from './campus.mjs';
+import { auditTerrain, auditFailures, heightfield } from './terrain-audit.mjs';
 
 const world = JSON.parse(gunzipSync(readFileSync(join(OUT, 'world.json.gz'))).toString());
 const meta = JSON.parse(readFileSync(join(OUT, 'meta.json'), 'utf8'));
@@ -21,13 +22,15 @@ const T = world.terrain;
 if (T.h.length !== T.nx * T.nz) err('terrain size mismatch');
 if (!finite(T.h)) err('terrain NaN');
 let acc = 0; const H = T.h.map((d) => (acc += d) / 10);
-const hAt = (x, z) => { const i = Math.round((x - T.x0) / T.res), j = Math.round((z - T.z0) / T.res); return H[j * T.nx + i] + T.originElev; };
 let hmin = Infinity, hmax = -Infinity; for (const v of H) { if (v < hmin) hmin = v; if (v > hmax) hmax = v; }
 const elevMin = hmin + T.originElev, elevMax = hmax + T.originElev;
 if (T.originElev < 5 || T.originElev > 80) err(`origin elevation ${T.originElev} outside 5..80 m`);
 if (elevMin < -5 || elevMax > 120) err(`terrain range ${elevMin}..${elevMax} implausible`);
-// Paint Branch valley (east of campus) should be lower than the Mall
-const paint = Math.min(...[-76.9290, -76.9275, -76.9265].map((lon) => { const [x, z] = project(lon, 38.9835); return hAt(x, z); }));
+// The plain ground outside the mesh shares the level of every perimeter sample.
+const { at } = heightfield(world);
+for (let i = 0; i < T.nx; i++) if (at(i, 0) || at(i, T.nz - 1)) err('terrain north/south edge is not level with the backdrop');
+for (let j = 0; j < T.nz; j++) if (at(0, j) || at(T.nx - 1, j)) err('terrain east/west edge is not level with the backdrop');
+errors.push(...campusFailures(world));
 
 // buildings
 let nb = 0, bad = 0;
@@ -63,8 +66,9 @@ else {
 const c = meta.counts;
 console.log('--- validate ---');
 console.log(`file: ${(meta.files['world.json.gz'].bytes / 1024).toFixed(0)} KB gz / ${(meta.files['world.json.gz'].uncompressedBytes / 1024).toFixed(0)} KB json`);
-console.log(`bbox: S${BBOX.south} W${BBOX.west} N${BBOX.north} E${BBOX.east}   local rect x[${x0},${x1}] z[${z0},${z1}] m`);
-console.log(`terrain: ${T.nx}x${T.nz} @ ${T.res} m, origin elev ${T.originElev} m, range ${elevMin.toFixed(1)}..${elevMax.toFixed(1)} m, Paint Branch valley (east edge) ~${paint.toFixed(1)} m`);
+const { south, west, north, east } = world.bbox;
+console.log(`crop bounds: S${south.toFixed(6)} W${west.toFixed(6)} N${north.toFixed(6)} E${east.toFixed(6)}   local rect x[${x0},${x1}] z[${z0},${z1}] m`);
+console.log(`terrain: ${T.nx}x${T.nz} @ ${T.res} m, origin elev ${T.originElev} m, range ${elevMin.toFixed(1)}..${elevMax.toFixed(1)} m`);
 console.log(`buildings: ${nb} (parts ${c.buildingParts}, hidden outlines ${c.hiddenOutlines}, named ${c.buildingsWithName}, ref ${c.buildingsWithRef}) heights ${JSON.stringify(c.heightSources)}`);
 console.log(`roads: ${c.roads} segs, ${c.roadsKm} km; areas ${c.areas}; waterways ${c.waterways}; rails ${c.rails}; trees ${c.trees} + ${c.treeRows} rows`);
 if (D) console.log('detail: ' + Object.entries(D).map(([k, v]) => `${k} ${v.length}`).join(', '));
@@ -75,7 +79,7 @@ const CHECK = [
 console.log('landmark spot checks (local metres from McKeldin Mall centre):');
 for (const [label, re, hmin, hmax] of CHECK) {
   const hits = [...byName.entries()].filter(([n]) => re.test(n));
-  if (!hits.length) { warns.push(`${label}: NOT FOUND by name`); console.log(`  ${label}: NOT FOUND`); continue; }
+  if (!hits.length) { err(`${label}: NOT FOUND by name`); continue; }
   for (const [n, es] of hits) for (const { b, c: cc, a } of es.sort((p, q) => q.a - p.a).slice(0, 2)) {
     const ok = b.height >= hmin && b.height <= hmax;
     if (!ok && !es.some((q) => q.b.height >= hmin && q.b.height <= hmax)) warns.push(`${label} height ${b.height} outside plausible ${hmin}-${hmax}`);

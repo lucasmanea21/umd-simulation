@@ -2,10 +2,10 @@
   "name": "UMD College Park campus world",
   "version": 1,
   "bbox": {
-    "south": 38.9795,
-    "west": -76.9575,
-    "north": 38.9985,
-    "east": -76.9245
+    "south": 38.97997785648944,
+    "west": -76.95596436324297,
+    "north": 39.000739539672956,
+    "east": -76.93058805186433
   },
   "origin": {
     "lat": 38.9859,
@@ -14,12 +14,26 @@
     "frame": "x east, z south, y up; metres; equirectangular about origin"
   },
   "localRect": [
-    -1315.2,
-    -1402.6,
-    1540.2,
-    712.4
+    -1182.4,
+    -1651.9,
+    1013.4,
+    659.3
   ],
-  "bboxNote": "Requested bbox S38.9800 W-76.9560 N38.9975 E-76.9250 widened by ~0.0005-0.001 deg (55-110 m) so Adelphi Rd / Campus Dr / Route 1 / University Blvd edge roads and the Discovery District are fully covered. The OSM campus relation (14718558) spans 38.967-39.008 N, -76.966..-76.918 E (incl. South Campus, golf course); only the main campus is modelled.",
+  "bboxNote": "Bounds of the selected campus polygon plus 40 m. Roads, areas and detail are clipped to that polygon. Buildings retain their footprints when a majority lies on campus and the centroid is within 40 m.",
+  "sourceBboxes": [
+    {
+      "south": 38.9795,
+      "west": -76.9575,
+      "north": 38.9985,
+      "east": -76.9245
+    },
+    {
+      "south": 38.9982,
+      "west": -76.9505,
+      "north": 39.001,
+      "east": -76.937
+    }
+  ],
   "originCheck": {
     "mckeldinMallPolygonCentroidLocalM": [
       0.3,
@@ -30,25 +44,96 @@
   },
   "campusRelation": {
     "osmId": 14718558,
-    "name": "University of Maryland, College Park"
+    "name": "University of Maryland, College Park",
+    "osmTags": {
+      "amenity": "university",
+      "type": "multipolygon"
+    },
+    "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "fetched": "2026-12-02T00:14:54.933Z",
+    "osmTimestamp": "2026-12-02T00:12:36Z",
+    "searchResults": [
+      {
+        "type": "relation",
+        "id": 14718558,
+        "name": "University of Maryland, College Park"
+      }
+    ],
+    "outerRings": [
+      [
+        488114799
+      ],
+      [
+        1105865364,
+        1105865387
+      ],
+      [
+        1105865396
+      ]
+    ],
+    "innerRings": [
+      [
+        1105865373,
+        911584147
+      ]
+    ],
+    "omittedInnerWays": [
+      23958000
+    ],
+    "omittedOuterWays": [
+      915076288,
+      1105865402,
+      1105865401,
+      1105865400,
+      1105865399,
+      1105865362,
+      1105865398,
+      1105865397,
+      1105865395,
+      1105865394,
+      1105865392,
+      1105865391,
+      1105865390,
+      1105865389,
+      1105865388,
+      1105865386,
+      1105865385,
+      1105865384,
+      1105865383,
+      1105865382,
+      1105865381,
+      1105865380,
+      1105865378,
+      1105865365,
+      1105865377,
+      1105865371,
+      1105865376,
+      1105865375,
+      1105865374,
+      200154211,
+      1105865363,
+      1105865393,
+      1105865379,
+      1105865408,
+      1105865409,
+      1105865404,
+      1105865414,
+      1105687303,
+      1105687302,
+      1105865367,
+      1105865370,
+      1105865369,
+      1105865366
+    ],
+    "marginM": 40
   },
   "files": {
     "world.json.gz": {
-      "bytes": 412554,
-      "uncompressedBytes": 1934697
+      "bytes": 255984,
+      "uncompressedBytes": 1303683
     }
   },
   "buildingChanges": [
-    {
-      "kind": "duplicate-outline",
-      "id": 20447084,
-      "osm": "relation",
-      "name": null,
-      "keptId": 23591105,
-      "keptName": "University View",
-      "height": 51.5,
-      "reason": "same footprint as way 23591105 (87% area match); hidden so it is not drawn twice"
-    },
     {
       "kind": "duplicate-outline",
       "id": 20447085,
@@ -61,26 +146,6 @@
     },
     {
       "kind": "duplicate-outline",
-      "id": 20447091,
-      "osm": "relation",
-      "name": null,
-      "keptId": 26366809,
-      "keptName": "Catholic Student Center",
-      "height": 8,
-      "reason": "same footprint as way 26366809 (94% area match); hidden so it is not drawn twice"
-    },
-    {
-      "kind": "duplicate-outline",
-      "id": 20447086,
-      "osm": "relation",
-      "name": null,
-      "keptId": 51575960,
-      "keptName": "University View II",
-      "height": 36.3,
-      "reason": "same footprint as way 51575960 (96% area match); hidden so it is not drawn twice"
-    },
-    {
-      "kind": "duplicate-outline",
       "id": 697457105,
       "osm": "way",
       "name": null,
@@ -88,91 +153,108 @@
       "keptName": "Edward St. John Learning and Teaching Center",
       "height": 16.1,
       "reason": "same footprint as way 476961971 (100% area match); hidden so it is not drawn twice"
-    },
-    {
-      "kind": "height-clamp",
-      "id": 20402515,
-      "osm": "relation",
-      "name": null,
-      "from": 69.5,
-      "to": 10.5,
-      "reason": "height tag 69.5 m > 45 m and no levels/landmark; used footprint default (generic building)"
-    },
-    {
-      "kind": "height-clamp",
-      "id": 20402516,
-      "osm": "relation",
-      "name": null,
-      "from": 58.8,
-      "to": 10.5,
-      "reason": "height tag 58.8 m > 45 m and no levels/landmark; used footprint default (generic building)"
     }
   ],
   "counts": {
-    "buildings": 2061,
-    "buildingParts": 29,
-    "hiddenOutlines": 12,
-    "buildingsWithName": 345,
-    "buildingsWithRef": 5,
-    "heightSources": {
-      "osm:height": 1768,
-      "osm:levels": 90,
-      "inferred:default": 201
+    "buildings": 360,
+    "buildingParts": 18,
+    "hiddenOutlines": 6,
+    "buildingsWithName": 248,
+    "buildingsWithRef": 0,
+    "buildingTypes": {
+      "apartments": 12,
+      "barn": 3,
+      "construction": 1,
+      "dormitory": 8,
+      "garage": 1,
+      "greenhouse": 1,
+      "industrial": 1,
+      "office": 1,
+      "public": 1,
+      "retail": 1,
+      "roof": 7,
+      "school": 1,
+      "service": 5,
+      "shed": 5,
+      "shelter": 1,
+      "silo": 1,
+      "stadium": 3,
+      "university": 97,
+      "yes": 210
     },
-    "roads": 5371,
-    "roadsKm": 238.65,
-    "areas": 566,
-    "waterways": 19,
-    "rails": 23,
-    "trees": 23,
+    "heightSources": {
+      "osm:height": 169,
+      "osm:levels": 57,
+      "inferred:default": 134
+    },
+    "roads": 4236,
+    "roadsKm": 153.22,
+    "areas": 311,
+    "waterways": 18,
+    "rails": 2,
+    "trees": 22,
     "treeRows": 0,
     "detail": {
-      "lamps": 262,
-      "benches": 306,
-      "bins": 38,
-      "bikeRacks": 236,
-      "fountains": 8,
-      "artworks": 16,
-      "flagpoles": 14,
-      "picnic": 68,
-      "bollards": 180,
-      "entrances": 798,
-      "crossings": 418,
-      "crossingNodes": 503,
-      "lines": 367,
-      "entrancesSeen": 830,
-      "entrancesOnBuildings": 798,
-      "pitchAreas": 53,
-      "parkingAreas": 196,
-      "parkingWithSurfaceTag": 66
+      "lamps": 187,
+      "benches": 253,
+      "bins": 29,
+      "bikeRacks": 221,
+      "fountains": 7,
+      "artworks": 13,
+      "flagpoles": 8,
+      "picnic": 53,
+      "bollards": 159,
+      "entrances": 684,
+      "crossings": 305,
+      "crossingNodes": 359,
+      "lines": 320,
+      "entrancesSeen": 833,
+      "entrancesOnBuildings": 684,
+      "crossingNodesSeen": 507,
+      "pitchAreas": 41,
+      "parkingAreas": 105,
+      "parkingWithSurfaceTag": 63
     },
-    "terrainGrid": "574x425 @ 5 m"
+    "terrainGrid": "473x497 @ 5 m"
   },
   "terrain": {
-    "source": "USGS 3DEP ImageServer exportImage (float32 GeoTIFF)",
+    "source": "USGS 3DEP ImageServer exportImage (float32 GeoTIFF, 128×100)",
     "resolutionM": 5,
     "originElevationM_NAVD88": 35.43,
-    "minElev": 10.5,
-    "maxElev": 59.9,
+    "minElev": 15.1,
+    "maxElev": 59.8,
     "voidsFilled": 0,
     "spikesRemoved": 0,
-    "slopeEdgesClamped": 1,
+    "slopeEdgesClamped": 0,
     "endpoint": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage",
-    "fetched": "2026-12-01T15:20:05.170Z"
+    "fetched": "2026-12-01T15:20:05.170Z",
+    "drapePadM": 16,
+    "fadeWidthM": 65
   },
   "osmFetched": {
+    "campus-boundary": "2026-12-02T00:14:54.933Z",
     "buildings": "2026-12-01T15:16:27.851Z",
+    "north-buildings": "2026-12-02T00:17:50.307Z",
     "highways": "2026-12-01T15:17:08.670Z",
+    "north-highways": "2026-12-02T00:18:06.524Z",
     "parking": "2026-12-01T15:17:24.246Z",
+    "north-parking": "2026-12-02T00:18:23.561Z",
     "areas": "2026-12-01T15:19:42.819Z",
+    "north-areas": "2026-12-02T00:18:46.504Z",
     "water": "2026-12-01T15:20:00.369Z",
+    "north-water": "2026-12-02T00:19:04.208Z",
     "waterways": "2026-12-01T15:20:16.711Z",
+    "north-waterways": "2026-12-02T00:19:26.337Z",
     "trees": "2026-12-01T15:20:33.360Z",
+    "north-trees": "2026-12-02T00:21:23.420Z",
     "railways": "2026-12-01T15:22:28.712Z",
-    "campus": "2026-12-01T15:22:40.125Z",
+    "north-railways": "2026-12-02T00:21:51.673Z",
     "landmarks": "2026-12-01T15:24:08.972Z",
+    "north-landmarks": "2026-12-02T00:24:22.442Z",
     "detailNodes": "2026-12-01T15:23:02.843Z",
-    "detailWays": "2026-12-01T15:23:46.776Z"
+    "north-detailNodes": "2026-12-02T00:23:05.965Z",
+    "detailWays": "2026-12-01T15:23:46.776Z",
+    "north-detailWays": "2026-12-02T00:23:50.135Z"
   },
   "overpassMirrors": [
     "https://overpass-api.de/api/interpreter",

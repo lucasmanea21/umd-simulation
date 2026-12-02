@@ -148,6 +148,7 @@ export function generateTrees(world: World, coll: CollisionGrid, maxProcedural =
   };
   const free = (x: number, z: number) => {
     if (x < rx0 + 3 || x > rx1 - 3 || z < rz0 + 3 || z > rz1 - 3) return false;
+    if (world.campus && !world.campus.buffered.some(p => inPoly(x, z, p))) return false;
     for (const [dx, dz] of [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]]) if (onRoad(x + dx, z + dz) || blocked.has(key(x + dx, z + dz))) return false; // crown clearance
     return !coll.hit(x, z, 2.5) && clearSightLine(x, z);
   };

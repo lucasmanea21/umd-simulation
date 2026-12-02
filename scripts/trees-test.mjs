@@ -29,12 +29,13 @@ export async function checkTrees(page) {
     for (const t of recs) {
       prov[names[t.prov]]++;
       if (Math.hypot(t.x, t.z) < 6 || d.nav.spots.some(s => Math.hypot(s.x - t.x, s.z - t.z) < 6)) fails.standingPoint++;
+      if (t.x < rx0 || t.x > rx1 || t.z < rz0 || t.z > rz1 ||
+          (world.campus && !world.campus.buffered.some(p => inPoly(t.x, t.z, p)))) fails.outside++;
       if (t.prov === 0) { if (nearBuilding(t.x, t.z, 0) ) fails.building++; continue; }     // surveyed trees are only checked against building interiors
       if (roadDist(t.x, t.z) < 0.5) fails.road++;
       if (nearBuilding(t.x, t.z, 1.5)) fails.building++;
       const a = inBadArea(t.x, t.z); if (a) fails.surface++;
       if (onStream(t.x, t.z)) fails.water++;
-      if (t.x < rx0 || t.x > rx1 || t.z < rz0 || t.z > rz1) fails.outside++;
     }
     return { total: recs.length, prov, fails, failTotal: Object.values(fails).reduce((a, b) => a + b, 0), stats: d.trees.stats() };
   });
@@ -50,6 +51,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await page.goto(`${server.resolvedUrls.local[0]}?mp=off`);
     await page.waitForFunction(() => window.__umd?.ready === true, null, { timeout: 120000 });
     const r = await checkTrees(page); console.log(JSON.stringify(r, null, 1));
-    process.exitCode = r.failTotal === 0 && r.total > 9293 ? 0 : 1;
+    process.exitCode = r.failTotal === 0 && r.prov.osm > 0 && r.prov.procedural > 6000 ? 0 : 1;
   } finally { await browser.close(); await new Promise((r) => server.httpServer.close(r)); }
 }

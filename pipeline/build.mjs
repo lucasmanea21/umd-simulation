@@ -1,24 +1,37 @@
 // Step 2: build data/world/world.json.gz + meta.json deterministically from pipeline/cache/.
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { ROOT, BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project, crossingNodeRecords } from './lib.mjs';
-import { area, area2, assembleRings, centroid, clipLine, clipRing, pip } from './geom.mjs';
+import { ROOT, BBOX, NORTH_BBOX, CACHE, ORIGIN, OUT, OVERPASS, log, project, unproject, crossingNodeRecords } from './lib.mjs';
+import { area, area2, assembleRings, centroid, pip } from './geom.mjs';
+import { MARGIN, footprintCenter, majorityOnCampus, polygonMask, selectCampus } from './campus.mjs';
 import { readTiff } from './tiff.mjs';
 
 const rd = (n) => JSON.parse(readFileSync(join(CACHE, 'osm', n + '.json'), 'utf8'));
 const dm = (v) => Math.round(v * 10);
 const r1 = (v) => Math.round(v * 10) / 10;
-const [bx0, bz0] = project(BBOX.west, BBOX.north);
-const [bx1, bz1] = project(BBOX.east, BBOX.south);
-const RECT = [bx0, bz0, bx1, bz1];
-const inRect = (p) => p[0] >= bx0 && p[0] <= bx1 && p[1] >= bz0 && p[1] <= bz1;
+const boundarySource = rd('campus-boundary');
+const { campus, buffered, info } = selectCampus(boundarySource);
+const campusMask = polygonMask(campus);
+const bufferMask = polygonMask(buffered);
+const [bx0, bz0, bx1, bz1] = bufferMask.bounds;
+const inCampusBuffer = (p) => bufferMask.contains(p);
 const P = (g) => project(g.lon, g.lat);
+const clipLine = (points) => bufferMask.clipLine(points).filter(seg => encLine(seg).length >= 4);
+const clean = (r) => {
+  const out = [];
+  for (const p of r) {
+    const q = p.map(r1);
+    const previous = out.at(-1);
+    if (!previous || previous[0] !== q[0] || previous[1] !== q[1]) out.push(q);
+  }
+  if (out.length > 1 && out[0][0] === out.at(-1)[0] && out[0][1] === out.at(-1)[1]) out.pop();
+  return out;
+};
 
 // ---------- geometry extraction ----------
 /** Polygons [{outer, holes}] in local metres from an Overpass way/relation element (out geom). */
 function polysOf(el) {
-  const clean = (r) => { const o = []; for (const p of r) { const q = [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]; const l = o[o.length - 1]; if (!l || l[0] !== q[0] || l[1] !== q[1]) o.push(q); } if (o.length > 1 && o[0][0] === o[o.length - 1][0] && o[0][1] === o[o.length - 1][1]) o.pop(); return o; };
   if (el.type === 'way') {
     if (!el.geometry || el.geometry.length < 4) return [];
     const r = clean(el.geometry.map(P));
@@ -43,12 +56,16 @@ function normalise(poly) { // outer CCW (positive area2 in x,z), holes CW
   poly.holes.forEach((h) => { if (area2(h) > 0) h.reverse(); });
   return poly;
 }
-function clipPoly(poly) {
-  const o = clipRing(poly.outer, RECT);
-  if (o.length < 3 || area(o) < 0.5) return null;
-  return { outer: o, holes: poly.holes.map((h) => clipRing(h, RECT)).filter((h) => h.length >= 3) };
-}
-const encRing = (r) => { const o = []; let px = 0, pz = 0; for (const p of r) { const x = dm(p[0]), z = dm(p[1]); o.push(x - px, z - pz); px = x; pz = z; } return o; };
+const encRing = (r) => {
+  const out = [];
+  let px = 0, pz = 0;
+  for (const p of r) {
+    const x = dm(p[0]), z = dm(p[1]);
+    if (!out.length || x !== px || z !== pz) out.push(x - px, z - pz);
+    px = x; pz = z;
+  }
+  return out;
+};
 const encPoly = (p) => [encRing(p.outer), ...p.holes.map(encRing)];
 const encLine = encRing;
 
@@ -104,8 +121,8 @@ function buildBuildings(osm, stadiums) {
     if (t.disused || t.abandoned || t.construction === 'yes' && t.building === 'construction') {/* keep construction */}
     const polys = polysOf(el).map(normalise);
     if (!polys.length) continue;
-    const c = centroid(polys[0].outer);
-    if (!inRect(c)) continue;
+    const c = footprintCenter(polys);
+    if (campusMask.distance(c) > MARGIN || !majorityOnCampus(polys, campusMask)) continue;
     const a = polys.reduce((s, p) => s + area(p.outer) - p.holes.reduce((q, h) => q + area(h), 0), 0);
     const hh = heightsOf(t, a, isPart);
     const col = pick(t, 'building:colour', 'colour');
@@ -192,6 +209,7 @@ function buildHighways(osm) {
     if (!hw || !HW_W[hw] || el.type !== 'way' || t.area === 'yes') continue;
     if (t.tunnel && t.tunnel !== 'no' && t.tunnel !== 'building_passage') continue;
     const pts = lineOf(el);
+    if ((hw === 'residential' || hw === 'living_street') && !campusMask.clipLine(pts).length) continue;
     let w = num(t.width), ws = 'osm:width';
     if (w == null || w <= 0) {
       const lanes = num(t.lanes);
@@ -199,7 +217,7 @@ function buildHighways(osm) {
       else { w = HW_W[hw]; ws = 'default'; }
       if (t.sidewalk === 'both' || t.sidewalk === 'yes') {/* sidewalks are separate ways when mapped */}
     }
-    for (const seg of clipLine(pts, RECT)) {
+    for (const seg of clipLine(pts)) {
       out.push({ id: el.id, hw, name: t.name, w: r1(w), ws, lanes: num(t.lanes) ?? undefined, surface: t.surface, bridge: t.bridge && t.bridge !== 'no' ? 1 : undefined, oneway: t.oneway === 'yes' ? 1 : undefined, pts: encLine(seg) });
     }
   }
@@ -231,15 +249,19 @@ function buildAreas(...sets) {
     const t = el.tags ?? {};
     if (el.type === 'node' || (el.type === 'way' && (t.waterway || t.natural === 'tree_row' || t.building))) continue;
     if (t.highway || t.railway) continue;
-    const kind = areaKind(t); if (!kind) continue;
+    const kind = areaKind(t); if (!kind || kind === 'golf') continue;
     const k = el.type + el.id + kind; if (seen.has(k)) continue; seen.add(k);
-    for (const p of polysOf(el)) {
-      const c = clipPoly(normalise(p)); if (!c) continue;
+    for (const p of polysOf(el).map(normalise)) {
+      if (kind === 'parking' && !majorityOnCampus([p], campusMask)) continue;
       const ex = {};
       if (el.type === 'relation') ex.o = 'r';
       if (kind === 'pitch' || kind === 'court' || kind === 'track') { ex.lei = t.leisure; if (t.sport) ex.sport = t.sport; if (t.surface) ex.surface = t.surface; }
       if (kind === 'parking') { if (t.parking) ex.parking = t.parking; if (t.surface) ex.surface = t.surface; if (t.capacity) ex.cap = num(t.capacity) ?? undefined; if (t.access) ex.access = t.access; }
-      out.push({ id: el.id, kind, name: t.name, ...ex, poly: encPoly(c), _a: area(c.outer) });
+      for (const clipped of bufferMask.intersect([p])) {
+        const c = { outer: clean(clipped.outer), holes: clipped.holes.map(clean).filter(h => h.length >= 3 && area(h) >= 0.5) };
+        if (c.outer.length < 3 || area(c.outer) < 0.5) continue;
+        out.push({ id: el.id, kind, name: t.name, ...ex, poly: encPoly(c), _a: area(c.outer) });
+      }
     }
   }
   out.sort((a, b) => b._a - a._a || a.id - b.id); // large first = painter's order
@@ -256,7 +278,7 @@ function buildWaterways(osm) {
     if (el.type !== 'way' || !t.waterway || !WW_W[t.waterway]) continue;
     if ((t.tunnel && t.tunnel !== 'no') || t.culvert === 'yes' || t.covered === 'yes') continue;
     const w = num(t.width) ?? WW_W[t.waterway];
-    for (const seg of clipLine(lineOf(el), RECT)) out.push({ id: el.id, type: t.waterway, name: t.name, w: r1(w), pts: encLine(seg) });
+    for (const seg of clipLine(lineOf(el))) out.push({ id: el.id, type: t.waterway, name: t.name, w: r1(w), pts: encLine(seg) });
   }
   return out;
 }
@@ -267,11 +289,11 @@ function buildTrees(osm) {
   for (const el of osm.elements) {
     const t = el.tags ?? {};
     if (el.type === 'node' && t.natural === 'tree') {
-      const p = project(el.lon, el.lat); if (!inRect(p)) continue;
+      const p = project(el.lon, el.lat); if (!inCampusBuffer(p)) continue;
       const h = num(t.height);
       trees.push([dm(p[0]), dm(p[1]), t.leaf_type === 'needleleaved' ? 1 : 0, h ? Math.round(h) : 0]);
     } else if (el.type === 'way' && t.natural === 'tree_row') {
-      for (const seg of clipLine(lineOf(el), RECT)) rows.push({ id: el.id, pts: encLine(seg) });
+      for (const seg of clipLine(lineOf(el))) rows.push({ id: el.id, pts: encLine(seg) });
     }
   }
   trees.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -286,7 +308,7 @@ function pointRecord(el) {
   let p;
   if (el.type === 'node') p = project(el.lon, el.lat);
   else if (el.geometry?.length) { const r = el.geometry.map(P); p = r.length >= 3 ? centroid(r) : r[Math.floor(r.length / 2)]; }
-  if (!p || !inRect(p)) return null;
+  if (!p || !inCampusBuffer(p)) return null;
   const tg = {};
   for (const k of KEEP_TAGS) if (t[k] != null && t[k] !== '') tg[k] = String(t[k]).slice(0, 60);
   const rec = [el.id, dm(p[0]), dm(p[1]), el.type === 'node' ? 0 : 1];
@@ -306,7 +328,7 @@ function nearestEdge(pt, rings) {
 const ENT_CODE = { main: 1, yes: 0, service: 2, emergency: 3, exit: 4, staircase: 5 };
 function buildDetail(nodes, ways, bld) {
   const out = { lamps: [], benches: [], bins: [], bikeRacks: [], fountains: [], artworks: [], flagpoles: [], picnic: [], bollards: [], entrances: [], crossings: [], crossingNodes: [], lines: [] };
-  const stats = { entrancesSeen: 0, entrancesOnBuildings: 0, crossingNodes: 0 };
+  const stats = { entrancesSeen: 0, entrancesOnBuildings: 0, crossingNodesSeen: 0 };
   // building rings for entrance snapping (all building outlines + parts, local metres)
   const rings = bld.map((b) => ({ b, rs: b.polys.map((p) => p.outer), bb: (() => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of b.polys) for (const q of p.outer) { x0 = Math.min(x0, q[0]); z0 = Math.min(z0, q[1]); x1 = Math.max(x1, q[0]); z1 = Math.max(z1, q[1]); } return [x0 - 1.5, z0 - 1.5, x1 + 1.5, z1 + 1.5]; })() }));
   const crossNodes = [];
@@ -324,7 +346,7 @@ function buildDetail(nodes, ways, bld) {
     else if (t.barrier === 'bollard' && el.type === 'node') { const r = rec(); r && out.bollards.push(r); }
     else if (t.entrance && el.type === 'node') {
       stats.entrancesSeen++;
-      const p = project(el.lon, el.lat); if (!inRect(p)) continue;
+      const p = project(el.lon, el.lat); if (!inCampusBuffer(p)) continue;
       let best = null;
       for (const q of rings) { if (p[0] < q.bb[0] || p[0] > q.bb[2] || p[1] < q.bb[1] || p[1] > q.bb[3]) continue; const e = nearestEdge(p, q.rs); if (e && (!best || e.d < best.e.d)) best = { e, q }; }
       if (!best || best.e.d > 1.2) continue;
@@ -334,17 +356,17 @@ function buildDetail(nodes, ways, bld) {
       stats.entrancesOnBuildings++;
       out.entrances.push([el.id, dm(e.q[0]), dm(e.q[1]), Math.round((Math.atan2(nz, nx) * 180) / Math.PI), ENT_CODE[t.entrance] ?? 0, q.b.id]);
     }
-    else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodes++; // records come from crossingNodeRecords() below
+    else if (t.highway === 'crossing' && el.type === 'node') stats.crossingNodesSeen++; // records come from crossingNodeRecords() below
     else if (el.type === 'way' && (t.footway === 'crossing' || t.highway === 'crossing')) {
       const pts = lineOf(el); if (pts.length < 2) continue;
-      for (const seg of clipLine(pts, RECT)) out.crossings.push({ id: el.id, c: t.crossing ?? undefined, mk: t['crossing:markings'] ?? undefined, pts: encLine(seg) });
+      for (const seg of clipLine(pts)) out.crossings.push({ id: el.id, c: t.crossing ?? undefined, mk: t['crossing:markings'] ?? undefined, pts: encLine(seg) });
     }
     else if (el.type === 'way' && t.barrier && ['fence', 'wall', 'hedge', 'retaining_wall'].includes(t.barrier)) {
       const pts = lineOf(el); const hh = num(t.height);
-      for (const seg of clipLine(pts, RECT)) out.lines.push({ id: el.id, k: t.barrier, h: hh ? r1(hh) : undefined, m: t.material ?? t['fence_type'] ?? undefined, pts: encLine(seg) });
+      for (const seg of clipLine(pts)) out.lines.push({ id: el.id, k: t.barrier, h: hh ? r1(hh) : undefined, m: t.material ?? t['fence_type'] ?? undefined, pts: encLine(seg) });
     }
   }
-  out.crossingNodes = crossingNodeRecords(nodes.elements, inRect);
+  out.crossingNodes = crossingNodeRecords(nodes.elements, inCampusBuffer);
   const byId = (a, b) => a[0] - b[0];
   for (const k of ['lamps', 'benches', 'bins', 'bikeRacks', 'fountains', 'artworks', 'flagpoles', 'picnic', 'bollards', 'entrances']) out[k].sort(byId);
   out.crossings.sort((a, b) => a.id - b.id); out.lines.sort((a, b) => a.id - b.id);
@@ -353,11 +375,14 @@ function buildDetail(nodes, ways, bld) {
 
 // ---------- terrain ----------
 const RES = 5;
+const DRAPE_PAD = 16, FADE_WIDTH = 65;
+const TERRAIN_PAD = DRAPE_PAD + FADE_WIDTH;
 function buildTerrain() {
   const meta = JSON.parse(readFileSync(join(CACHE, 'dem', 'meta.json'), 'utf8'));
   const tiles = meta.tiles.map((t) => ({ ...t, ...readTiff(readFileSync(join(CACHE, 'dem', t.file))) }));
   const sample = (lon, lat) => {
-    const t = tiles.find((q) => lon >= q.w && lon <= q.e && lat >= q.s && lat <= q.n) ?? tiles[0];
+    const t = tiles.find((q) => lon >= q.w && lon <= q.e && lat >= q.s && lat <= q.n);
+    if (!t) throw new Error(`Missing DEM coverage at ${lat}, ${lon}`);
     const fx = ((lon - t.w) / (t.e - t.w)) * t.width - 0.5, fy = ((t.n - lat) / (t.n - t.s)) * t.height - 0.5;
     const x0 = Math.max(0, Math.min(t.width - 2, Math.floor(fx))), y0 = Math.max(0, Math.min(t.height - 2, Math.floor(fy)));
     const ax = Math.max(0, Math.min(1, fx - x0)), ay = Math.max(0, Math.min(1, fy - y0));
@@ -366,16 +391,18 @@ function buildTerrain() {
     if (v.some((q) => !(q > -1000 && q < 1000))) return NaN;
     return (v[0] * (1 - ax) + v[1] * ax) * (1 - ay) + (v[2] * (1 - ax) + v[3] * ax) * ay;
   };
-  const x0 = Math.floor(bx0 / RES) * RES, z0 = Math.floor(bz0 / RES) * RES;
-  const nx = Math.ceil((bx1 - x0) / RES) + 1, nz = Math.ceil((bz1 - z0) / RES) + 1;
+  const x0 = Math.floor((bx0 - TERRAIN_PAD) / RES) * RES, z0 = Math.floor((bz0 - TERRAIN_PAD) / RES) * RES;
+  const nx = Math.ceil((bx1 + TERRAIN_PAD - x0) / RES) + 1, nz = Math.ceil((bz1 + TERRAIN_PAD - z0) / RES) + 1;
   const [ol, oa] = [ORIGIN.lon, ORIGIN.lat];
   const originElev = sample(ol, oa);
-  const KX = (6378137 * Math.PI / 180) * Math.cos(oa * Math.PI / 180), KZ = (6378137 * Math.PI) / 180;
   const raw = new Float64Array(nx * nz);
   let nan = 0, voids0 = 0;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = x0 + i * RES, z = z0 + j * RES;
-    raw[j * nx + i] = sample(ol + x / KX, oa - z / KZ);
+    const distance = bufferMask.distance([x, z]);
+    const t = Math.max(0, Math.min(1, (distance - DRAPE_PAD) / FADE_WIDTH));
+    // Keep the DEM at feature grade, then smoothly blend to the level backdrop.
+    raw[j * nx + i] = t === 1 ? originElev : originElev + (sample(...unproject(x, z)) - originElev) * (1 - t * t * (3 - 2 * t));
     if (Number.isNaN(raw[j * nx + i])) nan++;
   }
   voids0 = nan;
@@ -409,7 +436,7 @@ function buildTerrain() {
   const q = Array.from(raw, (v) => Math.round((v - originElev) * 10)); // decimetres relative to origin
   const deltas = q.map((v, i) => (i === 0 ? v : v - q[i - 1]));
   let absMin = Infinity, absMax = -Infinity; for (const v of raw) { if (v < absMin) absMin = v; if (v > absMax) absMax = v; }
-  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: voids0, spikesRemoved: spikes, slopeEdgesClamped: clamped }, _q: q, sample, tiles: meta };
+  return { res: RES, nx, nz, x0, z0, originElev: Math.round(originElev * 100) / 100, h: deltas, stats: { minElev: +absMin.toFixed(1), maxElev: +absMax.toFixed(1), voidsFilled: voids0, spikesRemoved: spikes, slopeEdgesClamped: clamped }, tiles: meta };
 }
 
 function originCheck(areasOsm) {
@@ -420,7 +447,19 @@ function originCheck(areasOsm) {
 }
 // ---------- run ----------
 export function build() {
-  const osm = { buildings: rd('buildings'), highways: rd('highways'), parking: rd('parking'), areas: rd('areas'), water: rd('water'), waterways: rd('waterways'), trees: rd('trees'), railways: rd('railways'), campus: rd('campus'), landmarks: rd('landmarks'), detailNodes: rd('detailNodes'), detailWays: rd('detailWays') };
+  const osm = {};
+  const fetched = { 'campus-boundary': boundarySource._fetched };
+  for (const name of ['buildings', 'highways', 'parking', 'areas', 'water', 'waterways', 'trees', 'railways', 'landmarks', 'detailNodes', 'detailWays']) {
+    const base = rd(name), north = rd('north-' + name);
+    const elements = new Map(base.elements.map(el => [el.type + '/' + el.id, el]));
+    for (const el of north.elements) {
+      const key = el.type + '/' + el.id;
+      if (!elements.has(key)) elements.set(key, el);
+    }
+    osm[name] = { elements: [...elements.values()] };
+    fetched[name] = base._fetched;
+    fetched['north-' + name] = north._fetched;
+  }
   const b = buildBuildings(osm.buildings, osm.areas);
   const landmarkWays = new Set(JSON.parse(readFileSync(join(ROOT, 'data/landmarks/landmarks.json'), 'utf8')).filter((l) => l.heightM != null).flatMap((l) => (l.osmIds ?? []).map((i) => Number(String(i).split('/')[1]))));
   const buildingChanges = sanitiseBuildings(b, landmarkWays);
@@ -438,12 +477,14 @@ export function build() {
   const waterways = buildWaterways(osm.waterways);
   const tr = buildTrees(osm.trees);
   const rails = [];
-  for (const el of osm.railways.elements) { if (el.type !== 'way' || !['rail', 'light_rail', 'subway', 'tram'].includes(el.tags?.railway)) continue; if (el.tags.tunnel && el.tags.tunnel !== 'no') continue; for (const seg of clipLine(lineOf(el), RECT)) rails.push({ id: el.id, type: el.tags.railway, pts: encLine(seg) }); }
+  for (const el of osm.railways.elements) { if (el.type !== 'way' || !['rail', 'light_rail', 'subway', 'tram'].includes(el.tags?.railway)) continue; if (el.tags.tunnel && el.tags.tunnel !== 'no') continue; for (const seg of clipLine(lineOf(el))) rails.push({ id: el.id, type: el.tags.railway, pts: encLine(seg) }); }
   const terrain = buildTerrain();
   const { out: detail, stats: detailStats } = buildDetail(osm.detailNodes, osm.detailWays, b);
+  const [west, north] = unproject(bx0, bz0), [east, south] = unproject(bx1, bz1);
   const world = {
     version: 1, unit: 'decimetres (coordinates are integers; ring/line coordinates are delta-encoded in x,z pairs)',
-    origin: ORIGIN, bbox: BBOX, localRect: RECT.map((v) => Math.round(v * 10) / 10),
+    origin: ORIGIN, bbox: { south, west, north, east }, localRect: bufferMask.bounds.map(r1),
+    campus: { marginM: MARGIN, site: campus.map(encPoly), buffered: buffered.map(encPoly) },
     terrain: { res: terrain.res, nx: terrain.nx, nz: terrain.nz, x0: terrain.x0, z0: terrain.z0, originElev: terrain.originElev, h: terrain.h },
     buildings, roads, areas, waterways, rails, treeRows: tr.rows, trees: tr.trees, detail,
   };
@@ -451,27 +492,30 @@ export function build() {
   const gz = gzipSync(Buffer.from(json), { level: 9 });
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, 'world.json.gz'), gz);
-  const fetched = Object.fromEntries(Object.entries(osm).map(([k, v]) => [k, v._fetched]));
   const demMeta = terrain.tiles;
   const roadsKm = roads.reduce((s, r) => { let l = 0; for (let i = 2; i < r.pts.length; i += 2) l += Math.hypot(r.pts[i], r.pts[i + 1]) / 10; return s + l / 1000; }, 0);
+  const buildingTypes = new Map();
+  for (const building of buildings) buildingTypes.set(building.type, (buildingTypes.get(building.type) ?? 0) + 1);
   const meta = {
     name: 'UMD College Park campus world', version: 1,
-    bbox: BBOX, origin: { ...ORIGIN, description: 'McKeldin Mall centre', frame: 'x east, z south, y up; metres; equirectangular about origin' },
+    bbox: world.bbox, origin: { ...ORIGIN, description: 'McKeldin Mall centre', frame: 'x east, z south, y up; metres; equirectangular about origin' },
     localRect: world.localRect,
-    bboxNote: 'Requested bbox S38.9800 W-76.9560 N38.9975 E-76.9250 widened by ~0.0005-0.001 deg (55-110 m) so Adelphi Rd / Campus Dr / Route 1 / University Blvd edge roads and the Discovery District are fully covered. The OSM campus relation (14718558) spans 38.967-39.008 N, -76.966..-76.918 E (incl. South Campus, golf course); only the main campus is modelled.',
+    bboxNote: 'Bounds of the selected campus polygon plus 40 m. Roads, areas and detail are clipped to that polygon. Buildings retain their footprints when a majority lies on campus and the centroid is within 40 m.',
+    sourceBboxes: [BBOX, NORTH_BBOX],
     originCheck: originCheck(osm.areas),
-    campusRelation: { osmId: 14718558, name: 'University of Maryland, College Park' },
+    campusRelation: { ...info, marginM: MARGIN },
     files: { 'world.json.gz': { bytes: gz.length, uncompressedBytes: json.length } },
     buildingChanges,
     counts: {
       buildings: buildings.length, buildingParts: buildings.filter((x) => x.part).length, hiddenOutlines: buildings.filter((x) => x.hidden).length,
       buildingsWithName: buildings.filter((x) => x.name).length, buildingsWithRef: buildings.filter((x) => x.ref).length,
+      buildingTypes: Object.fromEntries([...buildingTypes].sort(([a], [b]) => a.localeCompare(b))),
       heightSources: Object.fromEntries(['osm:height', 'osm:levels', 'inferred:default'].map((s) => [s, buildings.filter((x) => x.heightSource === s).length])),
       roads: roads.length, roadsKm: +roadsKm.toFixed(2), areas: areas.length, waterways: waterways.length, rails: rails.length, trees: tr.count, treeRows: tr.rows.length,
       detail: { ...Object.fromEntries(Object.entries(detail).map(([k, v]) => [k, v.length])), ...detailStats, pitchAreas: areas.filter((a) => a.sport).length, parkingAreas: areas.filter((a) => a.kind === 'parking').length, parkingWithSurfaceTag: areas.filter((a) => a.kind === 'parking' && a.surface).length },
       terrainGrid: `${terrain.nx}x${terrain.nz} @ ${terrain.res} m`,
     },
-    terrain: { source: 'USGS 3DEP ImageServer exportImage (float32 GeoTIFF)', resolutionM: terrain.res, originElevationM_NAVD88: terrain.originElev, ...terrain.stats, endpoint: demMeta.endpoint, fetched: demMeta.fetched },
+    terrain: { source: 'USGS 3DEP ImageServer exportImage (float32 GeoTIFF, 128×100)', resolutionM: terrain.res, originElevationM_NAVD88: terrain.originElev, ...terrain.stats, endpoint: demMeta.endpoint, fetched: demMeta.fetched, drapePadM: DRAPE_PAD, fadeWidthM: FADE_WIDTH },
     osmFetched: fetched, overpassMirrors: OVERPASS,
     heights: { levelMetres: LEVEL_M, roofLevelMetres: ROOF_LEVEL_M, note: 'height tag > building:levels*3.5(+roof:levels*1.5) > inferred default by building type/footprint' },
     licences: { osm: 'ODbL 1.0 (c) OpenStreetMap contributors', terrain: 'USGS 3DEP, public domain (US Government)' },

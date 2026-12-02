@@ -27,6 +27,7 @@ export interface Detail {
 export interface Waterway { id: number; type: string; name?: string; w: number; pts: Ring }
 export interface World {
   origin: { lat: number; lon: number }; bbox: { south: number; west: number; north: number; east: number }; rect: [number, number, number, number];
+  campus?: { buffered: Poly[] };
   terrain: { res: number; nx: number; nz: number; x0: number; z0: number; originElev: number; h: Float32Array };
   detail: Detail;
   buildings: Building[]; roads: Road[]; areas: AreaFeat[]; waterways: Waterway[]; rails: { pts: Ring }[]; treeRows: Ring[];
@@ -78,6 +79,7 @@ export async function loadWorld(): Promise<World> {
   for (let i = 0; i < j.trees.length; i += 4) trees.push({ x: j.trees[i] / 10, z: j.trees[i + 1] / 10, conifer: j.trees[i + 2] === 1, h: j.trees[i + 3] });
   return {
     origin: j.origin, bbox: j.bbox, rect: j.localRect,
+    campus: j.campus && { buffered: j.campus.buffered.map(poly) },
     terrain: { res: T.res, nx: T.nx, nz: T.nz, x0: T.x0, z0: T.z0, originElev: T.originElev, h },
     buildings: j.buildings.map((b: any, idx: number): Building => ({ ...b, idx, polys: b.fp.map(poly) })),
     roads: j.roads.map((r: any): Road => ({ ...r, bridge: !!r.bridge, pts: ring(r.pts) })),

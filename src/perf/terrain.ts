@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Heightfield } from '../heightfield';
+import { TriSoup } from '../geo';
 import { distanceToChunkSquared, withinDistance, type Quality } from './quality';
 
 interface TerrainLevels {
@@ -52,7 +53,29 @@ function noise(x: number, z: number) {
 
 const grass = new THREE.Color(0x688d4e), dry = new THREE.Color(0x80995b);
 
-export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material, coverAt: (x: number, z: number) => THREE.Color | undefined) {
+/** The cropped grid ends at y=0. Continue it with untextured-in-the-distance ground under the scene fog. */
+export function terrainBackdrop(hf: Heightfield, material: THREE.Material, range: number) {
+  const { x0, z0 } = hf;
+  const x1 = x0 + (hf.nx - 1) * hf.res, z1 = z0 + (hf.nz - 1) * hf.res;
+  const soup = new TriSoup();
+  const reach = 10000;
+  for (const [a, b, c, d] of [
+    [-reach, -reach, x0, reach], [x1, -reach, reach, reach],
+    [x0, -reach, x1, z0], [x0, z1, x1, reach],
+  ]) {
+    soup.tri([a, 0, b], [a, 0, d], [c, 0, b], grass.r, grass.g, grass.b);
+    soup.tri([c, 0, b], [a, 0, d], [c, 0, d], grass.r, grass.g, grass.b);
+  }
+  const mesh = new THREE.Mesh(soup.build()!, material);
+  mesh.name = 'ground backdrop';
+  mesh.matrixAutoUpdate = false;
+  const update = ({ x, z }: THREE.Vector3) => {
+    mesh.visible = Math.min(x - x0, x1 - x, z - z0, z1 - z) < range;
+  };
+  return { mesh, update };
+}
+
+export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: number, material: THREE.Material, coverAt: (x: number, z: number) => THREE.Color | undefined, blendEdge = false) {
   const i1 = Math.min(hf.nx - 1, i0 + cells), j1 = Math.min(hf.nz - 1, j0 + cells);
   const { x0, z0, res } = hf;
   let lo = Infinity, hi = -Infinity;
@@ -85,6 +108,10 @@ export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: numb
       const cover = coverAt(x, z);
       rgb.copy(cover ?? grass).lerp(dry, noise(x, z) * (cover ? 0.22 : 0.58))
         .multiplyScalar(0.94 + noise(x * 3.1 + 50, z * 3.1) * 0.13);
+      if (blendEdge) {
+        const inset = Math.min(gi, gj, hf.nx - 1 - gi, hf.nz - 1 - gj);
+        rgb.lerp(grass, Math.max(0, 1 - inset / 4));
+      }
       col.push(rgb.r, rgb.g, rgb.b);
     }
     for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) {
@@ -123,5 +150,5 @@ export function terrainTile(hf: Heightfield, i0: number, j0: number, cells: numb
   terrainLevels.set(mesh, { bounds, size: cells * res, strides });
   mesh.name = 'terrain';
   mesh.matrixAutoUpdate = false;
-  return { mesh, bounds, geometry };
+  return { mesh, bounds, geometry, flat: blendEdge && lo === 0 && hi === 0 };
 }
