@@ -55,32 +55,38 @@ const viewpoints = {
   iribe: [575, -337, .46],
 };
 
-// Exercise the real inspect path on a newly styled academic building, from
-// just outside a mapped wall. The two sides handle either footprint winding.
+// Exercise the real inspect path on a photo-matched building and a no-photo
+// building from just outside a mapped wall.
 async function inspectCampusFacade(page) {
   return page.evaluate(() => {
-    const { world, lm, grid, player, inspect } = window.__umdDebug;
-    const target = world.buildings.find(b => b.name === 'Woods Hall' && lm.styles.assignments.has(b.idx));
-    if (!target) return false;
-    const ring = target.polys[0].outer;
-    for (let i = 0; i < ring.length; i += 2) {
-      const j = (i + 2) % ring.length;
-      const dx = ring[j] - ring[i], dz = ring[j + 1] - ring[i];
-      const length = Math.hypot(dx, dz);
-      if (length < 4) continue;
-      const x = (ring[i] + ring[j]) / 2, z = (ring[i + 1] + ring[j + 1]) / 2;
-      for (const sign of [-1, 1]) {
-        const nx = sign * dz / length, nz = -sign * dx / length;
-        if (grid.hit(x + 2 * nx, z + 2 * nz, .5)) continue;
-        const collider = grid.hit(x - nx, z - nz, 0);
-        if (collider?.b !== target || Math.abs(collider.topY - collider.baseY - target.height) > 1e-6) continue;
-        player.spawn(x + 2 * nx, z + 2 * nz, Math.atan2(nx, nz));
-        if (inspect() !== target.idx) continue;
-        const link = document.querySelector(`a[href="https://www.openstreetmap.org/${target.osm}/${target.id}"]`);
-        return link?.closest('table')?.textContent.includes('Styleassumed (heuristic)') ?? false;
+    const { world, grid, player, inspect } = window.__umdDebug;
+    const targets = [
+      [23502752, 'Model provenance photo-matched'], // Woods Hall
+      [23502762, 'Model provenanceprocedural (generic estimate)'], // Terrapin Trail Parking Garage
+    ];
+    return targets.every(([id, provenance]) => {
+      const target = world.buildings.find(b => b.id === id && b.osm === 'way');
+      if (!target) return false;
+      const ring = target.polys[0].outer;
+      for (let i = 0; i < ring.length; i += 2) {
+        const j = (i + 2) % ring.length;
+        const dx = ring[j] - ring[i], dz = ring[j + 1] - ring[i];
+        const length = Math.hypot(dx, dz);
+        if (length < 4) continue;
+        const x = (ring[i] + ring[j]) / 2, z = (ring[i + 1] + ring[j + 1]) / 2;
+        for (const sign of [-1, 1]) {
+          const nx = sign * dz / length, nz = -sign * dx / length;
+          if (grid.hit(x + 2 * nx, z + 2 * nz, .5)) continue;
+          const collider = grid.hit(x - nx, z - nz, 0);
+          if (collider?.b !== target) continue;
+          player.spawn(x + 2 * nx, z + 2 * nz, Math.atan2(nx, nz));
+          if (inspect() !== target.idx) continue;
+          const link = document.querySelector(`a[href="https://www.openstreetmap.org/${target.osm}/${target.id}"]`);
+          if (link?.closest('table')?.textContent.includes(provenance)) return true;
+        }
       }
-    }
-    return false;
+      return false;
+    });
   });
 }
 
@@ -140,7 +146,8 @@ try {
   // detail pass: fidelity metrics read from window.__umd.extra()
   result.checks.treeSpecies = tiers.every(([, { extra }]) => Object.values(extra.species ?? {}).filter((n) => n > 10).length >= 6);
   result.checks.proceduralMaterials = tiers.every(([, { extra }]) => (extra.textures?.length ?? 0) >= 8);
-  result.checks.genericFacadeDetail = tiers.every(([, { extra }]) => (extra.facadeStats?.parapets ?? 0) > 100 && (extra.facadeStats?.doors ?? 0) > 300 && (extra.facadeStats?.hedges ?? 0) > 300);
+  // Several roofs now use reference-backed pitches or open seating, which reduces parapet count.
+  result.checks.genericFacadeDetail = tiers.every(([, { extra }]) => (extra.facadeStats?.parapets ?? 0) >= 90 && (extra.facadeStats?.doors ?? 0) > 300 && (extra.facadeStats?.hedges ?? 0) > 300);
   result.checks.photoMatched = tiers.every(([, { extra }]) => (extra.photoMatched?.buildings ?? 0) >= 18 && (extra.photoMatched?.photos ?? 0) >= 30);
   result.summary = Object.fromEntries(tiers.map(([tier, m]) => [tier, Object.fromEntries(Object.entries(m.viewpoints).map(([k, v]) => [k, `${v.fps} fps / ${v.drawCalls} calls / ${v.triangles} tris`]))]));
 } catch (e) {

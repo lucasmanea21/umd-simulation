@@ -8,14 +8,57 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("shots", type=Path, help="External directory created by shots.mjs --photo-batch 1")
+parser.add_argument("shots", type=Path, help="External directory created by shots.mjs")
+parser.add_argument("--photo-batch", choices=["1", "2"], default="1")
 args = parser.parse_args()
 shots = args.shots.resolve()
 if shots.is_relative_to(ROOT):
     parser.error("keep review images outside the repository")
 
-records = json.loads((ROOT / "data/buildings/refs/photo-batch1.json").read_text())
 output = shots / "compare"
+refs_dir = ROOT / "data/buildings/refs"
+
+if args.photo_batch == "2":
+    views = json.loads((refs_dir / "photo-batch2-views.json").read_text())
+    research = json.loads((refs_dir / "photo-batch2.json").read_text())
+    sources = {
+        key["osmId"]: group
+        for group in research["buildings"]
+        for key in group["osmIds"]
+    }
+    width, height, margin, header = 620, 350, 16, 62
+    title_font = ImageFont.load_default(size=17)
+    label_font = ImageFont.load_default(size=13)
+    for view in views:
+        osm_id = view["osmId"]
+        group = sources[view.get("source", osm_id)]
+        image_id = group["osmIds"][0]["osmId"]
+        photo = group["photos"][view["reference"]]
+        sheet = Image.new("RGB", (2 * width + 3 * margin, height + header + margin), "#181c22")
+        draw = ImageDraw.Draw(sheet)
+        draw.text((margin, 7), f'{view["name"]}   |   OSM {view.get("osmType", "way")}/{osm_id}',
+                  font=title_font, fill="#ffffff")
+        credit = f'{photo["author"]} · {photo["license"]}'
+        if image_id != osm_id:
+            credit += f" · grouped reference {image_id}"
+        draw.text((margin + width + margin, 26), credit, font=label_font, fill="#c1cbd9")
+        thumbnail = output / "refs" / f'{image_id}-{view["reference"]}.jpg'
+        if not thumbnail.exists():
+            thumbnail = output / "refs" / f"{image_id}.jpg"
+        images = [("Ground-level campus render", shots / f"{osm_id}.png"),
+                  ("Reference thumbnail", thumbnail)]
+        for column, (label, path) in enumerate(images):
+            x = margin + column * (width + margin)
+            draw.text((x, 44), label, font=label_font, fill="#c1cbd9")
+            draw.rectangle((x, header, x + width, header + height), fill="#101216")
+            with Image.open(path) as source:
+                tile = ImageOps.contain(source.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
+            sheet.paste(tile, (x + (width - tile.width) // 2, header + (height - tile.height) // 2))
+        sheet.save(output / f"{osm_id}.png")
+    print(f"Wrote {len(views)} comparison pairs to {output}")
+    raise SystemExit
+
+records = json.loads((refs_dir / "photo-batch1.json").read_text())
 pairs = []
 for record in records:
     if record["status"] != "matched":

@@ -348,7 +348,9 @@ export function buildBuildings(world: World, hf: Heightfield, material: THREE.Ma
       if (maxRise < 0.12) pitched = false;
       // a tagged / landmark height is the total height, so the roof fits under it; levels and defaults describe the walls
       const totalH = ov?.height != null || b.heightSource === 'osm:height' || b.heightSource.startsWith('landmark:');
-      const roofWallTop = pitched && totalH ? top - Math.max(0, Math.min(maxRise, span / 2 * pitch, top - Math.max(bottom, grade.high) - (house ? 2.55 : 4.0))) : top;
+      const smallSingleStorey = ov?.photoDetails && ov.floors === 1 && polyArea < 50;
+      const minEaves = house || smallSingleStorey ? 2.55 : 4.0;
+      const roofWallTop = pitched && totalH ? top - Math.max(0, Math.min(maxRise, span / 2 * pitch, top - Math.max(bottom, grade.high) - minEaves)) : top;
       const roofRiseLimit = totalH ? top - roofWallTop : maxRise;
       if (roofRiseLimit < 0.12) pitched = false;
       const G = (x: number, z: number) => hf.heightAt(x, z) - bottom;

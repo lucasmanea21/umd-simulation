@@ -584,3 +584,19 @@ The rated views use the credited photographs in the [Batch 1 reference manifest]
 | [UMD Facilities Management’s Commons 2](https://facilities.umd.edu/info-resources/building-inventory/bldg-997), [Commons 4](https://facilities.umd.edu/info-resources/building-inventory/bldg-999), [Commons 5](https://facilities.umd.edu/info-resources/building-inventory/bldg-974), and [Commons 6](https://facilities.umd.edu/info-resources/building-inventory/bldg-975) exteriors | Slate roof continuity, corner hips, dormers and the stone surround at Commons 6. The mapped footprints constrain the estimated roof plans. |
 | [XFINITY exterior and entrance stairs](https://commons.wikimedia.org/wiki/File:Comcast_Center_OUTSIDE.jpg) and [Maryland Athletics’ neighboring basketball center](https://umterps.com/facilities/barry-p-gossett-basketball-performance-center/1163) | The stair flight follows the photographed Gate A approach within the present mapped passage. Stair length, grades and handrail spacing are estimated. |
 | [UMD’s Testudo profile](https://umd.edu/about/landmarks) and [McKeldin Testudo](https://commons.wikimedia.org/wiki/File:UMD_Testudo_McKeldin.jpg) | Shell scute rings and highlights, lifted head and pedestal inscription. The bronze finish and surface relief are approximated procedurally. |
+
+## Photo recreation batch 2 (2026-12-02 ET)
+
+The [Batch 2 source register](data/buildings/refs/SOURCES-batch2.md) and
+[reference manifest](data/buildings/refs/photo-batch2.json) record credits, licences, and the photographed
+elevations. UMD Facilities Management, Residence Life, Residential Facilities, Maryland Athletics,
+architects, and Wikimedia Commons supplied the exterior evidence. The
+[runtime specs](data/buildings/specs/photo-batch2.json) link observations to the corresponding OSM
+footprints and rendered parts. All reference images were used for visual comparison outside the repo.
+The models use procedural geometry and the existing campus materials.
+
+The UMD Facilities listing for Architecture Building 145 supplies the optimized exterior image used
+to verify the recessed entrance and angular roof. [UMD Facilities building inventory](https://facilities.umd.edu/info-resources/building-inventory?page=5)
+
+The Facilities exterior photo for building 297 shows the Stadium Drive booth with red-brick piers,
+white painted infill and a dark gable. [UMD Facilities West Gate listing](https://facilities.umd.edu/info-resources/building-inventory?page=10)

@@ -7,7 +7,7 @@
 //   node scripts/shots.mjs --views mall,phone-   comma-separated substrings of view names
 //   node scripts/shots.mjs --skip-build          reuse dist/ (or set UMD_URL to use a running server)
 //   node scripts/shots.mjs --drs 0               freeze dynamic resolution (default: on, i.e. the real path)
-//   node scripts/shots.mjs --photo-batch 1       use the Batch 1 building reference poses
+//   node scripts/shots.mjs --photo-batch 2       use the Batch 2 building reference poses
 //
 // Desktop: 1600x900 CSS px, DPR 1. Phone: 390x844 CSS px, DPR 3, iPhone UA, touch, no ?q= (so the app picks its
 // own mobile tier, pixel-ratio cap and DRS floor exactly as on a real phone). Rendering is SwiftShader (same flags as
@@ -15,7 +15,7 @@
 // Each view is placed through window.__umdDebug (player, nav, world, grid), then settles ~2 s for DRS/LOD/tree tiles.
 import { chromium } from 'playwright-core';
 import { build, preview } from 'vite';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,12 +24,12 @@ const argv = process.argv.slice(2);
 const opt = (name, def) => { const i = argv.indexOf('--' + name); return i >= 0 ? argv[i + 1] : def; };
 const flag = (name) => argv.includes('--' + name);
 const photoBatch = opt('photo-batch');
-if (photoBatch !== undefined && photoBatch !== '1') throw new Error('--photo-batch must be 1');
-const OUT = resolve(opt('out', photoBatch ? '/home/box/agent-work/umd-shots/photo-batch1' : '/home/box/agent-work/umd-shots/before'));
+if (photoBatch !== undefined && !['1', '2'].includes(photoBatch)) throw new Error('--photo-batch must be 1 or 2');
+const OUT = resolve(opt('out', photoBatch ? `/home/box/agent-work/umd-shots/photo-batch${photoBatch}` : '/home/box/agent-work/umd-shots/before'));
 const TIER = opt('tier', 'med');
 const FILTER = opt('views', '')?.split(',').filter(Boolean) ?? [];
 const DRS = opt('drs', '1');
-const SETTLE = Number(opt('settle', '2200'));
+const SETTLE = Number(opt('settle', photoBatch === '2' ? '660' : '2200'));
 if (!['low', 'med', 'high'].includes(TIER)) throw new Error('--tier must be low|med|high');
 if (OUT.startsWith(ROOT)) throw new Error('--out must be outside the repo (never commit images)');
 
@@ -40,7 +40,7 @@ const PHONE = {
   viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true,
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
 };
-const DESKTOP = { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 };
+const DESKTOP = { viewport: photoBatch === '2' ? { width: 1200, height: 675 } : { width: 1600, height: 900 }, deviceScaleFactor: 1 };
 
 // View specs (local metres, x east, z south; origin = McKeldin Mall centre):
 //   at:      landmark id → its nav standing point, facing the footprint centre
@@ -106,10 +106,17 @@ const VIEWS = [
   { name: 'close-generic-woods-entry', pos: [37, 60], look: [37, 71], pitch: 0.15 },
   { name: 'phone-generic-academic', phone: true, building: 'Woods Hall', from: [37, 40], close: 20 },
 ];
-const photoRefs = photoBatch ? JSON.parse(readFileSync(join(ROOT, 'data/buildings/refs/photo-batch1.json'), 'utf8')) : [];
-const photoViews = photoRefs.flatMap(({ osmId, shot }) => shot
-  ? [{ ...shot, name: String(osmId) }, ...(shot.extraViews ?? [])]
-  : []);
+const read = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
+const photoRefs = photoBatch === '1' ? read('data/buildings/refs/photo-batch1.json') : [];
+const batch2Inventory = photoBatch === '2' ? read('data/buildings/inventory-batch2.json') : [];
+const batch2Parts = photoBatch === '2' ? read('data/buildings/specs/photo-batch2.json').filter(spec =>
+  !batch2Inventory.some(record => record.osmId === spec.osmId && record.osmType === (spec.osmType ?? 'way')))
+  .map(({ osmId, osmType = 'way' }) => ({ osmId, osmType, photoStatus: 'matched' })) : [];
+const photoViews = photoBatch === '2'
+  ? read('data/buildings/refs/photo-batch2-views.json').map(v => ({ ...v, label: v.name, name: String(v.osmId) }))
+  : photoRefs.flatMap(({ osmId, shot }) => shot
+      ? [{ ...shot, name: String(osmId) }, ...(shot.extraViews ?? [])]
+      : []);
 
 function checkPhotoModels(refs) {
   const { world, lm, bld } = window.__umdDebug;
@@ -202,12 +209,110 @@ function place(v) {
   return { x: +player.pos.x.toFixed(1), y: +player.pos.y.toFixed(1), z: +player.pos.z.toFixed(1), yaw: +player.yaw.toFixed(3), pitch: player.pitch, note };
 }
 
+function checkBatch2Models(inventory) {
+  const { world, lm, bld } = window.__umdDebug;
+  return inventory.flatMap(({ osmId, osmType, photoStatus }) => {
+    const b = world.buildings.find(b => b.id === osmId && b.osm === osmType);
+    if (!b) return [`${osmType}/${osmId} has no mapped footprint`];
+    const photo = lm.photoFor(b);
+    if (photoStatus !== 'matched') {
+      return photo?.batch === 2 || (photoStatus === 'no-photo' && photo) ? [`${osmId} has unexpected photo provenance`] : [];
+    }
+    if (photo?.batch !== 2) return [`${osmId} has no Batch 2 reference spec`];
+    if (photo.kind === 'bespoke') return lm.skip.has(b.idx) ? [] : [`${osmId} has no venue model`];
+    const parts = b.hidden ? world.buildings.filter(p => p.parent === b.id && !p.hidden) : [b];
+    return parts.some(p => lm.facades.some(f => f.idx === p.idx && f.photo === photo.id)
+      || bld.info.has(p.idx) && lm.facadeOverrides.has(p.id) && lm.photoFor(p)?.batch === 2)
+      ? [] : [`${osmId} has no rendered photo model`];
+  });
+}
+
+// Find a walk-height camera on the photographed side of the footprint. Sample
+// across the façade to avoid putting the camera in a neighbouring building.
+function placeBatch2(v) {
+  const { player, world, grid, hf, bld, camera } = window.__umdDebug;
+  const target = world.buildings.find(b => b.id === v.osmId && b.osm === (v.osmType ?? 'way'));
+  const parts = target.hidden ? world.buildings.filter(b => b.parent === target.id && !b.hidden) : [target];
+  const [tx, tz] = v.look;
+  const [nx, nz] = v.facing;
+  const focusY = hf.heightAt(tx, tz) + (v.height ?? Math.max(2.4, ...parts.map(p => {
+    const geom = bld.geom.get(p.idx);
+    return geom ? (geom.topY - geom.baseY) * .46 : 0;
+  })));
+  const [x0, z0, x1, z1] = world.rect;
+  const inWorld = (x, z) => x > x0 && x < x1 && z > z0 && z < z1;
+  const trees = world.trees.filter(t => Math.hypot(t.x - tx, t.z - tz) < 150);
+  const wanted = Math.max(9, Math.min(115, v.width * .76));
+  const angle = v.angle ?? 0;
+  const valid = new Set(parts);
+  function candidate(x, z, distance, turn) {
+    if (!inWorld(x, z) || grid.hit(x, z, .65)) return null;
+    const y = hf.heightAt(x, z) + 1.7;
+    const points = [0, -.18, .18, -.35, .35];
+    let visibility = 0;
+    for (const fraction of points) {
+      const dx = tx - nz * fraction * v.width - x, dz = tz + nx * fraction * v.width - z;
+      const range = Math.hypot(dx, dz);
+      let blocked = false;
+      for (let d = 2; d + .7 < range; d += 1.75) {
+        const px = x + dx * d / range, pz = z + dz * d / range, py = y + (focusY - y) * d / range;
+        const culled = grid.hit(px, pz, 0);
+        if (culled && valid.has(culled.b)) break;
+        if ((culled && culled.topY > py - .2) || hf.heightAt(px, pz) > py) { blocked = true; break; }
+      }
+      if (!blocked) for (const tree of trees) {
+        const d = ((tree.x - x) * dx + (tree.z - z) * dz) / range;
+        if (d < 1 || d > range - 1) continue;
+        const lateral = Math.abs((tree.x - x) * dz - (tree.z - z) * dx) / range;
+        const aboveGround = y + (focusY - y) * d / range - hf.heightAt(tree.x, tree.z);
+        if (lateral < .45 || (lateral < tree.h * .13 && aboveGround > tree.h * .33 && aboveGround < tree.h)) {
+          blocked = true; break;
+        }
+      }
+      if (!blocked) visibility += fraction ? 1 : 3;
+    }
+    return { x, z, visibility, score: visibility * 5 - 2.2 * Math.abs(Math.log(distance / wanted)) - 2 * Math.abs(turn - angle) };
+  }
+  const candidates = v.pos ? [{ x: v.pos[0], z: v.pos[1], visibility: null, score: 0 }] : [];
+  if (!v.pos) for (const scale of [1, .8, 1.23, .62, .46, .32, .19]) {
+    const distance = Math.max(4, wanted * scale);
+    for (const turn of [...new Set([angle, 0, -.23, .23, -.46, .46, -.7, .7, -.94, .94])]) {
+      const ca = Math.cos(turn), sa = Math.sin(turn);
+      const hit = candidate(tx + (nx * ca - nz * sa) * distance, tz + (nz * ca + nx * sa) * distance, distance, turn);
+      if (hit) candidates.push(hit);
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  if (!candidates.length) throw new Error('No walk-height viewpoint outside the footprint');
+  const { x, z, visibility } = candidates[0];
+  const yaw = (x, z) => Math.atan2(x - tx, z - tz);
+  player.fly = false;
+  player.spawn(x, z, yaw(x, z));
+  const range = Math.hypot(player.pos.x - tx, player.pos.z - tz);
+  player.yaw = yaw(player.pos.x, player.pos.z);
+  player.pitch = Math.atan2(focusY - player.pos.y, range);
+  camera.fov = v.fov ?? Math.max(37, Math.min(81, 2 * Math.atan(1.13 * v.width / (2 * range * camera.aspect)) * 180 / Math.PI));
+  camera.updateProjectionMatrix();
+  player.update(0);
+  return { x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
+    yaw: +player.yaw.toFixed(3), pitch: +player.pitch.toFixed(3), fov: +camera.fov.toFixed(1), visibility };
+}
+
 mkdirSync(OUT, { recursive: true });
 const views = (photoBatch ? photoViews : VIEWS).filter((v) => !FILTER.length || FILTER.some((f) => v.name.includes(f)));
 const server = await startServer();
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ARGS });
 const manifest = { date: new Date().toISOString(), tier: TIER, drs: DRS, renderer: 'Chrome headless / SwiftShader', shots: [] };
 const errors = [];
+const manifestPath = join(OUT, 'manifest.json');
+const previous = FILTER.length && existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')).shots : [];
+function saveManifest() {
+  const done = new Set(manifest.shots.map(s => s.name));
+  const shots = [...previous.filter(s => !done.has(s.name)), ...manifest.shots];
+  const temp = manifestPath + '.tmp';
+  writeFileSync(temp, JSON.stringify({ ...manifest, shots, errors }, null, 2));
+  renameSync(temp, manifestPath);
+}
 try {
   for (const phone of [false, true]) {
     const group = views.filter((v) => !!v.phone === phone);
@@ -223,21 +328,23 @@ try {
     if (err) throw new Error(err);
     const quality = await page.evaluate(() => window.__umd.extra().quality);
     if (photoBatch) {
-      const failures = await page.evaluate(checkPhotoModels, photoRefs);
+      const records = photoBatch === '2' ? [...batch2Inventory, ...batch2Parts] : photoRefs;
+      const failures = await page.evaluate(photoBatch === '2' ? checkBatch2Models : checkPhotoModels, records);
       if (failures.length) errors.push(...failures);
-      log('photo model coverage', photoRefs.length - failures.length, '/', photoRefs.length);
+      log('photo model coverage', records.length - failures.length, '/', records.length);
     }
     log(phone ? 'phone' : 'desktop', 'quality', quality);
     await page.waitForTimeout(1500);
     for (const v of group) {
       try {
-        const pose = await page.evaluate(place, v);
+        const pose = await page.evaluate(photoBatch === '2' ? placeBatch2 : place, v);
         await page.waitForTimeout(SETTLE);
         const info = await page.evaluate(() => ({ ...window.__umd.stats(), renderScale: +window.__umdDebug.adapt.ratio.toFixed(2),
           buffer: `${window.__umdDebug.scene && document.querySelector('canvas').width}x${document.querySelector('canvas').height}` }));
         const file = join(OUT, v.name + '.png');
-        await page.screenshot({ path: file });
-        manifest.shots.push({ name: v.name, phone, quality, pose, ...info });
+        await page.screenshot({ path: file, timeout: 12000 });
+        manifest.shots.push({ name: v.name, ...(v.label ? { building: v.label, reference: v.reference } : {}), phone, quality, pose, ...info });
+        if (photoBatch === '2') saveManifest();
         log(v.name, JSON.stringify(pose), `scale ${info.renderScale} buffer ${info.buffer} calls ${info.drawCalls}`);
       } catch (e) { errors.push(`${v.name}: ${e.message}`); log('FAILED', v.name, e.message); }
     }
@@ -247,14 +354,7 @@ try {
   await browser.close();
   await server.close();
 }
-manifest.errors = errors;
 const rendered = manifest.shots.length;
-// A --views run updates its entries in an existing manifest instead of dropping the others.
-const manifestPath = join(OUT, 'manifest.json');
-if (FILTER.length && existsSync(manifestPath)) {
-  const done = new Set(manifest.shots.map((s) => s.name));
-  manifest.shots = [...JSON.parse(readFileSync(manifestPath, 'utf8')).shots.filter((s) => !done.has(s.name)), ...manifest.shots];
-}
-writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+saveManifest();
 log(`${rendered}/${views.length} shots → ${OUT}`, errors.length ? `errors: ${errors.length}` : '');
 if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }

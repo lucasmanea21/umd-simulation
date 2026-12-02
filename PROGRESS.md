@@ -467,3 +467,43 @@ Mall spawn measurements from headless Chrome SwiftShader at 1280 × 720, DPR 1.
 | High | 0.80 | 4.7 | 120 | 228,619 |
 
 The medium measurement clears the `f684c2f` reference of 7.3 FPS, 77 draw calls and 132,863 triangles at 0.85×.
+
+## 2026-12-02 — Photo recreation Batch 2 (ET)
+
+- Applied all 166 photo-found OSM inventory records. The 179 runtime specs include 13 separately
+  rendered parts of the Physical Sciences Complex, Nyumburu Cultural Center, and Computer Science
+  Instructional Center. Five existing kit models received new reference-based parameters. The other
+  models use the building shader, mapped footprints, and distance-culled procedural attachments.
+  Both inventories record the outcomes. [Batch 2 inventory](data/buildings/inventory-batch2.json)
+  · [Runtime specs](data/buildings/specs/photo-batch2.json)
+- Priority details include the Physical Sciences glass bridge, Tyser Tower's pale exterior bays,
+  the Stadium Drive Garage gate and stairs, the UMGC Administration Building's arched window,
+  and the brick-and-glass treatment at Yahentamitsi Dining Hall. UMD's building 297 exterior
+  established the identity and finishes of the West Gate booth. [Photo sources](SOURCES.md#photo-recreation-batch-2-2026-12-02-et)
+- All 93 `skip-or-simple` records retain their simple treatments. All 28 `no-photo` records use the
+  inferred or mapped generic style with no photo provenance. The named records are Anacostia
+  (`way/431683467`) and Terrapin Trail Parking Garage (`way/23502762`). The 26 unnamed OSM ways are
+  `1499355421`, `1375982270`, `697457106`, `1499355517`, `1499355428`, `1499355498`,
+  `1499355420`, `1499355419`, `1499355416`, `1499355417`, `980367323`, `697009883`,
+  `1499355426`, `1499355418`, `1499355431`, `612768078`, `1499355425`, `612767790`,
+  `1499355432`, `1495484499`, `612764319`, `699660033`, `612764329`, `612767945`,
+  `1184228663`, and `612767794`.
+- Ground-level renders and individual comparison PNGs are under
+  `/home/box/agent-work/umd-shots/photo-batch2/` and its `compare/` subdirectory. Grouped wings
+  and stadium parts share the credited group reference. [Saved view targets](data/buildings/refs/photo-batch2-views.json)
+- Geometry still simplifies Gossett Hall's curved colonnade, the canopy and glazing transitions at
+  Yahentamitsi, the UMGC wings and terraces, and the exposed structure beneath some grandstands.
+  Georgian sash layouts and roof details are estimated from visible elevations. Foreground terrain
+  and trees restrict a few of the ground-level comparisons.
+
+Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1. Cells are **FPS / draw calls /
+triangles**. The baseline is the local `ff99ce1` run.
+
+| Tier | Baseline | Batch 2 | Render scale |
+| --- | ---: | ---: | ---: |
+| Low | 35.0 / 45 / 103,100 | 34.0 / 45 / 102,276 | 0.50× |
+| Medium | 8.3 / 76 / 124,932 | 8.7 / 76 / 122,652 | 0.85× |
+| High | 4.0 / 120 / 228,619 | 4.7 / 120 / 225,046 | 0.80× |
+
+Medium spawn used the same 76 draws and 2,280 fewer triangles. The baseline and final reports
+are `baseline.json` and `eval.json` in the shot directory.

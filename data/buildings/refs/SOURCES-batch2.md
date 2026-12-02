@@ -2,7 +2,7 @@
 
 These are visual references for photo recreation. Images are not stored in the repo. Copyrighted images are listed for reference only; textures and models are not taken from them.
 
-- **A V Williams Building**: [UMD Facilities building photo #115](https://api.umd.io/v1/map/buildings (id 115)), UMD Facilities Management, Copyright, visual reference only
+- **A V Williams Building**: [UMD Facilities building photo #115](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **H J Patterson Hall**: [File:HJ Patterson building at UMCP, main entrance, morning, August 21, 2006.jpg](https://commons.wikimedia.org/wiki/File:HJ_Patterson_building_at_UMCP,_main_entrance,_morning,_August_21,_2006.jpg), User:Tom, CC BY-SA 2.5
 - **H J Patterson Hall**: [UMD Facilities building inventory photo, building 073](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Stadium Drive Garage**: [File:2008 05 06 - College Park - UMD Stadium Dr Parking Garage.jpg](https://commons.wikimedia.org/wiki/File:2008_05_06_-_College_Park_-_UMD_Stadium_Dr_Parking_Garage.jpg), Andrew Bossi, CC BY-SA 2.5
@@ -10,8 +10,8 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Stadium Drive Garage**: [UMD Facilities Management building photo, bldg 218 (Stadium Drive Parking Garage)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
 - **Discovery House**: [Discovery House hero photo (Maryland Today, 'A discovery for graduate students')](https://today.umd.edu/a-discovery-for-graduate-students), University of Maryland (Maryland Today), Copyright, visual reference only
 - **Biosciences Research Building**: [UMD Facilities building photo #413 (Biosciences Research Building)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
-- **UMGC/Student & Faculty Services Center**: [UMD Facilities building photo #346](https://api.umd.io/v1/map/buildings (id 346)), UMD Facilities Management, Copyright, visual reference only
-- **UMGC/Student & Faculty Services Center**: [UMD Facilities building photo #345](https://api.umd.io/v1/map/buildings (id 345)), UMD Facilities Management, Copyright, visual reference only
+- **UMGC/Student & Faculty Services Center**: [UMD Facilities building photo #346](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
+- **UMGC/Student & Faculty Services Center**: [UMD Facilities building photo #345](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **UMGC/Student & Faculty Services Center**: [Student & Faculty Services Center, UMUC, Adelphi (Aug 2003)](https://msa.maryland.gov/msa/mdmanual/25univ/umuc/html/umuc.html), Diane F. Evartt (Maryland State Archives), Copyright, visual reference only
 - **UMGC/Student & Faculty Services Center**: [UMGC Adelphi cupola](https://www.umgc.edu/locations/headquarters-in-adelphi-maryland), UMGC, Copyright, visual reference only
 - **Atlantic Building**: [The Atlantic Building #224 (AOSC visitor guide image atl_building.png)](https://aosc.umd.edu/node/1370), UMD Dept. of Atmospheric and Oceanic Science, Copyright, visual reference only
@@ -29,7 +29,7 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Plant Science Building**: [UMD Facilities Management building photo, bldg 036 (Plant Sciences)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
 - **Chemical and Nuclear Engineering Building**: [UMD Facilities Management building photo 090 - Chemical & Nuclear Engineering Building](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Parren Mitchell Art-Sociology Building**: [UMD Facilities building photo #146 (Art-Sociology Building)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
-- **Energy Research Facility**: [UMD Facilities building photo #223](https://api.umd.io/v1/map/buildings (id 223)), UMD Facilities Management, Copyright, visual reference only
+- **Energy Research Facility**: [UMD Facilities building photo #223](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Yahentamitsi Dining Hall**: [Yahentamitsi Dining Hall exterior (Ayers Saint Gross project page)](https://ayerssaintgross.com/work/project/yahentamitsi-dining-hall/), Ayers Saint Gross, Copyright, visual reference only
 - **William E. Kirwan Hall**: [UMD Facilities Management building photo, bldg 084 (William E. Kirwan Hall / Mathematics Building)](https://facilities.umd.edu/node/329), University of Maryland Facilities Management, Copyright, visual reference only
 - **Microbiology Building**: [Microbiology Building entrance (CBMG contact page midpage image)](https://cbmg.umd.edu/about/contact), UMD Dept. of Cell Biology & Molecular Genetics, Copyright, visual reference only
@@ -44,8 +44,8 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Samuel Riggs IV Alumni Center**: [UMD Riggs Alumni fountain](https://commons.wikimedia.org/wiki/File:UMD_Riggs_Alumni_fountain.JPG), Bgervais, CC BY 3.0 us
 - **Samuel Riggs IV Alumni Center**: [UMD Facilities building photo #407 (Samuel Riggs IV Alumni Center)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Samuel Riggs IV Alumni Center**: [Riggs Alumni Center (contractor portfolio, images 1 and 2)](https://colleen-nasta.squarespace.com/umd-riggs), unknown (contractor portfolio), Copyright, visual reference only
-- **Woods Hall**: [UMD Facilities building photo #047](https://api.umd.io/v1/map/buildings (id 047)), UMD Facilities Management, Copyright, visual reference only
-- **Architecture Building**: [UMD Facilities building inventory photo, building 145](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
+- **Woods Hall**: [UMD Facilities building photo #047](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
+- **Architecture Building**: [UMD Facilities building inventory photo, building 145](https://facilities.umd.edu/info-resources/building-inventory?page=5), UMD Facilities Management, Copyright, visual reference only
 - **Ritchie Coliseum**: [File:Ritchie Coliseum OUTSIDE.jpg](https://commons.wikimedia.org/wiki/File:Ritchie_Coliseum_OUTSIDE.jpg), Greenstrat, Public domain
 - **Cambridge Community Center**: [UMD Facilities Management building photo 097 - Cambridge Community Center](https://facilities.umd.edu/node/338), UMD Facilities Management, Copyright, visual reference only
 - **UMD Health Center**: [UMD Facilities building photo #140 (Health Center)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
@@ -73,7 +73,7 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Shipley Field House**: [File:Shipley Field.jpg](https://commons.wikimedia.org/wiki/File:Shipley_Field.jpg), Billcasey905, CC BY-SA 3.0
 - **Shipley Field House**: [UMD Facilities Management building photo 159 - Bob 'Turtle' Smith Stadium](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Manufacturing Building**: [UMD Facilities building photo #148 (Manufacturing Building)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
-- **Biomolecular Sciences**: [UMD Facilities building photo #296](https://api.umd.io/v1/map/buildings (id 296)), UMD Facilities Management, Copyright, visual reference only
+- **Biomolecular Sciences**: [UMD Facilities building photo #296](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Worchester Hall**: [Worcester Hall card image (North Hill Community)](https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community), UMD Department of Resident Life, Copyright, visual reference only
 - **Worchester Hall**: [UMD Facilities building inventory photo, building 051](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Dorchester Hall**: [Resident Life hall card photo (Dorchester Hall)](https://reslife.umd.edu/explore-halls/residence-halls/north-hill-community), UMD Department of Resident Life, Copyright, visual reference only
@@ -129,7 +129,7 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Environmental Services Facility**: [UMD Facilities Management building photo 344](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/344.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Leonardtown Housing12**: [UMD Facilities building photo #244 (Leonardtown)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Leonardtown Housing12**: [Leonardtown Buildings (244-249) (DRF page)](https://drf.umd.edu/facilities/residence-halls-communities/leonardtown-building), UMD Division of Student Affairs / Residential Facilities, Copyright, visual reference only
-- **Leonardtown Housing4**: [UMD Facilities building photo #247](https://api.umd.io/v1/map/buildings (id 247)), UMD Facilities Management, Copyright, visual reference only
+- **Leonardtown Housing4**: [UMD Facilities building photo #247](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Leonardtown Housing4**: [Leonardtown Buildings (DRF facilities page photo)](https://drf.umd.edu/facilities/residence-halls-communities/leonardtown-building), UMD Department of Residential Facilities, Copyright, visual reference only
 - **Leonardtown Housing6**: [UMD Facilities building inventory photo, building 245](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Leonardtown Housing6**: [Leonardtown Community card image](https://reslife.umd.edu/explore-halls/residence-halls/leonardtown-community), UMD Department of Resident Life, Copyright, visual reference only
@@ -152,13 +152,13 @@ These are visual references for photo recreation. Images are not stored in the r
 - **South Gate**: [UMD Facilities Management building photo 401 - South Gate (Regents Dr and Route 1)](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **North Gate**: [UMD Facilities building photo #295 (North Gate guard house)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **North Gate**: [UMD Facilities building photo #299 (Gate House)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
-- **West Gate**: [File:Westgate entrance, SECU Stadium.jpg](https://commons.wikimedia.org/wiki/File:Westgate_entrance,_SECU_Stadium.jpg), Ser Amantio di Nicolao, CC BY-SA 4.0
+- **West Gate**: [UMD Facilities exterior photo, building 297](https://facilities.umd.edu/info-resources/building-inventory?page=10), UMD Facilities Management, Copyright, visual reference only
 - **Paint Branch Gate**: [UMD Facilities building inventory photo, building 298](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Regents Drive Parking Garage**: [UMD Facilities Management building photo, bldg 202 (Regents Drive Parking Garage)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
 - **Mowatt Lane Parking Garage**: [UMD Facilities Management building photo 404 - Mowatt Lane Parking Garage](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **None**: [UMD Facilities Management building photo 996](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/996.jpg), UMD Facilities Management, Copyright, visual reference only
 - **None**: [UMD Facilities Management building photo 142](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/142.jpg), UMD Facilities Management, Copyright, visual reference only
-- **Union Lane Parking Garage (ULG)**: [UMD Facilities building photo #179](https://api.umd.io/v1/map/buildings (id 179)), UMD Facilities Management, Copyright, visual reference only
+- **Union Lane Parking Garage (ULG)**: [UMD Facilities building photo #179](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Union Lane Parking Garage (ULG)**: [Union Lane Garage (DBK article photo)](https://dbknews.com/2019/04/08/umd-parking-union-lane-garage-closed-construction), The Diamondback, Copyright, visual reference only
 - **UMGC/University College Garage**: [UMD Facilities building inventory photo, building 347](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **UMGC/University College Garage**: [File:College Park Marriott Hotel & Conference Center.jpg](https://commons.wikimedia.org/wiki/File:College_Park_Marriott_Hotel_%26_Conference_Center.jpg), Farragutful, CC BY-SA 4.0
@@ -173,7 +173,7 @@ These are visual references for photo recreation. Images are not stored in the r
 - **University of Maryland Police Department**: [UMD Facilities building photo #007 (Pocomoke Building)](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Satellite Central Utilities Building (DTP-3)**: [UMD Facilities Management building photo 392](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/392.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Service Building**: [UMD Facilities Management building photo 003](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/003.jpg), UMD Facilities Management, Copyright, visual reference only
-- **Leonardtown Community Center**: [UMD Facilities building photo #250](https://api.umd.io/v1/map/buildings (id 250)), UMD Facilities Management, Copyright, visual reference only
+- **Leonardtown Community Center**: [UMD Facilities building photo #250](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **WeWork**: [UMD Facilities Management building photo 006](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/006.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Grounds Material and Equipment Building**: [UMD Facilities Management building photo 328](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/328.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Sheep Barn**: [UMD Facilities Management building photo 109](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/109.jpg), UMD Facilities Management, Copyright, visual reference only
@@ -183,18 +183,18 @@ These are visual references for photo recreation. Images are not stored in the r
 - **Phi Sigma Kappa Fraternity House**: [File:Eta chapter of Phi Sigma Kappa, Maryland, newer building, 1954.jpg](https://commons.wikimedia.org/wiki/File:Eta_chapter_of_Phi_Sigma_Kappa,_Maryland,_newer_building,_1954.jpg), The Council of Phi Sigma Kappa, CC BY-SA 3.0
 - **Zeta Psi Fraternity House**: [Fraternity Row House 13 (Zeta Psi)](https://drf.umd.edu/facilities/houses/13), UMD Department of Residential Facilities, Copyright, visual reference only
 - **Beta Theta Pi Fraternity House**: [Fraternity Row House 6 (DRF page)](https://drf.umd.edu/facilities/houses/6), UMD Division of Student Affairs / Residential Facilities, Copyright, visual reference only
-- **Zeta Beta Tau Fraternity House**: [UMD Facilities building photo #139](https://api.umd.io/v1/map/buildings (id 139)), UMD Facilities Management, Copyright, visual reference only
+- **Zeta Beta Tau Fraternity House**: [UMD Facilities building photo #139](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Kappa Alpha Fraternity House**: [UMD Facilities building inventory photo, building 126](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Lambda Chi Alpha Fraternity House**: [UMD Facilities Management building photo, bldg 132 (Lambda Chi Alpha)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
 - **Zeta Tau Alpha Sorority House**: [Fraternity Row House 12 (Zeta Tau Alpha)](https://drf.umd.edu/facilities/houses/12), UMD Department of Residential Facilities, Copyright, visual reference only
 - **Alpha Epsilon Phi Sorority House**: [Fraternity Row House 11 (DRF page)](https://drf.umd.edu/facilities/houses/11), UMD Division of Student Affairs / Residential Facilities, Copyright, visual reference only
-- **Tau Kappa Epsilon Fraternity House**: [UMD Facilities building photo #128](https://api.umd.io/v1/map/buildings (id 128)), UMD Facilities Management, Copyright, visual reference only
+- **Tau Kappa Epsilon Fraternity House**: [UMD Facilities building photo #128](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Alpha Phi Sorority House**: [UMD Facilities building inventory photo, building 176](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Sigma Kappa Sorority House**: [UMD Facilities Management building photo, bldg 135 (Sigma Kappa)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
 - **Sigma Kappa Sorority House**: [Resident Life houses page (Fraternity Row aerial + Sigma Kappa front)](https://reslife.umd.edu/explore-halls/residence-halls/houses), UMD Department of Resident Life, Copyright, visual reference only
 - **Phi Sigma Sigma Sorority House**: [Graham Cracker House 171 (Phi Sigma Sigma)](https://drf.umd.edu/facilities/houses/171), UMD Department of Residential Facilities, Copyright, visual reference only
 - **Alpha Sigma Phi Fraternity House**: [Fraternity Row House 9 (DRF page)](https://drf.umd.edu/facilities/residence-halls-communities/house-9), UMD Division of Student Affairs / Residential Facilities, Copyright, visual reference only
-- **Phi Kappa Tau Fraternity House**: [UMD Facilities building photo #130](https://api.umd.io/v1/map/buildings (id 130)), UMD Facilities Management, Copyright, visual reference only
+- **Phi Kappa Tau Fraternity House**: [UMD Facilities building photo #130](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **Delta Gamma Sorority House**: [UMD Facilities building inventory photo, building 175](https://facilities.umd.edu/info-resources/building-inventory), UMD Facilities Management, Copyright, visual reference only
 - **Satellite Central Utilities Building (DTP-2)**: [UMD Facilities Management building photo 067](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/067.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Delta Phi Epsilon Sorority House**: [UMD Facilities Management building photo, bldg 173 (Delta Phi Epsilon)](https://facilities.umd.edu/), University of Maryland Facilities Management, Copyright, visual reference only
@@ -202,7 +202,7 @@ These are visual references for photo recreation. Images are not stored in the r
 - **None**: [UMD Facilities Management building photo 129](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/129.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Sigma Delta Tau Sorority House**: [Graham Cracker House 174 (DRF page)](https://drf.umd.edu/facilities/houses/174), UMD Division of Student Affairs / Residential Facilities, Copyright, visual reference only
 - **Grounds Operations and Maintenance Facility**: [UMD Facilities Management building photo 124](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/124.jpg), UMD Facilities Management, Copyright, visual reference only
-- **Alpha Delta Pi Sorority House**: [UMD Facilities building photo #170](https://api.umd.io/v1/map/buildings (id 170)), UMD Facilities Management, Copyright, visual reference only
+- **Alpha Delta Pi Sorority House**: [UMD Facilities building photo #170](https://api.umd.io/v1/map/buildings), UMD Facilities Management, Copyright, visual reference only
 - **None**: [UMD Facilities Management building photo 399](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/399.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Animal Science Service Building**: [UMD Facilities Management building photo 103](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/103.jpg), UMD Facilities Management, Copyright, visual reference only
 - **Byrd Stadium Maintenance**: [UMD Facilities Management building photo 369](https://facilities.umd.edu/sites/default/files/styles/optimized/public/UMDBuildings/369.jpg), UMD Facilities Management, Copyright, visual reference only
@@ -214,8 +214,8 @@ These are visual references for photo recreation. Images are not stored in the r
 
 ## License tally
 
-- Copyright, visual reference only: 177
-- CC BY-SA 4.0: 12
+- Copyright, visual reference only: 178
+- CC BY-SA 4.0: 11
 - CC BY-SA 3.0: 10
 - CC BY-SA 2.5: 4
 - Public domain: 2
