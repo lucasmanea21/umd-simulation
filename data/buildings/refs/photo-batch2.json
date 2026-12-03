@@ -1577,6 +1577,25 @@
      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2010-06-02",
      "view": "exterior of Tyser Tower (south side) with MARYLAND / TERRAPINS lettering"
+    },
+    {
+     "title": "File:Byrd Stadium Pano.jpg",
+     "pageUrl": "https://commons.wikimedia.org/wiki/File:Byrd_Stadium_Pano.jpg",
+     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Byrd_Stadium_Pano.jpg",
+     "author": "NT1952",
+     "license": "CC BY-SA 4.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+     "date": "2010-12-11",
+     "view": "panorama from the south-east end zone; the round buff ramp tower with its oculus, brick band and low roof is at the left edge (SE corner, OSM 1183444263)",
+     "batch": 3
+    },
+    {
+     "title": "Maryland iMAP six-inch orthoimagery (SixInchImagery ImageServer)",
+     "pageUrl": "https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer",
+     "author": "State of Maryland, MD iMAP",
+     "license": "Visual reference only (aerial verification; not copied)",
+     "view": "overhead: gate building 980371040 (two hipped pavilions and a ridged range) and the round ramp drum 1183444263 with a conical roof",
+     "batch": 3
     }
    ],
    "features": {
@@ -3260,6 +3279,14 @@
      "author": "UMD Facilities Management",
      "license": "Copyright, visual reference only",
      "view": "from the third-base side stands toward home plate/press box building and first-base stands"
+    },
+    {
+     "title": "Maryland iMAP six-inch orthoimagery (SixInchImagery ImageServer)",
+     "pageUrl": "https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer",
+     "author": "State of Maryland, MD iMAP",
+     "license": "Visual reference only (aerial verification; not copied)",
+     "view": "overhead: support buildings 612768044 (flat roof, pergola), 612768875 (small hipped roof) and 612768934 (light grey gable shed)",
+     "batch": 3
     }
    ],
    "features": {
@@ -3778,6 +3805,17 @@
      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
      "date": "2013-10-26",
      "view": "aerial view from Byrd (SECU) Stadium looking over the field toward the grandstand behind home plate"
+    },
+    {
+     "title": "File:University of Maryland Baseball - panoramio.jpg",
+     "pageUrl": "https://commons.wikimedia.org/wiki/File:University_of_Maryland_Baseball_-_panoramio.jpg",
+     "author": "Baseball Panoramic",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+     "date": "2016-02-26",
+     "view": "panorama from the seats behind home plate; white columns of the covered gallery on the left",
+     "batch": 3,
+     "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b8/University_of_Maryland_Baseball_-_panoramio.jpg"
     }
    ],
    "features": {

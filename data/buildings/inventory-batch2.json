@@ -1211,8 +1211,8 @@
   "name": null,
   "category": "other",
   "priority": "standard",
-  "photoStatus": "no-photo",
-  "ref": "refs/photo-batch2.json#1499355517"
+  "photoStatus": "matched",
+  "ref": "refs/photo-batch2.json#964454799"
  },
  {
   "osmId": 1499355428,

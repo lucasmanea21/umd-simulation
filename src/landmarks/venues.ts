@@ -10,6 +10,7 @@ import type { LandmarkMatch } from './match';
 import { riggs, type RiggsSpec } from './riggs';
 import batch2Specs from '../../data/buildings/specs/photo-batch2.json';
 import { arcade, grandstand, openFrame, quadToward, rampDrum, type ArcadeSpec, type GrandstandSpec } from './stands';
+import { buildModel, type ModelName } from './models';
 
 /** Batch 2 venue parts drawn as bespoke geometry. `venue` groups parts into one batch ('secu' joins the bowl). */
 type VenuePart = { osmId: number; venue: string; note?: string } & (
@@ -17,7 +18,10 @@ type VenuePart = { osmId: number; venue: string; note?: string } & (
   | { type: 'arcade'; arcade: ArcadeSpec }
   | { type: 'frame'; height: number; levels: number }
   | { type: 'drum'; height: number }
-  | { type: 'riggs'; riggs: RiggsSpec });
+  | { type: 'riggs'; riggs: RiggsSpec }
+  /** Photo batch 3 bespoke model (src/landmarks/models.ts). `keep` adds it to the building's shared facade instead of
+   *  replacing it; `building` marks full buildings, which keep the full landmark range instead of the stand range. */
+  | { type: 'model'; model: ModelName; keep?: boolean; building?: boolean });
 const VENUE_PARTS = (batch2Specs as unknown as { osmId: number; part?: Omit<VenuePart, 'osmId'> }[])
   .filter(spec => spec.part).map(spec => ({ ...spec.part, osmId: spec.osmId }) as VenuePart);
 
@@ -29,6 +33,7 @@ function buildPart(group: THREE.Group, part: VenuePart, b: Building, hf: Heightf
     case 'frame': return openFrame(group, ring, hf, part.height, part.levels, detail).top;
     case 'drum': return rampDrum(group, ring, hf, part.height, detail).top;
     case 'riggs': riggs(group, hf, part.riggs, detail); return undefined;
+    case 'model': return buildModel(group, part.model, ring, hf, detail);
   }
 }
 
@@ -374,6 +379,7 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
     models.push({ near, far, bounds });
     skip.add(b.idx);
     if (id === 'secu-stadium') for (const [part, building] of secuParts) {
+      if (part.type === 'model' && part.keep) continue;
       infos.push({ idx: building.idx, kind: 'bespoke-facade', note: part.note ?? notes[id], topY: partTops.get(building.idx) ?? bounds.max.y });
       skip.add(building.idx);
     }
@@ -394,8 +400,9 @@ export function buildVenues(world: World, hf: Heightfield, matches: LandmarkMatc
     const near = build('near'), far = build('far');
     const bounds = new THREE.Box3().setFromObject(near).expandByObject(far);
     // Low stands and support buildings are culled at half the landmark range; buildings keep the full range.
-    models.push({ near, far, bounds, low: members.every(([part]) => part.type !== 'riggs') });
+    models.push({ near, far, bounds, low: members.every(([part]) => part.type !== 'riggs' && !(part.type === 'model' && part.building)) });
     for (const [part, building] of members) {
+      if (part.type === 'model' && part.keep) continue;
       infos.push({ idx: building.idx, kind: 'bespoke-facade', note: part.note ?? 'Photo batch 2 venue part. Rows, heights and bays are estimates.', topY: partTops.get(building.idx) ?? bounds.max.y });
       skip.add(building.idx);
     }
