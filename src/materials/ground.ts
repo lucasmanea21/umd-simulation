@@ -3,8 +3,8 @@
 // Ribbon attributes carry kind, across, along, half width, and marking flags.
 import * as THREE from 'three';
 import { COMMON_GLSL } from './glsl';
-import { concreteTexture, paverTexture } from './textures';
-import { asphaltAggregate, lawnGrain } from './groundTextures';
+import { concreteTexture, grassTexture, paverTexture } from './textures';
+import { asphaltAggregate } from './groundTextures';
 import type { bakeGroundShadows } from '../perf/ground-shadows';
 import { vertexLambert, type Daylight } from './daylight';
 
@@ -38,19 +38,28 @@ const FRAG_AREA = `
   float gBump = 0.0;
   {
     vec3 base = vColor; float kind = vGA.x; vec3 col = base * vTint; float tone = 0.5;
-    if (vNear > 0.0) {
-      float a = texture2D(tGrass, vWP.xz / 2.8).r;
-      float t = (a - 0.47) * 0.72;
+    // Broad meadow patches at two unrelated scales (never visibly repeats), cool/lush vs warm/sun-dried, plus fine blade grain close up.
+    float gpatch = texture2D(tGrass, vWP.xz / 57.0).g;
 #ifndef LOW_DETAIL
-      if (vNear > 0.95) t += (texture2D(tGrass, vWP.zx / 2.3 + 0.37).r - 0.5) * 0.6;
+    gpatch = 0.5 * (gpatch + texture2D(tGrass, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz / 31.0 + 0.21).g);
+#endif
+    float lush = smoothstep(0.30, 0.70, gpatch);
+    float vege = step(kind, 2.5) + step(7.5, kind) * step(kind, 8.5);     // plain, grass, forest, pitch (not parking, track, bare ground)
+    col *= mix(vec3(1.0), mix(vec3(0.87, 1.0, 1.02), vec3(1.10, 1.03, 0.85), lush), vege) * (0.91 + 0.18 * gpatch);
+    if (vNear > 0.0) {
+      vec4 g = texture2D(tGrass, vWP.xz / 3.1);
+      float t = (g.r - 0.5) * 0.95;
+#ifndef LOW_DETAIL
+      if (vNear > 0.95) t += (texture2D(tGrass, vWP.zx / 2.3 + 0.37).r - 0.5) * 0.55;
 #endif
       tone = 0.5 + t * vNear;
+      col = mix(col, col * vec3(1.28, 1.2, 0.78), g.b * 0.55 * vNear * step(0.5, kind) * step(kind, 1.5));   // clover / dry-blade flecks on lawns
     }
     col *= 0.62 + tone * 0.78;
     if (kind > 0.5 && kind < 1.5) {
       // Alternating mower passes, muted in the distance and broken by the broad terrain tint.
       float stripe = smoothstep(-0.25, 0.25, sin((vWP.z + 0.035 * vWP.x) * 0.71));
-      col *= mix(0.96, 1.045, stripe);
+      col *= mix(0.95, 1.05, stripe);
     } else if (kind > 7.5 && kind < 8.5) {                      // pitch: mowing stripes
       col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.16 * (0.4 + 0.6 * vNear);
     }
@@ -98,22 +107,45 @@ const FRAG_RIBBON = `
       if (near > 0.0) { vec4 t = texture2D(tPaver, vec2(vGA.z, vGA.y) / 0.8); col = mix(col, mix(base * (0.62 + t.r * 0.8), vec3(0.45, 0.42, 0.38), t.g * 0.9), near); gBump = t.a * 0.012 * near; }
       col = mix(col, col * vec3(0.78, 0.74, 0.72), fCov((hw - 0.14) - edge, fw));
     } else if (kind < 4.5) {                                    // concrete walk with joints and a darker edge
-      if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.76 + t.r * 0.5), base * 0.6, t.g * 0.8), near); gBump = t.a * 0.008 * near; }
+      // Each 1.6 m slab is poured separately: its own tone (kept past the texture range, fading out before it would shimmer).
+      float slabFade = 1.0 - smoothstep(uNear.x * 1.5, uNear.y * 2.2, length(vViewPosition));
+      float slab = fH21(floor(vec2(vGA.z, vGA.y) / 1.6) + 7.0);
+      col *= 1.0 + (slab - 0.5) * 0.15 * slabFade;
+      if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.76 + t.r * 0.5), base * 0.58, t.g * 0.85), near); gBump = t.a * 0.008 * near; }
       col *= 1.0 - 0.12 * fCov((hw - 0.08) - edge, fw);
     } else {                                                    // asphalt aggregate and lane markings
       col = base * 0.92;
-      if (near > 0.0) { float t = texture2D(tAsph, vWP.xz / 3.0).r; col *= 1.0 + (t - 0.5) * 0.50 * near; }
+      float wear = 0.5;
+      if (near > 0.0) {
+        float t = texture2D(tAsph, vWP.xz / 3.0).r;
+        col *= 1.0 + (t - 0.5) * 0.60 * near;
+#ifndef LOW_DETAIL
+        // coarse aggregate: a second, finer and rotated sample, so the grain is visible up close and never repeats in step
+        float t2 = texture2D(tAsph, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz / 0.9).r;
+        col *= 1.0 + (t2 - 0.5) * 0.34 * near;
+        wear = t2;
+#endif
+      }
+      // Wheel paths polish and darken the surface; the gutter beside the curb collects grit; resurfaced patches sit a shade apart.
+      float lanes = max(1.0, floor(hw / 3.4 + 0.5)), lw = hw / lanes, lc = (floor(edge / lw) + 0.5) * lw;
+      float wheel = fCov(abs(abs(edge - lc) - 0.85) - 0.28, 0.5);
+      float roadFade = 1.0 - smoothstep(uNear.x, uNear.y * 1.6, length(vViewPosition));
+      float gutter = smoothstep(hw - 0.75, hw - 0.1, edge);
+      float patchRow = floor(vGA.z / 11.0), patchOn = step(0.86, fH21(vec2(patchRow, floor(edge / lw) + 3.0)));
+      col *= (1.0 - 0.085 * wheel * roadFade) * (1.0 + 0.05 * gutter) * (1.0 + 0.07 * patchOn * roadFade * (fH21(vec2(patchRow, 9.0)) - 0.35));
       int flags = int(vGB.x + 0.5);
       if (flags != 0) {
-        if ((flags & 2) != 0) col = mix(col, vec3(0.82, 0.82, 0.78), fCov(abs(edge - (hw - 0.55)) - 0.075, fw) * 0.9);
+        // paint is thin and chipped: it takes the aggregate texture, strongest where the wheels run
+        float chip = 1.0 - 0.38 * smoothstep(0.35, 0.8, wear) * near;
+        if ((flags & 2) != 0) col = mix(col, vec3(0.82, 0.82, 0.78), fCov(abs(edge - (hw - 0.55)) - 0.075, fw) * 0.9 * chip);
         if ((flags & 1) != 0) {
           bool solid = (flags & 8) != 0;
           float dash = solid ? 1.0 : fCov(fract(vGA.z / 12.0) - 0.30, max(fwidth(vGA.z / 12.0), 0.005));
-          col = mix(col, vec3(0.86, 0.68, 0.14), (solid ? fCov(abs(edge - 0.1) - 0.05, fw) : fCov(edge - 0.07, fw)) * dash * 0.92);
+          col = mix(col, vec3(0.86, 0.68, 0.14), (solid ? fCov(abs(edge - 0.1) - 0.05, fw) : fCov(edge - 0.07, fw)) * dash * 0.92 * chip);
         }
         if ((flags & 16) != 0) {
           float lane = fCov(abs(edge - hw * 0.50) - 0.055, fw);
-          col = mix(col, vec3(0.76, 0.76, 0.72), lane * step(fract(vGA.z / 10.0), 0.32));
+          col = mix(col, vec3(0.76, 0.76, 0.72), lane * step(fract(vGA.z / 10.0), 0.32) * chip);
         }
       }
     }
@@ -123,7 +155,7 @@ const FRAG_RIBBON = `
 
 export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false, near: [number, number] = [60, 115], night: Daylight['night'], light?: GroundLight) {
   const vertexLight = light?.uniforms;
-  const tex = { tGrass: lawnGrain(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
+  const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
   // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
   for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }
   const shadow = { value: null as THREE.DataTexture | null };
@@ -165,7 +197,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (variant === 'ribbon' && !lowDetail ? ' normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);' : ''));
     };
-    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (useVertexLight ? '-vertex-light' : '') + '-v2';
+    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (useVertexLight ? '-vertex-light' : '') + '-v3';
     return m;
   };
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };

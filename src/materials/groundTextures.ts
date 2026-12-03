@@ -11,4 +11,3 @@ function groundMask(file: string) {
 }
 
 export const asphaltAggregate = () => groundMask('asphalt-aggregate.webp');
-export const lawnGrain = () => groundMask('lawn-grain.webp');

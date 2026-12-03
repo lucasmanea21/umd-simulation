@@ -506,7 +506,7 @@ All surface textures (running-bond brick with mortar, ashlar/precast, slate/shin
 ## Rendering quality pass (2026-12-01)
 
 - Road aggregate: [Asphalt 001, ambientCG](https://ambientcg.com/view?id=Asphalt001), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [1K JPG archive](https://ambientcg.com/get?file=Asphalt001_1K-JPG.zip) supplied the colour map, converted to a 512 × 512 monochrome tone mask at `public/textures/ground/asphalt-aggregate.webp`.
-- Lawn grain: [Grass 001, ambientCG](https://ambientcg.com/view?id=Grass001), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [1K JPG archive](https://ambientcg.com/get?file=Grass001_1K-JPG.zip) supplied the colour map, converted to a 512 × 512 monochrome tone mask at `public/textures/ground/lawn-grain.webp`.
+- Lawn grain (superseded 2026-12-03): the ambientCG Grass 001 mask (`lawn-grain.webp`) was removed. Lawns now use a procedural tileable texture (`grassTexture()` in `src/materials/textures.ts`, no external asset): blade grain and clover/dry flecks near the camera, plus two unrelated broad patch scales that tint lush vs sun-dried turf. The colours are an artistic estimate, not a survey of campus turf.
 
 ## College Park campus crop (2026-12-01 ET)
 
@@ -850,3 +850,13 @@ Headings use the [Oswald](https://github.com/googlefonts/OswaldFont) typeface, d
 Vernon Adams, Kalapi Gajjar and Cyreal, licensed under the SIL Open Font License 1.1. The
 latin WOFF2 files are self-hosted in [`public/fonts/`](public/fonts/) with the license text.
 Body UI text stays on the system UI font.
+
+## Texture detail pass (2026-12-03)
+
+Stylised, procedural detail only; no new downloaded assets and no new licences. All colours and wear patterns are artistic estimates, not surveyed.
+
+- **Lawns** (`src/materials/ground.ts`, `src/materials/textures.ts`): procedural packed texture (R blade grain, G patch tone, B flecks), sampled at ~57 m and ~31 m (rotated) for patches that do not visibly repeat, and at 3.1 m / 2.3 m near the camera. Mowing-stripe contrast is slightly higher.
+- **Concrete walks**: each 1.6 m slab gets its own tone (analytic, fading with distance); the 3.2 m tile gained bevelled joint lips, aggregate pits, faint stains and rare hairline cracks. Paths stay grey (`brickPaths` is still 0).
+- **Asphalt**: second finer rotated aggregate sample, polished wheel paths, gutter grit, resurfaced patches, and chipped lane paint that takes the aggregate texture. Still CC0 ambientCG Asphalt 001 for the aggregate mask.
+- **Trees** (`src/trees.ts`): each foliage triangle has baked brightness and a lush to sun-yellow hue shift (vertex colours, zero runtime cost).
+- **Facades and roofs** (`src/materials/facade.ts`): faint vertical rain streaking on masonry; slate roofs get broad weathering drift and a few lighter replacement slates. Brick and mortar remain the CC0 ambientCG Bricks 101 maps.

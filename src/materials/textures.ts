@@ -98,14 +98,16 @@ export function flatRoofTexture() {
   });
 }
 
-/** Mown turf: 8 m tile; low-frequency blotches plus fine blade noise. */
+/** Mown turf, packed: R = blade grain / clump tone (tile = 3.1 m near, 0.5 neutral), G = broad patch tone (sampled at ~30-57 m scales for
+ *  meadow-scale variation without visible repeats), B = flecks (clover / dry blades, 1 = fleck). All channels tile. */
 export function grassTexture() {
   const S = 512;
   return makeTexture(S, S, (x, y) => {
-    const patch = fbm(x, y, S, 5, 4, 41) - 0.5, mid = fbm(x, y, S, 24, 3, 17) - 0.5, blade = hash2(x, y, 2) - 0.5, blade2 = hash2(x >> 1, y >> 1, 3) - 0.5;
-    const clover = fbm(x, y, S, 12, 2, 77) > 0.68 ? 1 : 0;
-    const tone = 0.5 + patch * 0.5 + mid * 0.22 + blade * 0.2 + blade2 * 0.12;
-    return [tone, clover, patch + 0.5, 0.5 + blade * 0.4] as const;
+    const patch = fbm(x, y, S, 4, 4, 41), clump = fbm(x, y, S, 36, 3, 17) - 0.5, blade = hash2(x, y, 2) - 0.5, blade2 = hash2(x >> 1, y >> 1, 3) - 0.5;
+    const streak = fbm(x * 0.5, y * 2, S, 24, 2, 29) - 0.5; // elongated like leaning blades
+    const fleck = Math.max(0, fbm(x, y, S, 14, 2, 77) - 0.62) * 3 + (hash2(x >> 2, y >> 2, 5) > 0.985 ? 0.8 : 0);
+    const tone = 0.5 + clump * 0.7 + streak * 0.35 + blade * 0.3 + blade2 * 0.18;
+    return [tone, patch, Math.min(1, fleck), 1] as const;
   });
 }
 
@@ -122,15 +124,20 @@ export function paverTexture() {
   });
 }
 
-/** Poured-concrete sidewalk: 3.2 m tile = 2 x 2 slabs with tooled joints and a broom finish. */
+/** Poured-concrete sidewalk: 3.2 m tile = 2 x 2 slabs with tooled joints (bevelled edge), broom finish, aggregate pits,
+ *  rare hairline cracks and faint stains. R = tone, G = joint, B = slab random, A = height. */
 export function concreteTexture() {
   const S = 512;
   return makeTexture(S, S, (x, y) => {
     const jx = Math.min(x % 256, 255 - (x % 256)), jy = Math.min(y % 256, 255 - (y % 256));
-    const joint = Math.min(jx, jy) < 2 ? 1 : 0;
+    const jd = Math.min(jx, jy), joint = jd < 2 ? 1 : 0;
+    const bevel = jd < 7 ? (jd >= 2 ? 0.07 * (1 - (jd - 2) / 5) : 0) : 0; // lighter tooled lip beside the joint
     const slab = hash2(Math.floor(x / 256), Math.floor(y / 256), 61);
-    const n = fbm(x, y, S, 8, 4, 12) - 0.5, fine = hash2(x, y, 14) - 0.5, broom = hash2(x >> 3, y, 15) - 0.5;
-    return [0.5 + (slab - 0.5) * 0.14 + n * 0.28 + fine * 0.08 + broom * 0.05, joint, slab, joint ? 0.2 : 0.7 + fine * 0.1] as const;
+    const n = fbm(x, y, S, 8, 4, 12) - 0.5, stain = fbm(x, y, S, 3, 2, 33) - 0.5, fine = hash2(x, y, 14) - 0.5, broom = hash2(x >> 3, y, 15) - 0.5;
+    const pit = hash2(x, y, 44) > 0.992 ? -0.2 : hash2(x, y, 45) > 0.994 ? 0.16 : 0; // aggregate pits and chips
+    const crack = Math.abs(fbm(x, y, S, 9, 3, 46) - 0.5) < 0.0035 && fbm(x, y, S, 3, 2, 50) > 0.66 ? 1 : 0; // rare short hairline cracks
+    const tone = 0.5 + (slab - 0.5) * 0.2 + n * 0.34 + stain * 0.22 + fine * 0.11 + broom * 0.06 + pit + bevel - crack * 0.2;
+    return [tone, Math.max(joint, crack * 0.6), slab, joint ? 0.2 : crack ? 0.45 : 0.7 + fine * 0.1 + pit * 0.3] as const;
   });
 }
 

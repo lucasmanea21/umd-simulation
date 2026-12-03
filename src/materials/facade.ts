@@ -140,6 +140,13 @@ const FRAG_COLOR = /* glsl */ `
       vec2 sq = q.x == 0.04 && q.y == 0.04 ? vWPos.xz : q;
       vec3 a = texture2D(tSlateA, sq / ${BUILDING_TEXTURE_METRES.slate} + vec2(seed * 0.13, 0.0)).rgb;
       col = a / uSlateRef * tint; fRough = 0.7;
+      // Weathered roof planes: broad light/dark drift and a few replaced (lighter) slates; fades out with distance.
+      float rd = 1.0 - smoothstep(45.0, 120.0, fdist);
+      if (rd > 0.0) {
+        float drift = fNoise(sq * vec2(0.5, 0.35) + seed * 1.7) - 0.5;
+        float redo = step(0.955, fH21(floor(sq / vec2(0.32, 0.2)) + seed));
+        col *= 1.0 + (drift * 0.3 + redo * 0.2) * rd;
+      }
     } else if (style == 8.0) {
       fBrickUv = brickUv(q, seed);
       col = masonry(texture2D(tBrickA, fBrickUv), tint) * ao;
@@ -211,11 +218,13 @@ const FRAG_COLOR = /* glsl */ `
       vec3 brickCol = wallCol;
       vec3 panelCol = tint * stoneK;
       vec3 limestone = vec3(0.53, 0.48, 0.40) * stoneK;
+      // Rain streaking: faint vertical bands, darker towards the base of the wall and lighter high up.
+      float streak = fNoise(vec2(q.x * 1.6 + seed * 3.1, q.y * 0.07)) - 0.5;
       #ifdef FACADE_PBR
-        wallCol *= 0.95 + 0.11 * fNoise(q * vec2(0.22, 0.14) + seed);
+        wallCol *= (0.95 + 0.11 * fNoise(q * vec2(0.22, 0.14) + seed)) * (1.0 + streak * 0.14);
       #else
-        if (fdist < 85.0) wallCol *= 1.005 + (fNoise(q * vec2(0.22, 0.14) + seed) - 0.5) * 0.11
-          * (1.0 - smoothstep(45.0, 85.0, fdist));
+        if (fdist < 85.0) wallCol *= (1.005 + (fNoise(q * vec2(0.22, 0.14) + seed) - 0.5) * 0.11
+          * (1.0 - smoothstep(45.0, 85.0, fdist))) * (1.0 + streak * 0.14 * (1.0 - smoothstep(30.0, 85.0, fdist)));
         else wallCol *= 1.005;
       #endif
       float blind = step(0.69, rnd) * (0.15 + 0.48 * fH21(vec2(bay, fl + seed)));
@@ -481,7 +490,7 @@ export function createFacadeMaterial(
           normal = normalize(frame * vec3(xy, sqrt(max(0.0, 1.0 - dot(xy, xy)))));
         }`);
   };
-  mat.customProgramCacheKey = () => 'facade-v8-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '');
+  mat.customProgramCacheKey = () => 'facade-v9-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '');
   return mat;
 }
 

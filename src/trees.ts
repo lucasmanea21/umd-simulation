@@ -27,10 +27,22 @@ function wobble(g: THREE.BufferGeometry, amt: number, seed: number) {
   }
   return g;
 }
-function paint(g: THREE.BufferGeometry, hex: number, shade: [number, number], y0: number, y1: number) {
+function paint(g: THREE.BufferGeometry, hex: number, shade: [number, number], y0: number, y1: number, leafy = 0) {
   const ng = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), p = ng.attributes.position, n = p.count;
   const a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0))), k = shade[0] + (shade[1] - shade[0]) * t; a[i * 3] = c.r * k; a[i * 3 + 1] = c.g * k; a[i * 3 + 2] = c.b * k; }
+  for (let i = 0; i < n; i++) {
+    const t = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0))), k = shade[0] + (shade[1] - shade[0]) * t;
+    let kr = k, kg = k, kb = k;
+    if (leafy) {
+      // Foliage clumps: every triangle gets its own brightness and a lush-to-sun-yellow hue shift (baked, no runtime cost).
+      const f = i - (i % 3), cx = p.getX(f) + p.getX(f + 1) + p.getX(f + 2), cy = p.getY(f) + p.getY(f + 1) + p.getY(f + 2), cz = p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2);
+      const h1 = Math.sin(cx * 53.1 + cy * 91.7 + cz * 37.3 + leafy * 17) * 43758.5453, r1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(cx * 29.3 + cy * 71.9 + cz * 83.1 + leafy * 5) * 24634.6345, r2 = h2 - Math.floor(h2);
+      const lum = 1 + (r1 - 0.5) * 0.26, warm = (r2 - 0.5) * 0.2;
+      kr = k * lum * (1 + warm * 1.1); kg = k * lum * (1 + warm * 0.2); kb = k * lum * (1 - warm * 0.9);
+    }
+    a[i * 3] = c.r * kr; a[i * 3 + 1] = c.g * kg; a[i * 3 + 2] = c.b * kb;
+  }
   ng.setAttribute('color', new THREE.BufferAttribute(a, 3)); ng.deleteAttribute('uv'); return ng;
 }
 function blob(r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, hex: number, seed: number, detail = 0) {
@@ -43,7 +55,7 @@ function blob(r: number, x: number, y: number, z: number, sx: number, sy: number
     normals.setXYZ(i, n.x, n.y, n.z);
   }
   g.translate(x, y, z);
-  return paint(g, hex, [0.64, 1.13], 0.22, 1.10);
+  return paint(g, hex, [0.64, 1.13], 0.22, 1.10, seed + 1);
 }
 function trunk(h: number, r0: number, r1: number, hex = 0x65523d, sides = 5, y = 0) {
   return paint(new THREE.CylinderGeometry(r1, r0, h, sides, 1, true).translate(0, y + h / 2, 0), hex, [0.68, 1.0], y, y + h);
