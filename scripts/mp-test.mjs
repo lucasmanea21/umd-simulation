@@ -95,6 +95,24 @@ function chatState(page, text) {
   }, text);
 }
 
+
+/** Type a line on desktop (Enter, text, Enter) and wait for the other client to receive it. */
+async function testDesktopChat(check, sender, receiver, label) {
+  await sender.evaluate(() => { if (window.__umdDebug.chat.open) window.__umdDebug.chat.close(false); });
+  await sender.waitForTimeout(800); // stay clear of the sender rate limit from earlier rule tests
+  await sender.keyboard.press('Enter');
+  await waitFor(sender, () => window.__umdDebug.chat.open && document.activeElement?.getAttribute('aria-label') === 'Chat message');
+  const text = `desktop ${label} ${Date.now().toString(36)}`;
+  await sender.keyboard.type(text);
+  await sender.keyboard.press('Enter');
+  await waitForChat(receiver, text);
+  const sent = await chatState(sender, text);
+  const got = await chatState(receiver, text);
+  check(`${label}: typing Enter on desktop sends a line the other client receives`,
+    sent.self === 1 && got.entries >= 1 && got.self === 0 &&
+    !await sender.evaluate(() => window.__umdDebug.chat.open), JSON.stringify({ sent, got }));
+}
+
 async function testChatRules(check, sender, receivers, label) {
   const [receiver] = receivers;
   const before = await receiver.evaluate(() => window.__mp.chat);
@@ -376,6 +394,7 @@ try {
     await testChatRules(check, a, [b], 'WS chat');
     check('WS chat never reaches a different room', await otherRoom.evaluate(() =>
       window.__mp.chat === 0 && window.__umdDebug.chat.log.length === 0));
+    await testDesktopChat(check, a, b, 'WS');
     await testServerChat(check);
     // A real WebSocket handshake followed by time for presence to be exchanged.
     await otherRoom.evaluate(() => window.__umd.sampleFps(800));
@@ -433,6 +452,7 @@ try {
     await load(isolated, { ...options, room: relayRoom + '-isolated' });
     await waitFor(isolated, () => window.__mp?.relayOpenCount === 1);
     await testChatRules(check, relayA, [relayB], 'relay chat');
+    await testDesktopChat(check, relayA, relayB, 'relay');
     check('relay chat uses its own event kind and topic tag, separate from poses',
       mock.tagged.filter(event => event.chat).every(event => event.kind === 24318 && event.tag === `umd-campus-sim/chat/${relayRoom}`) &&
       mock.tagged.filter(event => !event.chat).every(event => event.kind === 24317 && event.tag.startsWith('umd-campus-sim/pose/')) &&
@@ -488,6 +508,8 @@ try {
       if (error.name !== 'TimeoutError') throw error;
     }
     console.log(`Public Nostr pairing (optional): ${paired ? 'connected' : 'no connection within 15 seconds'}`);
+    if (paired) await testDesktopChat(check, rtcA, rtcPeer, 'rtc');
+    else console.log('  skipping rtc desktop chat; the optional public ICE pair did not connect');
     await rtcPeer.close();
     await rtcA.close();
   });

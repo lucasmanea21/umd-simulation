@@ -255,6 +255,25 @@ async function checkLiveWorld(base, errors) {
     initial.visible && Math.abs(initial.distance - Math.hypot(4, 1.2)) < 0.1 && Math.abs(initial.height - 1.2) < 0.1);
   check('spawn location is McKeldin Mall and clock shows noon', /McKeldin (Mall|Library)/.test(initial.location) &&
     /^12:00\s+PM$/.test(initial.time), initial.location + ' / ' + initial.time);
+  check('location chip is centred, large, and includes College Park, MD',
+    await noon.evaluate(() => {
+      const el = document.querySelector('[data-walk-location]');
+      const r = el.getBoundingClientRect();
+      const mid = (r.left + r.right) / 2;
+      return /College Park, MD/.test(el.textContent) &&
+        parseFloat(getComputedStyle(el).fontSize) >= 28 &&
+        parseFloat(getComputedStyle(el.querySelector('time')).fontSize) >= 18 &&
+        Math.abs(mid - innerWidth / 2) < 24 && r.top < 24;
+    }));
+  check('desktop shows a bottom-center controls hint that stays clear of the minimap',
+    await noon.evaluate(() => {
+      const hint = document.querySelector('[data-walk-hint]');
+      const map = document.querySelector('canvas[aria-label=minimap]');
+      if (!hint.checkVisibility() || !/WASD move/.test(hint.textContent) || !/Enter chat/.test(hint.textContent)) return false;
+      const a = hint.getBoundingClientRect(), b = map.getBoundingClientRect();
+      const clear = a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      return clear && Math.abs((a.left + a.right) / 2 - innerWidth / 2) < 24 && a.bottom <= innerHeight && a.bottom > innerHeight - 48;
+    }));
   check('noon has direct daylight and no stars, lamp glow or glowing windows',
     initial.sky.sunAltitude > 20 && initial.sky.stars === 0 && initial.sky.lampGlow === 0 && initial.sky.litWindows === 0);
 
@@ -283,7 +302,7 @@ async function checkLiveWorld(base, errors) {
   });
   await noon.waitForFunction(() => /^Near .*McKeldin Library/.test(window.__umd.extra().location));
   check('teleporting next to McKeldin Library updates the label', /McKeldin Library/.test(
-    await noon.locator('[data-walk-location] > div').textContent()));
+    await noon.locator('[data-walk-name]').textContent()));
   await noon.keyboard.press('KeyE');
   check('E inspects McKeldin through the third-person crosshair', await noon.locator('[data-inspect-panel] a[href="https://www.openstreetmap.org/way/23408799"]').count() > 0);
 
@@ -463,34 +482,37 @@ try {
   // landmark integration: matching count, kit facade in use, McKeldin pick shows landmark metadata + sources + photo credits
   const lmx = await page.evaluate(() => {
     const d = window.__umdDebug, x = window.__umd.extra();
-    const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
+    const el = document.querySelector('[data-inspect-panel]');
     const mck = d.world.buildings.find((b) => b.id === 23408799);
     return { counts: x.landmarks, kit: x.kitFacades, wings: x.kitWings, venues: x.venues, props: x.props, overrides: x.landmarkHeightOverrides, text: el?.innerText ?? '', links: [...(el?.querySelectorAll('a') ?? [])].map((a) => a.href), mckKit: d.lm.facades.some((f) => f.idx === mck.idx), pickables: d.lm.pickables.length };
   });
   console.log('  landmarks:', JSON.stringify(lmx.counts), 'kit facades', lmx.kit, 'wings', lmx.wings, 'venues', lmx.venues, 'props', lmx.props, 'height overrides', lmx.overrides);
   check('landmark matching count (>= 28 of 32 landmarks, >= 25 buildings)', lmx.counts.matchedLandmarks >= 28 && lmx.counts.buildings >= 25, JSON.stringify(lmx.counts));
   check('kit facades instantiated incl. McKeldin; props placed', lmx.kit >= 8 && lmx.mckKit && lmx.props === 2, `kit=${lmx.kit} props=${lmx.props}`);
-  check('McKeldin pick shows landmark metadata', /1958/.test(lmx.text) && /Hopkins/.test(lmx.text) && /Sources \(\d+\)/.test(lmx.text) && /Photo credits/.test(lmx.text) && /estimate/i.test(lmx.text), lmx.text.slice(0, 120).replace(/\n/g, ' | '));
+  check('McKeldin pick shows a sourced description and useful facts', /1958/.test(lmx.text) && /Hopkins/.test(lmx.text) && /Main library/.test(lmx.text) && /Sources/.test(lmx.text) && /openstreetmap\.org\/way\/23408799/.test(lmx.links.join(' ')) && /7649 Library Lane/.test(lmx.text), lmx.text.slice(0, 180).replace(/\n/g, ' | '));
   check('landmark panel links to sources over https', lmx.links.filter((l) => /^https:/.test(l)).length >= 3, String(lmx.links.length));
-  const prop = await page.evaluate(() => { const d = window.__umdDebug, t = d.lm.props.find((p) => p.id === 'testudo-mckeldin'); const m = d.lm.match.matches.find((m) => m.landmark.id === 'testudo-mckeldin'); d.ui.showProp(m, t.label, { distance: 5 }, d.lm.photo.byLandmark.get('testudo-mckeldin')); return document.body.innerText.includes('photo-matched') && document.body.innerText.includes('Testudo 2.jpg'); });
+  const prop = await page.evaluate(() => { const d = window.__umdDebug, t = d.lm.props.find((p) => p.id === 'testudo-mckeldin'); const m = d.lm.match.matches.find((m) => m.landmark.id === 'testudo-mckeldin'); d.ui.showProp(m, t.label, { distance: 5 }, d.lm.photo.byLandmark.get('testudo-mckeldin')); const panel = document.querySelector('[data-inspect-panel]'); return /photo-matched/.test(panel.textContent) && /Testudo 2.jpg/.test(panel.textContent); });
   check('Testudo is a photo-matched terrapin with Commons photo credits', prop);
   const panel = await page.evaluate(() => {
     const d = window.__umdDebug; const inf = d.world.buildings.find((b) => b.heightSource === 'inferred:default' && b.name && !b.hidden);
-    d.ui.showInspect(inf, { distance: 10 }); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Height source'));
-    return { name: inf.name, text: el.innerText, link: el.querySelector('a')?.href };
+    d.ui.showInspect(inf, { distance: 10 }); const el = document.querySelector('[data-inspect-panel]');
+    const card = (el.innerText.split('Sources')[0] ?? el.innerText);
+    const link = [...el.querySelectorAll('a')].map(a => a.href).find(h => /openstreetmap\.org\/(way|relation)\/\d+/.test(h)) ?? null;
+    return { name: inf.name, text: el.textContent, card, link };
   });
   console.log('  inspect panel for an inferred building:', JSON.stringify(panel.text.slice(0, 200)));
-  check('panel labels inferred height + OSM link', /inferred/i.test(panel.text) && /openstreetmap\.org\/(way|relation)\/\d+/.test(panel.link ?? ''), panel.link);
+  check('inferred-height building omits guessed height and keeps an OSM source link', !/inferred/i.test(panel.card) && /openstreetmap\.org\/(way|relation)\/\d+/.test(panel.link ?? ''), panel.link);
   // detail pass: photo-matched provenance, procedural materials, tree species, generic facade stats
   const dp = await page.evaluate(() => {
     const d = window.__umdDebug, x = window.__umd.extra(), entries = [...d.lm.photo.byBuilding.entries()];
     const tyd = d.world.buildings.find((b) => b.name === 'Millard and Joseph Tydings Hall' || /Tydings/.test(b.name ?? ''));
     d.ui.showInspect(tyd, { distance: 9 }, d.lm.info(tyd)); d.ui.showFacadeProvenance(tyd, undefined, d.lm.photoFor(tyd));
-    const panelText = document.body.innerText, links = [...document.querySelectorAll('a')].map((a) => a.href).filter((h) => /commons\.wikimedia\.org/.test(h));
+    const panel = document.querySelector('[data-inspect-panel]');
+    const panelText = panel.textContent, links = [...panel.querySelectorAll('a')].map((a) => a.href).filter((h) => /commons\.wikimedia\.org/.test(h));
     const gen = d.world.buildings.find((b) => !b.hidden && !d.lm.skip.has(b.idx) && b.height > 8 && b.name);
     const info = d.bld?.info?.get(gen.idx);
     d.ui.showInspect(gen, { distance: 9 }); d.ui.showFacadeProvenance(gen, info, null);
-    const genText = document.body.innerText;
+    const genText = document.querySelector('[data-inspect-panel]').textContent;
     const hornbake = d.world.buildings.find((b) => b.name === 'Hornbake Library');
     const photos = new Set(entries.flatMap(([, e]) => e.photos.map((p) => p.title)));
     const credits = [...new Set(entries.map(([, e]) => e))].flatMap((e) => e.photos);
@@ -519,7 +541,7 @@ try {
     d.detail.root.traverse((o) => { if (o.userData.items) items.push(...o.userData.items); });
     const find = (f) => items.find(f);
     const osmLamp = find((i) => i.kind === 'lamp' && i.prov === 'osm'), scat = find((i) => i.kind === 'lamp' && i.prov === 'inferred:scatter');
-    const show = (it) => { d.ui.showDetail(it, 5); const el = [...document.querySelectorAll('div')].find((e) => e.innerHTML.includes('Provenance')); return { text: el?.innerText ?? '', link: el?.querySelector('a')?.href }; };
+    const show = (it) => { d.ui.showDetail(it, 5); const el = document.querySelector('[data-inspect-panel]'); return { text: el?.textContent ?? '', link: el?.querySelector('a')?.href }; };
     if (osmLamp) out.picks.osm = show(osmLamp);
     if (scat) out.picks.scatter = show(scat);
     return out;
@@ -602,7 +624,7 @@ try {
   await page.keyboard.down('Space'); await page.waitForTimeout(200); await page.keyboard.up('Space');
   const typed = await page.evaluate(() => { const d = window.__umdDebug, P = d.player; return { x: P.pos.x, z: P.pos.z, cam: P.cameraMode, fly: P.fly, nav: d.nav.open, value: document.activeElement?.value, help: [...document.querySelectorAll('[data-walk-help]')].some((e) => e.style.display === 'flex'), minimap: getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display }; });
   check('typing w/a/s/d/f/v/t/m/h/e/Space in chat does not move, fly, switch camera or open menus',
-    Math.hypot(typed.x - before.x, typed.z - before.z) < 0.01 && typed.cam === before.cam && typed.fly === before.fly && !typed.nav && !typed.help && typed.minimap === 'none' && /^wwasd fvtmhe/.test(typed.value), JSON.stringify(typed));
+    Math.hypot(typed.x - before.x, typed.z - before.z) < 0.01 && typed.cam === before.cam && typed.fly === before.fly && !typed.nav && !typed.help && typed.minimap === 'block' && /^wwasd fvtmhe/.test(typed.value), JSON.stringify(typed));
   await page.keyboard.press('Escape');
   const cancelled = await page.evaluate(() => { const d = window.__umdDebug; return { open: d.chat.open, blocked: d.player.blocked, lines: d.chat.log.length, hidden: document.querySelector('.chat-form').hidden }; });
   check('Escape closes chat without sending and restores game keys', !cancelled.open && !cancelled.blocked && cancelled.lines === 0 && cancelled.hidden, JSON.stringify(cancelled));
@@ -612,18 +634,71 @@ try {
     !sent.open && sent.log.length === 1 && sent.log[0].self && sent.log[0].text === 'hello <b>campus</b>' && sent.html === 'hello &lt;b&gt;campus&lt;/b&gt;' && sent.bubble === 'hello <b>campus</b>', JSON.stringify(sent));
   await page.keyboard.down('KeyW'); await page.waitForTimeout(300); await page.keyboard.up('KeyW');
   check('movement works again after chat closes', await page.evaluate(([x, z]) => { const P = window.__umdDebug.player; return Math.hypot(P.pos.x - x, P.pos.z - z) > 0.1; }, [before.x, before.z]));
-  // minimap
-  const mm0 = await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display);
-  await page.keyboard.press('KeyM');
-  await page.waitForTimeout(400);
-  const mm1 = await page.evaluate(() => {
+  // Desktop chat while pointer-locked: unlocking used to blur and immediately close the input.
+  const unlock = await page.evaluate(() => {
+    const restore = {
+      exit: Document.prototype.exitPointerLock,
+      // describe the current getter so we can delete our override later
+    };
+    let lockedEl = document.querySelector('#app canvas');
+    Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => lockedEl });
+    document.exitPointerLock = function() {
+      lockedEl = null;
+      queueMicrotask(() => document.activeElement?.blur());
+      document.dispatchEvent(new Event('pointerlockchange'));
+    };
+    window.__umdDebug.player.locked = true;
+    return true;
+  });
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(80);
+  const lockedOpen = await page.evaluate(() => {
+    const d = window.__umdDebug;
+    return { open: d.chat.open, focused: document.activeElement?.getAttribute('aria-label'), blocked: d.player.blocked, locked: d.player.locked };
+  });
+  check('Enter opens chat and keeps focus after leaving pointer lock', unlock && lockedOpen.open && lockedOpen.focused === 'Chat message' && lockedOpen.blocked && !lockedOpen.locked, JSON.stringify(lockedOpen));
+  const lockedPos = await page.evaluate(() => { const P = window.__umdDebug.player; return { x: P.pos.x, z: P.pos.z, fuel: P.jet.fuel }; });
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(250); await page.keyboard.up('KeyW');
+  await page.keyboard.down('Space'); await page.waitForTimeout(150); await page.keyboard.up('Space');
+  const lockedTyped = await page.evaluate(([x, z, fuel]) => {
+    const P = window.__umdDebug.player;
+    return { moved: Math.hypot(P.pos.x - x, P.pos.z - z), jetting: P.jet.jetting, fuel: P.jet.fuel, value: document.activeElement?.value, open: window.__umdDebug.chat.open };
+  }, [lockedPos.x, lockedPos.z, lockedPos.fuel]);
+  check('WASD and Space type into the chat input and do not move or jet the player',
+    lockedTyped.open && lockedTyped.moved < 0.01 && !lockedTyped.jetting && lockedTyped.fuel === lockedPos.fuel && /^w ?$/.test(lockedTyped.value ?? ''), JSON.stringify(lockedTyped));
+  await page.keyboard.press('Escape');
+  check('Escape cancels pointer-lock chat without sending', await page.evaluate(() => {
+    const d = window.__umdDebug;
+    return !d.chat.open && !d.player.blocked && !d.chat.log.some(e => /^w ?$/.test(e.text));
+  }));
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('desktop lock ping');
+  await page.keyboard.press('Enter');
+  check('Enter sends the pointer-lock chat line and closes the input', await page.evaluate(() => {
+    const d = window.__umdDebug;
+    return !d.chat.open && d.chat.log.some(e => e.self && e.text === 'desktop lock ping');
+  }));
+  await page.evaluate(() => {
+    delete document.pointerLockElement;
+    // restore a configurable pointerLockElement if we overwrote it
+    try { Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => null }); } catch { /* */ }
+    Document.prototype.exitPointerLock = function() {};
+    window.__umdDebug.player.locked = false;
+  });
+  // minimap (on by default; M toggles)
+  const mmSample = () => page.evaluate(() => {
     const c = document.querySelector('canvas[aria-label=minimap]'), g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
     for (let i = 0; i < d.length; i += 4 * 7) seen.add((d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5));
     return { display: getComputedStyle(c).display, colours: seen.size };
   });
-  check('minimap off by default, M shows it with drawn content', mm0 === 'none' && mm1.display === 'block' && mm1.colours >= 5, JSON.stringify({ mm0, mm1 }));
+  const mm0 = await mmSample();
+  check('minimap on by default with drawn content', mm0.display === 'block' && mm0.colours >= 5, JSON.stringify(mm0));
   await page.keyboard.press('KeyM');
-  check('M hides the minimap again', await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display) === 'none');
+  check('M hides the minimap', await page.evaluate(() => getComputedStyle(document.querySelector('canvas[aria-label=minimap]')).display) === 'none');
+  await page.keyboard.press('KeyM');
+  await page.waitForTimeout(400);
+  const mm1 = await mmSample();
+  check('M shows the minimap again with drawn content', mm1.display === 'block' && mm1.colours >= 5, JSON.stringify(mm1));
   // fly / noclip
   const fly = await page.evaluate(() => {
     const d = window.__umdDebug, P = d.player, mck = d.nav.spot('mckeldin-library');

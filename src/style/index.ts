@@ -52,13 +52,13 @@ export function campusStyles(world: World, hf: Heightfield, landmarks: Map<numbe
   return { assignments, overrides, finish, update, summary, root, pickables };
 }
 
-/** Add the procedural-style provenance to the existing building inspection table. */
+/** Add the procedural-style provenance under the inspect card's Sources list. */
 export function showStyleProvenance(building: Building, style: Style | undefined) {
   if (!style) return;
-  const link = document.querySelector(`a[href="https://www.openstreetmap.org/${building.osm}/${building.id}"]`);
-  const table = link?.closest('table');
-  if (!table) return;
-  const row = table.insertRow();
-  row.insertCell().textContent = 'Style';
-  row.insertCell().textContent = style.provenance;
+  const list = document.querySelector('[data-inspect-panel] [data-inspect-sources] ul');
+  if (!list) return;
+  const item = document.createElement('li');
+  item.textContent = `Style: ${style.provenance}`;
+  list.append(item);
+  void building;
 }

@@ -770,3 +770,33 @@ row counts and every dimension listed above are estimates.
 
 - Chat limits are design choices, not measured: 200 characters per line, 60 characters in the speech bubble, sender limit one line per 700 ms and eight per 10 s, receiver flood cap ten lines per sender per 10 s, WS relay cap one per 500 ms and ten per 10 s. Log lines fade after about 9 s, bubbles after about 5 s and are hidden beyond 60 m.
 - Nostr kind 24318 sits in the NIP-01 ephemeral range (20000–29999), so relays should forward but not store it. Public relay behaviour was only tested against the local mock.
+
+## Building inspect facts (2026-12-02 ET)
+
+The inspect card descriptions, years, renovation years and occupant lists are
+short summaries of the sources stored in [`data/buildings/facts.json`](data/buildings/facts.json).
+Fields are omitted when a source does not give them. Financial figures from the
+inventory (replacement value, renovation cost, GSF) are not shown in the panel.
+
+### UMD Building Inventory
+
+The official [UMD Facilities Building Inventory](https://facilities.umd.edu/info-resources/building-inventory)
+was read on 2026-12-02 (America/New_York) from listing pages `?page=0` through `?page=27`.
+Each inventory record was matched to an OSM footprint by name, with a small manual
+alias list for spelling variants (for example Facilities “Worcester Hall” to the
+OSM name “Worchester Hall”, and “Cole Student Activities Building” to “Jones-Hill House”).
+Per-building pages follow `https://facilities.umd.edu/info-resources/building-inventory/bldg-<number>`.
+
+Used fields: year constructed, year renovated, function, and organization assignments
+(shown as “Houses”). Records that could not be matched safely, including off-campus
+county extension offices, were left out rather than guessed.
+
+### Landmark dataset, OpenStreetMap and Wikidata
+
+Where a building already has a record in [`data/landmarks/landmarks.json`](data/landmarks/landmarks.json),
+its `whatsInside`, year, architect and existing citations are reused and listed under
+Sources. Addresses, footprint ids and mapped heights or floor counts come from the
+OSM tags already stored in the world file (© OpenStreetMap contributors). Wikidata
+inception years are used only when Facilities and the landmark dataset do not give a
+year; those rows cite the Wikidata item. Descriptions are marked in the panel as
+summaries of the cited sources.

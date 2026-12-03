@@ -75,8 +75,8 @@ async function inspectCampusFacade(page) {
     // Keep the existing wall-normal pick using the eye-height ray after measuring all views.
     if (player.cameraMode === 'tp') player.toggleCamera();
     const targets = [
-      [23502752, 'Model provenance photo-matched'], // Woods Hall
-      [23502762, 'Model provenanceprocedural (generic estimate)'], // Terrapin Trail Parking Garage
+      [23502752, 'photo-matched'], // Woods Hall
+      [23502762, 'procedural (generic estimate)'], // Terrapin Trail Parking Garage
     ];
     return targets.every(([id, provenance]) => {
       const target = world.buildings.find(b => b.id === id && b.osm === 'way');
@@ -95,8 +95,9 @@ async function inspectCampusFacade(page) {
           if (collider?.b !== target) continue;
           player.spawn(x + 2 * nx, z + 2 * nz, Math.atan2(nx, nz));
           if (inspect() !== target.idx) continue;
-          const link = document.querySelector(`a[href="https://www.openstreetmap.org/${target.osm}/${target.id}"]`);
-          if (link?.closest('table')?.textContent.includes(provenance)) return true;
+          const panel = document.querySelector('[data-inspect-panel]');
+          const link = panel?.querySelector(`a[href="https://www.openstreetmap.org/${target.osm}/${target.id}"]`);
+          if (link && panel.textContent.includes(provenance)) return true;
         }
       }
       return false;

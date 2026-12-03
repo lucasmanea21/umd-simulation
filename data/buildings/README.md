@@ -44,3 +44,10 @@ example `980371041-3.jpg`. Run
 
 To seed a fresh manifest from the built world, run `node pipeline/inventory.mjs`. The script requires a
 new destination so it cannot overwrite photo research added to the manifest.
+
+[`facts.json`](facts.json) holds the sourced inspect-card copy: a short description,
+year built or renovated, occupant list and citations for campus buildings matched to
+the UMD Facilities Building Inventory, the landmark dataset, OpenStreetMap and
+Wikidata. Rebuild it with `python3 scripts/build-building-facts.py` after refreshing
+the inventory dump used by that script. Descriptions are summaries of the cited
+sources; the compiler does not invent facts.

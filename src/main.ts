@@ -178,7 +178,11 @@ async function main() {
     const r = lm.resolve(h);
     if (r.prop) { outline.visible = false; ui.showProp(r.prop.match, r.prop.label, { distance: h.distance }, lm.photo.byLandmark.get(r.prop.match.landmark.id)); return null; }
     const idx = r.idx ?? (h.object as THREE.Mesh).geometry.getAttribute('bid').getX(h.face!.a);
-    selectedOutline(idx); ui.showInspect(world.buildings[idx], { distance: h.distance }, lm.info(world.buildings[idx]));
+    selectedOutline(idx);
+    const building = world.buildings[idx];
+    const parent = building.parent != null ? world.buildings.find((item) => item.id === building.parent) : undefined;
+    ui.showInspect(building, { distance: h.distance }, lm.info(building), parent);
+
     const photo = lm.photoFor(world.buildings[idx]);
     if (!photo) showStyleProvenance(world.buildings[idx], lm.styles.assignments.get(idx));
     ui.showFacadeProvenance(world.buildings[idx], bld.info.get(idx), photo);

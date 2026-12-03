@@ -28,7 +28,17 @@ await testApp(async ({ newClient, load, check }) => {
   }
   check('phone location and time are visible without overlapping controls or presence', await controlsFit() && await page.evaluate(() => {
     const location = document.querySelector('[data-walk-location]');
-    return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) && /12:00\s+PM/.test(location.textContent);
+    const size = parseFloat(getComputedStyle(location).fontSize);
+    const hint = document.querySelector('[data-walk-hint]');
+    const map = document.querySelector('canvas[aria-label=minimap]');
+    const loc = location.getBoundingClientRect();
+    const mid = (loc.left + loc.right) / 2;
+    const column = map.getBoundingClientRect().left;
+    return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) && /12:00\s+PM/.test(location.textContent) &&
+      /College Park, MD/.test(location.textContent) && size >= 20 &&
+      loc.top > 50 && loc.right <= column + 1 &&
+      Math.abs(mid - column / 2) < 40 &&
+      (!hint || getComputedStyle(hint).display === 'none' || !hint.checkVisibility());
   }));
   const chatButton = page.getByRole('button', { name: 'Chat', exact: true });
   async function chatFits() {
@@ -192,12 +202,14 @@ await testApp(async ({ newClient, load, check }) => {
   await finger('touchEnd');
   check('walking after flight follows the terrain at eye height', true);
 
-  await tapControl(page.locator('.touch-map'));
   const minimap = page.locator('canvas[aria-label=minimap]');
-  await minimap.waitFor({ state: 'visible' });
-  check('Map opens the minimap without overlapping the controls', await controlsFit());
+  check('minimap is on by default without overlapping the joystick, Jet, or chat controls', await minimap.isVisible() && await controlsFit());
   await tapControl(page.locator('.touch-map'));
   await minimap.waitFor({ state: 'hidden' });
+  check('Map hides the minimap', !await minimap.isVisible());
+  await tapControl(page.locator('.touch-map'));
+  await minimap.waitFor({ state: 'visible' });
+  check('Map shows the minimap again without overlapping the controls', await controlsFit());
   await tapControl(page.locator('.touch-places'));
   await page.locator('[data-nav-list]').waitFor({ state: 'visible' });
   check('Places opens the teleport list', true);

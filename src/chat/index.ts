@@ -47,6 +47,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
   let selfName = () => 'You';
   let open = false;
   let relock = false;
+  let ignoreBlur = false;
 
   function addLine(entry: ChatEntry) {
     entries.push(entry);
@@ -99,24 +100,47 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
   visualViewport?.addEventListener('resize', placeAboveKeyboard);
   visualViewport?.addEventListener('scroll', placeAboveKeyboard);
 
+  function focusInput() {
+    input.focus();
+    // Pointer-lock exit is async and often steals focus; keep putting it back until it sticks.
+    requestAnimationFrame(() => {
+      if (open && document.activeElement !== input) input.focus();
+    });
+  }
   function show() {
     if (open || player.blocked) return;
     open = true;
     player.setBlocked(true);
     // Free the cursor while typing; it is re-captured on close if it was captured before.
+    // Ignore blur during the unlock handshake — browsers move focus when pointer lock ends,
+    // which used to close the input immediately on desktop (so Enter looked like a no-op).
     relock = player.locked;
-    if (relock) document.exitPointerLock();
+    ignoreBlur = true;
+    const finishOpen = () => {
+      document.removeEventListener('pointerlockchange', finishOpen);
+      if (!open) return;
+      focusInput();
+      requestAnimationFrame(() => { if (open) { focusInput(); ignoreBlur = false; } });
+    };
     onOpen();
     log.classList.add('open');
     form.hidden = false;
     button.setAttribute('aria-pressed', 'true');
     input.value = '';
-    input.focus();
     placeAboveKeyboard();
+    if (relock && document.pointerLockElement) {
+      document.addEventListener('pointerlockchange', finishOpen);
+      try { document.exitPointerLock(); } catch { /* already unlocked */ }
+      // Headless and already-unlocked cases never fire the change event.
+      setTimeout(finishOpen, 0);
+    } else {
+      finishOpen();
+    }
   }
 
   function close(submit: boolean) {
     if (!open) return;
+    ignoreBlur = false;
     if (submit && input.value.trim() && !send(input.value)) {
       if (cleanChat(input.value)) return; // rate limited: keep the text so it can be retried
     }
@@ -147,7 +171,14 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
     else if (event.key === 'Escape') { event.preventDefault(); close(false); }
   });
   input.addEventListener('keyup', event => event.stopPropagation());
-  input.addEventListener('blur', () => close(false));
+  input.addEventListener('blur', () => {
+    if (!open) return;
+    if (ignoreBlur) {
+      focusInput();
+      return;
+    }
+    close(false);
+  });
   // pointerdown keeps focus in the input when the button is tapped while open.
   button.addEventListener('pointerdown', event => { if (open) event.preventDefault(); });
   button.addEventListener('click', () => (open ? close(true) : show()));

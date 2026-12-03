@@ -1,5 +1,5 @@
 // Small top-down minimap (north up) drawn from world data: building footprints, roads/paths, streams, heading arrow.
-// Off by default; the canvas is only redrawn (at most ~8 Hz) while visible, so it costs nothing when hidden.
+// On by default (M or the Map button hides it). Redrawn at most ~8 Hz while visible.
 import type { World } from '../world';
 
 const SIZE = 176, RANGE = 160; // canvas px, metres visible from centre to edge
@@ -7,13 +7,13 @@ interface Item { x0: number; z0: number; x1: number; z1: number; i: number }
 
 export class Minimap {
   readonly canvas = document.createElement('canvas');
-  visible = false;
+  visible = true;
   private g = this.canvas.getContext('2d')!;
   private last = 0; private lx = 1e9; private lz = 1e9; private lyaw = 1e9;
   private blds: Item[] = []; private roads: Item[] = []; private water: Item[] = [];
   constructor(private world: World, private isLandmark: (buildingIdx: number) => boolean) {
     const c = this.canvas; c.width = c.height = SIZE;
-    c.style.cssText = `position:fixed;left:10px;bottom:10px;width:${SIZE}px;height:${SIZE}px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#1b2b1f;z-index:5;display:none;pointer-events:none;opacity:.92`;
+    c.style.cssText = `position:fixed;right:10px;top:56px;width:${SIZE}px;height:${SIZE}px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#1b2b1f;z-index:5;display:block;pointer-events:none;opacity:.92`;
     c.setAttribute('aria-label', 'minimap');
     document.body.appendChild(c);
     const box = (pts: number[], i: number): Item => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < pts.length; k += 2) { x0 = Math.min(x0, pts[k]); x1 = Math.max(x1, pts[k]); z0 = Math.min(z0, pts[k + 1]); z1 = Math.max(z1, pts[k + 1]); } return { x0, z0, x1, z1, i }; };

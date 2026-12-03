@@ -49,9 +49,7 @@
   font: 14px system-ui, sans-serif;
   outline: none;
 }
-/* Keep clear of the minimap (bottom-left, 176 px) while it is shown. */
-body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log { bottom: calc(232px + env(safe-area-inset-bottom)); }
-body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bottom: calc(194px + env(safe-area-inset-bottom)); }
+/* Minimap sits top-right, so the bottom-left chat log stays put. */
 
 .chat-button { display: none; }
 @media (pointer: coarse), (max-width: 600px) {
@@ -59,7 +57,7 @@ body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bot
     display: block;
     position: fixed;
     left: max(10px, env(safe-area-inset-left));
-    top: calc(160px + env(safe-area-inset-top));
+    top: calc(62px + env(safe-area-inset-top));
     z-index: 5;
     width: 44px;
     height: 44px;
@@ -90,9 +88,6 @@ body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bot
   }
   .chat-form input { font-size: 16px; min-height: 44px; }
   .chat-log.open { bottom: calc(212px + env(safe-area-inset-bottom)); }
-  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log { bottom: calc(170px + env(safe-area-inset-bottom)); }
-  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-log.open { bottom: calc(212px + env(safe-area-inset-bottom)); }
-  body:has(canvas[aria-label='minimap'][style*='display: block']) .chat-form { bottom: calc(160px + env(safe-area-inset-bottom)); }
 }
 @media ((pointer: coarse) or (max-width: 600px)) and (max-height: 520px) {
   /* Short landscape: start the log right of the chat button so the two never cross. */

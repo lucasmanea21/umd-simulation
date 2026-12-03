@@ -1,20 +1,49 @@
 [data-walk-location] {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
-  left: max(10px, env(safe-area-inset-left));
+  left: 50%;
+  transform: translateX(-50%);
   box-sizing: border-box;
-  max-width: 30vw;
-  padding: 5px 9px;
-  border-radius: 6px;
+  /* Stay centred without crossing the top-right name chip + minimap column. */
+  max-width: min(40rem, calc(100vw - 2 * 13rem));
+  padding: 8px 18px;
+  border-radius: 10px;
   color: #f3f5f8;
   background: #141d29e6;
-  font: 600 14px/18px system-ui, sans-serif;
+  font: 600 32px/36px system-ui, sans-serif;
+  text-align: center;
   pointer-events: none;
   z-index: 4;
 }
 [data-walk-location]:not(:has(time:not(:empty))) { visibility: hidden; }
 [data-walk-location] > div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-[data-walk-location] time { display: block; opacity: .8; font: 400 12px/16px system-ui, sans-serif; }
+[data-walk-location] time { display: block; opacity: .85; font: 500 20px/24px system-ui, sans-serif; }
+[data-walk-location] [data-walk-place] {
+  display: block;
+  margin-top: 1px;
+  opacity: .8;
+  font: 500 16px/20px system-ui, sans-serif;
+}
+[data-walk-hint] {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #e8eef6;
+  background: #141d29b8;
+  font: 12px/16px system-ui, sans-serif;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  opacity: .8;
+}
+body:has([data-jet-fuel]:not([hidden])) [data-walk-hint] {
+  bottom: calc(32px + env(safe-area-inset-bottom));
+}
+body:has(.chat-form:not([hidden])) [data-walk-hint] { visibility: hidden; }
 html, body {
   overscroll-behavior: none;
 }
@@ -34,7 +63,7 @@ html, body {
 }
 .touch-tools {
   left: max(10px, env(safe-area-inset-left));
-  top: calc(106px + env(safe-area-inset-top));
+  top: max(10px, env(safe-area-inset-top));
   display: flex;
   gap: 6px;
 }
@@ -111,6 +140,51 @@ html, body {
   min-width: 44px;
   margin: 0 0 4px 8px;
 }
+
+.inspect-name {
+  font: 600 17px/22px system-ui, sans-serif;
+  margin: 0 0 6px;
+  padding-right: 36px;
+}
+.inspect-desc {
+  margin: 0 0 4px;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+.inspect-summary-note {
+  margin: 0 0 8px;
+  font: 11px/1.35 system-ui, sans-serif;
+  opacity: .65;
+}
+.inspect-facts {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 8px;
+}
+.inspect-facts th {
+  opacity: .65;
+  font-weight: 500;
+  text-align: left;
+  vertical-align: top;
+  padding: 2px 12px 2px 0;
+  white-space: nowrap;
+  width: 1%;
+}
+.inspect-facts td { vertical-align: top; padding: 2px 0; }
+[data-inspect-sources] { margin: 4px 0 0; font-size: 12px; }
+[data-inspect-sources] summary { cursor: pointer; opacity: .8; }
+[data-inspect-sources] ul { margin: 4px 0; padding-left: 16px; }
+canvas[aria-label='minimap'] {
+  left: auto !important;
+  bottom: auto !important;
+  /* Sit under the top-right name / "N online" chip. */
+  top: calc(56px + env(safe-area-inset-top)) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+}
+[data-inspect-panel] {
+  top: calc(242px + env(safe-area-inset-top)) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
+  max-height: calc(100vh - 254px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+}
 @media (pointer: coarse), (max-width: 600px) {
   .touch-controls { display: block; }
   [data-walk-crosshair], [data-nav-fly-hint] { display: none; }
@@ -122,8 +196,20 @@ html, body {
     width: 68px;
   }
   [data-walk-location] {
-    top: calc(56px + env(safe-area-inset-top));
-    max-width: calc(43vw - max(10px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)) - 4px);
+    /* Below the Places/Map row and the top-right name chip; clear of the minimap column. */
+    top: calc(110px + env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: calc(128px + env(safe-area-inset-right));
+    transform: none;
+    max-width: none;
+    font: 600 22px/26px system-ui, sans-serif;
+    padding: 6px 12px;
+  }
+  [data-walk-location] time { font: 500 15px/18px system-ui, sans-serif; }
+  [data-walk-location] [data-walk-place] { font: 500 13px/16px system-ui, sans-serif; }
+  [data-walk-hint] { display: none; }
+  .touch-tools {
+    top: max(10px, env(safe-area-inset-top));
   }
   [data-walk-fps] { left: max(6px, env(safe-area-inset-left)) !important; right: auto !important; top: max(6px, env(safe-area-inset-top)) !important; bottom: auto !important; }
   #attribution {
@@ -132,17 +218,18 @@ html, body {
     font-size: 9px !important;
   }
   [data-inspect-panel] {
-    top: calc(58px + env(safe-area-inset-top)) !important;
+    top: calc(196px + env(safe-area-inset-top)) !important;
     right: max(8px, env(safe-area-inset-right)) !important;
     box-sizing: border-box;
     width: min(57vw, 320px) !important;
-    /* Leave room for movement controls below the panel. */
-    max-height: min(50dvh, calc(100dvh - 208px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+    /* Below the minimap; stay above Jet / Run / camera and the fuel meter. */
+    max-height: min(44dvh, calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
     padding: 8px !important;
     font-size: 12px !important;
     overflow-wrap: anywhere;
     overscroll-behavior: contain;
   }
+  .inspect-name { font-size: 15px; line-height: 20px; }
   [data-nav-list] {
     box-sizing: border-box;
     max-width: calc(100vw - max(16px, env(safe-area-inset-left) + env(safe-area-inset-right))) !important;
@@ -152,8 +239,10 @@ html, body {
   [data-nav-rows] { overscroll-behavior: contain; }
   [data-nav-rows] > div { min-height: 36px; box-sizing: border-box; }
   canvas[aria-label='minimap'] {
-    left: max(10px, env(safe-area-inset-left)) !important;
-    bottom: calc(24px + env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    top: calc(62px + env(safe-area-inset-top)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
     width: 112px !important;
     height: 112px !important;
   }
