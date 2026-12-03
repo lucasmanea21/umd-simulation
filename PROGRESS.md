@@ -578,3 +578,57 @@ coarser field-paint grid and fewer frame members, so the high tier stays at its 
 - The public-relay browser probe showed `2 online` and both named avatars on the local production preview. The final run took 8.43 s from navigation and 1.57 s from both maps ready, with zero browser errors. Eight of nine candidate relays accepted and echoed the signed Node probe.
 - Build, eval, smoke (72 checks after an initial clock-test timeout), multiplayer (18), mobile (43), NPC (24), doors (434 placements), trees (7,929 placements) and terrain passed. The main entry's raw size stayed the same. Default multiplayer JavaScript grew by 3.71 kB gzip and remains lazy.
 - Real WebRTC through TURN and carrier NAT remains unverified. The test box lacks UDP egress, and `freeturn.net` returned NXDOMAIN. The branch is committed locally. [Multiplayer fix report](docs/mp-fix-report.md)
+
+## 2026-12-03 — Photo recreation Batch 3: bespoke rebuilds of the last score-2 records (ET)
+
+- **Scope.** This batch covers the 16 records the independent Batch 2 review left at score 2. Fresh renders of `eafa0dc`
+  confirmed the before score of 2 for all 16. Each one is now a bespoke model in `src/landmarks/models.ts`, built through a
+  new `model` venue part (`src/landmarks/venues.ts`). Every record in the
+  [scores file](data/buildings/refs/photo-batch2-scores.json) gains a `batch3` block with the before score, the builder's
+  self-score, notes and references. The `independent` blocks are unchanged.
+- **Self-assessment (before → after).** The independent reviewer has not scored these yet.
+  - Score 4: Art-Sociology, Turner Hall, Patuxent, the Manufacturing Building and the Regents Drive Garage. Each went from 2
+    to 4.
+  - Score 3: the other 11 records. These are Architecture, the IDEA Factory, the SECU gate building and ramp drum, the Ludwig
+    field house, both Ludwig east-stand outlines, the three Taylor support buildings and the Shipley gallery.
+  - **What changed in the models:**
+    - **Art-Sociology:** recessed colonnade under the upper floors.
+    - **Architecture:** monopitch east wing and sawtooth bays.
+    - **Turner Hall:** stepped gable with stacks, oculus and M, plus the white pergola.
+    - **Patuxent:** inner corner with the white glazed bay and canopy.
+    - **Manufacturing Building:** black gable with the arched window, now in the west gable end.
+    - **IDEA Factory:** glass pavilion and grey tower with the framed green glass. The block behind it is drawn as the same
+      tower.
+    - **Regents Drive Garage:** helix drum and stair tower.
+- **References.**
+  - New Commons photos:
+    - NT1952's 2010 "Byrd Stadium Pano" (CC BY-SA 4.0), which shows the SECU ramp drum.
+    - Baseball Panoramic's 2016 Shipley panorama (CC BY 3.0).
+  - Reused photos, now with matching camera angles:
+    - The Ludwig panorama, which was taken from the red-seat east stand and shows the field house across the pitch.
+    - The Taylor panorama, which shows the press box.
+  - Maryland iMAP six-inch orthoimagery was viewed (not copied) to check roofs and footprints.
+  - Three records have no photograph and are marked **inferred** in SOURCES.md and the scores file: the SECU gate building
+    and Taylor's booth and shed. [Sources](SOURCES.md#photo-batch-3-bespoke-rebuilds-of-the-remaining-score-2-records-2026-12-03-et)
+- **Capture.** `scripts/shots.mjs` now renders photo batches in first person at a fixed 13:30 clock with the HUD hidden.
+  Main had switched to a third-person camera, the live clock and the HUD. An optional `eye` height supports views from
+  inside stands. Renders and reference | before | after sheets are in `/home/box/agent-work/umd-shots/photo-batch3/final/`
+  and `compare/`. Before renders and `before.json` are alongside them.
+- **Performance.** Mall spawn in headless Chrome SwiftShader at 1280 × 720. Parent is `eafa0dc`; seven alternating
+  medium pairs used a 10 s sample each.
+  - **Medium:** draw calls were equal within every pair (79–81, varying with the clock and NPCs). There were about 400
+    extra triangles. Median FPS was 6.7 for the parent and 7.1 for the branch.
+  - **High:** 117 calls for the parent and 118 for the branch, under the 120 cap.
+  - Art-Sociology and Architecture share one venue batch so the medium spawn view gains no draw call.
+- **Still weak.**
+  - Ludwig's east stand shows red seat rows but no crowd. The inner field still renders with the track colour; ground
+    materials were left alone.
+  - The Shipley gallery's columns barely read at the reference distance.
+  - Taylor's press box sits behind the brick press box in its view.
+  - The panorama suggests Ludwig's west stand has aluminum benches, but it is still drawn with red seats. That stand was
+    outside this batch.
+- **Tests.** All suites pass: build, eval (docs/eval.json restored), smoke (95 checks), doors, trees, terrain,
+  multiplayer (56), mobile (40) and NPC.
+  - Smoke's provenance check requires every non-Commons source to read "Copyright, visual reference only", so the
+    orthoimagery is credited that way.
+  - Nothing has been merged, pushed or rebased. No images were committed.

@@ -1593,7 +1593,7 @@
      "title": "Maryland iMAP six-inch orthoimagery (SixInchImagery ImageServer)",
      "pageUrl": "https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer",
      "author": "State of Maryland, MD iMAP",
-     "license": "Visual reference only (aerial verification; not copied)",
+     "license": "Copyright, visual reference only",
      "view": "overhead: gate building 980371040 (two hipped pavilions and a ridged range) and the round ramp drum 1183444263 with a conical roof",
      "batch": 3
     }
@@ -3284,7 +3284,7 @@
      "title": "Maryland iMAP six-inch orthoimagery (SixInchImagery ImageServer)",
      "pageUrl": "https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer",
      "author": "State of Maryland, MD iMAP",
-     "license": "Visual reference only (aerial verification; not copied)",
+     "license": "Copyright, visual reference only",
      "view": "overhead: support buildings 612768044 (flat roof, pergola), 612768875 (small hipped roof) and 612768934 (light grey gable shed)",
      "batch": 3
     }

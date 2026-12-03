@@ -765,6 +765,41 @@ new photos were added, and none were copied into the repository.
 The Westgate comparison thumbnail was fetched at 640 px into the external review folder. Seat colours,
 row counts and every dimension listed above are estimates.
 
+### Photo batch 3: bespoke rebuilds of the remaining score-2 records (2026-12-03 ET)
+
+Sixteen records were rebuilt as bespoke models in `src/landmarks/models.ts`. No image was copied into the
+repository. Two new Commons photos were added to the [Batch 2 manifest](data/buildings/refs/photo-batch2.json), along with
+one aerial source used for viewing only (credited as "Copyright, visual reference only"):
+
+- [File:Byrd Stadium Pano.jpg](<https://commons.wikimedia.org/wiki/File:Byrd_Stadium_Pano.jpg>), NT1952, 2010,
+  [CC BY-SA 4.0](<https://creativecommons.org/licenses/by-sa/4.0/>). It was taken from the south-east end zone. The
+  round SECU ramp tower (`way/1183444263`) is at its left edge.
+- [File:University of Maryland Baseball - panoramio.jpg](<https://commons.wikimedia.org/wiki/File:University_of_Maryland_Baseball_-_panoramio.jpg>),
+  Baseball Panoramic, 2016, [CC BY 3.0](<https://creativecommons.org/licenses/by/3.0/>). It shows the white
+  columns of the Bob "Turtle" Smith Stadium gallery from the seats.
+- Maryland iMAP six-inch orthoimagery
+  ([SixInchImagery ImageServer](<https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer>), State of
+  Maryland). It was used only to check roof shapes and footprints. Crops were viewed in the external review folder and were
+  not copied.
+
+| Model | References | What the model reads from them | Status and estimates |
+| --- | --- | --- | --- |
+| Parren Mitchell Art-Sociology (`way/23543523`) | UMD Facilities photo #146 (visual reference only); orthoimage | North plaza front: three brick storeys over a dark recessed ground-floor colonnade with piers on the building line, a name band, widely spaced upper windows, and a pale green standing-seam slope behind the parapet. The rest of the complex is drawn as flat-roofed brick blocks with skylight boxes. | Photo-verified for the plaza front. Block widths, heights and the colonnade depth are estimates. |
+| Architecture Building (`way/23587113`) | UMD Facilities photo 145 (visual reference only); orthoimage | Tall blank monopitch east wing, three sawtooth bays with grey monopitch roofs and south clerestories, a recessed entrance under a concrete fascia, low ramp walls, a monopitch west wing and the flat south block | Photo-verified for the Campus Drive front. Slope directions of the rear wings come from the orthoimage. Pitches are estimates. |
+| Turner Hall Visitor Center (`way/23989098`) | UMD Facilities photo 079 (visual reference only); orthoimage | Stepped east gable parapet between two stacks, oculus and red M, white six-over-six windows, white pergola with paired columns, one-storey arched wings | Photo-verified for the east front. Dormers and the far elevations are estimates. |
+| Patuxent Building (`way/23958004`) | UMD Facilities photo 010 (visual reference only); orthoimage | Inner corner with the white glazed bay over the canopy and steps, brick gable blocks with white eaves, steep west gable with an oculus | Photo-verified for the north-west corner. Roof pitches are estimates. |
+| Manufacturing Building (`way/24303373`) | UMD Facilities photo #148 (visual reference only); orthoimage (ridge east–west) | Black gable roof, big arched window in the west gable end, dark sloped band along the eaves, two rows of small windows | Photo-verified. The arch size and pitch are estimates. |
+| E.A. Fernandez IDEA Factory (`way/964454799`, plus `way/1499355517`) | [File:IDEA Factory UMD College Park MD.jpg](<https://commons.wikimedia.org/wiki/File:IDEA_Factory_UMD_College_Park_MD.jpg>), Blacktupelo, CC BY-SA 4.0; orthoimage | Glass pavilion with a railed terrace, grey-panel tower with a green glass box in a deep white frame, exterior stair. The unnamed block behind it (`1499355517`) is drawn as the same grey tower. | The photo shows no separate brick building behind the factory, so treating `1499355517` as part of the IDEA Factory is an inference, and its inventory status was changed to matched. Proportions are estimates. |
+| Regents Drive Garage (`way/23544624`) | UMD Facilities photo, bldg 202 (visual reference only); orthoimage | A concrete helix drum at the rounded north-east corner of the diagonal frontage and a concrete-framed glass stair tower. These are added to the existing deck facade. | The drum position comes from the rounded corner of the mapped outline. The radius and heights are estimates. |
+| SECU ramp drum (`way/1183444263`) | Byrd Stadium Pano (above); orthoimage | Round buff tower with a big dark oculus, a brick band and a low grey conical roof beside the stand end | Partly photo-verified (edge of the photo). The height is an estimate. |
+| SECU gate building (`way/980371040`) | Orthoimage and OSM (`roof:shape=gabled`, 6 m) | Brick building set into the slope, with two hipped pavilions toward the plaza and a ridged range along the stand | **Inferred.** No photograph was found. Openings and colours are guesses. |
+| Ludwig field house (`way/23546111`) | Ludwig Field Panorama (Gregory Koch, CC BY-SA 4.0), far left; orthoimage | Brick building under a broad grey standing-seam gable roof (ridge north–south) with four gablet vents | Small in the photo. Openings are estimates. |
+| Ludwig east stand (`way/613935030`, `613935202`) | Ludwig Field Panorama; orthoimage | The panorama was taken from the east side, which has red chairback seats. Its far side shows the field house and an aluminum stand with the MARYLAND TERRAPINS press box. In the orthoimage the mapped outlines are white canopy roofs over the back of that east stand. The model has red chairback rows under a white gabled canopy. | Row count and canopy height are estimates. The red seats in front of the canopies are not mapped and were added from the orthoimage and the photo. This reading also suggests the west main stand (`23546057`, outside batch 3) may have aluminum benches rather than red seats. That was not changed here. |
+| Taylor press box / clubhouse (`way/612768044`) | [Robert E. Taylor Stadium panorama](<https://commons.wikimedia.org/wiki/File:Robert_E._Taylor_Stadium_at_Terrapin_Softball_Complex.jpg>), NT1952, CC BY-SA 3.0, left part; orthoimage | Buff block raised to concourse level with strip windows toward the field, a maroon TERRAPIN SOFTBALL fascia, a brick north end, a red awning and a pergola | Matching this outline to the building in the photo depends on the camera's geotag and bearing. Heights are estimates. |
+| Taylor booth (`way/612768875`) | Orthoimage and OSM (hipped, 4.1 m) | Small hipped brick building | **Inferred.** No photograph was found. |
+| Taylor shed (`way/612768934`) | Orthoimage and OSM (gabled, 5.1 m) | Buff block shed under a light grey gable roof | **Inferred.** No photograph was found. The wall material is a guess. |
+| Bob "Turtle" Smith gallery (`way/1499355469`) | Shipley Field.jpg (Billcasey905, CC BY-SA 3.0); the baseball panorama above; orthoimage | Covered gallery along the back of the curved grandstand: white columns, a dark flat roof and a white fascia, a brick back wall and a plaza entrance block | The back wall toward Fieldhouse Drive is not photographed, so it is an estimate. |
+
 ### Chat — ASSUMPTIONS (not verified)
 
 - Chat limits are design choices, not measured: 200 characters per line, 60 characters in the speech bubble, sender limit one line per 700 ms and eight per 10 s, receiver flood cap ten lines per sender per 10 s, WS relay cap one per 500 ms and ten per 10 s. Log lines fade after about 9 s, bubbles after about 5 s and are hidden beyond 60 m.
