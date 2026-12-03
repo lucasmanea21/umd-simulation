@@ -250,7 +250,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23543523.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23543523.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23543523.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 4,
+          "notes": "The green roof edge, two brick window tiers and recessed colonnade identify the plaza front. The model loses the brick court and legible name band. UMD Facilities #146 confirms the north front. The photo and render both have two tiers above the colonnade, although SOURCES.md and the builder note describe three above it. Block widths, heights and recess depth are recorded as estimates."
+        }
       }
     },
     {
@@ -445,7 +450,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23587113.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23587113.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23587113.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The blank brick wedge, entrance and ramp wall are recognizable. The wedge is oversized and the separate pitched bays read as one long dark roof. UMD Facilities #145 confirms the Campus Drive front. The aerial shows distinct roof bays and clerestories. Rear slope directions are attributed to the aerial and pitches are estimates."
+        }
       }
     },
     {
@@ -535,7 +545,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23989098.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23989098.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23989098.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 4,
+          "notes": "The stepped brick gable, oculus, M and white pergola identify Turner Hall. Heavy pergola beams and plain window panes lose detail. UMD Facilities #079 confirms the visitor entrance. The photo also shows the long left elevation, which is barely visible at the recorded render angle. Dormers and far elevations are recorded as estimates."
+        }
       }
     },
     {
@@ -623,7 +638,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23958004.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23958004.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23958004.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The corner bay, canopy and oculus survive. The model cuts nine windows into the photo’s blank left wall and puts the steep gable on the dominant right face. UMD Facilities #010 confirms the entrance corner. Roof pitches are recorded as estimates. The added left-wall windows contradict the visible façade."
+        }
       }
     },
     {
@@ -713,7 +733,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/980371040.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/980371040.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/980371040.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The aerial locates the gate, but the model puts its projecting pavilions on the wrong side of the main roof. The iMAP crop shows the exact footprint and places the projection toward the plaza. Projecting the OSM vertices into the model’s coordinate frame confirms that the extension belongs on the opposite side. The exterior is explicitly inferred, including the openings and colors."
+        }
       }
     },
     {
@@ -745,7 +770,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1183444263.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1183444263.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1183444263.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The oculus and brick band identify the drum. The bleachers run in front of it and the red stair is absent. The stadium panorama shows the correct drum beside the Tyser-side seating. The iMAP image confirms the round plan and low roof. Height is an estimate. The builder calls the red stair approximate, but it does not appear in the capture."
+        }
       }
     },
     {
@@ -824,7 +854,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/24303373.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/24303373.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/24303373.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 4,
+          "notes": "The arched gable window and dark eave band make it recognizable. The arch is too narrow and tall and the eave band projects too far. UMD Facilities #148 confirms the west gable and long side. Arch size and pitch are recorded as estimates."
+        }
       }
     },
     {
@@ -1151,7 +1186,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/964454799.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/964454799.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/964454799.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The framed green glass identifies the tower. An oversized adjoining slab and a continuous glass base distort the stair, terrace and bridge composition. The Commons image confirms the factory. SOURCES.md explicitly labels treating the adjoining OSM part 1499355517 as the same tower an inference, while the inventory calls that part matched. Proportions are estimates."
+        }
       }
     },
     {
@@ -1399,7 +1439,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23546111.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23546111.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23546111.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The low brick volume and grey gable are recognizable. The projecting roof vents read as flat patches and the façade is generic. The distant roof and two field-side gablet vents in the Ludwig panorama align with the overhead footprint and four vents. The openings are recorded as estimates."
+        }
       }
     },
     {
@@ -1431,7 +1476,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935030.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935030.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935030.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The panorama confirms red chairbacks on the east side. It gives no view of this canopy, and the fresh render reduces the seats to solid strips. The white object at the right edge is a spectator’s cap visor. The aerial locates the southern rectangular feature, but the gabled canopy and its relationship to the photographed seating are interpretations. The documentation labels row counts and canopy heights as estimates, while presenting the canopy identification as established."
+        }
       }
     },
     {
@@ -1463,7 +1513,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935202.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935202.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935202.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The same panorama gives no view of the north canopy. The recorded render mainly shows solid red strips and a broken pitch surface. The iMAP image distinguishes this northern footprint from 613935030. The shared ground photo cannot confirm either mapped canopy. Row counts and canopy heights are labeled estimates, while the identification as a canopy over the seating remains inferred."
+        }
       }
     },
     {
@@ -1561,7 +1616,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768044.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768044.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768044.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The signed buff press box is in front of a long brick range in the panorama. The render puts its fascia on the long rear block behind a separate brick box. The camera geotag and orthoimage locate the group, but the photo does not isolate way 612768044. The nearer way 612767996 makes the specific attribution uncertain. SOURCES.md qualifies the footprint match and height, while the per-record builder note assigns the press-box features to 612768044 as fact."
+        }
       }
     },
     {
@@ -1592,7 +1652,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768934.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768934.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768934.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The aerial confirms the long pale roof. The generic buff walls and three square windows have no ground-photo support. The iMAP crop depicts this footprint. SOURCES.md explicitly labels the model inferred and the wall material a guess. The window layout is also an inference."
+        }
       }
     },
     {
@@ -1623,7 +1688,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768875.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768875.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768875.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The aerial confirms a small booth roof. It gives weak support for the dark hip roof and none for the rendered brick walls. The model is explicitly inferred. The runtime world records this way as gabled, while the sources table and model describe a hip roof. The overhead crop alone does not resolve the conflict confidently."
+        }
       }
     },
     {
@@ -1820,7 +1890,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1499355469.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1499355469.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1499355469.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 2,
+          "notes": "The photos show a continuous curved colonnade over seating. The render reads as split bars above a dark, broken grandstand. Both Commons photos show the gallery, one from across the field and the other from inside the venue. The outside brick back wall is explicitly an estimate."
+        }
       }
     },
     {
@@ -1891,7 +1966,12 @@
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
         "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23544624.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23544624.png"
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23544624.png",
+        "independentAfter": {
+          "reviewer": "codex-independent",
+          "score": 3,
+          "notes": "The concrete drum and glazed tower are recognizable. The model separates them and reduces the stepped pair of stair volumes to a single block. UMD Facilities #202 confirms the ramp and stair assembly. Drum radius and heights are recorded as estimates."
+        }
       }
     },
     {
