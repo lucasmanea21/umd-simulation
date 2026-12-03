@@ -43,7 +43,7 @@
   {"osmId": 980371044, "name": "SECU Stadium", "look": [-475.9, -423.9], "facing": [-0.5355, 0.8445], "width": 120.1, "reference": 3, "source": 980371041, "pos": [-480.5, -375.2], "height": 14, "fov": 62},
   {"osmId": 980371039, "name": "SECU Stadium", "look": [-360.5, -547.6], "facing": [0.8071, 0.5905], "width": 28.6, "reference": 0, "source": 980371041, "pos": [-298.4, -539.3], "height": 14, "fov": 62},
   {"osmId": 980371040, "name": "SECU Stadium", "look": [-431.5, -391.4], "facing": [-0.6, 0.8], "width": 20.4, "reference": 5, "source": 980371041, "pos": [-422.8, -335.5], "height": 10, "fov": 62},
-  {"osmId": 1183444263, "name": "SECU Stadium", "look": [-398, -418], "facing": [0, -1], "width": 12.6, "reference": 4, "source": 980371041, "pos": [-410, -452], "height": 5, "fov": 70},
+  {"osmId": 1183444263, "name": "SECU Stadium", "look": [-398, -418], "facing": [0, -1], "width": 12.6, "reference": 4, "source": 980371041, "pos": [-406, -440], "height": 5, "fov": 58},
   {"osmId": 23987770, "name": "Washington Hall", "look": [67.48, 459.72], "facing": [0.0251, 0.9997], "width": 113.1, "reference": 0},
   {"osmId": 24303272, "name": "Research Greenhouse", "look": [-13, -1270], "facing": [0.31, 0.951], "width": 35, "reference": 0, "angle": -0.3},
   {"osmId": 23987828, "name": "Allegany Hall", "look": [74.2, 477.2], "facing": [-0.0304, -0.9995], "width": 41, "reference": 0, "angle": -0.3},

@@ -239,6 +239,18 @@
         "score": 2,
         "notes": "Punched windows on a tall brick wall; the dark recessed ground-floor colonnade is missing. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 4,
+        "notes": "Plaza (north) view re-aimed to match the photo. Three brick storeys over a dark recessed colonnade with brick piers on the building line, name band over the entrance, seven widely spaced windows per upper floor and the pale green standing-seam slope behind the parapet. Plaza paving, trees and the exact block widths are simplified.",
+        "references": [
+          "UMD Facilities Management building photo #146 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23543523.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23543523.png"
       }
     },
     {
@@ -422,6 +434,18 @@
         "score": 2,
         "notes": "Two-storey punched brick; the dark low angular volumes and monopitch roofs are missing. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Tall blank brick monopitch wedge of the east wing, dark recessed entrance under a concrete fascia, sawtooth bays with grey shingle monopitch roofs and clerestories, low brick ramp walls. The wedge is broader than in the photo and the central hipped-looking roof volume reads only as dark slopes.",
+        "references": [
+          "UMD Facilities Management building photo 145 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23587113.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23587113.png"
       }
     },
     {
@@ -500,6 +524,18 @@
         "score": 2,
         "notes": "Hip-roofed block; the flat gable parapet with chimneys and white pergola are missing. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 4,
+        "notes": "Stepped east gable parapet rising between two stacks, oculus and red M, white six-over-six windows, white pergola with paired columns and the entry entablature, one-storey arched-window wing to the left. Chimney stacks are not separated from the parapet top and the pergola is coarser than the photo.",
+        "references": [
+          "UMD Facilities Management building photo 079 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23989098.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23989098.png"
       }
     },
     {
@@ -576,6 +612,18 @@
         "score": 2,
         "notes": "Cream-framed modern windows; reference is a brick gable with a white glazed bay. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 4,
+        "notes": "Inner-corner view from the north-west: brick gable blocks with white eaves, the white glazed bay over the PATUXENT BUILDING canopy and steps, and the steep west gable with an oculus. The white window strips on the right wing and the planting are simplified.",
+        "references": [
+          "UMD Facilities Management building photo 010 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23958004.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23958004.png"
       }
     },
     {
@@ -655,6 +703,17 @@
         "score": 2,
         "notes": "Brick gate building with Tyser behind; the gate itself is not in the reference.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "INFERRED (no photograph found): brick gate building set into the slope with two hipped pavilions toward the plaza and a ridged range along the stand, from the orthoimage and OSM. Reference replaced by the orthoimage; colours and openings are estimates.",
+        "references": [
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/980371040.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/980371040.png"
       }
     },
     {
@@ -675,6 +734,18 @@
         "score": 2,
         "notes": "Concrete ramp drum with Tyser in the distance; the drum is not in the reference.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Round buff tower with a large dark oculus, brick band and low grey conical roof beside the south-east end of the stand, matching the left edge of the 2010 panorama and the orthoimage. Height and the red stair are approximate; the stand end around it is simplified.",
+        "references": [
+          "File:Byrd Stadium Pano.jpg, NT1952, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Byrd_Stadium_Pano.jpg",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1183444263.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1183444263.png"
       }
     },
     {
@@ -742,6 +813,18 @@
         "score": 2,
         "notes": "Flat roof; the reference is a steep black-roofed gable with a big arched window. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 4,
+        "notes": "Arched window moved to the west gable end, which the photo shows; black gable roof with black rake boards, dark sloped metal band along the long side, two rows of small windows and rooftop units. Camera re-aimed to the south-west corner.",
+        "references": [
+          "UMD Facilities Management building photo #148 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/24303373.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/24303373.png"
       }
     },
     {
@@ -1057,6 +1140,18 @@
         "score": 2,
         "notes": "Cream punched-window block; reference is a grey panel tower with green glass over a glass pavilion. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Glass pavilion with a glass-railed terrace, a grey-panelled tower with the green glass box in a deep white frame and a cantilevered cap, plus the block behind (1499355517) restyled as the same grey tower. The chamfered reveals, glass bridge and stair are simplified and the panels render warmer than the photo.",
+        "references": [
+          "File:IDEA Factory UMD College Park MD.jpg, Blacktupelo, CC BY-SA 4.0 (existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/964454799.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/964454799.png"
       }
     },
     {
@@ -1293,6 +1388,18 @@
         "score": 2,
         "notes": "Brick building beside the red-seat main stand; the reference is a panorama from the stand.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Brick field house with a broad grey standing-seam gable roof and gablet vents, seen across the field from the east stand with a narrow lens to match the far-left crop of the panorama. Small in the photo; wall openings and signage are estimates.",
+        "references": [
+          "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23546111.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23546111.png"
       }
     },
     {
@@ -1313,6 +1420,18 @@
         "score": 2,
         "notes": "Aluminum bleacher across the field; the reference shows the main red-seat stand.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "The panorama was taken from this east stand: red chairback rows rising to a white gabled canopy (the mapped outline), viewed from the back rows toward the field. Crowd, banners and the far stand detail are absent; the inner field renders with the existing track colour.",
+        "references": [
+          "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935030.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935030.png"
       }
     },
     {
@@ -1333,6 +1452,18 @@
         "score": 2,
         "notes": "Aluminum bleacher across the field; the reference shows the main red-seat stand.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Same east stand construction as 613935030 (red chairback rows, white gabled canopy). The panorama gives only the seating character; row count and canopy height are estimates.",
+        "references": [
+          "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935202.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935202.png"
       }
     },
     {
@@ -1419,6 +1550,18 @@
         "score": 2,
         "notes": "Small brick support building; not in the reference view.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Press box / clubhouse behind the third-base stand raised to concourse level: buff block with strip windows toward the field, maroon TERRAPIN SOFTBALL fascia, brick north end, red awning, pergola. Seen from the photographer's first-base position; the brick press box 612767996 in front dominates the view.",
+        "references": [
+          "File:Robert E. Taylor Stadium at Terrapin Softball Complex.jpg, NT1952, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Robert_E._Taylor_Stadium_at_Terrapin_Softball_Complex.jpg",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768044.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768044.png"
       }
     },
     {
@@ -1439,6 +1582,17 @@
         "score": 2,
         "notes": "The third-base stand edge and a light tower are visible; the building itself is not in the reference.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "INFERRED (no photograph found): buff block shed under a light grey gable roof north of the field, from the orthoimage and OSM (gabled, 5.1 m). Reference is the orthoimage crop.",
+        "references": [
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768934.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768934.png"
       }
     },
     {
@@ -1459,6 +1613,17 @@
         "score": 2,
         "notes": "Back of the stand and a small brick booth; reference shows the stands from inside.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "INFERRED (no photograph found): small hipped brick building south of home plate, from the orthoimage and OSM (4.1 m). Reference is the orthoimage crop.",
+        "references": [
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768875.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768875.png"
       }
     },
     {
@@ -1643,6 +1808,19 @@
         "score": 2,
         "notes": "Brick round-arch concourse with slate skirt; the aerial reference shows the whole ballpark.",
         "redone": true
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 3,
+        "notes": "Covered gallery along the back of the curved grandstand: white columns, dark flat roof and white fascia over the top rows, brick back wall and the plaza entrance block, seen from the north like the reference. At this distance the columns read only faintly; the back wall facing Fieldhouse Drive is unphotographed (estimate).",
+        "references": [
+          "File:Shipley Field.jpg, Billcasey905, CC BY-SA 3.0 (existing Batch 2 reference)",
+          "File:University of Maryland Baseball - panoramio.jpg, Baseball Panoramic, CC BY 3.0, https://commons.wikimedia.org/wiki/File:University_of_Maryland_Baseball_-_panoramio.jpg",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1499355469.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1499355469.png"
       }
     },
     {
@@ -1702,6 +1880,18 @@
         "score": 2,
         "notes": "Distant brick garage; the concrete helix drum and stair tower are missing. Unchanged in the redo.",
         "redone": false
+      },
+      "batch3": {
+        "builder": "opus",
+        "before": 2,
+        "selfScore": 4,
+        "notes": "Board-formed concrete helix drum at the rounded north-east corner of the diagonal frontage and a concrete-framed glass stair tower rising above the brick-spandrel decks, seen from the north-east like the photo. Bike-share station and planting are not modelled; drum radius is an estimate.",
+        "references": [
+          "UMD Facilities Management building photo bldg 202 (visual reference only; existing Batch 2 reference)",
+          "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
+        ],
+        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23544624.png",
+        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23544624.png"
       }
     },
     {
@@ -2248,5 +2438,12 @@
       },
       "meanScore": 2.75
     }
+  },
+  "batch3": {
+    "builder": "opus",
+    "date": "2026-12-03",
+    "renderDirectory": "/home/box/agent-work/umd-shots/photo-batch3/final",
+    "compareDirectory": "/home/box/agent-work/umd-shots/photo-batch3/compare",
+    "scope": "The 16 records still at independent score 2 after the Batch 2 redo. selfScore is the builder self-assessment; batch3.independentAfter is filled by a separate reviewer."
   }
 }
