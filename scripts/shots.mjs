@@ -289,6 +289,8 @@ function placeBatch2(v) {
   const yaw = (x, z) => Math.atan2(x - tx, z - tz);
   if (player.fly) player.toggleFly();
   player.spawn(x, z, yaw(x, z));
+  // `eye`: camera height above terrain for views taken from inside a stand or a raised vantage point.
+  if (v.eye) { if (!player.fly) player.toggleFly(); player.pos.set(x, hf.heightAt(x, z) + v.eye, z); }
   const range = Math.hypot(player.pos.x - tx, player.pos.z - tz);
   player.yaw = yaw(player.pos.x, player.pos.z);
   player.pitch = Math.atan2(focusY - player.pos.y, range);
@@ -323,7 +325,9 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     const url = new URL(server.url);
-    url.search = new URLSearchParams({ autostart: '1', mp: 'off', fly: '1', ...(phone ? {} : { q: TIER }), ...(DRS === '0' ? { drs: '0' } : {}) });
+    url.search = new URLSearchParams({ autostart: '1', mp: 'off', fly: '1', ...(phone ? {} : { q: TIER }), ...(DRS === '0' ? { drs: '0' } : {}),
+      // Photo comparisons: first-person camera at a fixed early-afternoon clock, like the reference photos.
+      ...(photoBatch ? { cam: 'fp', t: opt('time', '13:30') } : {}) });
     await page.goto(url.href, { waitUntil: 'load', timeout: 60000 });
     await page.waitForFunction(() => window.__umd?.ready || window.__umd?.error, null, { timeout: 120000 });
     const err = await page.evaluate(() => window.__umd.error);
@@ -343,6 +347,13 @@ try {
         await page.waitForTimeout(SETTLE);
         const info = await page.evaluate(() => ({ ...window.__umd.stats(), renderScale: +window.__umdDebug.adapt.ratio.toFixed(2),
           buffer: `${window.__umdDebug.scene && document.querySelector('canvas').width}x${document.querySelector('canvas').height}` }));
+        if (photoBatch) await page.evaluate(() => {
+          // Hide HUD overlays (location card, minimap, hints); keep only the full-window WebGL canvas.
+          for (const e of document.body.children) {
+            const canvas = e.tagName === 'CANVAS' ? e : e.querySelector('canvas');
+            if (!(canvas && canvas.clientWidth >= innerWidth * .9)) e.style.visibility = 'hidden';
+          }
+        });
         const file = join(OUT, v.name + '.png');
         await page.screenshot({ path: file, timeout: 12000 });
         manifest.shots.push({ name: v.name, ...(v.label ? { building: v.label, reference: v.reference } : {}), phone, quality, pose, ...info });
