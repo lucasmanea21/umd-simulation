@@ -4,6 +4,7 @@
 import type { Player } from '../player';
 import { Bubble } from './bubble';
 import { cleanChat, newMsgId, receiverLimit, senderLimit, type RateLimit } from './rules';
+import { trackChatMessage } from '../analytics';
 import './chat.css';
 
 const MAX_LINES = 6;
@@ -84,6 +85,7 @@ export function installChat(player: Player, onOpen: () => void = () => {}) {
     }
     bubble.show(text, performance.now());
     sender?.(text, newMsgId());
+    trackChatMessage();
     return true;
   }
 

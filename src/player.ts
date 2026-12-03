@@ -4,6 +4,7 @@ import { CollisionGrid } from './buildings';
 import { OrbitCamera } from './camera/orbit';
 import { Student } from './avatar/student';
 import { JetFlame } from './avatar/jet-flame';
+import { trackJetpackFirstUse } from './analytics';
 
 export const EYE = 1.7, RADIUS = 0.4;
 export const MOVEMENT_SPEED = {
@@ -174,6 +175,7 @@ export class Player {
     const fade = THREE.MathUtils.clamp((SOFT_CAP_END - altitude) / (SOFT_CAP_END - SOFT_CAP_START), 0, 1);
     const burn = thrust && fade > 0 ? dt : 0;
     jet.jetting = burn > 0;
+    if (jet.jetting) trackJetpackFirstUse();
     jet.fuel = 1;
 
     this.stumble = Math.max(0, this.stumble - dt);

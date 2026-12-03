@@ -632,3 +632,13 @@ coarser field-paint grid and fewer frame members, so the high tier stays at its 
   - Smoke's provenance check requires every non-Commons source to read "Copyright, visual reference only", so the
     orthoimagery is credited that way.
   - Nothing has been merged, pushed or rebased. No images were committed.
+
+## 2026-12-03 — Vercel Web Analytics (ET)
+
+- Added `@vercel/analytics` 2.0.1. `inject()` runs at app start on non-local hosts. `track()` records
+  counts only for a multiplayer session connect (`multiplayer_join`), a sent chat line (`chat_message`,
+  no text or names), and the first jetpack use in a session (`jetpack_first_use`).
+- These custom events are not shown on the Hobby plan. Page views and visitors are included on Hobby
+  (50,000 events/month). Nothing paid was enabled (no Analytics Plus, Observability Plus, or Speed Insights changes).
+- Build and smoke (95 checks) passed. Inject is skipped on localhost so the missing
+  `/_vercel/insights/script.js` route does not fail local preview.

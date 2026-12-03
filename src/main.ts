@@ -30,6 +30,9 @@ import { coarsePointer, mobileLayout } from './input/touch-device';
 import { configureShadows, readQuality } from './perf/quality';
 import { buildNpc } from './npc'; // --- NPCs ---
 import { installChat } from './chat';
+import { installAnalytics } from './analytics';
+
+installAnalytics();
 
 declare global {
   interface Window {

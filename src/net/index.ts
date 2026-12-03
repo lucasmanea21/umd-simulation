@@ -3,6 +3,7 @@ import type { Player } from '../player';
 import type { Chat } from '../chat';
 import { Avatar, sample, type Sample } from './avatars';
 import { makePresence } from './hud';
+import { trackMultiplayerJoin } from '../analytics';
 import { JET_HEARTBEAT, JET_TIMEOUT, TIMEOUT, type PoseSource, type State, type Transport } from './transport';
 
 const SEND_INTERVAL = 80;
@@ -154,6 +155,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
     try { next.join(room, hud.name()); } catch { next.close(); return; }
     transport = next;
     mode = kind;
+    trackMultiplayerJoin();
   }
 
   void connect().catch(() => {});
