@@ -125,7 +125,7 @@ export function paverTexture() {
 }
 
 /** Poured-concrete sidewalk: 3.2 m tile = 2 x 2 slabs with tooled joints (bevelled edge), broom finish, aggregate pits,
- *  rare hairline cracks and faint stains. R = tone, G = joint, B = slab random, A = height. */
+ *  faint stains (no crack lines: they read as scribbles). R = tone, G = joint, B = slab random, A = height. */
 export function concreteTexture() {
   const S = 512;
   return makeTexture(S, S, (x, y) => {
@@ -135,9 +135,8 @@ export function concreteTexture() {
     const slab = hash2(Math.floor(x / 256), Math.floor(y / 256), 61);
     const n = fbm(x, y, S, 8, 4, 12) - 0.5, stain = fbm(x, y, S, 3, 2, 33) - 0.5, fine = hash2(x, y, 14) - 0.5, broom = hash2(x >> 3, y, 15) - 0.5;
     const pit = hash2(x, y, 44) > 0.992 ? -0.2 : hash2(x, y, 45) > 0.994 ? 0.16 : 0; // aggregate pits and chips
-    const crack = Math.abs(fbm(x, y, S, 9, 3, 46) - 0.5) < 0.0035 && fbm(x, y, S, 3, 2, 50) > 0.66 ? 1 : 0; // rare short hairline cracks
-    const tone = 0.5 + (slab - 0.5) * 0.2 + n * 0.34 + stain * 0.22 + fine * 0.11 + broom * 0.06 + pit + bevel - crack * 0.2;
-    return [tone, Math.max(joint, crack * 0.6), slab, joint ? 0.2 : crack ? 0.45 : 0.7 + fine * 0.1 + pit * 0.3] as const;
+    const tone = 0.5 + (slab - 0.5) * 0.2 + n * 0.34 + stain * 0.22 + fine * 0.11 + broom * 0.06 + pit + bevel;
+    return [tone, joint, slab, joint ? 0.2 : 0.7 + fine * 0.1 + pit * 0.3] as const;
   });
 }
 

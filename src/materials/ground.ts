@@ -111,7 +111,7 @@ const FRAG_RIBBON = `
       float slabFade = 1.0 - smoothstep(uNear.x * 1.5, uNear.y * 2.2, length(vViewPosition));
       float slab = fH21(floor(vec2(vGA.z, vGA.y) / 1.6) + 7.0);
       col *= 1.0 + (slab - 0.5) * 0.15 * slabFade;
-      if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.76 + t.r * 0.5), base * 0.58, t.g * 0.85), near); gBump = t.a * 0.008 * near; }
+      if (near > 0.0) { vec4 t = texture2D(tConc, vec2(vGA.z, vGA.y) / 3.2); col = mix(col, mix(base * (0.68 + t.r * 0.66), base * 0.58, t.g * 0.85), near); gBump = t.a * 0.008 * near; }
       col *= 1.0 - 0.12 * fCov((hw - 0.08) - edge, fw);
     } else {                                                    // asphalt aggregate and lane markings
       col = base * 0.92;
