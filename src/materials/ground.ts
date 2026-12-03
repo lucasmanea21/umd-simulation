@@ -39,9 +39,11 @@ const FRAG_AREA = `
   {
     vec3 base = vColor; float kind = vGA.x; vec3 col = base * vTint; float tone = 0.5;
     // Broad meadow patches at two unrelated scales (never visibly repeats), cool/lush vs warm/sun-dried, plus fine blade grain close up.
-    float gpatch = texture2D(tGrass, vWP.xz / 57.0).g;
+    float gpatch;
 #ifndef LOW_DETAIL
-    gpatch = 0.5 * (gpatch + texture2D(tGrass, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz / 31.0 + 0.21).g);
+    { vec2 q = vWP.xz; gpatch = 0.5 * (fNoise(q / 57.0) + fNoise(mat2(0.8, 0.6, -0.6, 0.8) * q / 31.0 + 0.21)); }
+#else
+    gpatch = fNoise(vWP.xz / 57.0);
 #endif
     float lush = smoothstep(0.30, 0.70, gpatch);
     float vege = step(kind, 2.5) + step(7.5, kind) * step(kind, 8.5);     // plain, grass, forest, pitch (not parking, track, bare ground)
@@ -120,9 +122,9 @@ const FRAG_RIBBON = `
         float t = texture2D(tAsph, vWP.xz / 3.0).r;
         col *= 1.0 + (t - 0.5) * 0.60 * near;
 #ifndef LOW_DETAIL
-        // coarse aggregate: a second, finer and rotated sample, so the grain is visible up close and never repeats in step
-        float t2 = texture2D(tAsph, mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz / 0.9).r;
-        col *= 1.0 + (t2 - 0.5) * 0.34 * near;
+        // coarse aggregate: cheap analytic noise (no extra texture fetch) rotated against the photo grain, visible up close
+        float t2 = fNoise(mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz * 1.9);
+        col *= 1.0 + (t2 - 0.5) * 0.30 * near;
         wear = t2;
 #endif
       }
