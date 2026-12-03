@@ -546,8 +546,8 @@ function regentsGarage(g: THREE.Group, hf: Heightfield, detail: Detail) {
 // ---------------------------------------------------------------------------------------------------------------------
 // SECU Stadium south-east corner. Ramp drum (1183444263): a round buff precast tower with a large dark oculus toward the
 // field, a brick band under the eave and a low grey conical roof, as seen at the left edge of NT1952's 2010 "Byrd Stadium
-// Pano" (CC BY-SA 4.0) and in the orthoimage. Gate building (980371040, inferred from the orthoimage and OSM): brick, with two
-// hipped pavilions toward the plaza and a long ridged range along the stand.
+// Pano" (CC BY-SA 4.0) and in the orthoimage. Gate building (980371040, inferred from the orthoimage and OSM): brick, with a
+// long ridged range along the stand and a hipped pavilion on the plaza (local +z) side, matching the mapped outline.
 function secuDrum(g: THREE.Group, ring: number[], hf: Heightfield, detail: Detail) {
   const near = detail === 'near';
   const pts = ringPoints(ring);
@@ -578,29 +578,23 @@ function secuGate(g: THREE.Group, hf: Heightfield, detail: Detail) {
   const pts = ring.map(([x, z]) => V(x, z));
   const y0 = lowest(hf, pts) - .3;
   const f = frame(g, o[0], y0, o[1], ax[0], ax[1]);
-  // In this frame the long range is x 0..32.3, z -8.5..0 (local +z points to the stand side, -z toward the plaza).
-  // The building is set into the slope: eaves sit ~4.6 m above the high plaza side.
+  // Long range: x 0..32.3, z 0..8.5. Local +z is ENE, toward the plaza; the OSM jog is at z 8.5..17.2.
+  // An earlier draft placed the pavilions at z -8.6..0, outside the mapped outline and on the stand side.
   const L = 32.3, D = 8.5, eave = highest(hf, pts) - y0 + 4.6;
   brick(f, 0, L, 0, D, 0, eave, B);
   gable(f, 0, L, 0, D, eave, 2.6, ROOF, B, .45);
-  // Two hipped pavilions projecting toward the plaza (south-west).
-  for (const [x0, x1] of [[2.2, 11.6], [12.6, 23]]) {
-    brick(f, x0, x1, -8.6, 0, 0, eave - .4, B);
-    hip(f, x0, x1, -8.6, 0, eave - .4, 3.2, ROOF, .45);
-    windows(f, 'z-', -8.6, x0 + 1, x1 - 1, [eave - 2.6], { bay: 2.6, w: 1.4, h: 2.4, color: 0x2a3034, frame: 0xd8d0bf });
-    block(f, 0xd8d0bf, x0 - .1, x1 + .1, eave - .75, eave - .4, -8.75, .1);
-  }
+  brick(f, 9.8, 21.6, D, 17.2, 0, eave - .4, B);
+  hip(f, 9.8, 21.6, D, 17.2, eave - .4, 3.2, ROOF, .45);
+  windows(f, 'z+', 17.2, 10.8, 20.6, [eave - 2.6], { bay: 2.6, w: 1.4, h: 2.4, color: 0x2a3034, frame: 0xd8d0bf });
+  block(f, 0xd8d0bf, 9.7, 21.7, eave - .75, eave - .4, 17.05, 17.4);
   windows(f, 'x-', 0, .8, D - .8, [eave - 2.6], { bay: 2.6, w: 1.2, h: 2.2, color: 0x2a3034 });
   windows(f, 'x+', L, .8, D - .8, [eave - 2.6], { bay: 2.6, w: 1.2, h: 2.2, color: 0x2a3034 });
-  if (near) windows(f, 'z-', 0, 24, L - 1, [eave - 2.6], { bay: 2.8, w: 1.3, h: 2.2, color: 0x2a3034 });
+  windows(f, 'z+', D, .8, 9.5, [eave - 2.6], { bay: 2.8, w: 1.3, h: 2.2, color: 0x2a3034 });
+  windows(f, 'z+', D, 22, L - 1, [eave - 2.6], { bay: 2.8, w: 1.3, h: 2.2, color: 0x2a3034 });
+  windows(f, 'z-', 0, 1, L - 1, [eave - 2.6], { bay: 2.8, w: 1.3, h: 2.2, color: 0x2a3034 });
   return y0 + eave + 3.2;
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Ludwig Field. 23546111: brick field house at the south-west corner under a grey standing-seam gable roof (ridge north-
-// south) with four small gablet vents, seen across the field at the far left of Gregory Koch's panorama (CC BY-SA 4.0) and in
-// the orthoimage. 613935030 / 613935202: the panorama was taken from the east side, whose stand has red chairback seats; the
-// mapped outlines are the white gabled canopies over its back rows (orthoimage). Row counts and heights are estimates.
 function ludwigHouse(g: THREE.Group, hf: Heightfield, detail: Detail) {
   const near = detail === 'near';
   const x0 = -784.5, x1 = -772.8, z0 = -197.2, z1 = -175.85, eave = 3.7, rise = 2.5, B = '#94553f';
@@ -660,7 +654,7 @@ function ludwigEast(g: THREE.Group, ring: number[], hf: Heightfield, detail: Det
 // Robert E. Taylor Stadium support buildings. 612768044: the press box / clubhouse behind the third-base stand, seen at the
 // left of NT1952's 2011 panorama (CC BY-SA 3.0): buff block with strip windows toward the field, a brick end, a maroon
 // "TERRAPIN SOFTBALL" fascia, flat roof and a red awning, with the pergola beside it in the orthoimage. 612768875 (small
-// hipped brick building) and 612768934 (light grey gabled shed) have no photograph: inferred from the orthoimage and OSM.
+// gabled brick building, matching the OSM roof tag) and 612768934 (light grey gabled shed) have no photograph: inferred from the orthoimage and OSM.
 function taylorPress(g: THREE.Group, ring: number[], hf: Heightfield, detail: Detail) {
   const near = detail === 'near';
   // Long axis from the south end (202.6,-1167.7) to the north end (208.4,-1142.8).
@@ -721,7 +715,7 @@ function smallHip(g: THREE.Group, ring: number[], hf: Heightfield, height: numbe
 function shipleyGallery(g: THREE.Group, ring: number[], hf: Heightfield, detail: Detail) {
   const near = detail === 'near';
   const pts = ringPoints(ring);
-  // Field-side chain (ring indices 22 → 15, wrapping through 0) and back chain (indices 3 → 12, then 13 … 16).
+  // Field-side chain (south edge) and the two back-wall chains toward Fieldhouse Drive.
   const field = [4, 3, 2, 1, 0, 22, 21, 20, 19, 18, 17].map(i => pts[i]);
   const backs = [[5, 6, 7, 8, 9], [12, 13, 14, 15, 16]].map(c => c.map(i => pts[i]));
   const back = backs.flat();
@@ -729,7 +723,6 @@ function shipleyGallery(g: THREE.Group, ring: number[], hf: Heightfield, detail:
   const standTop = lowest(hf, field) + 4.4 + .2; // matches the grandstand spec (rise 4.4)
   const roofY = standTop + 3.4;
   const B = '#93543f';
-  // Back wall: brick from grade to the gallery roof, following the back chain.
   for (const chainPts of backs) for (let i = 0; i < chainPts.length - 1; i++) {
     const a = chainPts[i], b = chainPts[i + 1];
     if (a.distanceTo(b) < .3) continue;
@@ -740,24 +733,45 @@ function shipleyGallery(g: THREE.Group, ring: number[], hf: Heightfield, detail:
     if (near) windows(f, 'z+', .35, .6, len - .6, [ground + 2.2], { bay: 4.4, w: 1.6, h: 2.2, color: 0x2b3135 });
     windows(f, 'z-', -.2, .6, len - .6, [standTop + 1.6], { bay: 3.6, w: 1.4, h: 1.2, color: 0x2b3135 });
   }
-  // Plaza entrance block in the bulge, flat roof.
-  brickRing(g, [pts[9], pts[10], pts[11], pts[12], pts[22], pts[0]], ground, roofY - .6, B);
-  // Gallery floor, columns, dark roof and white fascia along the field-side edge.
+  // Plaza entrance in the north bulge only — do not stitch in field-edge vertices (that made a bow-tie).
+  brickRing(g, [pts[9], pts[10], pts[11], pts[12]], ground, roofY - .6, B);
+  const backMid = back[0].clone().add(back[back.length - 1]).multiplyScalar(.5);
+  const segs: { a: V2; len: number; ax: V2; sgn: number }[] = [];
+  let total = 0;
   for (let i = 0; i < field.length - 1; i++) {
     const a = field[i], b = field[i + 1], len = a.distanceTo(b);
-    if (len < .3) continue;
+    if (len < .15) continue;
     const ax = b.clone().sub(a).normalize();
-    const f = frame(g, a.x, 0, a.y, ax.x, ax.y); // local +z points to the back (south)
-    const toBack = (back[0].clone().add(back[back.length - 1]).multiplyScalar(.5)).sub(a);
+    const toBack = backMid.clone().sub(a);
     const sgn = Math.sign(-ax.y * toBack.x + ax.x * toBack.y) || 1;
-    const zb = sgn * 2.6;
-    block(f, 0x9a978f, 0, len, ground, standTop, Math.min(0, zb), Math.max(0, zb));          // concourse floor mass
-    block(f, 0x3d4247, -.15, len + .15, roofY, roofY + .3, Math.min(-.7 * sgn, zb), Math.max(-.7 * sgn, zb));
-    block(f, 0xf1efe8, -.15, len + .15, roofY - .75, roofY + .35, -.85 * sgn - .12, -.85 * sgn + .12);
-    const cols = Math.max(1, Math.round(len / 2.6));
-    for (let k = 0; k <= cols; k++) cylinder(f, 0xf1efe8, .24, roofY - standTop - .55, len * k / cols, standTop, -.6 * sgn, near ? 10 : 5);
-    if (near && i >= 2 && i <= 6) panel(f, 0x3b4148, sgn > 0 ? 'z-' : 'z+', -.85 * sgn - .14 * sgn, len / 2, roofY - .1, len * .7, .32);
+    segs.push({ a, len, ax, sgn });
+    total += len;
   }
+  // Continuous dark roof and white fascia, overlapping joints so the curve does not read as split bars.
+  const roofDepth = 6.2;
+  for (const seg of segs) {
+    const f = frame(g, seg.a.x, 0, seg.a.y, seg.ax.x, seg.ax.y);
+    const zb = seg.sgn * roofDepth, zFront = -.9 * seg.sgn;
+    block(f, 0x3d4247, -.35, seg.len + .35, roofY, roofY + .32, Math.min(zFront, zb), Math.max(zFront, zb));
+    block(f, 0xf1efe8, -.35, seg.len + .35, roofY - .75, roofY + .38, zFront - .14 * seg.sgn, zFront + .14 * seg.sgn);
+  }
+  // Evenly spaced columns along the whole field-side chain, including at medium LOD.
+  const nCol = Math.max(2, Math.round(total / 2.6));
+  let si = 0, acc = 0;
+  for (let k = 0; k <= nCol; k++) {
+    const t = total * k / nCol;
+    while (si < segs.length - 1 && acc + segs[si].len < t) { acc += segs[si].len; si++; }
+    const seg = segs[si], u = Math.min(seg.len, Math.max(0, t - acc));
+    const f = frame(g, seg.a.x, 0, seg.a.y, seg.ax.x, seg.ax.y);
+    cylinder(f, 0xf1efe8, .24, roofY - standTop - .55, u, standTop, -.55 * seg.sgn, near ? 10 : 6);
+  }
+  // "MARYLAND BASEBALL" fascia lettering, mid-span, visible at the recorded medium-tier view.
+  let mid = 0, midAcc = 0;
+  const midT = total * .5;
+  while (mid < segs.length - 1 && midAcc + segs[mid].len < midT) { midAcc += segs[mid].len; mid++; }
+  const mseg = segs[mid];
+  const mf = frame(g, mseg.a.x, 0, mseg.a.y, mseg.ax.x, mseg.ax.y);
+  panel(mf, 0x3b4148, mseg.sgn > 0 ? 'z-' : 'z+', -.9 * mseg.sgn - .16 * mseg.sgn, mseg.len * .5, roofY - .1, Math.min(14, total * .28), .32);
   return roofY + .35;
 }
 
@@ -780,7 +794,7 @@ export function buildModel(group: THREE.Group, name: ModelName, ring: number[], 
     case 'ludwig-house': ludwigHouse(group, hf, detail); return undefined;
     case 'ludwig-east': return ludwigEast(group, ring, hf, detail);
     case 'taylor-press': return taylorPress(group, ring, hf, detail);
-    case 'taylor-booth': return smallHip(group, ring, hf, 4.6, 0x5a6066, '#9a5a45', false);
+    case 'taylor-booth': return smallHip(group, ring, hf, 4.6, 0x5a6066, '#9a5a45', true);
     case 'taylor-shed': return smallHip(group, ring, hf, 5.1, 0xb9bcbd, '#9a5a45', true, 0xc7b391);
     case 'shipley-gallery': return shipleyGallery(group, ring, hf, detail);
   }
