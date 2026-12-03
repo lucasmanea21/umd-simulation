@@ -4,6 +4,8 @@ import { Student } from '../avatar/student';
 import { JetFlame } from '../avatar/jet-flame';
 import type { State } from './transport';
 import { Bubble } from '../chat/bubble';
+import { EmoteView } from '../fun/emote';
+import { PALETTE, lookColour, lookIt } from '../fun/rules';
 
 export type Sample = { at: number; pos: THREE.Vector3; facing: THREE.Quaternion; jet: 0 | 1 };
 const up = new THREE.Vector3(0, 1, 0);
@@ -25,6 +27,8 @@ export class Avatar {
   private name = '';
   private lastUpdate?: number;
   private bubble?: Bubble;
+  private look = 0;
+  readonly emote = new EmoteView(this.student, this.root, 2.55);
 
   constructor() {
     this.root.name = 'Remote player';
@@ -33,8 +37,14 @@ export class Avatar {
     this.root.add(this.student.mesh, this.label);
   }
 
-  update(name: string, samples: Sample[], time: number, opacity: number, jetting: boolean, now: number) {
+  update(name: string, samples: Sample[], time: number, opacity: number, jetting: boolean, now: number, look = 0) {
     if (name !== this.name) this.rename(name);
+    if (look !== this.look) {
+      this.look = look;
+      this.student.setJacket(PALETTE[lookColour(look)]);
+      this.emote.setIt(lookIt(look));
+      this.root.userData.look = look;
+    }
     this.student.fade(opacity);
     this.label.material.opacity = opacity;
     time = Math.max(time, this.lastUpdate ?? time);
@@ -63,6 +73,7 @@ export class Avatar {
       }
     }
     this.student.animate(jetting ? 0 : speed, dt);
+    this.emote.update(now, speed > 0.5, opacity);
     this.flame.update(jetting, now);
   }
 
@@ -81,6 +92,7 @@ export class Avatar {
 
   dispose() {
     this.bubble?.dispose();
+    this.emote.dispose();
     this.root.removeFromParent();
     this.label.material.map?.dispose();
     this.label.material.dispose();

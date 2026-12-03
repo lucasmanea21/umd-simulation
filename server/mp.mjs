@@ -20,6 +20,40 @@ function chatAllowed(times, now) {
   return true;
 }
 
+// Fun-pack events (mirrors src/fun/rules.ts): emote / snowball throw / hit. Room-only, no echo, no history.
+const MSG_ID = /^[0-9a-z]{4,16}$/;
+const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const finite = (n, max) => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) <= max;
+const vector = (v, max) => Array.isArray(v) && v.length === 3 && v.every(n => finite(n, max));
+const keys = (value, expected) => {
+  const own = Object.keys(value);
+  return own.length === expected.length && own.every(key => expected.includes(key));
+};
+export function readEvent(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const { t, id } = value;
+  if (typeof id !== 'string' || !MSG_ID.test(id)) return;
+  if (t === 'emote' && keys(value, ['t', 'id', 'e']) && Number.isInteger(value.e) && value.e >= 0 && value.e <= 3) {
+    return { t, id, e: value.e };
+  }
+  if (t === 'snow' && keys(value, ['t', 'id', 'o', 'v']) && vector(value.o, 100_000) && vector(value.v, 40)) {
+    return { t, id, o: [...value.o], v: [...value.v] };
+  }
+  if (t === 'hit' && keys(value, ['t', 'id', 'by']) && typeof value.by === 'string' && SESSION.test(value.by)) {
+    return { t, id, by: value.by };
+  }
+}
+/** Per-connection event limits (a little looser than the clients' receiver limits). */
+const EVENT_LIMITS = { emote: [3, 1500], snow: [3, 1000], hit: [6, 1000] };
+function eventAllowed(times, type, now) {
+  const [max, window] = EVENT_LIMITS[type];
+  const list = times[type];
+  while (list.length && now - list[0] >= window) list.shift();
+  if (list.length >= max) return false;
+  list.push(now);
+  return true;
+}
+
 export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
   const server = new WebSocketServer({ host, port, maxPayload: 2048 });
   const rooms = new Map();
@@ -35,6 +69,7 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
     let members, room, profile;
     let last = -Infinity;
     const chatTimes = [];
+    const eventTimes = { emote: [], snow: [], hit: [] };
     socket.on('error', () => socket.terminate());
     socket.on('close', () => {
       if (!members) return;
@@ -63,13 +98,15 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
         }
         profile = { id, state: null };
         members.set(socket, profile);
-      } else if (type === 's' && members && Array.isArray(value) && (value.length === 5 || value.length === 6)) {
+        send(socket, ['i', id]); // tell the client its own id (hit acks, tag election)
+      } else if (type === 's' && members && Array.isArray(value) && value.length >= 5 && value.length <= 7) {
         const now = performance.now();
         if (now - last < 40) return;
-        const [x, y, z, yaw, playerName, jet] = value;
+        const [x, y, z, yaw, playerName, jet, look] = value;
         if (![x, y, z, yaw].every(n => typeof n === 'number' && Math.abs(n) <= 100_000)
           || typeof playerName !== 'string' || !playerName.trim() || playerName.length > 24
-          || (value.length === 6 && jet !== 0 && jet !== 1)) return;
+          || (value.length >= 6 && jet !== 0 && jet !== 1)
+          || (value.length === 7 && !(Number.isInteger(look) && look >= 0 && look <= 31))) return;
         last = now;
         profile.state = value;
         for (const peer of members.keys()) if (peer !== socket) send(peer, ['s', id, value]);
@@ -84,6 +121,10 @@ export function startRelay({ host = '127.0.0.1', port = 8787 } = {}) {
         if (!body || !from || !chatAllowed(chatTimes, performance.now())) return;
         const chat = { t: 'chat', id: msgId, text: body, name: from };
         for (const peer of members.keys()) if (peer !== socket) send(peer, ['c', id, chat]);
+      } else if (type === 'e' && members && message.length === 2 && data.length <= 320) {
+        const event = readEvent(value);
+        if (!event || !eventAllowed(eventTimes, event.t, performance.now())) return;
+        for (const peer of members.keys()) if (peer !== socket) send(peer, ['e', id, event]);
       }
     });
     socket.alive = true;

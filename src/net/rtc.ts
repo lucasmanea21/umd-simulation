@@ -1,6 +1,7 @@
 import { joinRoom, type Room } from 'trystero';
 import { newMsgId, readChat, type ChatMessage } from '../chat/rules';
-import { isSessionId, readState, type ChatEvent, type PeerEvent, type State, type Transport } from './transport';
+import { readEvent, eventSize, EVENT_MAX, type FunEvent } from '../fun/rules';
+import { isSessionId, readState, wireState, type ChatEvent, type GameEvent, type PeerEvent, type State, type Transport } from './transport';
 
 // Community development TURN service. Availability and terms can change. https://freeturn.net/
 const FREE_TURN: RTCIceServer = {
@@ -26,6 +27,8 @@ export function rtcTransport(sid: string): Transport {
   let notify: (event: PeerEvent) => void = () => {};
   let chat: ((message: ChatMessage) => void) | undefined;
   let onChat: (event: ChatEvent) => void = () => {};
+  let game: ((event: FunEvent) => void) | undefined;
+  let onEvent: (event: GameEvent) => void = () => {};
   let name = '';
   const sessions = new Map<string, string>();
 
@@ -39,10 +42,9 @@ export function rtcTransport(sid: string): Transport {
       }, id);
       room.onError(() => {});
       void room.ready.catch(() => {});
-      const action = room.makeAction<[string, Required<State>]>('pose-v2');
+      const action = room.makeAction<[string, (string | number)[]]>('pose-v2');
       publish = (state, peer) => {
-        const [x, y, z, yaw, name, jet = 0] = state;
-        void action.send([sid, [x, y, z, yaw, name, jet]], peer ? { target: peer } : undefined).catch(() => {});
+        void action.send([sid, wireState(state) as (string | number)[]], peer ? { target: peer } : undefined).catch(() => {});
       };
       room.onPeerJoin(({ peerId }) => {
         if (latest) publish?.(latest, peerId);
@@ -77,7 +79,20 @@ export function rtcTransport(sid: string): Transport {
         sessions.set(peerId, id);
         onChat({ id, msgId: message.id, name: message.name, text: message.text, at: Date.now() });
       });
+      // Fun-pack events (emote / snowball / hit) get their own action as well.
+      const eventAction = room.makeAction<[string, FunEvent]>('event-v1');
+      game = event => { void eventAction.send([sid, event]).catch(() => {}); };
+      eventAction.onMessage((data, { peerId }) => {
+        if (!Array.isArray(data) || data.length !== 2) return;
+        const [id, value] = data;
+        if (!isSessionId(id) || id === sid || sessions.get(peerId) !== id) return; // pose binds the session first
+        const event = readEvent(value);
+        if (event && eventSize(event) <= EVENT_MAX) onEvent({ id, event });
+      });
     },
+    sendEvent(event) { game?.(event); },
+    onEvent(listener) { onEvent = listener; },
+    self: () => sid,
     sendChat(text, msgId = newMsgId()) {
       chat?.({ t: 'chat', id: msgId, text, name: latest?.[4] ?? name });
     },
@@ -90,6 +105,7 @@ export function rtcTransport(sid: string): Transport {
     close() {
       publish = undefined;
       chat = undefined;
+      game = undefined;
       sessions.clear();
       void room?.leave().catch(() => {});
       room = undefined;

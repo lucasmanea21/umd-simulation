@@ -29,7 +29,7 @@ export class UI {
     this.locationPlace.dataset.walkPlace = '';
     this.location.append(this.locationName, this.locationTime, this.locationPlace);
     this.hint.dataset.walkHint = '';
-    this.hint.textContent = 'WASD move · Shift run · Space jetpack · Enter chat · V camera · M map';
+    this.hint.textContent = 'WASD move · Shift run · Space jetpack · F snowball · 1-4 emotes · C colour · Enter chat · V camera · M map';
     this.panel.dataset.inspectPanel = '';
     this.cross.dataset.walkCrosshair = '';
     this.help.dataset.walkHelp = '';
@@ -45,6 +45,7 @@ export class UI {
       <b>E</b> or <b>click</b> (while standing still) inspect the building under the crosshair<br>
       <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> toggle minimap<br>
       <b>Space</b> jetpack · <b>V</b> switch camera · <b>H</b> toggle this help<br>
+      <b>${debugFly ? 'G' : 'F'}</b> throw a snowball · <b>1-4</b> wave / dance / cheer / point · <b>C</b> jacket colour · <b>Enter</b> chat<br>
       ${debugFly ? '<b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br>' : ''}
       <small style="opacity:.75">URL: <code>?at=&lt;landmark-id&gt;</code> · <code>?pos=x,z,yaw</code> · <code>?q=low|med|high</code> · <code>?fps=1</code></small><br>
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;

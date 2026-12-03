@@ -35,6 +35,8 @@ export class Player {
   private readonly flame = new JetFlame();
   private vx = 0; private vz = 0;
   private stumble = 0;
+  /** Snowball knockback velocity (m/s), decays quickly; separate from walking so input cannot cancel it. */
+  private kx = 0; private kz = 0;
   private queuedJet = false;
   touchJet = false;
   /** True while a menu/overlay owns the keyboard: movement keys are ignored and cleared. */
@@ -84,6 +86,18 @@ export class Player {
     this.queuedJet = true;
   }
   cancelJetTap() { this.queuedJet = false; }
+  /** Snowball hit: a short shove along (dx, dz), a small hop and a brief stumble. */
+  knock(dx: number, dz: number, strength = 6) {
+    const length = Math.hypot(dx, dz) || 1;
+    this.kx = dx / length * strength;
+    this.kz = dz / length * strength;
+    this.stumble = Math.max(this.stumble, 0.6);
+    if (!this.fly) {
+      this.jet.vy = Math.max(this.jet.vy, 3);
+      this.grounded = false;
+    }
+  }
+  get stumbling() { return this.stumble > 0; }
   look(dyaw: number, dpitch: number) { this.yaw += dyaw; this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + dpitch)); }
   toggleCamera() {
     this.preferredCamera = this.preferredCamera === 'tp' ? 'fp' : 'tp';
@@ -115,7 +129,7 @@ export class Player {
     this.pos.set(sx, ground + EYE, sz); this.yaw = this.facing = yaw; this.pitch = 0; this.apply();
   }
   private resetMotion(grounded: boolean) {
-    this.vx = this.vz = this.jet.vy = this.stumble = this.jet.alt = 0;
+    this.vx = this.vz = this.jet.vy = this.stumble = this.jet.alt = this.kx = this.kz = 0;
     this.jet.jetting = this.queuedJet = false;
     this.grounded = grounded;
     this.flame.visible = false;
@@ -188,9 +202,13 @@ export class Player {
       this.vz += (vz * 1.12 * slow - this.vz) * blend;
     }
 
-    if (this.vx || this.vz) this.walkStep(this.vx * dt, this.vz * dt, feet);
+    const decay = Math.exp(-5 * dt);
+    this.kx = Math.abs(this.kx) > 0.05 ? this.kx * decay : 0;
+    this.kz = Math.abs(this.kz) > 0.05 ? this.kz * decay : 0;
+    const mx = this.vx + this.kx, mz = this.vz + this.kz;
+    if (mx || mz) this.walkStep(mx * dt, mz * dt, feet);
     const { x, z } = this.pos;
-    const terrain = this.vx || this.vz ? this.hf.heightAt(x, z) : ground;
+    const terrain = mx || mz ? this.hf.heightAt(x, z) : ground;
     jet.vy = THREE.MathUtils.clamp(jet.vy - GRAVITY * dt + THRUST * fade * burn, -MAX_FALL_SPEED, MAX_ASCENT_SPEED);
     const followsTerrain = this.grounded && burn === 0 && feet <= ground + 1e-6;
     const target = followsTerrain ? terrain : feet + jet.vy * dt;

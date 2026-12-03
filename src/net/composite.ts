@@ -1,5 +1,5 @@
 import { newMsgId } from '../chat/rules';
-import { TIMEOUT, type ChatEvent, type PeerEvent, type PoseSource, type Transport } from './transport';
+import { TIMEOUT, type ChatEvent, type GameEvent, type PeerEvent, type PoseSource, type Transport } from './transport';
 
 const RTC_PREFERENCE = 2_000;
 const CHAT_MEMORY = 60_000;
@@ -15,6 +15,7 @@ export function compositeTransport(rtc?: Transport, relay?: Transport): Transpor
   const running: Transport[] = [];
   let notify: (event: PeerEvent) => void = () => {};
   let chat: (event: ChatEvent) => void = () => {};
+  let game: (event: GameEvent) => void = () => {};
   // The same line can arrive over RTC and the relay: show it once per sender session + message id.
   const delivered = new Map<string, number>();
 
@@ -27,6 +28,19 @@ export function compositeTransport(rtc?: Transport, relay?: Transport): Transpor
       for (const [old, at] of delivered) if (now - at > CHAT_MEMORY || delivered.size > 512) delivered.delete(old);
     }
     chat(event);
+  }
+
+  /** Events use the same sender + message id dedupe as chat (an RTC copy and a relay copy show once). */
+  function receiveEvent(event: GameEvent) {
+    if (departed.has(event.id) || !peers.has(event.id)) return; // unknown or departed sessions
+    const now = performance.now();
+    const key = `e:${event.id}:${event.event.id}`;
+    if (delivered.has(key)) return;
+    delivered.set(key, now);
+    if (delivered.size > 512) {
+      for (const [old, at] of delivered) if (now - at > CHAT_MEMORY || delivered.size > 512) delivered.delete(old);
+    }
+    game(event);
   }
 
   function receive(via: PoseSource, event: PeerEvent) {
@@ -62,6 +76,7 @@ export function compositeTransport(rtc?: Transport, relay?: Transport): Transpor
         if (!transport) continue;
         transport.onPeer(event => receive(via, event));
         transport.onChat(receiveChat);
+        transport.onEvent(receiveEvent);
         try {
           transport.join(room, name);
           running.push(transport);
@@ -78,6 +93,16 @@ export function compositeTransport(rtc?: Transport, relay?: Transport): Transpor
       for (const transport of running) transport.sendChat(text, msgId);
     },
     onChat(listener) { chat = listener; },
+    sendEvent(event) {
+      for (const transport of running) transport.sendEvent(event);
+    },
+    onEvent(listener) { game = listener; },
+    self() {
+      for (const transport of running) {
+        const id = transport.self();
+        if (id) return id;
+      }
+    },
     tick(now) {
       for (const [id, peer] of peers) {
         if (now - peer.lastSeen <= TIMEOUT) continue;

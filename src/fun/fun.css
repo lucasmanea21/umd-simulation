@@ -1,0 +1,79 @@
+/* Fun pack: tag line + touch-only emote tray and snowball button. Self-contained; no edits to other HUD CSS. */
+.fun-tag {
+  position: fixed;
+  left: 50%;
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+  max-width: min(320px, calc(100vw - 24px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 9px;
+  border-radius: 9px;
+  background: #142a3ccc;
+  color: #cfeaff;
+  font: 600 12px/18px system-ui, sans-serif;
+}
+.fun-tag[hidden], .fun-tray[hidden] { display: none !important; }
+.fun-emote-button, .fun-tray, .fun-snow-button { display: none; }
+@media (pointer: coarse), (max-width: 600px) {
+  .fun-emote-button, .fun-snow-button, .fun-tray-button {
+    position: fixed;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #ffffff50;
+    border-radius: 22px;
+    background: #141d29ed;
+    color: #fff;
+    font: 19px/1 system-ui, sans-serif;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  /* Right of the 💬 chat button. */
+  .fun-emote-button {
+    display: block;
+    left: calc(60px + env(safe-area-inset-left));
+    top: calc(62px + env(safe-area-inset-top));
+  }
+  .fun-emote-button[aria-pressed='true'] { background: #ffce46; border-color: #ffdf86; }
+  /* JS places it just left of the movement row; this is the fallback. */
+  .fun-snow-button {
+    display: block;
+    right: calc(200px + env(safe-area-inset-right));
+    bottom: calc(40px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    font-size: 24px;
+    color: #dff1ff;
+  }
+  .fun-snow-button:active { background: #2a4a66; }
+  /* One row under the chat/emote buttons, left of the minimap column. */
+  .fun-tray {
+    display: flex;
+    position: fixed;
+    z-index: 6;
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(112px + env(safe-area-inset-top));
+    gap: 6px;
+  }
+  .fun-tray .fun-tray-button { position: static; }
+  .fun-swatch { border: 3px solid #fff !important; }
+  /* The tray is transient: hide the location chip under it while open. */
+  body:has(.fun-tray:not([hidden])) [data-walk-location] { visibility: hidden; }
+  /* Tag line: right of the chat/emote buttons, left of the minimap column. */
+  .fun-tag {
+    left: calc(112px + env(safe-area-inset-left));
+    top: calc(74px + env(safe-area-inset-top));
+    bottom: auto;
+    transform: none;
+    max-width: calc(100vw - 112px - 132px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    font-size: 11px;
+  }
+}
+body:has(.chat-form:not([hidden])) .fun-tag { visibility: hidden; }

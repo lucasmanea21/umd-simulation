@@ -33,6 +33,7 @@ import { installChat } from './chat';
 import { installAnalytics } from './analytics';
 
 installAnalytics();
+import { installFun } from './fun';
 
 declare global {
   interface Window {
@@ -154,6 +155,7 @@ async function main() {
     if (!player.locked) player.lock(); else if (!player.moving) inspect();
   });
   installTouch(player, renderer.domElement, nav, (x, y) => inspect(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight));
+  const fun = installFun(scene, player, camera, hf, grid, debugFly); // emotes, snowballs, tag, colours
   addEventListener('keydown', (e) => { if (e.code === 'KeyE' && !nav.open && !(e.target instanceof HTMLInputElement)) inspect(); });
 
   // picking: ray against merged building meshes, face -> building via the `bid` vertex attribute
@@ -226,7 +228,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); chat.update(now);
+    frames++; adapt.tick(dt); player.update(dt); fun.update(now, dt); nav.update(); ui.tick(); chat.update(now);
     updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
     if (now >= nextLight) {
       nextLight = now + 2000;
@@ -259,7 +261,7 @@ async function main() {
   ui.ready(true);
   window.__umd!.ready = true;
   if (params.get('mp') !== 'off') requestAnimationFrame(() => {
-    void import('./net').then(({ initNet }) => { updateNet = initNet(params, scene, player, chat); }).catch(() => {});
+    void import('./net').then(({ initNet }) => { updateNet = initNet(params, scene, player, chat, fun); }).catch(() => {});
   });
   // test hook for headless checks
   // coarse numeric look at the framebuffer (no screenshots): renders and returns a cols x rows grid of average RGB
@@ -274,7 +276,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug, chat: chat.debug };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug, chat: chat.debug, fun: fun.debug };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

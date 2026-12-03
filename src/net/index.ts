@@ -1,6 +1,7 @@
 import type * as THREE from 'three';
 import type { Player } from '../player';
 import type { Chat } from '../chat';
+import type { Fun, FunPeer } from '../fun';
 import { Avatar, sample, type Sample } from './avatars';
 import { makePresence } from './hud';
 import { trackMultiplayerJoin } from '../analytics';
@@ -16,6 +17,8 @@ const quantize = (value: number, scale: number) => Math.round(value * scale) / s
 
 interface Peer {
   name: string;
+  /** Latest pose `look` (colour + it flag). */
+  look: number;
   samples: Sample[];
   gaps: number[];
   buffer: number;
@@ -41,12 +44,14 @@ declare global {
       name: string;
       /** Chat lines received from other sessions (after dedupe and flood checks). */
       chat: number;
-      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource; jet: 0 | 1 }[];
+      peers: { id: string; name: string; position: number[] | null; avatar: boolean; walkPhase: number; via: PoseSource; jet: 0 | 1; look: number }[];
+      /** This session's id as peers see it (undefined until known). */
+      self?: string;
     } & RelayDiagnostics;
   }
 }
 
-export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Player, chat?: Chat) {
+export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Player, chat?: Chat, fun?: Fun) {
   const hud = makePresence(player);
   const peers = new Map<string, Peer>();
   const room = params.get('room')?.trim().slice(0, 64) || 'main';
@@ -61,6 +66,18 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
   chat?.attach((text, msgId) => transport?.sendChat(text, msgId), () => hud.name());
 
   const active = () => [...peers.entries()].filter(([, peer]) => peer.left === undefined);
+  fun?.attach({
+    send: event => transport?.sendEvent(event),
+    self: () => transport?.self(),
+    peers: () => {
+      const list: FunPeer[] = [];
+      for (const [id, peer] of peers) {
+        if (peer.left !== undefined || !peer.samples.length) continue;
+        list.push({ id, name: peer.name, look: peer.look, avatar: peer.avatar });
+      }
+      return list;
+    },
+  });
   Object.defineProperty(window, '__mp', {
     configurable: true,
     get: () => ({
@@ -69,6 +86,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       count: active().length + 1,
       chat: chatCount,
       name: hud.name(),
+      self: transport?.self(),
       peers: active().map(([id, peer]) => ({
         id, name: peer.name,
         position: peer.samples.at(-1)?.pos.toArray() ?? null,
@@ -76,6 +94,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         walkPhase: peer.avatar?.student.phase ?? 0,
         via: peer.via ?? 'relay',
         jet: peerJet(peer, performance.now()),
+        look: peer.look,
       })),
     }),
   });
@@ -118,7 +137,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         if (existing) existing.left ??= now;
         return;
       }
-      const peer: Peer = existing ?? { name: '', samples: [], gaps: [], buffer: MIN_BUFFER, lastSeen: now };
+      const peer: Peer = existing ?? { name: '', look: 0, samples: [], gaps: [], buffer: MIN_BUFFER, lastSeen: now };
       if (peer.left !== undefined) {
         peer.samples = [];
         peer.gaps = [];
@@ -140,6 +159,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         }
         peer.via = event.via;
         peer.name = event.state[4];
+        peer.look = event.state[6] ?? 0;
         peer.samples.push(sample(event.state, now));
         if (peer.samples.length > 8) peer.samples.shift();
       }
@@ -151,6 +171,11 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       if (!chat?.receive(event.id, event.name || peer?.name || 'Terp', event.text)) return;
       chatCount++;
       if (peer?.left === undefined) peer?.avatar?.say(event.text, performance.now());
+    });
+    next.onEvent(({ id, event }) => {
+      const peer = peers.get(id);
+      if (closed || !peer || peer.left !== undefined) return; // unknown or departed session
+      fun?.receive(id, event);
     });
     try { next.join(room, hud.name()); } catch { next.close(); return; }
     transport = next;
@@ -172,7 +197,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       const { x, y, z } = player.pos;
       const yaw = Math.atan2(Math.sin(player.facing), Math.cos(player.facing));
       const jet = player.jet.jetting ? 1 : 0;
-      const state: State = [quantize(x, 100), quantize(y, 100), quantize(z, 100), quantize(yaw, 1000), hud.name(), jet];
+      const state: State = [quantize(x, 100), quantize(y, 100), quantize(z, 100), quantize(yaw, 1000), hud.name(), jet, fun?.look() ?? 0];
       if (now - lastSend >= (jet ? JET_HEARTBEAT : HEARTBEAT) || state.some((value, i) => value !== previous?.[i])) {
         transport.send(state);
         lastSend = now;
@@ -188,6 +213,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
       else if (now - peer.left >= FADE) {
         peer.avatar?.dispose();
         peers.delete(id);
+        fun?.peerGone(id);
         continue;
       }
       const latest = peer.samples.at(-1);
@@ -206,7 +232,7 @@ export function initNet(params: URLSearchParams, scene: THREE.Scene, player: Pla
         scene.add(peer.avatar.root);
       }
       const opacity = peer.left === undefined ? 1 : 1 - (now - peer.left) / FADE;
-      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, opacity, peerJet(peer, now) === 1, now);
+      peer.avatar.update(peer.name, peer.samples, now - peer.buffer, opacity, peerJet(peer, now) === 1, now, peer.look);
       peer.avatar.updateBubble(now, distance, opacity);
     }
   };

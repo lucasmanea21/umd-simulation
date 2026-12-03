@@ -1,7 +1,8 @@
 import { etc, schnorr } from '@noble/secp256k1';
 import { RelaySocket } from './socket';
 import { newMsgId, readChat } from '../chat/rules';
-import { isSessionId, JET_HEARTBEAT, JET_TIMEOUT, readState, type ChatEvent, type PeerEvent, type State, type Transport } from './transport';
+import { EVENT_MAX, eventSize, readEvent, type FunEvent } from '../fun/rules';
+import { isSessionId, JET_HEARTBEAT, JET_TIMEOUT, readState, wireState, type ChatEvent, type GameEvent, type PeerEvent, type State, type Transport } from './transport';
 
 const PUBLIC_RELAYS = [
   'wss://relay.ditto.pub',
@@ -16,6 +17,9 @@ const SUBSCRIPTION = 'campus-poses';
 // Chat gets its own ephemeral kind, topic tag and subscription so it never mixes with poses.
 const CHAT_KIND = 24318;
 const CHAT_SUBSCRIPTION = 'campus-chat';
+// Fun-pack events (emote / snowball / hit): another ephemeral kind, topic tag and subscription.
+const EVENT_KIND = 24319;
+const EVENT_SUBSCRIPTION = 'campus-events';
 const OPEN_LIMIT = 4;
 const PUBLISH_LIMIT = 3;
 const SEND_INTERVAL = 250;
@@ -72,10 +76,12 @@ export function nostrRelayTransport(sid: string, override: string | null) {
   const peers = new Map<string, { pubkey: string; createdAt: number; seenAt: number; left: boolean; seq?: number }>();
   let topic: string;
   let chatTopic: string;
+  let eventTopic: string;
   let joinedAt = 0;
   let name = '';
   let notify: (event: PeerEvent) => void = () => {};
   let onChat: (event: ChatEvent) => void = () => {};
+  let onEvent: (event: GameEvent) => void = () => {};
   let timer: ReturnType<typeof setInterval> | undefined;
   let latest: State | undefined;
   let previous: State | undefined;
@@ -96,30 +102,41 @@ export function nostrRelayTransport(sid: string, override: string | null) {
     return JSON.stringify(['EVENT', { ...event, id: etc.bytesToHex(hash), sig: etc.bytesToHex(sig) }]);
   }
 
-  /** Chat events: same signature checks as poses, and the session must already be bound to this key by a pose. */
-  async function receiveChat(value: unknown) {
+  /** Chat and fun events: same signature checks as poses, and the session must already be bound to this key by a pose. */
+  async function receiveSide(value: unknown, wantKind: number, wantTopic: string, deliver: (sid: string, payload: Record<string, unknown>) => boolean) {
     if (!value || typeof value !== 'object') return;
     const { id, sig, pubkey, created_at, kind, tags, content } = value as Partial<NostrPayload> & { id?: unknown; sig?: unknown };
     const now = nowSeconds();
     if (typeof id !== 'string' || !hex32.test(id) || seen.has(id) ||
         typeof sig !== 'string' || !hex64.test(sig) || typeof pubkey !== 'string' || !hex32.test(pubkey) ||
-        kind !== CHAT_KIND || typeof created_at !== 'number' || !Number.isInteger(created_at) ||
+        kind !== wantKind || typeof created_at !== 'number' || !Number.isInteger(created_at) ||
         created_at < Math.max(now - EVENT_WINDOW, joinedAt - 2) || created_at > now + EVENT_WINDOW ||
         !Array.isArray(tags) || tags.length !== 1 || !Array.isArray(tags[0]) ||
-        tags[0].length !== 2 || tags[0][0] !== 'x' || tags[0][1] !== chatTopic ||
+        tags[0].length !== 2 || tags[0][0] !== 'x' || tags[0][1] !== wantTopic ||
         typeof content !== 'string' || content.length > 1024) return;
     const payload = JSON.parse(content);
-    if (!payload || payload.v !== 1 || !isSessionId(payload.sid) || payload.sid === sid) return;
-    const message = readChat(payload.c);
+    if (!payload || typeof payload !== 'object' || payload.v !== 1 || !isSessionId(payload.sid) || payload.sid === sid) return;
     const peer = peers.get(payload.sid);
-    if (!message || !peer || peer.pubkey !== pubkey || peer.left) return;
+    if (!peer || peer.pubkey !== pubkey || peer.left) return;
     const hash = await digest({ pubkey, created_at, kind, tags, content });
     if (etc.bytesToHex(hash) !== id || !await schnorr.verifyAsync(etc.hexToBytes(sig), hash, etc.hexToBytes(pubkey))) return;
     if (closed || seen.has(id)) return;
+    if (!deliver(payload.sid, payload)) return;
     seen.add(id);
     if (seen.size > 2048) seen.delete(seen.values().next().value!);
-    onChat({ id: payload.sid, msgId: message.id, name: message.name, text: message.text, at: Date.now() });
   }
+
+  const receiveChat = (value: unknown) => receiveSide(value, CHAT_KIND, chatTopic, (from, payload) => {
+    const message = readChat(payload.c);
+    if (message) onChat({ id: from, msgId: message.id, name: message.name, text: message.text, at: Date.now() });
+    return !!message;
+  });
+
+  const receiveEvent = (value: unknown) => receiveSide(value, EVENT_KIND, eventTopic, (from, payload) => {
+    const event = readEvent(payload.e);
+    if (event && eventSize(event) <= EVENT_MAX) onEvent({ id: from, event });
+    return !!event;
+  });
 
   async function receive(value: unknown) {
     if (!value || typeof value !== 'object') return;
@@ -182,6 +199,9 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       socket.send(JSON.stringify(['REQ', CHAT_SUBSCRIPTION, {
         kinds: [CHAT_KIND], '#x': [chatTopic], since: nowSeconds(),
       }]));
+      socket.send(JSON.stringify(['REQ', EVENT_SUBSCRIPTION, {
+        kinds: [EVENT_KIND], '#x': [eventTopic], since: nowSeconds(),
+      }]));
     };
     socket.onclose = () => {
       if (link.socket === socket) disconnect(link, 'connection closed');
@@ -194,8 +214,9 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       const [type, arg, value, reason] = frame;
       if (type === 'EVENT' && arg === SUBSCRIPTION) void receive(value).catch(() => {});
       if (type === 'EVENT' && arg === CHAT_SUBSCRIPTION) void receiveChat(value).catch(() => {});
+      if (type === 'EVENT' && arg === EVENT_SUBSCRIPTION) void receiveEvent(value).catch(() => {});
       if (type === 'EOSE' && arg === SUBSCRIPTION) link.retryDelay = 0;
-      if (type === 'CLOSED' && (arg === SUBSCRIPTION || arg === CHAT_SUBSCRIPTION)) {
+      if (type === 'CLOSED' && (arg === SUBSCRIPTION || arg === CHAT_SUBSCRIPTION || arg === EVENT_SUBSCRIPTION)) {
         disconnect(link, typeof value === 'string' ? value.slice(0, 160) : 'subscription closed');
       }
       if (type === 'OK') {
@@ -256,7 +277,7 @@ export function nostrRelayTransport(sid: string, override: string | null) {
     signing = true;
     lastSend = now;
     // The sequence distinguishes active jet heartbeats signed in the same Nostr second.
-    void signedMessage(JSON.stringify({ v: 1, sid, s: state, seq: ++sequence })).then(message => {
+    void signedMessage(JSON.stringify({ v: 1, sid, s: wireState(state), seq: ++sequence })).then(message => {
       if (closed) return;
       for (const socket of sockets) socket.send(message);
       previous = state;
@@ -268,6 +289,7 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       name = playerName;
       topic = `umd-campus-sim/pose/${room}`;
       chatTopic = `umd-campus-sim/chat/${room}`;
+      eventTopic = `umd-campus-sim/event/${room}`;
       joinedAt = nowSeconds();
       tick();
       if (links.length) timer = setInterval(tick, SEND_INTERVAL);
@@ -281,6 +303,14 @@ export function nostrRelayTransport(sid: string, override: string | null) {
       }).catch(() => {});
     },
     onChat(listener) { onChat = listener; },
+    sendEvent(event: FunEvent) {
+      void signedMessage(JSON.stringify({ v: 1, sid, e: event }), EVENT_KIND, eventTopic).then(signed => {
+        if (closed) return;
+        for (const socket of nextSockets(performance.now())) socket.send(signed);
+      }).catch(() => {});
+    },
+    onEvent(listener) { onEvent = listener; },
+    self: () => sid,
     onPeer(listener) { notify = listener; },
     close() {
       closed = true;
