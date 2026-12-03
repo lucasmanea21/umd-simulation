@@ -20,7 +20,7 @@ await testApp(async ({ newClient, load, check }) => {
   function controlsFit() {
     return page.evaluate(() => {
       const bounds = [...document.querySelectorAll(
-        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], [data-jet-fuel], .chat-button, .chat-form, #attribution, canvas[aria-label=minimap]'
+        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], .chat-button, .chat-form, #attribution, canvas[aria-label=minimap]'
       )].filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return bounds.every((a, i) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
         bounds.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
@@ -168,12 +168,13 @@ await testApp(async ({ newClient, load, check }) => {
   await finger('touchStart', ...await controlCenter(jet));
   await waitFor(page, before => {
     const { player } = window.__umdDebug;
-    return player.pos.y > before.y + 0.5 && player.jet.fuel < before.fuel - 0.02;
+    return player.pos.y > before.y + 0.5 && player.jet.fuel === 1;
   }, start);
   const held = await flight();
-  check('holding Jet raises the player, drains fuel, and keeps third person',
-    held.held && held.jetting && held.camera === 'tp' && await jet.getAttribute('aria-pressed') === 'true' &&
-    await meter.isVisible() && await controlsFit());
+  check('holding Jet raises the player with full fuel and keeps third person',
+    held.held && held.jetting && held.fuel === 1 && held.camera === 'tp' &&
+    await jet.getAttribute('aria-pressed') === 'true' &&
+    await meter.count() === 0 && await controlsFit());
   await finger('touchMove', 265, 530); // release away from the captured button
   await finger('touchEnd');
   await waitFor(page, () => !window.__umdDebug.player.jet.jetting);
@@ -227,13 +228,13 @@ await testApp(async ({ newClient, load, check }) => {
   check('an off-center building tap opens the existing inspect panel', await panel.isVisible());
   await finger('touchStart', ...await controlCenter(jet));
   await waitFor(page, () => window.__umdDebug.player.jet.jetting);
-  check('Jet stays in first person and the meter fits with the location, presence, and inspect panel',
-    (await flight()).camera === 'fp' && await panel.isVisible() && await meter.isVisible() && await controlsFit());
+  check('Jet stays in first person and fits with the location, presence, and inspect panel',
+    (await flight()).camera === 'fp' && await panel.isVisible() && await meter.count() === 0 && await controlsFit());
   await finger('touchEnd');
   await page.setViewportSize({ width: 844, height: 390 });
   await waitFor(page, () => Math.abs(window.__umdDebug.camera.aspect - 844 / 390) < 0.01);
-  check('rotation resizes the view and keeps Jet and the meter visible without overlap',
-    await run.isVisible() && await jet.isVisible() && await meter.isVisible() &&
+  check('rotation resizes the view and keeps Jet visible without overlap',
+    await run.isVisible() && await jet.isVisible() && await meter.count() === 0 &&
     await panel.isVisible() && await controlsFit());
   await tapControl(panel.getByRole('button', { name: 'Close inspection' }));
   await panel.waitFor({ state: 'hidden' });

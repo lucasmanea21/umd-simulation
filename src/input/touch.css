@@ -40,9 +40,6 @@
   white-space: nowrap;
   opacity: .8;
 }
-body:has([data-jet-fuel]:not([hidden])) [data-walk-hint] {
-  bottom: calc(32px + env(safe-area-inset-bottom));
-}
 body:has(.chat-form:not([hidden])) [data-walk-hint] { visibility: hidden; }
 html, body {
   overscroll-behavior: none;
@@ -97,25 +94,6 @@ html, body {
   background: #ffce46;
   border-color: #ffdf86;
   color: #1b2028;
-}
-[data-jet-fuel] {
-  position: fixed;
-  left: 50%;
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  width: 96px;
-  height: 5px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: #141d29c9;
-  pointer-events: none;
-  z-index: 4;
-}
-[data-jet-fuel] > span {
-  display: block;
-  height: 100%;
-  background: #ffce46;
-  transform-origin: left center;
 }
 .touch-stick {
   display: none;
@@ -188,13 +166,6 @@ canvas[aria-label='minimap'] {
 @media (pointer: coarse), (max-width: 600px) {
   .touch-controls { display: block; }
   [data-walk-crosshair], [data-nav-fly-hint] { display: none; }
-  [data-jet-fuel] {
-    left: auto;
-    right: max(16px, env(safe-area-inset-right));
-    bottom: calc(27px + env(safe-area-inset-bottom));
-    transform: none;
-    width: 68px;
-  }
   [data-walk-location] {
     /* Below the Places/Map row and the top-right name chip; clear of the minimap column. */
     top: calc(110px + env(safe-area-inset-top));
@@ -222,7 +193,7 @@ canvas[aria-label='minimap'] {
     right: max(8px, env(safe-area-inset-right)) !important;
     box-sizing: border-box;
     width: min(57vw, 320px) !important;
-    /* Below the minimap; stay above Jet / Run / camera and the fuel meter. */
+    /* Below the minimap; stay above Jet / Run / camera. */
     max-height: min(44dvh, calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
     padding: 8px !important;
     font-size: 12px !important;

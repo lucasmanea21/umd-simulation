@@ -2,13 +2,13 @@
 
 Hold **Space** on desktop or **Jet** on mobile to thrust. A tap makes a hop, and releasing lets momentum carry the player before gravity brings them down. The jetpack keeps the selected camera. **F** enables the original first-person noclip controls when the URL contains `?fly=1`.
 
-A tank provides 6.5 seconds of active thrust. Fuel refills on terrain and roofs after a short cooldown. An empty tank requires a fresh press after recharging. The meter hides after two seconds fully fueled on the ground. Thrust tapers between 60 and 70 m above local terrain, and the player's feet stop at 80 m. The 30-second hold test reached 80 m and then landed. Hard landings reduce movement speed for about a quarter second.
+Thrust is unlimited and there is no fuel meter. Thrust tapers between 60 and 70 m above local terrain, and the player's feet stop at 80 m. A 30-second hold stays within that ceiling. Hard landings reduce movement speed for about a quarter second.
 
 Walking and jetting share footprint collision. The player can fly over a roof, land on it, or hit the underside of an elevated structure. Roof surfaces use flat footprint envelopes at estimated heights, so pitched roofs and small decorative features can differ from the collision surface.
 
 WebSocket, WebRTC, and Nostr carry the optional binary jet flag in the pose. Each thrusting avatar shows one six-triangle flame, with geometry and material shared across avatars. The receiver clears the flame after about one second without a pose. The browser checks used the WebSocket server and a signature-verifying mock Nostr relay. Direct public WebRTC pairing remains unverified.
 
-`window.__umdDebug.player.jet` exposes local fuel, vertical speed, thrust state, and altitude. `window.__mp.peers[i].jet` exposes each peer's current flag.
+`window.__umdDebug.player.jet` exposes vertical speed, thrust state, and altitude (fuel stays full). `window.__mp.peers[i].jet` exposes each peer's current flag.
 
 ## Checks that passed
 

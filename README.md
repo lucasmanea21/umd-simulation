@@ -28,7 +28,7 @@ The browser tests need system Chrome or Chromium (`CHROME=/path/to/chrome` to ov
 | E, or click while standing still | inspect the building / street object under the crosshair (name, height and where it came from, OSM link, landmark sources) |
 | **T** | landmark list: type to filter, ↑↓ + Enter or click to teleport to a standing point outside it, facing it. Esc closes |
 | **M** | minimap on/off (off by default): north-up footprints, roads, paths, streams, landmark buildings in gold, red heading arrow |
-| **Space** | Hold to thrust with the jetpack. Release to coast and descend. Fuel refills on the ground or on roofs. |
+| **Space** | Hold to thrust with the jetpack. Release to coast and descend. Thrust fades near 70 m and stops at 80 m above the ground. |
 | **V** | Switch between third-person and first-person cameras. |
 | **F** (`?fly=1`) | Toggle debug noclip at 30 m/s or hold **Shift** for 90 m/s. Forward follows your view. **Space** rises and **C** descends. |
 | **H** | help overlay |

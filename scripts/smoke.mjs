@@ -63,13 +63,13 @@ async function checkJetpack(page) {
     const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code }));
     const tick = (frames) => { for (let i = 0; i < frames; i++) player.update(step); };
     const flame = player.avatarRoot.getObjectByName('Jet flame');
+    const noMeter = !document.querySelector('[data-jet-fuel], [role="meter"][aria-label="Jet fuel"]');
     player.spawn(0, 0, 0);
     tick(121);
-    const hiddenWhenFull = !player.fuelVisible;
     player.preferredCamera = 'tp';
     key('keydown', 'Space');
     tick(40);
-    const thrust = { ...player.jet, flame: flame.visible, mode: player.cameraMode, meter: player.fuelVisible };
+    const thrust = { ...player.jet, flame: flame.visible, mode: player.cameraMode, meter: !noMeter };
     key('keyup', 'Space');
     tick(12);
     const coast = { ...player.jet, flame: flame.visible, grounded: player.grounded };
@@ -80,23 +80,22 @@ async function checkJetpack(page) {
     key('keydown', 'Space');
     key('keyup', 'Space');
     tick(1);
-    const tap = { alt: player.jet.alt, mode: player.cameraMode };
-    tick(17);
-    const beforeDelay = { fuel: player.jet.fuel, grounded: player.grounded };
-    tick(15);
-    const afterDelay = player.jet.fuel;
+    const tap = { alt: player.jet.alt, mode: player.cameraMode, fuel: player.jet.fuel };
 
     player.spawn(0, 0, 0);
     tick(240);
     key('keydown', 'Space');
-    let peak = 0, empty, emptyNext;
+    let peak = 0;
     for (let i = 0; i < 30 * 60; i++) {
       tick(1);
       peak = Math.max(peak, player.jet.alt);
-      if (empty && !emptyNext) emptyNext = { ...player.jet, grounded: player.grounded };
-      if (!empty && player.jet.fuel === 0) empty = { ...player.jet };
     }
+    const stillHeld = { ...player.jet, grounded: player.grounded };
     key('keyup', 'Space');
+    for (let i = 0; i < 600; i++) {
+      tick(1);
+      if (player.grounded) break;
+    }
     const afterHold = { ...player.jet, grounded: player.grounded };
 
     player.spawn(0, 0, 0);
@@ -116,25 +115,24 @@ async function checkJetpack(page) {
     tick(6);
     const recoveredSpeed = (mid - player.pos.z) / 0.1;
     key('keyup', 'KeyW');
-    return { hiddenWhenFull, thrust, coast, tap, beforeDelay, afterDelay, peak, empty, emptyNext, afterHold,
+    return { noMeter, thrust, coast, tap, peak, stillHeld, afterHold,
       descent, landed, earlySpeed, recoveredSpeed };
   });
-  const { thrust, coast, tap, beforeDelay, afterDelay, peak, empty, emptyNext, afterHold } = flight;
-  check('Space drains fuel, lifts the player and shows the third-person flame and fuel meter',
-    flight.hiddenWhenFull && thrust.fuel < 0.95 && thrust.alt > 5 && thrust.vy > 0 &&
-    thrust.jetting && thrust.flame && thrust.meter && thrust.mode === 'tp', JSON.stringify(thrust));
-  check('releasing Space clears the flame and preserves upward momentum without airborne recharge',
+  const { thrust, coast, tap, peak, stillHeld, afterHold } = flight;
+  check('Space lifts the player, shows the third-person flame, and leaves the fuel meter hidden',
+    flight.noMeter && !thrust.meter && thrust.fuel === 1 && thrust.alt > 5 && thrust.vy > 0 &&
+    thrust.jetting && thrust.flame && thrust.mode === 'tp', JSON.stringify(thrust));
+  check('releasing Space clears the flame and preserves upward momentum with full fuel',
     !coast.jetting && !coast.flame && !coast.grounded && coast.alt > thrust.alt &&
-    coast.vy < thrust.vy && coast.fuel === thrust.fuel, JSON.stringify(coast));
-  check('a quick Space tap hops in first person and ground recharge waits for the delay',
-    tap.alt > 0 && tap.mode === 'fp' && beforeDelay.grounded && beforeDelay.fuel < 1 &&
-    afterDelay === 1, JSON.stringify({ tap, beforeDelay, afterDelay }));
-  check('holding thrust for 30 s stays within the 80 m ceiling and returns to the ground',
-    peak >= 69 && peak <= 80.001 && afterHold.grounded && afterHold.alt === 0 && afterHold.fuel === 1,
-    JSON.stringify({ peak, afterHold }));
-  check('an airborne empty tank supplies no thrust or fuel until landing',
-    empty && emptyNext && emptyNext.fuel === 0 && !emptyNext.grounded && !emptyNext.jetting &&
-    emptyNext.vy < empty.vy, JSON.stringify({ empty, emptyNext }));
+    coast.vy < thrust.vy && coast.fuel === 1, JSON.stringify(coast));
+  check('a quick Space tap hops in first person without draining fuel',
+    tap.alt > 0 && tap.mode === 'fp' && tap.fuel === 1, JSON.stringify(tap));
+  check('holding thrust for 30 s stays within the 80 m ceiling with unlimited fuel',
+    peak >= 69 && peak <= 80.001 && !stillHeld.grounded && stillHeld.alt >= 60 && stillHeld.fuel === 1,
+    JSON.stringify({ peak, stillHeld }));
+  check('releasing after a long hold returns to the ground',
+    afterHold.grounded && afterHold.alt === 0 && afterHold.fuel === 1,
+    JSON.stringify(afterHold));
   const { descent, landed, earlySpeed, recoveredSpeed } = flight;
   check('a terminal-speed landing stops on the terrain and briefly slows walking',
     descent <= -40 && descent >= -42 && landed.grounded && landed.vy === 0 && landed.alt === 0 && landed.y === 1.7 &&
@@ -178,10 +176,9 @@ async function checkJetpack(page) {
     jet.touchFwd = 0;
     jet.spawn(0, 0, 0);
     jet.pos.set(0, 65, 0);
-    jet.jet.fuel = 0.3;
     let roofInside = false;
     for (let i = 0; i < 25; i++) { jet.update(0.2); roofInside ||= penetrates(); }
-    const roof = { y: jet.pos.y, fuel: jet.jet.fuel, grounded: jet.grounded, inside: roofInside };
+    const roof = { y: jet.pos.y, grounded: jet.grounded, inside: roofInside };
     jet.spawn(50, 0, 0);
     jet.touchJet = true;
     jet.requestJet();
@@ -206,8 +203,8 @@ async function checkJetpack(page) {
   check('jetting toward all four walls at 5 and 60 fps blocks at the wall and clears above the roof',
     collision.approaches.every(({ wall, crossed, inside }) => wall && crossed && !inside),
     JSON.stringify(collision.approaches));
-  check('a high-speed roof landing stays outside the building and recharges the tank',
-    collision.roof.grounded && collision.roof.y === 12.7 && collision.roof.fuel === 1 && !collision.roof.inside,
+  check('a high-speed roof landing stays outside the building',
+    collision.roof.grounded && collision.roof.y === 12.7 && !collision.roof.inside,
     JSON.stringify(collision.roof));
   check('thrust from below stops at the underside of an elevated building',
     Math.abs(collision.underside - 9) < 0.001 && !collision.underInside, JSON.stringify(collision.underside));

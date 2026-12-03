@@ -15,9 +15,6 @@ export class UI {
   private cross = el('div', 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:4;pointer-events:none');
   private location = el('div', '');
   private hint = el('div', '');
-  private fuel = el('div', '', '<span></span>');
-  private fuelFill = this.fuel.firstElementChild as HTMLElement;
-  private lastFuel = -1;
   private locationName = document.createElement('div');
   private locationTime = document.createElement('time');
   private locationPlace = document.createElement('div');
@@ -36,12 +33,6 @@ export class UI {
     this.panel.dataset.inspectPanel = '';
     this.cross.dataset.walkCrosshair = '';
     this.help.dataset.walkHelp = '';
-    this.fuel.dataset.jetFuel = '';
-    this.fuel.hidden = true;
-    this.fuel.setAttribute('role', 'meter');
-    this.fuel.setAttribute('aria-label', 'Jet fuel');
-    this.fuel.setAttribute('aria-valuemin', '0');
-    this.fuel.setAttribute('aria-valuemax', '100');
     this.panel.addEventListener('click', event => {
       if ((event.target as HTMLElement).closest('[data-inspect-close]')) {
         this.hideInspect();
@@ -63,13 +54,6 @@ export class UI {
     addEventListener('keydown', (e) => { if (e.code === 'KeyH' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') this.help.style.display = this.help.style.display === 'flex' ? 'none' : 'flex'; });
   }
   ready(autostart: boolean) { this.loading.style.display = 'none'; if (!autostart) this.start.style.display = 'flex'; }
-  setJetFuel(fuel: number, visible: boolean) {
-    if (this.fuel.hidden === visible) this.fuel.hidden = !visible;
-    if (fuel === this.lastFuel) return;
-    this.lastFuel = fuel;
-    this.fuelFill.style.transform = `scaleX(${fuel})`;
-    this.fuel.setAttribute('aria-valuenow', String(Math.round(fuel * 100)));
-  }
   setLocation(name: string, date: Date) {
     if (this.locationName.textContent !== name) this.locationName.textContent = name;
     const minute = Math.floor(date.getTime() / 60_000);

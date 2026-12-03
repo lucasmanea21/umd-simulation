@@ -224,7 +224,6 @@ async function main() {
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
     frames++; adapt.tick(dt); player.update(dt); nav.update(); ui.tick(); chat.update(now);
-    ui.setJetFuel(player.jet.fuel, player.fuelVisible);
     updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
     if (now >= nextLight) {
       nextLight = now + 2000;

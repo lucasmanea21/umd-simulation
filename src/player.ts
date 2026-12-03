@@ -22,9 +22,6 @@ const MAX_FALL_SPEED = 42;
 const SOFT_CAP_START = 60;
 const SOFT_CAP_END = 70;
 const HARD_CAP = 80;
-const BURN_RATE = 1 / 6.5;
-const RECHARGE_RATE = 0.35;
-const RECHARGE_DELAY = 0.4;
 type CameraMode = 'fp' | 'tp';
 const CAMERA_KEY = 'umd.camera';
 
@@ -37,9 +34,6 @@ export class Player {
   private readonly flame = new JetFlame();
   private vx = 0; private vz = 0;
   private stumble = 0;
-  private rechargeDelay = 0;
-  private fullGroundTime = 0;
-  private depleted = false;
   private queuedJet = false;
   touchJet = false;
   /** True while a menu/overlay owns the keyboard: movement keys are ignored and cleared. */
@@ -53,7 +47,6 @@ export class Player {
   private orbit: OrbitCamera;
   preferredCamera: CameraMode = 'tp';
   get cameraMode(): CameraMode { return this.fly ? 'fp' : this.preferredCamera; }
-  get fuelVisible() { return !this.fly && this.fullGroundTime <= 2; }
   constructor(private cam: THREE.PerspectiveCamera, private dom: HTMLElement, private hf: Heightfield, private coll: CollisionGrid, public onLock: (locked: boolean) => void, cameraOverride: string | null, private debugFly: boolean) {
     this.orbit = new OrbitCamera(cam, hf, coll);
     this.avatarRoot.name = 'Local player';
@@ -87,7 +80,6 @@ export class Player {
   setBlocked(b: boolean) { this.blocked = b; if (b) this.clearKeys(); }
   requestJet() {
     if (this.blocked || this.fly) return;
-    this.depleted = false;
     this.queuedJet = true;
   }
   cancelJetTap() { this.queuedJet = false; }
@@ -157,9 +149,8 @@ export class Player {
       const vx = (-sy * fwd + cy * strafe) * speed;
       const vz = (-cy * fwd - sy * strafe) * speed;
       const held = !this.blocked && (k.has('Space') || this.touchJet);
-      if (!held) this.depleted = false;
       for (let i = 0; i < steps; i++) {
-        const thrust = !this.blocked && (held || this.queuedJet) && !this.depleted;
+        const thrust = !this.blocked && (held || this.queuedJet);
         this.jetStep(step, vx, vz, thrust);
         this.queuedJet = false;
       }
@@ -181,13 +172,9 @@ export class Player {
     const ground = this.hf.heightAt(this.pos.x, this.pos.z);
     const altitude = feet - ground;
     const fade = THREE.MathUtils.clamp((SOFT_CAP_END - altitude) / (SOFT_CAP_END - SOFT_CAP_START), 0, 1);
-    const burn = thrust && fade > 0 ? Math.min(dt, jet.fuel / BURN_RATE) : 0;
-    if (burn > 0) {
-      jet.fuel = Math.max(0, jet.fuel - burn * BURN_RATE);
-      if (jet.fuel <= 1e-8) { jet.fuel = 0; this.depleted = true; }
-      this.rechargeDelay = RECHARGE_DELAY;
-    }
-    jet.jetting = burn > 0 && jet.fuel > 0;
+    const burn = thrust && fade > 0 ? dt : 0;
+    jet.jetting = burn > 0;
+    jet.fuel = 1;
 
     this.stumble = Math.max(0, this.stumble - dt);
     const slow = this.stumble > 0 ? 0.65 : 1;
@@ -218,12 +205,6 @@ export class Player {
     this.grounded = landed;
     this.pos.y = nextFeet + EYE;
     jet.alt = Math.max(0, nextFeet - terrain);
-    if (burn === 0) {
-      const rechargeTime = Math.max(0, dt - this.rechargeDelay);
-      this.rechargeDelay = Math.max(0, this.rechargeDelay - dt);
-      if (landed) jet.fuel = Math.min(1, jet.fuel + RECHARGE_RATE * rechargeTime);
-    }
-    this.fullGroundTime = landed && jet.fuel === 1 ? this.fullGroundTime + dt : 0;
   }
   private walkStep(dx: number, dz: number, feet: number) {
     const nx = this.pos.x + dx, nz = this.pos.z + dz;
