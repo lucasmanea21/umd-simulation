@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Building footprints, heights/levels tags, roads, paths, water, trees, landuse | OpenStreetMap via Overpass API (https://overpass-api.de/) | ODbL 1.0, © OpenStreetMap contributors | world geometry |
 | Terrain | USGS 3D Elevation Program (3DEP), 1/3 arc-second or 1 m DEM (https://www.usgs.gov/3d-elevation-program) | Public domain (US Government) | ground heightfield |
+| Oswald typeface (self-hosted WOFF2 in `public/fonts/`) | [The Oswald Project](https://github.com/googlefonts/OswaldFont), Vernon Adams, Kalapi Gajjar and Cyreal | SIL Open Font License 1.1 (`public/fonts/OFL.txt`) | HUD heading type |
 
 Landmark metadata and reference photos (Wikimedia Commons, per-file licenses) are added by the landmarks slice.
 List every file, its URL, author and license here.
@@ -834,3 +835,18 @@ OSM tags already stored in the world file (© OpenStreetMap contributors). Wikid
 inception years are used only when Facilities and the landmark dataset do not give a
 year; those rows cite the Wikidata item. Descriptions are marked in the panel as
 summaries of the cited sources.
+
+## UI theme (2026-12-03 ET)
+
+The walking HUD uses original styling only: Maryland red `#E21833`, gold `#FFD200`, black and white,
+set in `src/ui-theme.css`. There is no official University of Maryland logo, Testudo mark, Block M,
+or other trademarked artwork.
+
+The thin accent bar is an original geometric stripe that nods to the palettes of the Maryland
+state flag (gold/black paly and red/white quarters). It is not a reproduction of the flag or of
+any university mark.
+
+Headings use the [Oswald](https://github.com/googlefonts/OswaldFont) typeface, designed by
+Vernon Adams, Kalapi Gajjar and Cyreal, licensed under the SIL Open Font License 1.1. The
+latin WOFF2 files are self-hosted in [`public/fonts/`](public/fonts/) with the license text.
+Body UI text stays on the system UI font.

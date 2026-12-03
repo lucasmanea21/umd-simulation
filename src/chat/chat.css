@@ -10,20 +10,20 @@
   gap: 2px;
   pointer-events: none;
   font: 13px/17px system-ui, sans-serif;
-  color: #f2f5f9;
+  color: var(--umd-text);
 }
 .chat-line {
   max-width: 100%;
   box-sizing: border-box;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #0f1620a0;
+  background: var(--umd-panel); box-shadow: 0 0 0 1px rgba(255, 210, 0, 0.22);
   text-shadow: 0 1px 1px #000a;
   overflow-wrap: anywhere;
   animation: chat-fade 9s linear forwards;
 }
-.chat-line .chat-name { font-weight: 600; color: #ffd55c; margin-right: 5px; }
-.chat-line.self .chat-name { color: #8fd3ff; }
+.chat-line .chat-name { font-weight: 600; color: var(--umd-gold); margin-right: 5px; }
+.chat-line.self .chat-name { color: var(--umd-white); }
 .chat-line.sys { font-style: italic; opacity: .8; }
 .chat-line.gone { animation: none; opacity: 0; }
 .chat-log.open .chat-line { animation: none; opacity: 1; }
@@ -42,10 +42,10 @@
   box-sizing: border-box;
   width: 100%;
   padding: 7px 10px;
-  border: 1px solid #ffffff55;
+  border: 1px solid var(--umd-border);
   border-radius: 8px;
-  background: #121b26ee;
-  color: #fff;
+  background: var(--umd-panel-strong);
+  color: var(--umd-white);
   font: 14px system-ui, sans-serif;
   outline: none;
 }
@@ -62,16 +62,16 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid #ffffff50;
+    border: 1px solid var(--umd-border);
     border-radius: 22px;
-    background: #141d29ed;
-    color: #fff;
+    background: var(--umd-btn);
+    color: var(--umd-white);
     font: 19px/1 system-ui, sans-serif;
     cursor: pointer;
     touch-action: none;
     user-select: none;
   }
-  .chat-button[aria-pressed='true'] { background: #ffce46; border-color: #ffdf86; }
+  .chat-button[aria-pressed='true'] { background: var(--umd-gold); border-color: var(--umd-gold); color: var(--umd-black); }
   /* Above the joystick area and the right-hand movement controls (incl. the altitude row). */
   .chat-log {
     bottom: calc(170px + env(safe-area-inset-bottom));

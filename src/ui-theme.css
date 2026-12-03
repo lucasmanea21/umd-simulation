@@ -1,0 +1,253 @@
+/* UMD-themed HUD chrome. Colours and type only; layout stays in the component stylesheets. */
+
+@font-face {
+  font-family: Oswald;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/oswald-latin-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: Oswald;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/oswald-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: Oswald;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/oswald-latin-700.woff2') format('woff2');
+}
+
+:root {
+  --umd-red: #E21833;
+  --umd-gold: #FFD200;
+  --umd-black: #000;
+  --umd-white: #fff;
+  --umd-text: #f7f4ee;
+  --umd-muted: rgba(247, 244, 238, 0.78);
+  --umd-panel: rgba(8, 8, 8, 0.88);
+  --umd-panel-strong: rgba(8, 8, 8, 0.94);
+  --umd-btn: rgba(12, 12, 12, 0.92);
+  --umd-border: rgba(255, 210, 0, 0.55);
+  --umd-heading: "Oswald", system-ui, sans-serif;
+  --umd-ui: system-ui, sans-serif;
+  /* Original geometric nod to the Maryland flag palette; not a reproduction of the flag. */
+  --umd-flag: repeating-linear-gradient(
+    90deg,
+    #FFD200 0 8px,
+    #000 8px 16px,
+    #FFD200 16px 24px,
+    #000 24px 32px,
+    #E21833 32px 40px,
+    #fff 40px 48px,
+    #E21833 48px 56px,
+    #fff 56px 64px
+  );
+  --umd-flag-y: repeating-linear-gradient(
+    180deg,
+    #FFD200 0 8px,
+    #000 8px 16px,
+    #FFD200 16px 24px,
+    #000 24px 32px,
+    #E21833 32px 40px,
+    #fff 40px 48px,
+    #E21833 48px 56px,
+    #fff 56px 64px
+  );
+}
+
+/* —— Location + controls hint —— */
+[data-walk-location] {
+  color: var(--umd-text);
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel);
+  box-shadow: 0 0 0 1px var(--umd-border), 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: var(--umd-heading);
+  letter-spacing: 0.02em;
+}
+[data-walk-location] time {
+  color: var(--umd-gold);
+  opacity: 1;
+  font-family: var(--umd-heading);
+  letter-spacing: 0.04em;
+}
+[data-walk-location] [data-walk-place] {
+  color: var(--umd-gold);
+  opacity: 0.92;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+[data-walk-hint] {
+  color: var(--umd-text);
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel);
+  box-shadow: 0 0 0 1px var(--umd-border);
+  letter-spacing: 0.04em;
+}
+
+/* —— Presence chip —— */
+.mp-hud {
+  color: var(--umd-text);
+  background:
+    var(--umd-flag-y) left top / 4px 64px repeat-y,
+    var(--umd-panel);
+  box-shadow: 0 0 0 1px var(--umd-border);
+  font-family: var(--umd-heading);
+  letter-spacing: 0.03em;
+}
+.mp-hud button, .mp-hud input {
+  background: #1a1a1a;
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 0, 0.28);
+}
+.mp-hud [data-mp-count] { color: var(--umd-gold); }
+
+/* —— Minimap frame —— */
+canvas[aria-label='minimap'] {
+  border: 1px solid var(--umd-gold) !important;
+  box-shadow: 0 0 0 2px rgba(226, 24, 51, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
+  background: #141a14;
+}
+
+/* —— Inspect card / bottom sheet —— */
+[data-inspect-panel] {
+  color: var(--umd-text);
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel-strong);
+  box-shadow: 0 0 0 1px var(--umd-border), 0 10px 32px rgba(0, 0, 0, 0.45);
+  font-family: var(--umd-ui);
+}
+.inspect-name {
+  font-family: var(--umd-heading);
+  letter-spacing: 0.03em;
+}
+.inspect-link, [data-inspect-panel] a {
+  color: var(--umd-gold);
+}
+.inspect-facts th { color: var(--umd-gold); opacity: 0.9; }
+[data-inspect-sources] summary { color: var(--umd-gold); }
+
+/* —— Places list —— */
+.nav-list {
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel-strong);
+  color: var(--umd-text);
+  font: 13px/1.4 var(--umd-ui);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 0 0 1px var(--umd-border), 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.nav-list-title {
+  font-family: var(--umd-heading);
+  letter-spacing: 0.04em;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.nav-input {
+  background: #0a0a0a;
+  color: var(--umd-white);
+  border: 1px solid var(--umd-border);
+  border-radius: 4px;
+  font: inherit;
+}
+.nav-row { padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+.nav-row.is-selected { background: #E21833; color: var(--umd-white); }
+[data-nav-fly-hint] {
+  background: var(--umd-panel);
+  color: var(--umd-gold);
+  box-shadow: 0 0 0 1px var(--umd-border);
+}
+
+/* —— Loading, start, help —— */
+.boot-screen, .start-screen, .help-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 9;
+  color: var(--umd-text);
+  font: 16px/1.6 var(--umd-ui);
+}
+.boot-screen {
+  background: #000;
+}
+.start-screen {
+  background: rgba(0, 0, 0, 0.58);
+  z-index: 7;
+  cursor: pointer;
+  text-align: center;
+}
+.help-screen {
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--umd-text);
+  font: 15px/1.6 var(--umd-ui);
+  z-index: 8;
+  text-align: left;
+  display: none;
+}
+.boot-card, .start-card, .help-card {
+  background:
+    var(--umd-flag) top left / 64px 4px repeat-x,
+    var(--umd-panel-strong);
+  box-shadow: 0 0 0 1px var(--umd-border), 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.boot-card, .start-card {
+  padding: 28px 36px 24px;
+  border-radius: 10px;
+  min-width: min(280px, 86vw);
+}
+.boot-kicker {
+  font: 500 13px/16px var(--umd-heading);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--umd-gold);
+  margin-bottom: 4px;
+}
+.boot-title {
+  font: 700 36px/40px var(--umd-heading);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--umd-white);
+  margin: 0;
+}
+.boot-stripe {
+  height: 4px;
+  width: 160px;
+  margin: 14px auto 16px;
+  background: var(--umd-flag);
+}
+.boot-status, .start-cta {
+  color: var(--umd-muted);
+  font: 15px/1.5 var(--umd-ui);
+}
+.boot-screen.is-error {
+  text-align: center;
+  padding: 24px;
+}
+.boot-screen.is-error .boot-status,
+.boot-screen.is-error { color: #ffb3bc; }
+.help-card {
+  padding: 22px 30px;
+  border-radius: 10px;
+  max-width: 520px;
+}
+.help-card h2 {
+  margin: 0 0 8px;
+  font: 600 26px/30px var(--umd-heading);
+  letter-spacing: 0.04em;
+  color: var(--umd-white);
+}
+.help-card b { color: var(--umd-gold); font-weight: 600; }
+
+#attribution { color: rgba(247, 244, 238, 0.62); }
+#attribution a { color: var(--umd-gold); }

@@ -12,8 +12,9 @@
   white-space: nowrap;
   padding: 1px 9px;
   border-radius: 9px;
-  background: #142a3ccc;
-  color: #cfeaff;
+  background: var(--umd-panel);
+  color: var(--umd-gold);
+  box-shadow: 0 0 0 1px var(--umd-border);
   font: 600 12px/18px system-ui, sans-serif;
 }
 .fun-tag[hidden], .fun-tray[hidden] { display: none !important; }
@@ -25,10 +26,10 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 1px solid #ffffff50;
+    border: 1px solid var(--umd-border);
     border-radius: 22px;
-    background: #141d29ed;
-    color: #fff;
+    background: var(--umd-btn);
+    color: var(--umd-white);
     font: 19px/1 system-ui, sans-serif;
     cursor: pointer;
     touch-action: none;
@@ -40,7 +41,7 @@
     left: max(10px, env(safe-area-inset-left));
     top: calc(112px + env(safe-area-inset-top));
   }
-  .fun-emote-button[aria-pressed='true'] { background: #ffce46; border-color: #ffdf86; }
+  .fun-emote-button[aria-pressed='true'] { background: var(--umd-gold); border-color: var(--umd-gold); color: var(--umd-black); }
   /* JS places it just left of the movement row; this is the fallback. */
   .fun-snow-button {
     display: block;
@@ -50,9 +51,9 @@
     height: 52px;
     border-radius: 26px;
     font-size: 24px;
-    color: #dff1ff;
+    color: var(--umd-white);
   }
-  .fun-snow-button:active { background: #2a4a66; }
+  .fun-snow-button:active { background: var(--umd-red); }
   /* One row under the emote button, left of the minimap column. */
   .fun-tray {
     display: flex;
@@ -63,7 +64,7 @@
     gap: 6px;
   }
   .fun-tray .fun-tray-button { position: static; }
-  .fun-swatch { border: 3px solid #fff !important; }
+  .fun-swatch { border: 3px solid var(--umd-gold) !important; }
   /* Tag line: under the location chip, right of the emote button, left of the minimap column. */
   .fun-tag {
     left: calc(62px + env(safe-area-inset-left));

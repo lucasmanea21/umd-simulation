@@ -1,6 +1,7 @@
 import type { Building } from './world';
 import type { LandmarkInfo, LandmarkMatch } from './landmarks';
 import type { PhotoEntry } from './landmarks/photo';
+import './ui-theme.css';
 import { buildingFact, type BuildingFact } from './buildings/facts';
 
 const el = (tag: string, css: string, html = '') => { const e = document.createElement(tag); e.style.cssText = css; e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -8,10 +9,11 @@ const clockLabel = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_Yor
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 export class UI {
-  private panel = el('div', 'position:fixed;top:242px;right:12px;width:320px;max-width:85vw;max-height:calc(100vh - 254px);overflow:auto;background:rgba(20,24,30,.88);color:#eef;font:13px/1.45 system-ui,sans-serif;padding:12px 14px;border-radius:8px;display:none;z-index:5');
-  private help = el('div', 'position:fixed;inset:0;background:rgba(10,14,20,.78);color:#fff;font:15px/1.6 system-ui,sans-serif;display:none;z-index:8;align-items:center;justify-content:center;text-align:left');
-  private start = el('div', 'position:fixed;inset:0;background:rgba(10,14,20,.55);color:#fff;font:16px/1.6 system-ui,sans-serif;display:none;z-index:7;align-items:center;justify-content:center;text-align:center;cursor:pointer');
-  private loading = el('div', 'position:fixed;inset:0;background:#0d1520;color:#cfe;font:16px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:9', 'Loading campus data…');
+  private panel = el('div', 'position:fixed;top:242px;right:12px;width:320px;max-width:85vw;max-height:calc(100vh - 254px);overflow:auto;padding:12px 14px;border-radius:8px;display:none;z-index:5');
+  private help = el('div', '');
+  private start = el('div', '');
+  private loading = el('div', '');
+  private bootStatus: HTMLElement;
   private cross = el('div', 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.5);z-index:4;pointer-events:none');
   private location = el('div', '');
   private hint = el('div', '');
@@ -23,6 +25,13 @@ export class UI {
   private frames = 0; private last = performance.now();
   onInspectClose?: () => void;
   constructor(showFps: boolean, debugFly: boolean) {
+    this.help.className = 'help-screen';
+    this.help.style.display = 'none';
+    this.start.className = 'start-screen';
+    this.start.style.display = 'none';
+    this.loading.className = 'boot-screen';
+    this.loading.innerHTML = `<div class="boot-card"><div class="boot-kicker">University of Maryland</div><div class="boot-title">College Park</div><div class="boot-stripe" aria-hidden="true"></div><div class="boot-status">Loading campus data…</div></div>`;
+    this.bootStatus = this.loading.querySelector('.boot-status')!;
     this.location.dataset.walkLocation = '';
     this.locationName.dataset.walkName = '';
     this.locationPlace.textContent = 'College Park, MD';
@@ -39,8 +48,8 @@ export class UI {
         this.onInspectClose?.();
       }
     });
-    this.help.innerHTML = `<div style="background:rgba(30,36,46,.95);padding:22px 30px;border-radius:10px;max-width:520px">
-      <h2 style="margin:0 0 8px">UMD College Park – true-scale walk</h2>
+    this.help.innerHTML = `<div class="help-card">
+      <h2>UMD College Park – true-scale walk</h2>
       <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (5.5 m/s) · <b>Shift</b> run (14 m/s)<br>
       <b>E</b> or <b>click</b> (while standing still) inspect the building under the crosshair<br>
       <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> toggle minimap<br>
@@ -49,7 +58,7 @@ export class UI {
       ${debugFly ? '<b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br>' : ''}
       <small style="opacity:.75">URL: <code>?at=&lt;landmark-id&gt;</code> · <code>?pos=x,z,yaw</code> · <code>?q=low|med|high</code> · <code>?fps=1</code></small><br>
       <small style="opacity:.75">Buildings come from OpenStreetMap; heights marked “inferred” are estimates. Terrain: USGS 3DEP.</small></div>`;
-    this.start.innerHTML = `<div><div style="font-size:26px;font-weight:600">UMD College Park</div>Click to start · press <b>H</b> for help</div>`;
+    this.start.innerHTML = `<div class="start-card"><div class="boot-kicker">University of Maryland</div><div class="boot-title">College Park</div><div class="boot-stripe" aria-hidden="true"></div><div class="start-cta">Click to start · press <b>H</b> for help</div></div>`;
     if (showFps) this.fps = el('div', 'position:fixed;right:8px;bottom:58px;background:rgba(0,0,0,.6);color:#9f9;font:12px monospace;padding:3px 7px;border-radius:4px;z-index:6');
     if (this.fps) this.fps.dataset.walkFps = '';
     addEventListener('keydown', (e) => { if (e.code === 'KeyH' && (e.target as HTMLElement | null)?.tagName !== 'INPUT') this.help.style.display = this.help.style.display === 'flex' ? 'none' : 'flex'; });
@@ -64,13 +73,17 @@ export class UI {
       if (this.locationTime.textContent !== text) this.locationTime.textContent = text;
     }
   }
-  progress(msg: string) { this.loading.textContent = msg; }
+  progress(msg: string) { this.bootStatus.textContent = msg; }
   /** Clear text when WebGL cannot be created (nothing else can render). */
   noWebGL() {
-    this.loading.style.display = 'flex'; this.loading.style.color = '#fcc'; this.loading.style.textAlign = 'center'; this.loading.style.padding = '24px';
-    this.loading.innerHTML = '<div><b>WebGL is not available in this browser, so the 3D campus cannot be shown.</b><br>Enable hardware acceleration / WebGL in your browser settings, update your graphics drivers, or try a recent Chrome, Edge, Firefox or Safari on a desktop.</div>';
+    this.loading.style.display = 'flex';
+    this.loading.classList.add('is-error');
+    this.loading.innerHTML = '<div class="boot-card"><div class="boot-title">UMD Campus</div><div class="boot-stripe" aria-hidden="true"></div><div class="boot-status"><b>WebGL is not available in this browser, so the 3D campus cannot be shown.</b><br>Enable hardware acceleration / WebGL in your browser settings, update your graphics drivers, or try a recent Chrome, Edge, Firefox or Safari on a desktop.</div></div>';
   }
-  failed(msg: string) { this.loading.innerHTML = 'Failed to load: ' + esc(msg); this.loading.style.color = '#f99'; }
+  failed(msg: string) {
+    this.loading.classList.add('is-error');
+    this.bootStatus.textContent = 'Failed to load: ' + msg;
+  }
   onStartClick(cb: () => void) { this.start.addEventListener('click', cb); }
   setLocked(l: boolean) { if (l) this.start.style.display = 'none'; }
   tick() {
@@ -80,7 +93,7 @@ export class UI {
   hideInspect() { this.panel.style.display = 'none'; }
   private panelHtml(body: string) { this.panel.style.display = 'block'; this.panel.innerHTML = '<button type="button" data-inspect-close aria-label="Close inspection">×</button>' + body; }
   private link(url: string, label: string): string {
-    return /^https?:\/\//.test(url) ? `<a style="color:#8cf" target="_blank" rel="noopener" href="${esc(url)}">${esc(label)}</a>` : esc(label);
+    return /^https?:\/\//.test(url) ? `<a class="inspect-link" target="_blank" rel="noopener" href="${esc(url)}">${esc(label)}</a>` : esc(label);
   }
   private factRow(label: string, value: string): string {
     return `<tr><th>${esc(label)}</th><td>${value}</td></tr>`;

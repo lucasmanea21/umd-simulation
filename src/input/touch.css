@@ -8,20 +8,26 @@
   max-width: min(40rem, calc(100vw - 2 * 13rem));
   padding: 8px 18px;
   border-radius: 10px;
-  color: #f3f5f8;
-  background: #141d29e6;
-  font: 600 32px/36px system-ui, sans-serif;
+  color: var(--umd-text);
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel);
+  box-shadow: 0 0 0 1px var(--umd-border), 0 8px 24px rgba(0, 0, 0, 0.35);
+  font: 600 32px/36px var(--umd-heading), system-ui, sans-serif;
   text-align: center;
   pointer-events: none;
   z-index: 4;
 }
 [data-walk-location]:not(:has(time:not(:empty))) { visibility: hidden; }
 [data-walk-location] > div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-[data-walk-location] time { display: block; opacity: .85; font: 500 20px/24px system-ui, sans-serif; }
+[data-walk-location] time { display: block; color: var(--umd-gold); opacity: 1; font: 500 20px/24px var(--umd-heading), system-ui, sans-serif; }
 [data-walk-location] [data-walk-place] {
   display: block;
   margin-top: 1px;
-  opacity: .8;
+  color: var(--umd-gold);
+  opacity: 0.92;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   font: 500 16px/20px system-ui, sans-serif;
 }
 [data-walk-hint] {
@@ -33,8 +39,11 @@
   pointer-events: none;
   padding: 4px 10px;
   border-radius: 6px;
-  color: #e8eef6;
-  background: #141d29b8;
+  color: var(--umd-text);
+  background:
+    var(--umd-flag) top left / 64px 3px repeat-x,
+    var(--umd-panel);
+  box-shadow: 0 0 0 1px var(--umd-border);
   font: 12px/16px system-ui, sans-serif;
   letter-spacing: .01em;
   white-space: nowrap;
@@ -68,10 +77,10 @@ html, body {
   pointer-events: auto;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #ffffff50;
+  border: 1px solid var(--umd-border);
   border-radius: 22px;
-  background: #141d29ed;
-  color: #fff;
+  background: var(--umd-btn);
+  color: var(--umd-white);
   font: 600 13px system-ui, sans-serif;
   cursor: pointer;
 }
@@ -91,9 +100,9 @@ html, body {
   min-width: 44px;
 }
 .touch-run[aria-pressed='true'], .touch-jet[aria-pressed='true'] {
-  background: #ffce46;
-  border-color: #ffdf86;
-  color: #1b2028;
+  background: var(--umd-gold);
+  border-color: var(--umd-gold);
+  color: var(--umd-black);
 }
 .touch-stick {
   display: none;
@@ -101,17 +110,17 @@ html, body {
   width: 108px;
   height: 108px;
   place-items: center;
-  border: 2px solid #ffffff84;
+  border: 2px solid var(--umd-border);
   border-radius: 50%;
-  background: #17253565;
+  background: rgba(0, 0, 0, 0.4);
 }
 .touch-stick[data-active] { display: grid; }
 .touch-stick > div {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 2px solid #ffffffb3;
-  background: #1e3448cc;
+  border: 2px solid var(--umd-gold);
+  background: rgba(226, 24, 51, 0.55);
 }
 [data-inspect-close], [data-nav-close] {
   float: right;
@@ -120,7 +129,7 @@ html, body {
 }
 
 .inspect-name {
-  font: 600 17px/22px system-ui, sans-serif;
+  font: 600 17px/22px var(--umd-heading), system-ui, sans-serif;
   margin: 0 0 6px;
   padding-right: 36px;
 }
@@ -139,7 +148,8 @@ html, body {
   margin: 0 0 8px;
 }
 .inspect-facts th {
-  opacity: .65;
+  color: var(--umd-gold);
+  opacity: 0.9;
   font-weight: 500;
   text-align: left;
   vertical-align: top;
@@ -173,10 +183,10 @@ canvas[aria-label='minimap'] {
     right: calc(128px + env(safe-area-inset-right));
     transform: none;
     max-width: none;
-    font: 600 22px/26px system-ui, sans-serif;
+    font: 600 22px/26px var(--umd-heading), system-ui, sans-serif;
     padding: 6px 12px;
   }
-  [data-walk-location] time { font: 500 15px/18px system-ui, sans-serif; }
+  [data-walk-location] time { font: 500 15px/18px var(--umd-heading), system-ui, sans-serif; }
   [data-walk-location] [data-walk-place] { font: 500 13px/16px system-ui, sans-serif; }
   [data-walk-hint] { display: none; }
   .touch-tools {
@@ -234,17 +244,17 @@ canvas[aria-label='minimap'] {
     max-width: min(28rem, calc(100vw - 24rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
     transform: translateX(-50%);
     padding: 4px 14px;
-    font: 600 16px/18px system-ui, sans-serif;
+    font: 600 16px/18px var(--umd-heading), system-ui, sans-serif;
   }
   [data-walk-location] time {
     display: inline;
-    font: 500 12px/16px system-ui, sans-serif;
+    font: 500 12px/16px var(--umd-heading), system-ui, sans-serif;
   }
   [data-walk-location] time::after { content: ' · '; }
   [data-walk-location] [data-walk-place] {
     display: inline;
     margin: 0;
-    font: 500 12px/16px system-ui, sans-serif;
+    font: 500 12px/16px var(--umd-heading), system-ui, sans-serif;
   }
   canvas[aria-label='minimap'] {
     width: 96px !important;

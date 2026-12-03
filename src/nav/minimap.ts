@@ -13,7 +13,7 @@ export class Minimap {
   private blds: Item[] = []; private roads: Item[] = []; private water: Item[] = [];
   constructor(private world: World, private isLandmark: (buildingIdx: number) => boolean) {
     const c = this.canvas; c.width = c.height = SIZE;
-    c.style.cssText = `position:fixed;right:10px;top:56px;width:${SIZE}px;height:${SIZE}px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#1b2b1f;z-index:5;display:block;pointer-events:none;opacity:.92`;
+    c.style.cssText = `position:fixed;right:10px;top:56px;width:${SIZE}px;height:${SIZE}px;border-radius:8px;z-index:5;display:block;pointer-events:none;opacity:.92`;
     c.setAttribute('aria-label', 'minimap');
     document.body.appendChild(c);
     const box = (pts: number[], i: number): Item => { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = 0; k < pts.length; k += 2) { x0 = Math.min(x0, pts[k]); x1 = Math.max(x1, pts[k]); z0 = Math.min(z0, pts[k + 1]); z1 = Math.max(z1, pts[k + 1]); } return { x0, z0, x1, z1, i }; };

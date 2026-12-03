@@ -27,10 +27,10 @@ export class Nav extends EventTarget {
     this.spots = buildSpots(world, lm, grid);
     this.minimap = new Minimap(world, (i) => lm.match.byBuilding.has(i));
     this.list = document.createElement('div');
-    this.list.setAttribute('data-nav-list', ''); this.list.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:92vw;background:rgba(20,26,34,.96);color:#eef;font:13px/1.4 system-ui,sans-serif;border-radius:8px;padding:10px;z-index:9;display:none;box-shadow:0 4px 24px rgba(0,0,0,.5)';
-    this.list.innerHTML = '<div style="font-weight:600;margin-bottom:6px">Go to landmark <span data-nav-keys style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
+    this.list.setAttribute('data-nav-list', ''); this.list.className = 'nav-list'; this.list.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:92vw;z-index:9;display:none';
+    this.list.innerHTML = '<div class="nav-list-title">Go to landmark <span data-nav-keys style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
     this.input = document.createElement('input'); this.input.type = 'text'; this.input.placeholder = 'type to filter…'; this.input.autocomplete = 'off'; this.input.spellcheck = false;
-    this.input.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px;background:#0f141a;color:#fff;border:1px solid #456;border-radius:4px;font:inherit';
+    this.input.className = 'nav-input'; this.input.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px';
     this.rows = document.createElement('div'); this.rows.style.cssText = 'max-height:56vh;overflow:auto';
     this.rows.dataset.navRows = '';
     const close = document.createElement('button');
@@ -45,7 +45,7 @@ export class Nav extends EventTarget {
     this.tag.dataset.navFlyHint = '';
     this.tag.hidden = true;
     this.tag.textContent = 'fly / noclip (F to exit) · Space up · C down';
-    this.tag.style.cssText = 'position:fixed;right:10px;bottom:30px;background:rgba(0,0,0,.55);color:#9df;font:12px system-ui,sans-serif;padding:3px 8px;border-radius:4px;z-index:5;pointer-events:none';
+    this.tag.style.cssText = 'position:fixed;right:10px;bottom:30px;font:12px system-ui,sans-serif;padding:3px 8px;border-radius:4px;z-index:5;pointer-events:none';
     document.body.appendChild(this.tag);
     addEventListener('keydown', (e) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.tagName === 'INPUT') return;
@@ -90,14 +90,14 @@ export class Nav extends EventTarget {
     this.rows.innerHTML = '';
     this.shown.forEach((s, i) => {
       const r = document.createElement('div'); r.textContent = s.name; r.title = s.id + (s.basis === 'approx-latlon' ? ' (position from the landmark dataset coordinate, no OSM match)' : '');
-      r.style.cssText = `padding:3px 6px;border-radius:4px;cursor:pointer;${i === this.sel ? 'background:#35557a' : ''}`;
+      r.className = 'nav-row' + (i === this.sel ? ' is-selected' : ''); r.style.cursor = 'pointer';
       r.addEventListener('click', () => this.pick(s));
       r.addEventListener('mousemove', () => { if (this.sel !== i) { this.sel = i; this.highlight(); } });
       this.rows.appendChild(r);
     });
     if (!this.shown.length) this.rows.innerHTML = '<div style="opacity:.7;padding:3px 6px">No match</div>';
   }
-  private highlight() { Array.from(this.rows.children).forEach((c, i) => ((c as HTMLElement).style.background = i === this.sel ? '#35557a' : '')); (this.rows.children[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' }); }
+  private highlight() { Array.from(this.rows.children).forEach((c, i) => c.classList.toggle('is-selected', i === this.sel)); (this.rows.children[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' }); }
   private pick(s: Spot) { this.teleport(s.id); this.setOpen(false); }
   private onListKey(e: KeyboardEvent) {
     if (e.code === 'Escape') { this.setOpen(false); e.preventDefault(); }
