@@ -62,13 +62,16 @@
 
 /* —— Location + controls hint —— */
 [data-walk-location] {
-  color: var(--umd-text);
-  background:
-    var(--umd-flag) top left / 64px 3px repeat-x,
-    var(--umd-panel);
-  box-shadow: 0 0 0 1px var(--umd-border), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--umd-white);
+  background: radial-gradient(ellipse 75% 70% at 50% 40%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.16) 48%, rgba(0, 0, 0, 0) 74%);
+  box-shadow: none;
   font-family: var(--umd-heading);
   letter-spacing: 0.02em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(0, 0, 0, 0.55);
+}
+[data-walk-location] [data-walk-name] {
+  padding-bottom: 5px;
+  background: linear-gradient(90deg, var(--umd-red), var(--umd-gold)) center bottom / 2.2em 2px no-repeat;
 }
 [data-walk-location] time {
   color: var(--umd-gold);
@@ -95,22 +98,22 @@
 .mp-hud {
   color: var(--umd-text);
   background:
-    var(--umd-flag-y) left top / 4px 64px repeat-y,
+    var(--umd-flag-y) left top / 3px 64px repeat-y,
     var(--umd-panel);
-  box-shadow: 0 0 0 1px var(--umd-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
   font-family: var(--umd-heading);
   letter-spacing: 0.03em;
 }
 .mp-hud button, .mp-hud input {
   background: #1a1a1a;
-  box-shadow: inset 0 0 0 1px rgba(255, 210, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 0, 0.18);
 }
 .mp-hud [data-mp-count] { color: var(--umd-gold); }
 
 /* —— Minimap frame —— */
 canvas[aria-label='minimap'] {
-  border: 1px solid var(--umd-gold) !important;
-  box-shadow: 0 0 0 2px rgba(226, 24, 51, 0.7), 0 6px 18px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 210, 0, 0.45) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   background: #141a14;
 }
 

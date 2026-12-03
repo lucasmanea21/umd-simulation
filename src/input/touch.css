@@ -7,19 +7,20 @@
   /* Stay centred without crossing the top-right name chip + minimap column. */
   max-width: min(40rem, calc(100vw - 2 * 13rem));
   padding: 8px 18px;
-  border-radius: 10px;
-  color: var(--umd-text);
-  background:
-    var(--umd-flag) top left / 64px 3px repeat-x,
-    var(--umd-panel);
-  box-shadow: 0 0 0 1px var(--umd-border), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: var(--umd-white);
+  background: radial-gradient(ellipse 75% 70% at 50% 40%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.16) 48%, rgba(0, 0, 0, 0) 74%);
   font: 600 32px/36px var(--umd-heading), system-ui, sans-serif;
   text-align: center;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.95), 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 22px rgba(0, 0, 0, 0.55);
   pointer-events: none;
   z-index: 4;
 }
 [data-walk-location]:not(:has(time:not(:empty))) { visibility: hidden; }
 [data-walk-location] > div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+[data-walk-location] [data-walk-name] {
+  padding-bottom: 5px;
+  background: linear-gradient(90deg, var(--umd-red), var(--umd-gold)) center bottom / 2.2em 2px no-repeat;
+}
 [data-walk-location] time { display: block; color: var(--umd-gold); opacity: 1; font: 500 20px/24px var(--umd-heading), system-ui, sans-serif; }
 [data-walk-location] [data-walk-place] {
   display: block;
@@ -184,7 +185,11 @@ canvas[aria-label='minimap'] {
     transform: none;
     max-width: none;
     font: 600 22px/26px var(--umd-heading), system-ui, sans-serif;
-    padding: 6px 12px;
+    padding: 4px 8px;
+  }
+  [data-walk-location] [data-walk-name] {
+    padding-bottom: 4px;
+    background-size: 1.8em 2px;
   }
   [data-walk-location] time { font: 500 15px/18px var(--umd-heading), system-ui, sans-serif; }
   [data-walk-location] [data-walk-place] { font: 500 13px/16px system-ui, sans-serif; }
@@ -245,6 +250,10 @@ canvas[aria-label='minimap'] {
     transform: translateX(-50%);
     padding: 4px 14px;
     font: 600 16px/18px var(--umd-heading), system-ui, sans-serif;
+  }
+  [data-walk-location] [data-walk-name] {
+    padding-bottom: 0;
+    background: none;
   }
   [data-walk-location] time {
     display: inline;
