@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { schnorr } from '@noble/secp256k1';
 import { createServer } from 'vite';
 import { WebSocket, WebSocketServer } from 'ws';
-import { startRelay } from '../server/mp.mjs';
+import { readEvent as serverReadEvent, startRelay } from '../server/mp.mjs';
 import { testApp, waitFor } from './browser-test.mjs';
 
 const verifyPublicPairing = process.env.UMD_VERIFY_PUBLIC_PAIRING === '1';
@@ -36,13 +36,13 @@ function mockNostr() {
     } else if (type === 'EVENT') {
       const { pubkey, created_at, kind, tags, content, id, sig } = arg;
       const hash = createHash('sha256').update(JSON.stringify([0, pubkey, created_at, kind, tags, content])).digest();
-      const ok = (kind === 24317 || kind === 24318) && hash.toString('hex') === id &&
+      const ok = (kind === 24317 || kind === 24318 || kind === 24319) && hash.toString('hex') === id &&
         await schnorr.verifyAsync(Buffer.from(sig, 'hex'), hash, Buffer.from(pubkey, 'hex'));
       socket.send(JSON.stringify(['OK', id, ok, ok ? '' : 'invalid: bad event']));
       if (!ok) return;
       const event = JSON.parse(content);
       events.push(event);
-      tagged.push({ kind, tag: tags[0]?.[1], chat: 'c' in event });
+      tagged.push({ kind, tag: tags[0]?.[1], chat: 'c' in event, fun: 'e' in event });
       if (event.s && mutedPoses.has(event.sid)) return;
       for (const [subscriber, requests] of subscriptions) {
         for (const [subscription, req] of requests) {
@@ -189,6 +189,157 @@ async function testServerChat(check) {
   for (const { socket } of [a, b, c]) socket.close();
 }
 
+async function testServerEvents(check) {
+  const join = async (roomName, name) => {
+    const socket = new WebSocket(mp);
+    const inbox = [];
+    socket.on('message', data => inbox.push(JSON.parse(data.toString())));
+    await once(socket, 'open');
+    socket.send(JSON.stringify(['j', roomName, name]));
+    return { socket, inbox };
+  };
+  const roomName = `events-${randomUUID()}`;
+  const a = await join(roomName, 'A');
+  const b = await join(roomName, 'B');
+  const c = await join(roomName + '-other', 'C');
+  await new Promise(resolve => setTimeout(resolve, 150));
+  const aId = a.inbox.find(([type]) => type === 'i')?.[1];
+  const bId = b.inbox.find(([type]) => type === 'i')?.[1];
+  check('the WS server tells each client its own id once on join',
+    /^[0-9a-f-]{36}$/.test(aId ?? '') && a.inbox.filter(([type]) => type === 'i').length === 1 &&
+    b.inbox.some(([type, id]) => type === 'j' && id === aId) && aId !== bId);
+  const send = event => a.socket.send(JSON.stringify(['e', event]));
+  send({ t: 'emote', id: 'emot0001', e: 1 });
+  send({ t: 'snow', id: 'snow0001', o: [1, 2, 3], v: [4, 5, 6] });
+  send({ t: 'hit', id: 'hit00001', by: bId });
+  send({ t: 'emote', id: 'emot0002', e: 9 });
+  send({ t: 'snow', id: 'snow0002', o: [1, 2, 3], v: [400, 5, 6] });
+  send({ t: 'snow', id: 'snow0003', o: [1, 2, 3], v: [1, 2, 3], pad: 'x'.repeat(400) });
+  a.socket.send(JSON.stringify(['e', { t: 'emote', id: 'emot0003', e: 0 }, 'extra']));
+  for (let i = 0; i < 5; i++) send({ t: 'snow', id: `burst00${i}`, o: [0, 0, 0], v: [0, 0, 0] });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const events = b.inbox.filter(([type]) => type === 'e');
+  check('the WS server fans valid events out to the room with the sender id, drops malformed ones and rate-limits snowballs to 3/s',
+    events.every(([, id]) => id === aId) &&
+    events.map(([, , event]) => event.id).join(',') === 'emot0001,snow0001,hit00001,burst000,burst001' &&
+    JSON.stringify(events[1][2]) === JSON.stringify({ t: 'snow', id: 'snow0001', o: [1, 2, 3], v: [4, 5, 6] }));
+  check('the WS server never echoes events to the sender or leaks them to another room',
+    !a.inbox.some(([type]) => type === 'e') && !c.inbox.some(([type]) => type === 'e'));
+  const late = await join(roomName, 'Late');
+  await new Promise(resolve => setTimeout(resolve, 150));
+  check('the WS server keeps no event history for late joiners', !late.inbox.some(([type]) => type === 'e'));
+  for (const { socket } of [a, b, c, late]) socket.close();
+}
+
+const funState = page => page.evaluate(() => {
+  const { fun, player } = window.__umdDebug;
+  return {
+    self: window.__mp.self, it: fun.it, look: fun.look, line: fun.line, hits: fun.stats.hits, acks: fun.stats.acks,
+    received: { ...fun.stats.received }, thrown: fun.snow.stats.thrown, drawn: fun.snow.stats.drawnFrames,
+    poofs: fun.snow.stats.poofs, pos: player.pos.toArray(), stumbling: fun.knocked,
+    peers: window.__mp.peers.map(peer => ({ id: peer.id, name: peer.name, look: peer.look })),
+  };
+});
+
+/** Find a remote avatar's emote pop sprite showing emote `index`. */
+function waitForRemoteEmote(page, index) {
+  return waitFor(page, index => {
+    let shown = false;
+    window.__umdDebug.scene.traverse(object => {
+      shown ||= object.name === 'Emote pop' && object.visible && object.userData.emote === index && object.parent?.name === 'Remote player';
+    });
+    return shown;
+  }, index);
+}
+
+/** `thrower` aims a snowball horizontally at `target`'s player; returns once `target` has registered the hit. */
+async function snowballHit(thrower, target) {
+  const targetPos = await target.evaluate(() => window.__umdDebug.player.pos.toArray());
+  const before = await funState(target);
+  await thrower.evaluate(async ([x, , z]) => {
+    const { fun, player } = window.__umdDebug;
+    const dx = x - player.pos.x, dz = z - player.pos.z;
+    // Cancel the built-in upward bias so the arc meets the torso about 5 m away.
+    for (let i = 0; i < 20 && !fun.throwBall([dx / Math.hypot(dx, dz), -0.18, dz / Math.hypot(dx, dz)]); i++) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }, targetPos);
+  await waitFor(target, hits => window.__umdDebug.fun.stats.hits > hits, before.hits);
+  return { before, targetPos };
+}
+
+/** Put `page`'s player at (x, z) facing yaw, standing still on the ground. */
+async function place(page, x, z, yaw = 0) {
+  await page.evaluate(([x, z, yaw]) => window.__umdDebug.player.spawn(x, z, yaw), [x, z, yaw]);
+}
+
+async function testFun(check, a, b, newClient, load) {
+  // Colour + it flag ride in the pose look field.
+  await a.keyboard.press('KeyC');
+  await a.keyboard.press('KeyC');
+  await waitFor(b, () => (window.__mp.peers[0]?.look & 15) === 2 &&
+    window.__umdDebug.scene.children.some(object => object.name === 'Remote player' && (object.userData.look & 15) === 2));
+  check('C cycles the jacket colour, stores it, and the other client sees it through the pose look field',
+    await a.evaluate(() => window.__umdDebug.fun.colour === 2 && localStorage.getItem('umd.colour') === '2'));
+
+  // Emote: key 2 = dance on the sender and on the remote avatar.
+  await a.keyboard.press('Digit2');
+  await waitForRemoteEmote(b, 1);
+  check('key 2 plays the dance locally and the other client shows it on the remote avatar with an emoji pop',
+    await a.evaluate(() => window.__umdDebug.fun.emoteIndex === 1) && (await funState(b)).received.emote >= 1);
+
+  // Election: with two players and nobody "it" for 5 s, the lowest session id takes it.
+  await Promise.all([a, b].map(page => waitFor(page, () => window.__mp.self && window.__mp.peers.some(peer => peer.look & 16) !== window.__umdDebug.fun.it)));
+  const [stateA, stateB] = await Promise.all([funState(a), funState(b)]);
+  const [it, other] = stateA.it ? [a, b] : [b, a];
+  const itState = stateA.it ? stateA : stateB;
+  const otherState = stateA.it ? stateB : stateA;
+  check('with two players exactly one becomes "it" by the lowest-session-id election and both HUDs say who',
+    stateA.it !== stateB.it && itState.self < otherState.self && /You’re IT/.test(itState.line) &&
+    otherState.line === `❄ ${await it.evaluate(() => window.__mp.name)} is IT` &&
+    (otherState.peers[0].look & 16) === 16);
+
+  // Snowball from "it" hits the other player: knockback on the victim and the tag moves over.
+  await place(it, 10, 0, 0);
+  await place(other, 15, 0, 0);
+  await Promise.all([waitFor(it, () => Math.abs(window.__mp.peers[0]?.position[0] - 15) < 0.05),
+    waitFor(other, () => Math.abs(window.__mp.peers[0]?.position[0] - 10) < 0.05)]);
+  const { before, targetPos } = await snowballHit(it, other);
+  await waitFor(other, () => window.__umdDebug.fun.it);
+  await waitFor(it, () => !window.__umdDebug.fun.it);
+  const [victim, thrower] = await Promise.all([funState(other), funState(it)]);
+  check('a thrown snowball is simulated and drawn on the other client from one event',
+    victim.received.snow > before.received.snow && victim.drawn > before.drawn && thrower.thrown >= 1);
+  check('the victim detects the hit on itself, is knocked back along the throw and takes "it"; the thrower clears it on the ack',
+    victim.hits === before.hits + 1 && victim.pos[0] - targetPos[0] > 0.4 && victim.it && !thrower.it && thrower.acks >= 1 &&
+    /You’re IT/.test(victim.line));
+
+  // No tag-backs within 3 s: the new "it" hits the previous one straight back.
+  await place(it, 10, 0, 0);
+  await place(other, 15, 0, 0);
+  await snowballHit(other, it);
+  await pause(it, 400);
+  check('a tag-back within the 3 s immunity knocks the previous "it" but does not pass the tag',
+    !(await funState(it)).it && (await funState(other)).it);
+
+  // Election after "it" leaves: a third player joins, "it" leaves, the lowest remaining id takes over.
+  const c = await newClient('C');
+  await load(c, { room, mp, q: 'low', pos: '0,-5,90d' });
+  await Promise.all([a, b, c].map(page => waitFor(page, () => window.__mp?.count === 3)));
+  const [cState, keepState] = await Promise.all([funState(c), funState(it)]);
+  check('a late joiner sees who is "it" from the pose look alone',
+    cState.peers.some(peer => peer.look & 16) && /is IT/.test(cState.line) && !cState.it);
+  await other.close();
+  await Promise.all([c, it].map(page => waitFor(page, () => window.__mp.count === 2 && !window.__mp.peers.some(peer => peer.look & 16))));
+  await waitFor(c, () => window.__umdDebug.fun.it || (window.__mp.peers[0].look & 16) === 16);
+  await waitFor(it, () => window.__umdDebug.fun.it || (window.__mp.peers[0].look & 16) === 16);
+  const [after1, after2] = await Promise.all([funState(it), funState(c)]);
+  check('after "it" leaves, exactly one remaining player (the lowest session id) is elected',
+    after1.it !== after2.it && (after1.it ? after1.self < after2.self : after2.self < after1.self) && !!keepState.self);
+  await c.close();
+  return it;
+}
+
 async function waitForNamedAvatar(page, other) {
   await waitFor(other, () => !!window.__mp?.name);
   const name = await other.evaluate(() => window.__mp.name);
@@ -289,12 +440,54 @@ async function testComposite(check) {
     check('pose validation accepts five components or a sixth binary jet flag',
       readState(pose)?.[5] === 0 && readState([...pose, 0])?.[5] === 0 && readState([...pose, 1])?.[5] === 1 &&
       [undefined, null, true, '1', 2, -1].every(jet => readState([...pose, jet]) === undefined) &&
-      readState(pose.slice(1)) === undefined && readState([...pose, 1, 0]) === undefined);
+      readState(pose.slice(1)) === undefined && readState([...pose, 1, 0, 0]) === undefined);
+    check('pose validation accepts a seventh integer look (colour bits 0-3, it bit 4) in 0..31 and keeps 5/6 valid',
+      readState([...pose, 0, 18])?.[6] === 18 && readState([...pose, 1, 31])?.[6] === 31 && readState([...pose, 0, 0])?.[6] === 0 &&
+      readState(pose)?.[6] === 0 && readState([...pose, 1])?.[6] === 0 &&
+      [-1, 32, 1.5, NaN, Infinity, '3', null, true].every(look => readState([...pose, 0, look]) === undefined));
+    const { wireState } = await vite.ssrLoadModule('/src/net/transport.ts');
+    check('poses are sent with six elements unless the look is set (older 5/6-element readers keep working)',
+      wireState([...pose, 0, 0]).length === 6 && JSON.stringify(wireState([...pose, 1, 21])) === JSON.stringify([...pose, 1, 21]));
+    const { readEvent, packLook, lookColour, lookIt, receiverLimits, senderLimits } = await vite.ssrLoadModule('/src/fun/rules.ts');
+    const sid = randomUUID();
+    const goodEvents = [
+      { t: 'emote', id: 'abcd1234', e: 0 }, { t: 'emote', id: 'abcd1234', e: 3 },
+      { t: 'snow', id: 'abcd1234', o: [1.25, 2, -99_999], v: [17.5, 3.1, -0.4] },
+      { t: 'hit', id: 'abcd1234', by: sid },
+    ];
+    const badEvents = [
+      null, [], 'emote', { t: 'emote', id: 'abcd1234', e: 4 }, { t: 'emote', id: 'abcd1234', e: -1 },
+      { t: 'emote', id: 'abcd1234', e: 1.5 }, { t: 'emote', id: 'abcd1234', e: '1' }, { t: 'emote', id: '<b>', e: 1 },
+      { t: 'emote', id: 'abcd1234', e: 1, extra: 'x'.repeat(500) }, { t: 'emote', e: 1 },
+      { t: 'snow', id: 'abcd1234', o: [0, 0, 100_001], v: [0, 0, 0] }, { t: 'snow', id: 'abcd1234', o: [0, 0, 0], v: [41, 0, 0] },
+      { t: 'snow', id: 'abcd1234', o: [0, NaN, 0], v: [0, 0, 0] }, { t: 'snow', id: 'abcd1234', o: [0, 0], v: [0, 0, 0] },
+      { t: 'snow', id: 'abcd1234', o: [0, 0, 0], v: [0, Infinity, 0] }, { t: 'snow', id: 'abcd1234', o: ['0', 0, 0], v: [0, 0, 0] },
+      { t: 'hit', id: 'abcd1234', by: 'not-a-session' }, { t: 'hit', id: 'abcd1234', by: sid.toUpperCase() },
+      { t: 'chat', id: 'abcd1234', text: 'hi', name: 'A' }, { t: 'boom', id: 'abcd1234' },
+    ];
+    check('fun events: receivers accept good emote / snow / hit events and drop malformed, oversized, NaN or out-of-range ones',
+      goodEvents.every(event => JSON.stringify(readEvent(event)) === JSON.stringify(event)) &&
+      badEvents.every(event => readEvent(event) === undefined));
+    check('the WS server mirrors the client event validation exactly',
+      goodEvents.every(event => JSON.stringify(serverReadEvent(event)) === JSON.stringify(event)) &&
+      badEvents.every(event => serverReadEvent(event) === undefined));
+    check('look packs colour in bits 0-3 and the it flag in bit 4',
+      packLook(5, true) === 21 && lookColour(21) === 5 && lookIt(21) && !lookIt(5) && lookColour(15) === 0 && packLook(12, false) === 12);
+    const limits = receiverLimits();
+    const burst = (limit, n, gap) => { let ok = 0; for (let i = 0; i < n; i++) ok += Number(limit.allow(10_000 + i * gap)); return ok; };
+    const senders = senderLimits();
+    check('receiver limits cap a sender at 3 snowballs per second and 3 emotes per 1.5 s; sender limits stay inside them',
+      burst(limits.snow, 10, 10) === 3 && burst(limits.emote, 10, 10) === 3 && burst(limits.hit, 20, 10) === 6 &&
+      burst(senders.snow, 10, 100) === 2 && burst(senders.emote, 10, 100) === 2);
     const fakeTransport = () => ({
       join() {}, close() {}, sent: [],
       onPeer(listener) { this.emit = listener; },
       onChat(listener) { this.chat = listener; },
       sendChat(text, msgId) { this.sent.push([text, msgId]); },
+      events: [],
+      onEvent(listener) { this.event = listener; },
+      sendEvent(event) { this.events.push(event); },
+      self() { return undefined; },
     });
     const rtc = fakeTransport();
     const relay = fakeTransport();
@@ -342,6 +535,26 @@ async function testComposite(check) {
     check('the composite sends one chat line to both paths with a shared message id',
       rtc.sent.length === 1 && relay.sent.length === 1 && rtc.sent[0][0] === 'both' &&
       /^[0-9a-z]{4,16}$/.test(rtc.sent[0][1]) && rtc.sent[0][1] === relay.sent[0][1]);
+    const games = [];
+    composite.onEvent(event => games.push(event));
+    const thrower = randomUUID();
+    const throwEvent = { id: thrower, event: { t: 'snow', id: 'ball0001', o: [0, 1, 0], v: [1, 2, 3] } };
+    rtc.event(throwEvent);
+    check('events from a session the composite has never seen are ignored', games.length === 0);
+    relay.emit({ ...update, id: thrower });
+    rtc.event(throwEvent);
+    relay.event({ ...throwEvent });
+    rtc.event({ id: thrower, event: { t: 'emote', id: 'ball0001', e: 2 } });
+    relay.event({ id: thrower, event: { t: 'emote', id: 'emot0002', e: 2 } });
+    rtc.event({ id: thrower, event: { t: 'emote', id: 'emot0002', e: 2 } });
+    check('an event arriving over RTC and the relay is delivered once per sender and message id',
+      games.length === 2 && games[0].event.t === 'snow' && games[1].event.id === 'emot0002');
+    relay.emit({ type: 'leave', id: thrower });
+    rtc.event({ id: thrower, event: { t: 'emote', id: 'emot0003', e: 1 } });
+    check('events from a departed session are ignored', games.length === 2);
+    composite.sendEvent({ t: 'emote', id: 'emot0004', e: 0 });
+    check('the composite sends one event to both paths', rtc.events.length === 1 && relay.events.length === 1 &&
+      rtc.events[0].id === relay.events[0].id);
     const { readChat, cleanChat } = await vite.ssrLoadModule('/src/chat/rules.ts');
     check('receivers drop over-long, malformed or nameless chat messages',
       !readChat({ t: 'chat', id: 'abcd1234', text: 'z'.repeat(201), name: 'A' }) &&
@@ -396,17 +609,20 @@ try {
       window.__mp.chat === 0 && window.__umdDebug.chat.log.length === 0));
     await testDesktopChat(check, a, b, 'WS');
     await testServerChat(check);
+    await testServerEvents(check);
     // A real WebSocket handshake followed by time for presence to be exchanged.
     await otherRoom.evaluate(() => window.__umd.sampleFps(800));
     check('a different room has only the local player', await otherRoom.evaluate(() => window.__mp.count === 1) &&
       await a.evaluate(() => window.__mp.count === 2));
     await otherRoom.close();
 
-    await b.close();
-    await waitFor(a, () => window.__mp.count === 1 &&
+    const survivor = await testFun(check, a, b, newClient, load);
+    await waitFor(survivor, () => window.__mp.count === 1 &&
       !window.__umdDebug.scene.children.some(object => object.name === 'Remote player'));
     check('leaving updates presence and removes the faded avatar', true);
-    await a.close();
+    check('a solo player has no tag game and no HUD line', await survivor.evaluate(() =>
+      !window.__umdDebug.fun.it && window.__umdDebug.fun.line === ''));
+    await survivor.close();
 
     const unavailable = await newClient('WebRTC unavailable');
     await unavailable.addInitScript(() => { window.RTCPeerConnection = undefined; });
@@ -455,11 +671,18 @@ try {
     await testDesktopChat(check, relayA, relayB, 'relay');
     check('relay chat uses its own event kind and topic tag, separate from poses',
       mock.tagged.filter(event => event.chat).every(event => event.kind === 24318 && event.tag === `umd-campus-sim/chat/${relayRoom}`) &&
-      mock.tagged.filter(event => !event.chat).every(event => event.kind === 24317 && event.tag.startsWith('umd-campus-sim/pose/')) &&
+      mock.tagged.filter(event => !event.chat && !event.fun).every(event => event.kind === 24317 && event.tag.startsWith('umd-campus-sim/pose/')) &&
       mock.tagged.some(event => event.chat));
+    await relayA.keyboard.press('Digit1');
+    await waitForRemoteEmote(relayB, 0);
+    check('relay-only: an emote crosses the signed Nostr path on its own kind 24319 and event topic tag',
+      mock.tagged.filter(event => event.fun).every(event => event.kind === 24319 && event.tag === `umd-campus-sim/event/${relayRoom}`) &&
+      mock.tagged.some(event => event.fun));
     await isolated.evaluate(() => window.__umd.sampleFps(2200));
     check('relay chat never reaches a different room', await isolated.evaluate(() =>
       window.__mp.chat === 0 && window.__umdDebug.chat.log.length === 0));
+    check('relay events never reach a different room', await isolated.evaluate(() =>
+      window.__umdDebug.fun.stats.received.emote === 0));
     check('the Nostr topic isolates rooms',
       await isolated.evaluate(() => window.__mp.count === 1) &&
       await relayA.evaluate(() => window.__mp.count === 2));

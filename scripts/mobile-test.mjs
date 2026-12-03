@@ -20,7 +20,7 @@ await testApp(async ({ newClient, load, check }) => {
   function controlsFit() {
     return page.evaluate(() => {
       const bounds = [...document.querySelectorAll(
-        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], .chat-button, .chat-form, #attribution, canvas[aria-label=minimap]'
+        '.touch-controls button, .mp-hud, [data-walk-location], [data-inspect-panel], .chat-button, .chat-form, #attribution, canvas[aria-label=minimap], .fun-emote-button, .fun-snow-button, .fun-tray-button, .fun-tag'
       )].filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return bounds.every((a, i) => a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
         bounds.slice(i + 1).every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
@@ -47,7 +47,7 @@ await testApp(async ({ newClient, load, check }) => {
     const box = await chatButton.boundingBox();
     return box && box.width >= 40 && box.height >= 40 && await controlsFit() && await page.evaluate(() => {
       // The non-interactive log never sits on top of a control.
-      const controls = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud, [data-walk-location], canvas[aria-label=minimap], [data-inspect-panel]')]
+      const controls = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud, [data-walk-location], canvas[aria-label=minimap], [data-inspect-panel], .fun-emote-button, .fun-snow-button')]
         .filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return [...document.querySelectorAll('.chat-line')].map(line => line.getBoundingClientRect()).every(a =>
         a.bottom <= innerHeight && controls.every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
@@ -208,6 +208,54 @@ await testApp(async ({ newClient, load, check }) => {
   }, walkStart);
   await finger('touchEnd');
   check('walking after flight follows the terrain at eye height', true);
+
+  // Fun pack: 🙂 tray (4 emotes + colour) next to 💬, and a ❄ snowball button beside the movement row.
+  const emotes = page.getByRole('button', { name: 'Emotes', exact: true });
+  const snowButton = page.getByRole('button', { name: 'Throw snowball', exact: true });
+  const tray = page.getByRole('toolbar', { name: 'Emotes and colour' });
+  async function funFits() {
+    return page.evaluate(() => {
+      const shown = element => element.checkVisibility({ visibilityProperty: true });
+      const mine = [...document.querySelectorAll('.fun-emote-button, .fun-snow-button, .fun-tray-button')].filter(shown);
+      const others = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud, canvas[aria-label=minimap], [data-walk-location], #attribution')]
+        .filter(shown);
+      const boxes = mine.map(element => element.getBoundingClientRect());
+      const clear = (a, b) => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom;
+      return boxes.every((a, i) => a.width >= 40 && a.height >= 40 && a.top >= 0 && a.left >= 0 && a.right <= innerWidth && a.bottom <= innerHeight &&
+        others.every(other => clear(a, other.getBoundingClientRect())) && boxes.slice(i + 1).every(b => clear(a, b)));
+    });
+  }
+  check('the emote and snowball buttons are on screen, at least 40 px and clear of every other control',
+    await emotes.isVisible() && await snowButton.isVisible() && !await tray.isVisible() && await funFits() && await controlsFit());
+  await finger('touchStart', 90, 610);
+  check('the joystick does not overlap the emote or snowball buttons', await page.evaluate(() => {
+    const stick = document.querySelector('.touch-stick').getBoundingClientRect();
+    return [...document.querySelectorAll('.fun-emote-button, .fun-snow-button')].map(element => element.getBoundingClientRect())
+      .every(a => a.right <= stick.left || a.left >= stick.right || a.bottom <= stick.top || a.top >= stick.bottom);
+  }));
+  await finger('touchEnd');
+  await tapControl(emotes);
+  await tray.waitFor({ state: 'visible' });
+  check('tapping 🙂 opens a tray of 4 emotes and a colour button that fits without overlap',
+    await tray.getByRole('button').count() === 5 && await emotes.getAttribute('aria-pressed') === 'true' && await funFits());
+  await tapControl(tray.getByRole('button', { name: 'Wave' }));
+  await waitFor(page, () => window.__umdDebug.fun.emoteIndex === 0);
+  check('tapping Wave plays the wave on the local avatar and closes the tray', !await tray.isVisible());
+  const colourBefore = await page.evaluate(() => window.__umdDebug.fun.colour);
+  await tapControl(emotes);
+  await tray.waitFor({ state: 'visible' });
+  await tapControl(tray.getByRole('button', { name: 'Change colour' }));
+  await waitFor(page, before => window.__umdDebug.fun.colour !== before, colourBefore);
+  check('the tray colour button cycles the jacket colour and keeps the tray open', await tray.isVisible());
+  await tap(300, 450);
+  await tray.waitFor({ state: 'hidden' });
+  check('tapping elsewhere closes the tray', true);
+  const thrown = await page.evaluate(() => window.__umdDebug.fun.snow.stats.thrown);
+  await page.waitForTimeout(650);
+  await tapControl(snowButton);
+  await waitFor(page, before => window.__umdDebug.fun.snow.stats.thrown === before + 1, thrown);
+  check('tapping ❄ throws a snowball without moving the joystick or opening inspection', await page.evaluate(() =>
+    window.__umdDebug.player.touchFwd === 0 && !document.querySelector('[data-inspect-panel]').checkVisibility()));
 
   const minimap = page.locator('canvas[aria-label=minimap]');
   check('minimap is on by default without overlapping the joystick, Jet, or chat controls', await minimap.isVisible() && await controlsFit());

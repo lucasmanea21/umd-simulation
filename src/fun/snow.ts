@@ -43,7 +43,7 @@ export class Snowballs {
   private nextPoof = 0;
   private carry = 0;
   /** Debug counters for tests. */
-  readonly stats = { thrown: 0, poofs: 0, dropped: 0 };
+  readonly stats = { thrown: 0, poofs: 0, dropped: 0, drawnFrames: 0 };
 
   constructor(private readonly hf: Heightfield, private readonly coll: CollisionGrid) {
     const material = new THREE.MeshLambertMaterial({ color: 0xf4f8ff, emissive: 0x2a3440 });
@@ -110,6 +110,7 @@ export class Snowballs {
     }
     for (let i = n; i < this.mesh.count; i++) this.mesh.setMatrixAt(i, hidden);
     this.mesh.count = n;
+    if (n) this.stats.drawnFrames++;
     this.mesh.instanceMatrix.needsUpdate = true;
 
     let p = 0;

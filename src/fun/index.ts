@@ -101,12 +101,14 @@ export function installFun(scene: THREE.Scene, player: Player, camera: THREE.Cam
   }
 
   const quantize = (value: number) => Math.round(value * 100) / 100;
-  function throwBall() {
+  /** `aim` (debug/tests) replaces the camera direction before the upward bias. */
+  function throwBall(aim?: [number, number, number]) {
     const now = performance.now();
     if (player.blocked || now - lastThrow < SNOW_COOLDOWN) return false;
     if (net && !sent.snow.allow(now)) return false;
     lastThrow = now;
-    camera.getWorldDirection(direction);
+    if (aim) direction.fromArray(aim).normalize();
+    else camera.getWorldDirection(direction);
     direction.y = THREE.MathUtils.clamp(direction.y, -0.6, 0.9) + 0.18; // slight upward bias
     direction.normalize();
     const flat = Math.hypot(direction.x, direction.z) || 1;
@@ -126,7 +128,7 @@ export function installFun(scene: THREE.Scene, player: Player, camera: THREE.Cam
     return true;
   }
 
-  const controls = installFunControls({ emote, throwBall, cycleColour }, PALETTE[colour]);
+  const controls = installFunControls({ emote, throwBall: () => throwBall(), cycleColour }, PALETTE[colour]);
 
   addEventListener('keydown', event => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || player.blocked) return;
