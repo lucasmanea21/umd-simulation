@@ -642,3 +642,7 @@ coarser field-paint grid and fewer frame members, so the high tier stays at its 
   (50,000 events/month). Nothing paid was enabled (no Analytics Plus, Observability Plus, or Speed Insights changes).
 - Build and smoke (95 checks) passed. Inject is skipped on localhost so the missing
   `/_vercel/insights/script.js` route does not fail local preview.
+
+## 2026-12-03 · Multiplayer fun pack (ET)
+- `mp/fun`: emotes (1-4, 🙂 tray on touch), snowballs (F, ❄ on touch), snowball tag (it flag in the pose `look`, HUD line) and 12 jacket colours (C). New event channel on WS / RTC / Nostr kind 24319; design in ARCHITECTURE.md "Multiplayer fun pack".
+- Build, smoke (95), multiplayer (81) and mobile (47) pass. Real WebRTC event delivery is unverified (no public ICE pair on the test box).
