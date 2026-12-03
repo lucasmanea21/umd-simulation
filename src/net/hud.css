@@ -26,6 +26,16 @@
 .mp-hud input { font-size: 16px; width: min(140px, 30vw); }
 .mp-hud [data-mp-count] { font-weight: 600; }
 @media (pointer: coarse), (max-width: 600px) {
-  .mp-hud { font-size: 15px; line-height: 18px; padding: 5px 10px 5px 5px; }
-  .mp-hud button { min-height: 36px; }
+  .mp-hud {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 12px 0 0;
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .mp-hud button, .mp-hud input {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 12px;
+  }
 }

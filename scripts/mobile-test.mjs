@@ -34,10 +34,12 @@ await testApp(async ({ newClient, load, check }) => {
     const loc = location.getBoundingClientRect();
     const mid = (loc.left + loc.right) / 2;
     const column = map.getBoundingClientRect().left;
+    const chat = document.querySelector('.chat-button').getBoundingClientRect();
     return location.checkVisibility() && /McKeldin Mall/.test(location.textContent) && /12:00\s+PM/.test(location.textContent) &&
       /College Park, MD/.test(location.textContent) && size >= 20 &&
-      loc.top > 50 && loc.right <= column + 1 &&
-      Math.abs(mid - column / 2) < 40 &&
+      loc.top > 50 && loc.right <= column + 1 && loc.left >= chat.right - 1 &&
+      Math.abs(loc.top - chat.top) < 2 && Math.abs(loc.top - map.getBoundingClientRect().top) < 2 &&
+      Math.abs(mid - (chat.right + column) / 2) < 40 &&
       (!hint || getComputedStyle(hint).display === 'none' || !hint.checkVisibility());
   }));
   const chatButton = page.getByRole('button', { name: 'Chat', exact: true });
@@ -45,12 +47,16 @@ await testApp(async ({ newClient, load, check }) => {
     const box = await chatButton.boundingBox();
     return box && box.width >= 40 && box.height >= 40 && await controlsFit() && await page.evaluate(() => {
       // The non-interactive log never sits on top of a control.
-      const controls = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud')]
+      const controls = [...document.querySelectorAll('.touch-controls button, .chat-button, .mp-hud, [data-walk-location], canvas[aria-label=minimap], [data-inspect-panel]')]
         .filter(element => element.checkVisibility()).map(element => element.getBoundingClientRect());
       return [...document.querySelectorAll('.chat-line')].map(line => line.getBoundingClientRect()).every(a =>
         a.bottom <= innerHeight && controls.every(b => a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom));
     });
   }
+  check('the presence name control is at least 44 px tall', await page.evaluate(() => {
+    const box = document.querySelector('.mp-hud button').getBoundingClientRect();
+    return box.height >= 44 && box.width >= 44;
+  }));
   check('the chat button is visible, at least 40 px and clear of every other control', await chatButton.isVisible() && await chatFits());
   check('mobile defaults to the mobile profile with MSAA', await page.evaluate(() =>
     window.__umd.extra().quality === 'mobile' && window.__umd.extra().msaa));
@@ -236,6 +242,12 @@ await testApp(async ({ newClient, load, check }) => {
   check('rotation resizes the view and keeps Jet visible without overlap',
     await run.isVisible() && await jet.isVisible() && await meter.count() === 0 &&
     await panel.isVisible() && await controlsFit());
+  check('landscape keeps the location in the top bar, clear of Places and presence', await page.evaluate(() => {
+    const loc = document.querySelector('[data-walk-location]').getBoundingClientRect();
+    const tools = document.querySelector('.touch-tools').getBoundingClientRect();
+    const hud = document.querySelector('.mp-hud').getBoundingClientRect();
+    return loc.top < 50 && loc.bottom <= 72 && loc.left >= tools.right - 1 && loc.right <= hud.left + 1;
+  }));
   await tapControl(panel.getByRole('button', { name: 'Close inspection' }));
   await panel.waitFor({ state: 'hidden' });
   check('the inspect panel closes on touch', !await panel.isVisible());

@@ -167,9 +167,9 @@ canvas[aria-label='minimap'] {
   .touch-controls { display: block; }
   [data-walk-crosshair], [data-nav-fly-hint] { display: none; }
   [data-walk-location] {
-    /* Below the Places/Map row and the top-right name chip; clear of the minimap column. */
-    top: calc(110px + env(safe-area-inset-top));
-    left: max(8px, env(safe-area-inset-left));
+    /* Same row as the chat button and minimap, in the gap between them. */
+    top: calc(62px + env(safe-area-inset-top));
+    left: calc(62px + env(safe-area-inset-left));
     right: calc(128px + env(safe-area-inset-right));
     transform: none;
     max-width: none;
@@ -189,14 +189,17 @@ canvas[aria-label='minimap'] {
     font-size: 9px !important;
   }
   [data-inspect-panel] {
-    top: calc(196px + env(safe-area-inset-top)) !important;
+    /* Bottom sheet above Jet / View / Run, full width so the card is readable. */
+    top: auto !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
     right: max(8px, env(safe-area-inset-right)) !important;
+    bottom: calc(108px + env(safe-area-inset-bottom)) !important;
     box-sizing: border-box;
-    width: min(57vw, 320px) !important;
-    /* Below the minimap; stay above Jet / Run / camera. */
-    max-height: min(44dvh, calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
-    padding: 8px !important;
-    font-size: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: min(42dvh, calc(100dvh - 200px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
     overflow-wrap: anywhere;
     overscroll-behavior: contain;
   }
@@ -208,7 +211,7 @@ canvas[aria-label='minimap'] {
   [data-nav-list] input { font-size: 16px !important; }
   [data-nav-keys] { display: none; }
   [data-nav-rows] { overscroll-behavior: contain; }
-  [data-nav-rows] > div { min-height: 36px; box-sizing: border-box; }
+  [data-nav-rows] > div { min-height: 44px; box-sizing: border-box; }
   canvas[aria-label='minimap'] {
     left: auto !important;
     bottom: auto !important;
@@ -219,4 +222,37 @@ canvas[aria-label='minimap'] {
   }
   [data-walk-help] > div { font-size: 13px; margin: 12px; padding: 16px !important; }
   [data-walk-help] small { display: none; }
+}
+
+@media ((pointer: coarse) or (max-width: 600px)) and (max-height: 520px) {
+  [data-walk-location] {
+    /* Compact chip in the top bar, centred between Places/Map and the presence chip. */
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    right: auto;
+    width: max-content;
+    max-width: min(28rem, calc(100vw - 24rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    transform: translateX(-50%);
+    padding: 4px 14px;
+    font: 600 16px/18px system-ui, sans-serif;
+  }
+  [data-walk-location] time {
+    display: inline;
+    font: 500 12px/16px system-ui, sans-serif;
+  }
+  [data-walk-location] time::after { content: ' · '; }
+  [data-walk-location] [data-walk-place] {
+    display: inline;
+    margin: 0;
+    font: 500 12px/16px system-ui, sans-serif;
+  }
+  canvas[aria-label='minimap'] {
+    width: 96px !important;
+    height: 96px !important;
+  }
+  [data-inspect-panel] {
+    /* Stay left of the minimap column so the sheet does not cover it on short screens. */
+    right: calc(112px + env(safe-area-inset-right)) !important;
+    max-height: min(38dvh, calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+  }
 }
