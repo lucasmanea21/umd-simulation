@@ -10,7 +10,9 @@ const palette = (horizon: number, blue: number, zenith: number, ground: number, 
 const day = palette(0xa7bed4, 0x79a8d1, 0x356fa8, 0x6d8070, 0xd9e8ff, 0xb9aca0, 0xffdfb8);
 const dawn = palette(0xe4a28d, 0x8b9ac8, 0x334a82, 0x6d626e, 0xc3caec, 0x918076, 0xffbd8b);
 const dusk = palette(0xee9b71, 0x8b82ad, 0x38477b, 0x6a5560, 0xd5bcd7, 0x8d7464, 0xffad6c);
-const dark = palette(0x202c47, 0x101b33, 0x080f22, 0x192132, 0x91acdc, 0x797581, 0xa2bdeb);
+// Night palette is art direction: navy and darker than day, but lifted so fog and
+// the sky never go near black and campus surfaces stay readable.
+const dark = palette(0x384c70, 0x223454, 0x122038, 0x243248, 0xa8bce6, 0x847e8a, 0xb8c8e8);
 
 export const SUN_DISTANCE = 300;
 
@@ -104,6 +106,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   const sunDir = new THREE.Vector3(-0.61, 0.60, 0.51).normalize();
   const keyDirection = sunDir.clone();
   const moonDir = new THREE.Vector3();
+  const nightFillDir = new THREE.Vector3(-0.32, 0.86, 0.40).normalize();
   const sun = new THREE.DirectionalLight(day.key, 1.95);
   sun.position.copy(keyDirection).multiplyScalar(SUN_DISTANCE);
   const hemisphere = new THREE.HemisphereLight(day.skyLight, day.bounce, 1.22);
@@ -260,12 +263,15 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
 
     const moonAbove = smooth(lunar.altitude, -1, 12);
     const sunlight = smooth(altitude, -4, 19);
-    const moonlight = 0.018 + 0.24 * moonAbove * lunar.illuminated;
-    keyDirection.copy(moonDir).lerp(sunDir, smooth(altitude, -5, 0)).normalize();
+    // Keep a cool fill even when the Moon is down, then add a little extra moonlight.
+    const moonlight = 0.28 + 0.22 * moonAbove * lunar.illuminated;
+    keyDirection.copy(nightFillDir).lerp(moonDir, moonAbove).lerp(sunDir, smooth(altitude, -5, 0)).normalize();
+    if (keyDirection.y < 0.2) { keyDirection.y = 0.2; keyDirection.normalize(); }
     sun.intensity = lerp(moonlight, 1.95, sunlight);
     sun.position.copy(sun.target.position).addScaledVector(keyDirection, SUN_DISTANCE);
-    hemisphere.intensity = lerp(0.23, 1.22, smooth(altitude, -12, 14));
-    scene.environmentIntensity = lerp(0.018, 0.38, sunlight);
+    hemisphere.intensity = lerp(0.62, 1.22, smooth(altitude, -12, 14));
+    scene.environmentIntensity = lerp(0.14, 0.38, sunlight);
+    renderer.toneMappingExposure = lerp(1.16, 1.05, sunlight);
 
     daylight.night.update(1 - smooth(altitude, -9, -1));
     daylight.sync();

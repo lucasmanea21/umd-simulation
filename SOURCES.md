@@ -240,7 +240,12 @@ Facade LODs, instance geometry, and the sky shader are procedural project code.
 Facade placements and architectural estimates reuse the landmark records and OSM footprints
 credited above. The southwest sun angle and sky palette are art direction for a plausible
 College Park afternoon. They represent no observation, timestamp, or surveyed conditions.
-No external assets or datasets were added.
+Night lighting is also art direction, not a photometric night model: after the Sun is well
+below the horizon, a cool hemisphere fill and a high directional fill stay bright enough
+that buildings, ground, paths, NPCs and the player remain clearly visible (target about
+35–55% of noon framebuffer luminance, and not below about 25%), while the sky stays a
+darker navy with stars and a Moon, lamps and windows still glow, and fog uses the lifted
+night horizon so distance does not crush to black. No external assets or datasets were added.
 
 ## Street furniture and campus detail (slice 6)
 
