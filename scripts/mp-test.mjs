@@ -306,7 +306,8 @@ async function testFun(check, a, b, newClient, load) {
     waitFor(other, () => Math.abs(window.__mp.peers[0]?.position[0] - 10) < 0.05)]);
   const { before, targetPos } = await snowballHit(it, other);
   await waitFor(other, () => window.__umdDebug.fun.it);
-  await waitFor(it, () => !window.__umdDebug.fun.it);
+  await waitFor(it, () => !window.__umdDebug.fun.it && window.__umdDebug.fun.stats.acks >= 1);
+  await waitFor(other, tx => window.__umdDebug.player.pos.x - tx > 0.4 && /You’re IT/.test(window.__umdDebug.fun.line), targetPos[0]);
   const [victim, thrower] = await Promise.all([funState(other), funState(it)]);
   check('a thrown snowball is simulated and drawn on the other client from one event',
     victim.received.snow > before.received.snow && victim.drawn > before.drawn && thrower.thrown >= 1);
@@ -326,6 +327,7 @@ async function testFun(check, a, b, newClient, load) {
   const c = await newClient('C');
   await load(c, { room, mp, q: 'low', pos: '0,-5,90d' });
   await Promise.all([a, b, c].map(page => waitFor(page, () => window.__mp?.count === 3)));
+  await waitFor(c, () => window.__mp.peers.some(peer => peer.look & 16) && /is IT/.test(window.__umdDebug.fun.line));
   const [cState, keepState] = await Promise.all([funState(c), funState(it)]);
   check('a late joiner sees who is "it" from the pose look alone',
     cState.peers.some(peer => peer.look & 16) && /is IT/.test(cState.line) && !cState.it);
