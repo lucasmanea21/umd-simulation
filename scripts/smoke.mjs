@@ -528,7 +528,7 @@ try {
   const lowCounts = Object.entries(need).filter(([k, n]) => (dx.counts[k] ?? 0) < n).map(([k, n]) => `${k} ${dx.counts[k] ?? 0}<${n}`);
   console.log('  detail counts:', JSON.stringify(dx.counts), 'brickPaths', dx.brick);
   check('detail counts present for every type', lowCounts.length === 0, lowCounts.join(', '));
-  check('brick-coloured Mall paths', dx.brick >= 5, String(dx.brick));
+  check('no terracotta brick footways (Mall and campus default to gray concrete)', dx.brick === 0, String(dx.brick));
   check('detail inspect: OSM lamp shows OSM id link', /node\/\d+/.test(dx.picks.osm?.text ?? '') && /openstreetmap\.org\/node\/\d+/.test(dx.picks.osm?.link ?? ''), dx.picks.osm?.text?.slice(0, 80));
   check('detail inspect: scatter lamp labelled inferred, no OSM id', /inferred:scatter/.test(dx.picks.scatter?.text ?? '') && /none/.test(dx.picks.scatter?.text ?? ''), dx.picks.scatter?.text?.slice(0, 80));
   const rayHit = await page.evaluate(() => {

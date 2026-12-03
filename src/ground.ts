@@ -283,21 +283,15 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
     return len;
   };
 
-  // Brick paving (colour only): surface=paving_stones/bricks/sett/pavers, or a footway/pedestrian/path within 14 m of the McKeldin Mall lawn polygon.
-  const mall = world.areas.find((a) => a.id === 27643847)?.poly.outer;
-  const nearMall = (x: number, z: number) => {
-    if (!mall) return false;
-    let inside = false, d = Infinity;
-    for (let i = 0, j = mall.length - 2; i < mall.length; j = i, i += 2) {
-      const xi = mall[i], zi = mall[i + 1], xj = mall[j], zj = mall[j + 1];
-      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-      const dx = xi - xj, dz = zi - zj, t = Math.max(0, Math.min(1, ((x - xj) * dx + (z - zj) * dz) / (dx * dx + dz * dz || 1e-9)));
-      d = Math.min(d, Math.hypot(x - xj - t * dx, z - zj - t * dz));
-    }
-    return inside || d < 14;
-  };
-  const BRICK = /^(paving_stones|paving_stone|bricks|brick|sett|pavers|cobblestone)$/;
-  const isBrick = (r: Road) => r.hw !== 'steps' && PATH_CLASSES.has(r.hw) && (BRICK.test(r.surface ?? '') || nearMall(r.pts[Math.floor(r.pts.length / 4) * 2], r.pts[Math.floor(r.pts.length / 4) * 2 + 1]));
+  // Path colour defaults to gray concrete. Terracotta brick pavers are used only for
+  // explicit OSM way IDs in BRICK_PATH_IDS (currently empty). OSM surface=paving_stones
+  // is not treated as red brick: the tag does not record colour, and McKeldin Mall
+  // walkways — including some tagged paving_stones or concrete, and many untagged —
+  // are gray concrete in reality (project-owner ground truth, 2026-12-02). A previous
+  // 14 m mall-proximity heuristic overrode even surface=concrete paths around OSM way
+  // 27643847; that rule is gone. See SOURCES.md.
+  const BRICK_PATH_IDS = new Set<number>();
+  const isBrick = (r: Road) => r.hw !== 'steps' && PATH_CLASSES.has(r.hw) && BRICK_PATH_IDS.has(r.id);
   let brickPaths = 0;
   let roadsM = 0, pathsM = 0;
   const order = (r: Road) => (PATH_CLASSES.has(r.hw) ? 1 : 0);
