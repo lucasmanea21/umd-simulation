@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mulberry32 } from './geo';
 import { lunarPosition, solarPosition } from './astro';
 import { createDaylightUniforms } from './materials/daylight';
+import { fx } from './perf/fx';
 
 const palette = (horizon: number, blue: number, zenith: number, ground: number, skyLight: number, bounce: number, key: number) => ({
   horizon: new THREE.Color(horizon), blue: new THREE.Color(blue), zenith: new THREE.Color(zenith), ground: new THREE.Color(ground),
@@ -191,7 +192,11 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   const blue = day.blue.clone();
   scene.background = colors.horizon;
   const fog = scene.fog = new THREE.Fog(colors.horizon, ...fogRange);
-  const physicalSky = detail > 0;
+  // `?fx=noskyfx` keeps the pre-overhaul gradient sky on medium/mobile; `?fx=noclouds` drops the cloud layer (debug).
+  const physicalSky = detail > 0 && !fx.has('noskyfx');
+  const clouds = detail > 0 && !fx.has('noclouds');
+  if (fx.has('noenv')) environment = false;
+  const envStep = fx.has('envslow') ? 8 : 2;
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
@@ -208,7 +213,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       stars: { value: 0 },
       moonGlow: { value: 0 },
       skyline: { value: horizonProfile() },
-      cloudField: { value: detail > 0 ? cloudField(detail > 1 ? 512 : 256, detail > 1 ? 6 : 5) : null },
+      cloudField: { value: clouds ? cloudField(detail > 1 ? 512 : 256, detail > 1 ? 6 : 5) : null },
       cloudOffset: { value: new THREE.Vector2(0.31, 0.77) },
       cloudCover: { value: 0.56 },
       cloudLit: { value: new THREE.Color(1, 0.99, 0.96) },
@@ -237,7 +242,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
         gl_Position.z = gl_Position.w;
       }`,
     fragmentShader: `
-      #define CLOUDS ${detail > 0 ? 'true' : 'false'}
+      #define CLOUDS ${clouds ? 'true' : 'false'}
       #define DETAIL ${detail}
       varying vec3 vDir;
       varying vec3 vPhysical;
@@ -353,7 +358,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   const envScene = new THREE.Scene();
   envScene.add(new THREE.Mesh(sky.geometry, mat));
   const captureEnvironment = (altitude: number) => {
-    if (!environment || Math.abs(altitude - envAltitude) < 2) return false;
+    if (!environment || Math.abs(altitude - envAltitude) < envStep) return false;
     try {
       pmrem ??= new THREE.PMREMGenerator(renderer);
       const target = pmrem.fromScene(envScene, 0, 0.1, 2000);

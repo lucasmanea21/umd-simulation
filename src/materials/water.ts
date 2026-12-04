@@ -1,8 +1,16 @@
 import type { Daylight } from './daylight';
+import { fx } from '../perf/fx';
+
+/** `?fx=nowater` (debug): flat, glint-free water everywhere. */
+export const WATER_FLAT = fx.has('nowater');
 
 // Shared by open water and the fountain basins.
 export const WATER_RIPPLES_GLSL = /* glsl */ `
+${WATER_FLAT ? '#define WATER_FLAT' : ''}
 vec3 waterNormal(vec2 p, float time, float fine) {
+  #ifdef WATER_FLAT
+    return vec3(0.0, 1.0, 0.0);
+  #endif
   float swell = cos(dot(p, vec2(0.68, 1.05)) + time * 1.06);
   float crossWave = cos(dot(p, vec2(2.85, -1.51)) - time * 1.62 + 0.62 * swell);
   float chop = cos(dot(p, vec2(-4.10, 5.31)) + time * 2.24 + 0.72 * crossWave);
@@ -12,6 +20,9 @@ vec3 waterNormal(vec2 p, float time, float fine) {
 }
 
 vec3 waterGlint(vec3 normal, vec3 eye, vec3 key, vec3 keyColor) {
+  #ifdef WATER_FLAT
+    return vec3(0.0);
+  #endif
   vec3 halfway = normalize(eye + key);
   float alignment = max(0.0, dot(normal, halfway));
   float sheen = pow(alignment, 32.0);

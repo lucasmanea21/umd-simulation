@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { COMMON_GLSL, SURFACE_LIGHT_GLSL } from './glsl';
 import { WATER_RIPPLES_GLSL } from './water';
+import { fx } from '../perf/fx';
 import { concreteTexture, grassTexture, paverTexture } from './textures';
 import { asphaltAggregate } from './groundTextures';
 import type { bakeGroundShadows } from '../perf/ground-shadows';
@@ -41,6 +42,7 @@ const FRAG_AREA = `
     float kind = vGA.x;
     vec3 col = vColor;
     if (kind < 2.5) {
+#ifndef NO_GRASS_DETAIL
       // Elongated patches follow no regular spacing or direction across the lawn.
       vec2 p = vec2(dot(vWP.xz, vec2(0.024, 0.009)), dot(vWP.xz, vec2(-0.022, 0.059)));
       float turfTone = fNoise(p);
@@ -49,6 +51,9 @@ const FRAG_AREA = `
         float grain = texture2D(tGrass, vWP.xz / 5.6).r;
         col *= 1.0 + (grain - 0.5) * 0.25 * vNear;
       }
+#else
+      col *= vTint;
+#endif
     } else if (kind > 7.5 && kind < 8.5) {
       col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.14 * (0.4 + 0.6 * vNear);
     }
@@ -71,7 +76,9 @@ const FRAG_WATER = `
     vec3 reflectedSky = fSky(ray) * vec3(0.68, 0.79, 0.83);
     // Leave soft bankside tones below the horizon, with a cool sky mirror beyond.
     float horizon = 1.0 - smoothstep(-0.075, 0.055, ray.y);
-    reflectedSky = mix(reflectedSky, fSky(vec3(0.0, -0.3, 0.0)) * vec3(0.59, 0.74, 0.61), 0.5 * horizon);
+    #ifndef WATER_FLAT
+      reflectedSky = mix(reflectedSky, fSky(vec3(0.0, -0.3, 0.0)) * vec3(0.59, 0.74, 0.61), 0.5 * horizon);
+    #endif
     vec3 sparkle = waterGlint(n, viewDir, daylightDirection, daylightSun);
     waterReflection = reflectedSky * (0.02 + 0.66 * waterFresnel) + sparkle;
     float shore = max(0.0, vGA.y - vGA.z);
@@ -158,6 +165,8 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const lampPool = { value: null as THREE.DataTexture | null };
   const waterTime = night.surfaceTime;
   const pavementBump = near[0] >= 18;
+  // Debug switches (perf/fx.ts).
+  const grassDetail = !fx.has('nograss'), sheen = !fx.has('nosheen');
   const shadowTint = { value: new THREE.Vector3() };
   const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon' | 'water', params: THREE.MeshLambertMaterialParameters) => {
@@ -181,11 +190,11 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n vGA = ' + (terrain ? 'vec4(1.0, 0.0, 0.0, 0.0)' : 'aFacA') + '; vGB = ' + (terrain ? 'vec3(0.0)' : 'aFacB') + '; vWP = (modelMatrix * vec4(position, 1.0)).xyz;')
         .replace('#include <project_vertex>', VERT_NEAR);
       shader.fragmentShader = shader.fragmentShader
-        .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + FRAG_PARS + SURFACE_LIGHT_GLSL + (water ? WATER_RIPPLES_GLSL : '') + '\nvoid main() {')
+        .replace('void main() {', (lowDetail ? '#define LOW_DETAIL\n' : '') + (grassDetail ? '' : '#define NO_GRASS_DETAIL\n') + FRAG_PARS + SURFACE_LIGHT_GLSL + (water ? WATER_RIPPLES_GLSL : '') + '\nvoid main() {')
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + (water ? FRAG_WATER : ribbon ? FRAG_RIBBON : FRAG_AREA))
         .replace('#include <opaque_fragment>', `
           ${water ? 'outgoingLight = outgoingLight * (1.0 - waterFresnel * 0.58) + waterReflection;' : ''}
-          ${ribbon ? `if (pavementSheen > 0.0) {
+          ${ribbon && sheen ? `if (pavementSheen > 0.0) {
             vec3 eye = normalize(vViewPosition);
             float grazing = 1.0 - clamp(dot(eye, normal), 0.0, 1.0);
             float lobe = max(0.0, dot(reflect(-eye, normal), mat3(viewMatrix) * daylightDirection));
@@ -203,7 +212,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
         // derivative bump only on the ribbons (paver/curb relief), and not on the low tier
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (ribbon && pavementBump ? ' normal = perturbBump(-vViewPosition, normal, gBump, faceDirection, 1.0);' : ''));
     };
-    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (useVertexLight ? '-vertex-light' : '') + (ribbon && pavementBump ? '-bump' : '') + '-surfaces';
+    m.customProgramCacheKey = () => 'ground-' + variant + (lowDetail ? 'L' : '') + (useVertexLight ? '-vertex-light' : '') + (ribbon && pavementBump ? '-bump' : '') + (grassDetail ? '' : '-nograss') + (sheen ? '' : '-nosheen') + '-surfaces';
     return m;
   };
   const offset = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };

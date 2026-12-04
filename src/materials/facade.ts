@@ -20,6 +20,7 @@ import { BUILDING_TEXTURE_METRES, BUILDING_TEXTURE_REF, buildingTextures } from 
 import { WINDOW, RECESSED_WALL, WINDOW_SASH } from '../buildings/windows';
 import { vertexLambert, type Daylight } from './daylight';
 import { bindFountainWater, FOUNTAIN_WATER_GLSL } from './water';
+import { fx } from '../perf/fx';
 
 export const FAC_STYLE = { brickTrad: 0, brickModern: 1, precast: 2, glass: 3, garage: 4, flatRoof: 5, shingle: 6, equipment: 7, plainBrick: 8, plain: 9, hedge: 10, copperGlass: 11, creamBrick: 12, dorm: 13, trim: 14, siding: 15 } as const;
 
@@ -66,8 +67,10 @@ vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
   // A soft horizon band catches the low sun even when it sits just outside the mirrored view.
   float towardSun = max(0.0, dot(ray, daylightDirection));
   float horizon = 1.0 - smoothstep(0.0, 0.26, abs(ray.y));
-  fReflection = sky * (0.075 + 0.37 * fresnel);
-  fReflection += daylightSun * (0.18 * horizon * towardSun * towardSun);
+  #ifndef NO_GLASS_REFLECTION
+    fReflection = sky * (0.075 + 0.37 * fresnel);
+    fReflection += daylightSun * (0.18 * horizon * towardSun * towardSun);
+  #endif
   return mix(interior, sky * 0.9, 0.18 + 0.73 * fresnel);
 }
 
@@ -478,8 +481,10 @@ export function createFacadeMaterial(
   daylight?: Daylight,
 ) {
   const pbr = tier === 'high';
-  const relief = tier === 'med';
-  const light = relief ? daylight?.uniforms : undefined;
+  // `?fx=norelief` / `?fx=noglass`: debug switches (perf/fx.ts).
+  const relief = tier === 'med' && !fx.has('norelief');
+  const glass = !fx.has('noglass');
+  const light = tier === 'med' ? daylight?.uniforms : undefined;
   const mat = pbr
     ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -506,7 +511,7 @@ export function createFacadeMaterial(
     // Kit batches carry only slate, brick and plain trim. Omit generic window
     // and wall modules from their shader while keeping the same surface shading.
     shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : relief ? '#define FACADE_RELIEF\n' : '')
-      + (light ? '#define FACADE_VERTEX_LIGHT\n' : '') + (kit ? '#define FACADE_KIT\n' : '') + shader.fragmentShader
+      + (light ? '#define FACADE_VERTEX_LIGHT\n' : '') + (glass ? '' : '#define NO_GLASS_REFLECTION\n') + (kit ? '#define FACADE_KIT\n' : '') + shader.fragmentShader
       .replace('void main() {', FRAG_PARS + '\nvoid main() {')
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -516,7 +521,7 @@ export function createFacadeMaterial(
           masonryBounce = masonryBounce * (1.0 - 0.88 * uNight) + vec3(1.0, 0.63, 0.29) * (fGlow * uNight * 0.88);
         #endif
         totalEmissiveRadiance += masonryBounce + fReflection * fGlass;
-        #ifdef FACADE_VERTEX_LIGHT
+        #if defined(FACADE_VERTEX_LIGHT) && (defined(FACADE_PBR) || defined(FACADE_RELIEF))
           totalEmissiveRadiance += fRelight * diffuseColor.rgb;
         #endif`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
@@ -545,7 +550,7 @@ export function createFacadeMaterial(
           }
         }`);
   };
-  mat.customProgramCacheKey = () => 'facade-surfaces-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '');
+  mat.customProgramCacheKey = () => 'facade-surfaces-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '') + (relief ? '' : '-flat') + (glass ? '' : '-noglass');
   return mat;
 }
 
@@ -598,7 +603,7 @@ export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['nigh
         float pane = ${sash ? 'smoothstep(0.008, 0.03, diffuseColor.b - diffuseColor.r)' : '1.0'};`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.22, pane);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        if (pane > 0.0) {
+        if (${fx.has('noglass') ? 'false' : 'pane > 0.0'}) {
           vec3 view = normalize(vViewPosition);
           vec3 ray = inverseTransformDirection(reflect(-view, normal), viewMatrix);
           float rim = 1.0 - clamp(dot(normal, view), 0.0, 1.0), rim2 = rim * rim;

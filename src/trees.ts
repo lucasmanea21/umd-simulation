@@ -10,6 +10,7 @@ import { CollisionGrid } from './buildings';
 import { mulberry32, pip } from './geo';
 import { roadMask, waterMask } from './masks';
 import { NearestLine } from './detail/layout';
+import { fx } from './perf/fx';
 import type { Spot } from './nav/spots';
 import { distanceToChunkSquared, type Quality } from './perf/quality';
 
@@ -137,7 +138,8 @@ function farVariant(kind: number): THREE.BufferGeometry {
 }
 
 const treeTime = { value: 0 };
-const windVertex = /* glsl */ `
+// `?fx=nowind` (debug, perf/fx.ts) compiles the canopies without the wind sway.
+const windVertex = fx.has('nowind') ? '' : /* glsl */ `
   #ifdef USE_INSTANCING
     vec2 root = instanceMatrix[3].xz;
     float breeze = sin(uTreeTime * 1.55 + dot(root, vec2(0.27, 0.39)));

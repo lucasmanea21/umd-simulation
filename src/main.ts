@@ -31,6 +31,7 @@ import { coarsePointer, mobileLayout } from './input/touch-device';
 import { readQuality } from './perf/quality';
 import { createSunShadows, SHADOW_PRESETS } from './perf/shadows';
 import { buildNpc } from './npc'; // --- NPCs ---
+import { fx } from './perf/fx';
 import { installChat } from './chat';
 import { installFun } from './fun';
 import { installAnalytics } from './analytics';
@@ -71,7 +72,8 @@ async function main() {
   const canvas = document.createElement('canvas');
   // Medium and high render the scene into a (multisampled) display-space target and finish in a post pass
   // (AA filter, grade, and on high AO + bloom). The output quad needs one sample and no depth.
-  const postTarget = quality.name === 'med' || quality.name === 'high';
+  // `?fx=nopost` renders straight to the canvas (debug toggle, see perf/fx.ts).
+  const postTarget = (quality.name === 'med' || quality.name === 'high') && !fx.has('nopost');
   const context = canvas.getContext('webgl2', {
     alpha: false, depth: !postTarget, stencil: !postTarget,
     antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' && !postTarget,
@@ -92,8 +94,7 @@ async function main() {
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
   // Medium's multisampled scene has already resolved its geometry edges.
   const fastFxaa = quality.name === 'low' || quality.name === 'mobile' || (quality.name === 'med' && msaa);
-  // `?fx=` debug toggles: noao, nobloom, nograde, noshadow, nodegrade.
-  const fx = new Set((params.get('fx') ?? '').split(','));
+  // `?fx=` debug toggles: see perf/fx.ts.
   const finish = postTarget ? createFinish(renderer, {
     msaa, fast: fastFxaa, ao: quality.name === 'high' && !fx.has('noao'), bloom: quality.name === 'high' && !fx.has('nobloom'),
   }) : undefined;
