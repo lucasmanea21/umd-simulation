@@ -385,7 +385,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     // While the low sun is still up, lean the warm palette toward a saturated golden/peach one.
     const goldenMix = goldenHour * smooth(altitude, -1, 2) * 0.85;
     const blend = (name: keyof typeof day, into: THREE.Color) =>
-      into.copy(day[name]).lerp(warm[name], twilight).lerp(goldenSky[name], goldenMix).lerp(dark[name], darkness);
+      into.copy(day[name]).lerp(warm[name], twilight).lerp(goldenSky[name], goldenMix * (name === 'ground' ? 0.2 : name === 'skyLight' || name === 'bounce' ? 0.3 : 1)).lerp(dark[name], darkness);
 
     blend('horizon', colors.horizon);
     blend('blue', blue);
@@ -394,7 +394,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     blend('skyLight', hemisphere.color);
     blend('bounce', hemisphere.groundColor);
     blend('key', sun.color);
-    sun.color.lerp(golden, goldenHour * 0.85);
+    sun.color.lerp(golden, goldenHour * 0.7);
 
     // Physically based day sky: the dome evaluates it per pixel; fog uses the same model's horizon.
     // The Preetham model is pale near the horizon at low sun; let the warm art palette show through in golden hour.

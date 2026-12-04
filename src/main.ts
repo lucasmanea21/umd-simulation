@@ -122,7 +122,7 @@ async function main() {
       contrast: fx.has('nograde') ? 0 : 0.16 * d,
       saturation: fx.has('nograde') ? 1 : 1 + 0.1 * d,
       vignette: fx.has('nograde') ? 0 : 0.12,
-      warmth: fx.has('nograde') ? 0 : 0.07 * g * lighting.goldenUp - 0.01 * (1 - d),
+      warmth: fx.has('nograde') ? 0 : 0.03 * g * lighting.goldenUp - 0.01 * (1 - d),
       bloom: 0.16 + 0.34 * (1 - d),
       ao: 0.55 + 0.15 * d,
     });
