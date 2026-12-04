@@ -176,7 +176,6 @@ async function main() {
     });
     enlist(lm.root, wallsReceive);
     enlist(detail.root, wallsReceive);
-    trees.meshes.forEach((m) => { m.receiveShadow = wallsReceive; });
     if (shadows.dynamic) enlist(player.avatarRoot, true);
   }
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows, detail.lampPools);

@@ -141,10 +141,10 @@ const AO = `
     float screenRadius = radius * projScale / distance;
     float angle = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
     float occlusion = 0.0;
-    const int SAMPLES = 10;
+    const int SAMPLES = 6;
     for (int i = 0; i < SAMPLES; i++) {
       float t = (float(i) + 0.5) / float(SAMPLES);
-      float a = angle + t * 23.0;
+      float a = angle + t * 14.0;
       vec2 offset = vec2(cos(a), sin(a)) * screenRadius * t;
       vec3 s = viewPosition(vUv + offset);
       vec3 v = s - p;
@@ -152,7 +152,7 @@ const AO = `
       float range = max(0.0, 1.0 - vv / (radius * radius * 1.8));
       occlusion += max(0.0, dot(v, n) - 0.02 * distance) / (vv + 0.05) * range;
     }
-    occlusion = clamp(occlusion * 2.2 / float(SAMPLES), 0.0, 1.0);
+    occlusion = clamp(occlusion * 2.0 / float(SAMPLES), 0.0, 1.0);
     occlusion *= 1.0 - smoothstep(60.0, 140.0, distance);
     gl_FragColor = vec4(vec3(1.0 - occlusion), 1.0);
   }`;
@@ -297,7 +297,7 @@ export function createFinish(renderer: THREE.WebGLRenderer, options: FinishOptio
       if (features.bloom && extract && blur && bloomA && bloomB && grade.bloom > 0) {
         draw(extract.scene, bloomA);
         const u = blur.material.uniforms;
-        for (const spread of [1, 2]) {
+        for (const spread of [1.6]) {
           u.image.value = bloomA.texture; u.step.value.set(spread / bloomA.width, 0); draw(blur.scene, bloomB);
           u.image.value = bloomB.texture; u.step.value.set(0, spread / bloomA.height); draw(blur.scene, bloomA);
         }
