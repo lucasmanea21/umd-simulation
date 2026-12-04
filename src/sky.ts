@@ -9,6 +9,7 @@ const palette = (horizon: number, blue: number, zenith: number, ground: number, 
 });
 const day = palette(0xa7bed4, 0x79a8d1, 0x356fa8, 0x6d8070, 0xd9e8ff, 0xb9aca0, 0xffdfb8);
 const dawn = palette(0xe4a28d, 0x8b9ac8, 0x334a82, 0x6d626e, 0xc3caec, 0x918076, 0xffbd8b);
+const goldenSky = palette(0xffb070, 0xd8a08c, 0x5d7fb8, 0x8a7560, 0xffd9b8, 0xb08a6c, 0xffa04a);
 const dusk = palette(0xee9b71, 0x8b82ad, 0x38477b, 0x6a5560, 0xd5bcd7, 0x8d7464, 0xffad6c);
 // Night palette is art direction: navy and darker than day, but lifted so fog and
 // the sky never go near black and campus surfaces stay readable.
@@ -381,8 +382,10 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     // Golden hour: the sun is low but up; the key light, haze and clouds warm up.
     const goldenHour = smooth(altitude, -3, 1.5) * (1 - smooth(altitude, 9, 16));
     const warm = sunDir.x > 0 ? dawn : dusk;
+    // While the low sun is still up, lean the warm palette toward a saturated golden/peach one.
+    const goldenMix = goldenHour * smooth(altitude, -1, 2) * 0.85;
     const blend = (name: keyof typeof day, into: THREE.Color) =>
-      into.copy(day[name]).lerp(warm[name], twilight).lerp(dark[name], darkness);
+      into.copy(day[name]).lerp(warm[name], twilight).lerp(goldenSky[name], goldenMix).lerp(dark[name], darkness);
 
     blend('horizon', colors.horizon);
     blend('blue', blue);
@@ -391,10 +394,11 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     blend('skyLight', hemisphere.color);
     blend('bounce', hemisphere.groundColor);
     blend('key', sun.color);
-    sun.color.lerp(golden, goldenHour * 0.55);
+    sun.color.lerp(golden, goldenHour * 0.85);
 
     // Physically based day sky: the dome evaluates it per pixel; fog uses the same model's horizon.
-    const physical = physicalSky ? smooth(altitude, -4, 7) : 0;
+    // The Preetham model is pale near the horizon at low sun; let the warm art palette show through in golden hour.
+    const physical = physicalSky ? smooth(altitude, -4, 7) * (1 - 0.78 * goldenMix) : 0;
     const k = skyCoefficients(sunDir.y);
     if (physical > 0) {
       flatSun.set(sunDir.x, 0, sunDir.z).normalize();
@@ -451,6 +455,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       sunAltitude: altitude, sunAzimuth: solar.azimuth, moonAltitude: lunar.altitude, moonIlluminated: lunar.illuminated,
       moonVisible: u.moonGlow.value > 0, stars: u.stars.value, lampGlow: daylight.night.uniform.value, litWindows: daylight.night.uniform.value,
       physicalSky: Math.round(physical * 100) / 100, goldenHour: Math.round(goldenHour * 100) / 100,
+      goldenUp: goldenMix / 0.85,
       /** 0 at night, 1 in full daylight: post-processing grades less strongly in the dark. */
       daylight: sunlight,
     };
