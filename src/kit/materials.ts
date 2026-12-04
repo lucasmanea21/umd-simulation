@@ -133,9 +133,9 @@ export function kitMaterials(options: SurfaceOptions = {}): KitMaterials {
     trim: surface(`trim:${trim}`, { color: trim, roughness: .75, emissive: new Color(trim).multiplyScalar(.2) }),
     stone: surface('limestone', { color: '#cfc3af', roughness: .92, emissive: new Color('#cfc3af').multiplyScalar(.12) }),
     slate: surface('slate', { map: slate, roughness: .84 }),
-    glass: surface('glass', { color: '#354852', roughness: .37, metalness: .18 }, true),
-    sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .56 }),
-    copper: surface('copper', { color: '#588176', roughness: .65, metalness: .25 }, true),
+    glass: surface('glass', { color: '#354852', roughness: .22, metalness: .12 }, true),
+    sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .63 }, true),
+    copper: surface('copper', { color: '#588176', roughness: .51, metalness: .39 }, true),
     wood: surface('wood', { color: '#3f5546', roughness: .6 }),
   };
 }

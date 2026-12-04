@@ -88,9 +88,10 @@ export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (
     const piece = object as Piece;
     if (addRepeat?.(piece)) return;
     const { material } = piece;
-    if (shader && (!detailed || isBrick(material) || isSlate(material))) { shaded.push(facadePiece(piece, shader)); return; }
+    const water = material.name === 'kit-fountain-water';
+    if (shader && !water && (!detailed || isBrick(material) || isSlate(material))) { shaded.push(facadePiece(piece, shader)); return; }
     const geometry = bake(piece.geometry, piece.matrixWorld);
-    if (!detailed) {
+    if (!detailed && !water) {
       const color = material.color.clone();
       if (material.name.startsWith('brick:')) color.multiply(brick);
       else if (material.name.startsWith('sash:')) color.copy(sash);
@@ -101,7 +102,7 @@ export function batchFacade(wings: THREE.Group, detailed: boolean, addRepeat?: (
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
       }
     }
-    const surface = detailed ? material : distant();
+    const surface = detailed || water ? material : distant();
     const bin = bins.get(surface) ?? [];
     bin.push(geometry);
     bins.set(surface, bin);

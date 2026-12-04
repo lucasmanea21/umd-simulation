@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SOFT_LIGHT_GLSL, SOFT_LIGHT_PARS } from '../materials/glsl';
 
 const shoulder = 1.36, hip = 0.88;
 const DEFAULT_JACKET = 0xb7243f;
@@ -13,13 +14,14 @@ function studentGeometry() {
     const tint = new THREE.Color(color);
     const colors = new Float32Array(n * 3);
     const limbs = new Float32Array(n * 2);
-    const tints = new Float32Array(n).fill(jacket);
+    const tints = new Float32Array(n);
     const side = joint % 2 === 0 ? -1 : 1;
     const pivot = joint === 0 ? 0 : joint <= 2 ? shoulder : hip;
     for (let i = 0; i < n; i++) {
       tint.toArray(colors, i * 3);
       limbs[i * 2] = side;
       limbs[i * 2 + 1] = pivot;
+      tints[i] = jacket * (0.90 + 0.15 * THREE.MathUtils.smoothstep(geometry.attributes.position.getY(i), 0.88, shoulder));
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geometry.setAttribute('studentLimb', new THREE.BufferAttribute(limbs, 2));
@@ -29,20 +31,20 @@ function studentGeometry() {
   }
   const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
   const taper = (top: number, bottom: number, length: number, depth: number) =>
-    new THREE.CylinderGeometry(top, bottom, length, 6).scale(1, 1, depth);
+    new THREE.CylinderGeometry(top, bottom, length, 8).scale(1, 1, depth);
   const red = 0xb7243f, cuff = 0x79243d, skin = 0xc98e69, denim = 0x2d3d53, sole = 0xc9cbc5;
-  part(taper(0.255, 0.20, 0.48, 0.66), red, 0, 1.14, 0, 0, 1);
-  part(taper(0.195, 0.202, 0.10, 0.69), cuff, 0, 0.89, 0, 0, CUFF_SHADE);
-  part(taper(0.08, 0.082, 0.12, 0.92), skin, 0, 1.405, 0);
-  part(new THREE.SphereGeometry(0.152, 8, 6).scale(0.91, 1.12, 0.91), skin, 0, 1.59, -0.02);
-  part(new THREE.SphereGeometry(0.153, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.58), 0x332521, 0, 1.638, -0.008);
+  part(taper(0.232, 0.193, 0.48, 0.66), red, 0, 1.14, 0, 0, 1);
+  part(taper(0.193, 0.195, 0.10, 0.68), cuff, 0, 0.89, 0, 0, CUFF_SHADE);
+  part(taper(0.073, 0.080, 0.12, 0.92), skin, 0, 1.405, 0);
+  part(new THREE.SphereGeometry(0.143, 10, 7).scale(0.91, 1.12, 0.91), skin, 0, 1.585, -0.02);
+  part(new THREE.SphereGeometry(0.147, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(0.93, 1.09, 0.94), 0x332521, 0, 1.599, -0.007);
   part(box(0.29, 0.36, 0.16), 0x384554, 0, 1.19, 0.19);
   part(box(0.24, 0.15, 0.03), 0x566879, 0, 1.10, 0.28);
   for (const [i, side] of [-1, 1].entries()) {
     const arm = i + 1, leg = i + 3;
     part(box(0.045, 0.33, 0.022), 0x3c4651, side * 0.135, 1.21, -0.147);
-    part(taper(0.09, 0.062, 0.42, 0.95), red, side * 0.258, 1.17, 0, arm, 1);
-    part(taper(0.059, 0.051, 0.10, 0.92), skin, side * 0.259, 0.925, 0, arm);
+    part(taper(0.085, 0.058, 0.42, 0.95), red, side * 0.247, 1.17, 0, arm, 1);
+    part(taper(0.055, 0.046, 0.10, 0.92), skin, side * 0.248, 0.925, 0, arm);
     part(taper(0.101, 0.068, 0.68, 0.96), denim, side * 0.11, 0.51, 0, leg);
     part(box(0.145, 0.12, 0.26), 0x333139, side * 0.11, 0.118, -0.055, leg);
     part(box(0.151, 0.039, 0.265), sole, side * 0.11, 0.04, -0.055, leg);
@@ -68,8 +70,8 @@ export class Student {
   armOverride = 0;
 
   constructor() {
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    material.customProgramCacheKey = () => 'student-rigid-emote';
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+    material.customProgramCacheKey = () => 'student-soft-light';
     material.onBeforeCompile = shader => {
       shader.uniforms.uStudentTurns = this.turns;
       shader.uniforms.uStudentArms = this.arms;
@@ -108,6 +110,11 @@ export class Student {
           }`)
         .replace('#include <color_vertex>', `#include <color_vertex>
           if (studentJacket > 0.0) vColor.rgb = uStudentJacket * studentJacket;`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', SOFT_LIGHT_PARS + '\nvoid main() {')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          ${SOFT_LIGHT_GLSL}
+          totalEmissiveRadiance += diffuseColor.rgb * softLight;`);
     };
     this.mesh = new THREE.Mesh(geometry, material);
     // Write nearby student depth before the terrain and facade passes.

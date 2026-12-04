@@ -98,16 +98,13 @@ export function flatRoofTexture() {
   });
 }
 
-/** Mown turf, packed: R = blade grain / clump tone (tile = 3.1 m near, 0.5 neutral), G = broad patch tone (sampled at ~30-57 m scales for
- *  meadow-scale variation without visible repeats), B = flecks (clover / dry blades, 1 = fleck). All channels tile. */
+/** Fine turf grain. Broad colour variation comes from the world-space shader. */
 export function grassTexture() {
-  const S = 512;
-  return makeTexture(S, S, (x, y) => {
-    const patch = fbm(x, y, S, 4, 4, 41), clump = fbm(x, y, S, 36, 3, 17) - 0.5, blade = hash2(x, y, 2) - 0.5, blade2 = hash2(x >> 1, y >> 1, 3) - 0.5;
-    const streak = fbm(x * 0.5, y * 2, S, 24, 2, 29) - 0.5; // elongated like leaning blades
-    const fleck = Math.max(0, fbm(x, y, S, 14, 2, 77) - 0.62) * 3 + (hash2(x >> 2, y >> 2, 5) > 0.985 ? 0.8 : 0);
-    const tone = 0.5 + clump * 0.7 + streak * 0.35 + blade * 0.3 + blade2 * 0.18;
-    return [tone, patch, Math.min(1, fleck), 1] as const;
+  const size = 256;
+  return makeTexture(size, size, (x, y) => {
+    const clump = fbm(x, y, size, 22, 3, 17) - 0.5;
+    const blade = hash2(x, y, 2) - 0.5;
+    return [0.5 + clump * 0.58 + blade * 0.14, 0, 0, 1];
   });
 }
 

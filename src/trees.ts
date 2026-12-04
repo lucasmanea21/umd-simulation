@@ -16,7 +16,7 @@ import { distanceToChunkSquared, type Quality } from './perf/quality';
 // Species. Each is one merged geometry (trunk + blobs), unit height 1 and crown radius ≈0.5, scaled per instance.
 export const SPECIES = ['white oak', 'red maple', 'willow oak', 'southern magnolia', 'loblolly pine', 'weeping willow'] as const;
 const CROWN = [0x597c46, 0x608352, 0x728a4b, 0x496a47, 0x4c7053, 0x73934d];
-const FAR = { crown: [0.4, 0.4, 0.3, 0.36, 0.3, 0.4], tall: [0.9, 1.0, 1.35, 0.9, 1.5, 0.8] };
+const FAR = { crown: [0.44, 0.40, 0.37, 0.38, 0.30, 0.40], tall: [0.72, 0.89, 1.04, 0.86, 1.42, 0.87] };
 
 /** Deterministic vertex wobble so low-poly blobs read as foliage clumps (same offset for duplicated vertices). */
 function wobble(g: THREE.BufferGeometry, amt: number, seed: number) {
@@ -30,6 +30,7 @@ function wobble(g: THREE.BufferGeometry, amt: number, seed: number) {
 function paint(g: THREE.BufferGeometry, hex: number, shade: [number, number], y0: number, y1: number, leafy = 0) {
   const ng = g.index ? g.toNonIndexed() : g; const c = new THREE.Color(hex), p = ng.attributes.position, n = p.count;
   const a = new Float32Array(n * 3);
+  const leaves = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = Math.max(0, Math.min(1, (p.getY(i) - y0) / (y1 - y0))), k = shade[0] + (shade[1] - shade[0]) * t;
     let kr = k, kg = k, kb = k;
@@ -38,69 +39,127 @@ function paint(g: THREE.BufferGeometry, hex: number, shade: [number, number], y0
       const f = i - (i % 3), cx = p.getX(f) + p.getX(f + 1) + p.getX(f + 2), cy = p.getY(f) + p.getY(f + 1) + p.getY(f + 2), cz = p.getZ(f) + p.getZ(f + 1) + p.getZ(f + 2);
       const h1 = Math.sin(cx * 53.1 + cy * 91.7 + cz * 37.3 + leafy * 17) * 43758.5453, r1 = h1 - Math.floor(h1);
       const h2 = Math.sin(cx * 29.3 + cy * 71.9 + cz * 83.1 + leafy * 5) * 24634.6345, r2 = h2 - Math.floor(h2);
-      const lum = 1 + (r1 - 0.5) * 0.26, warm = (r2 - 0.5) * 0.2;
+      const radial = Math.min(1, 2.4 * Math.hypot(p.getX(i), p.getZ(i)));
+      const lum = (0.82 + 0.20 * radial) * (1.03 + (r1 - 0.5) * 0.16), warm = (r2 - 0.38) * 0.24;
+      leaves[i] = 1;
       kr = k * lum * (1 + warm * 1.1); kg = k * lum * (1 + warm * 0.2); kb = k * lum * (1 - warm * 0.9);
     }
     a[i * 3] = c.r * kr; a[i * 3 + 1] = c.g * kg; a[i * 3 + 2] = c.b * kb;
   }
-  ng.setAttribute('color', new THREE.BufferAttribute(a, 3)); ng.deleteAttribute('uv'); return ng;
+  ng.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  ng.setAttribute('treeLeaf', new THREE.BufferAttribute(leaves, 1));
+  ng.deleteAttribute('uv');
+  if (ng !== g) g.dispose();
+  return ng;
 }
-function blob(r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, hex: number, seed: number, detail = 0) {
-  const g = wobble(new THREE.IcosahedronGeometry(r, detail), 0.19, seed).scale(sx, sy, sz);
+function foliageLobe(r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, hex: number, seed: number, detail = 0) {
+  const g = wobble(new THREE.IcosahedronGeometry(r, detail), 0.29, seed).scale(sx, sy, sz);
   const p = g.attributes.position, normals = g.attributes.normal;
   const n = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     // Bias the local lobe's smooth normal toward the overall crown envelope.
-    n.set(p.getX(i) / sx + x * 0.45, p.getY(i) / sy + (y - 0.68) * 0.40, p.getZ(i) / sz + z * 0.45).normalize();
+    n.set(p.getX(i) / sx + x * 0.74, p.getY(i) / sy + (y - 0.66) * 0.51, p.getZ(i) / sz + z * 0.74).normalize();
     normals.setXYZ(i, n.x, n.y, n.z);
   }
   g.translate(x, y, z);
-  return paint(g, hex, [0.64, 1.13], 0.22, 1.10, seed + 1);
+  return paint(g, hex, [0.69, 1.28], 0.24, 1.05, seed + 1);
 }
 function trunk(h: number, r0: number, r1: number, hex = 0x65523d, sides = 5, y = 0) {
   return paint(new THREE.CylinderGeometry(r1, r0, h, sides, 1, true).translate(0, y + h / 2, 0), hex, [0.68, 1.0], y, y + h);
 }
-function variant(kind: number): THREE.BufferGeometry {
-  const c = CROWN[kind];
+function branch(x: number, y: number, z: number) {
+  const root = new THREE.Vector3(0, 0.36, 0);
+  const tip = new THREE.Vector3(x, y, z);
+  const direction = tip.clone().sub(root);
+  const shape = new THREE.CylinderGeometry(0.009, 0.029, direction.length(), 4, 1, true);
+  shape.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize()));
+  const middle = root.lerp(tip, 0.5);
+  shape.translate(middle.x, middle.y, middle.z);
+  return paint(shape, 0x65523d, [0.83, 1.06], 0.36, y);
+}
+
+function variant(kind: number, high: boolean): THREE.BufferGeometry {
+  const c = CROWN[kind], detail = high ? 1 : 0;
   const parts: THREE.BufferGeometry[] = [];
   if (kind === 0) {
-    parts.push(trunk(0.61, 0.043, 0.028), blob(0.44, 0, 0.72, 0, 1.09, 0.64, 1.04, c, 1, 1),
-      blob(0.27, -0.29, 0.62, 0.11, 0.98, 0.77, 1.03, c, 2), blob(0.28, 0.28, 0.67, -0.15, 1.06, 0.84, 0.88, c, 3));
+    parts.push(trunk(0.64, 0.045, 0.023), branch(-0.26, 0.68, 0.13), branch(0.28, 0.72, -0.09),
+      foliageLobe(0.36, 0.02, 0.76, 0, 1.04, 0.68, 1.10, c, 1, detail),
+      foliageLobe(0.26, -0.26, 0.66, 0.14, 1.02, 0.77, 0.90, c, 2),
+      foliageLobe(0.26, 0.27, 0.69, -0.16, 0.99, 0.88, 1.06, c, 3),
+      foliageLobe(0.26, -0.13, 0.83, -0.19, 0.91, 0.74, 1.05, c, 4),
+      foliageLobe(0.24, 0.15, 0.68, 0.22, 1.12, 0.79, 0.92, c, 22));
   } else if (kind === 1) {
-    parts.push(trunk(0.56, 0.039, 0.024), blob(0.36, 0, 0.72, 0, 1.07, 0.93, 1, c, 5, 1),
-      blob(0.24, -0.2, 0.60, 0.14, 1, 0.91, 1.12, c, 6), blob(0.22, 0.21, 0.81, -0.1, 1, 0.90, 0.91, c, 7));
+    parts.push(trunk(0.60, 0.04, 0.022), branch(-0.26, 0.64, 0.12), branch(0.29, 0.73, 0.02),
+      foliageLobe(0.31, 0, 0.78, 0, 1.05, 0.83, 1.04, c, 5, detail),
+      foliageLobe(0.24, -0.25, 0.65, 0.14, 1, 0.84, 1.13, c, 6),
+      foliageLobe(0.25, 0.24, 0.73, -0.09, 1, 0.90, 0.99, c, 7),
+      foliageLobe(0.27, -0.08, 0.66, -0.20, 0.90, 0.75, 1.04, c, 27),
+      foliageLobe(0.20, 0.12, 0.83, 0.19, 0.87, 0.91, 1.0, c, 28));
   } else if (kind === 2) {
-    parts.push(trunk(0.57, 0.044, 0.027), blob(0.35, 0, 0.72, 0, 1.06, 0.93, 1.08, c, 8, 1),
-      blob(0.27, 0.20, 0.61, 0.04, 1, 0.91, 1.03, c, 9), blob(0.26, -0.22, 0.69, -0.09, 1, 0.93, 1, c, 12));
+    parts.push(trunk(0.65, 0.04, 0.024), branch(-0.21, 0.72, 0.08),
+      foliageLobe(0.29, 0.01, 0.81, 0, 1.02, 1.0, 0.95, c, 8, detail),
+      foliageLobe(0.23, 0.19, 0.66, 0.08, 1.00, 0.93, 1.03, c, 9),
+      foliageLobe(0.25, -0.22, 0.73, -0.10, 0.89, 1.0, 1.04, c, 12),
+      foliageLobe(0.19, -0.10, 0.67, 0.21, 1, 1.08, 0.93, c, 13),
+      foliageLobe(0.22, 0.11, 0.74, -0.20, 0.94, 0.91, 1.04, c, 29));
   } else if (kind === 3) {
-    parts.push(trunk(0.42, 0.041, 0.034), blob(0.43, 0, 0.55, 0, 1.04, 0.69, 1, c, 10, 1),
-      blob(0.29, 0.05, 0.76, 0, 1, 0.89, 0.94, c, 11));
+    parts.push(trunk(0.52, 0.044, 0.030), branch(-0.18, 0.54, 0.15),
+      foliageLobe(0.40, 0, 0.59, 0, 1.08, 0.72, 1, c, 10, detail),
+      foliageLobe(0.29, 0.06, 0.79, 0, 0.93, 0.81, 0.90, c, 11),
+      foliageLobe(0.24, -0.20, 0.62, -0.15, 1.04, 0.74, 0.9, c, 37));
   } else if (kind === 4) {
-    parts.push(trunk(0.61, 0.048, 0.028), blob(0.31, 0, 0.77, 0, 0.85, 0.96, 0.88, c, 14, 1),
-      blob(0.29, 0.19, 0.65, 0.06, 1, 0.62, 0.89, c, 15), blob(0.29, -0.19, 0.72, -0.08, 1, 0.72, 0.95, c, 16));
+    parts.push(trunk(0.86, 0.045, 0.015),
+      foliageLobe(0.20, 0.02, 0.89, 0, 0.84, 0.96, 0.81, c, 14),
+      foliageLobe(0.27, -0.04, 0.77, 0.03, 0.94, 0.58, 0.99, c, 15, detail),
+      foliageLobe(0.32, 0.05, 0.66, -0.03, 0.96, 0.50, 1.02, c, 16),
+      foliageLobe(0.35, -0.06, 0.55, -0.03, 1.02, 0.41, 0.94, c, 36));
   } else {
-    parts.push(trunk(0.47, 0.047, 0.029), blob(0.41, 0, 0.68, 0, 1.04, 0.69, 1.01, c, 17, 1));
-    for (let i = 0; i < 4; i++) {
-      const a = i * Math.PI / 2;
-      parts.push(blob(0.23, Math.sin(a) * 0.25, 0.48 + i * 0.02, Math.cos(a) * 0.25, 0.76, 1.32, 0.80, c, 19 + i));
+    parts.push(trunk(0.55, 0.048, 0.023), foliageLobe(0.37, 0, 0.70, 0, 1.04, 0.76, 1.01, c, 17, detail));
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5;
+      const x = Math.sin(angle) * 0.28, z = Math.cos(angle) * 0.28;
+      const lobe = foliageLobe(0.22, x, 0.52 + i * 0.023, z, 0.82, 1.48, 0.89, c, 19 + i);
+      parts.push(lobe);
     }
   }
-  return mergeGeometries(parts)!;
+  const geometry = mergeGeometries(parts)!;
+  parts.forEach(part => part.dispose());
+  return geometry;
 }
 function farVariant(kind: number): THREE.BufferGeometry {
-  const crown = blob(FAR.crown[kind], 0, 0.66, 0, 1, FAR.tall[kind], 1, CROWN[kind], kind + 30);
+  const crown = foliageLobe(FAR.crown[kind], 0, 0.66, 0, 1, FAR.tall[kind], 1, CROWN[kind], kind + 30);
   // An open trunk reaches below grade to keep distant trees rooted on the coarser terrain.
   const trunkG = trunk(0.93, 0.052, 0.035, 0x695a44, 3, -0.33);
-  return mergeGeometries([trunkG, crown])!;
+  const geometry = mergeGeometries([trunkG, crown])!;
+  trunkG.dispose();
+  crown.dispose();
+  return geometry;
 }
+
+const treeTime = { value: 0 };
+const windVertex = /* glsl */ `
+  #ifdef USE_INSTANCING
+    vec2 root = instanceMatrix[3].xz;
+    float breeze = sin(uTreeTime * 1.55 + dot(root, vec2(0.27, 0.39)));
+    float gust = sin(uTreeTime * 0.71 + dot(root, vec2(-0.051, 0.083)));
+    float bend = max(0.0, position.y);
+    // Convert the fixed world wind axis to the instance's rotated local basis.
+    vec2 wind = vec2(dot(instanceMatrix[0].xz, vec2(0.88, 0.48)), dot(instanceMatrix[2].xz, vec2(0.88, 0.48)));
+    transformed.xz += normalize(wind) * (0.014 * breeze + 0.013 * gust) * bend * bend;
+  #endif
+`;
 
 export function treeMaterial() {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  material.customProgramCacheKey = () => 'tree-canopy';
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'attribute float treeFade; flat varying float vTreeFade;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n vTreeFade = treeFade;',
-    );
-    shader.fragmentShader = 'flat varying float vTreeFade;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+    shader.uniforms.uTreeTime = treeTime;
+    shader.vertexShader = 'attribute float treeFade; attribute float treeLeaf; uniform float uTreeTime; flat varying float vTreeFade, vTreeLeaf;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${windVertex}
+        vTreeFade = treeFade;
+        vTreeLeaf = treeLeaf;`);
+    shader.fragmentShader = 'flat varying float vTreeFade, vTreeLeaf;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
       #include <clipping_planes_fragment>
       if (abs(vTreeFade) < 0.999) {
         ivec2 pixel = ivec2(gl_FragCoord.xy) & 3;
@@ -109,6 +168,14 @@ export function treeMaterial() {
         float threshold = (float(8 * a + 4 * (pixel.y & 1) + 2 * b + (pixel.y >> 1)) + 0.5) / 16.0;
         if (vTreeFade > 0.0 ? threshold >= vTreeFade : threshold < 1.0 + vTreeFade) discard;
       }
+    `).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      #if NUM_DIR_LIGHTS > 0
+        if (vTreeLeaf > 0.5) {
+          float key = dot(normal, directionalLights[0].direction);
+          float throughLeaves = (1.0 - smoothstep(0.05, 0.92, abs(key))) * 0.15;
+          totalEmissiveRadiance += diffuseColor.rgb * directionalLights[0].color * vec3(0.72, 1.0, 0.48) * throughLeaves;
+        }
+      #endif
     `);
   };
   return material;
@@ -286,12 +353,21 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
   });
   const tileList = [...tiles.values()];
   const elevations = recs.map(t => hf.heightAt(t.x, t.z));
-  const geoms = SPECIES.map((_, k) => variant(k)), farGeoms = SPECIES.map((_, k) => farVariant(k));
+  const geoms = SPECIES.map((_, k) => variant(k, quality.name === 'high')), farGeoms = SPECIES.map((_, k) => farVariant(k));
+  const shadowMaterial = quality.shadows ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }) : undefined;
+  if (shadowMaterial) {
+    shadowMaterial.customProgramCacheKey = () => 'tree-wind-depth';
+    shadowMaterial.onBeforeCompile = shader => {
+      shader.uniforms.uTreeTime = treeTime;
+      shader.vertexShader = 'uniform float uTreeTime;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + windVertex);
+    };
+  }
   // one InstancedMesh per species and LOD
   const pool = SPECIES.flatMap((_, sp) => [0, 1].map((lod) => {
     const total = speciesCount[sp], cap = Math.max(1, total);
     const mesh = new THREE.InstancedMesh(lod === 0 ? geoms[sp] : farGeoms[sp], material, cap);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    if (lod === 0) mesh.customDepthMaterial = shadowMaterial;
     mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
     mesh.count = 0; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.name = 'trees'; mesh.visible = false;
     mesh.geometry.setAttribute('treeFade', new THREE.InstancedBufferAttribute(new Float32Array(cap), 1).setUsage(THREE.DynamicDrawUsage));
@@ -303,14 +379,16 @@ export function buildTrees(world: World, hf: Heightfield, coll: CollisionGrid, m
     const r = t.r, hh = t.h * HEIGHT_K[t.sp] * (0.8 + r * 0.45), w = hh * WIDTH_K[t.sp] * (0.85 + ((r * 7.31) % 1) * 0.3) * grow;
     e.set(0, r * 6.28, 0); q.setFromEuler(e); pos.set(t.x, elevations[id] - 0.1, t.z); sc.set(w, hh, w);
     m4.compose(pos, q, sc); mesh.setMatrixAt(n, m4);
-    const tt = 0.85 + r * 0.24, q2 = (r * 13.7) % 1;
-    if (t.sp === 1 && q2 < 0.14) col.setRGB(tt * 1.36, tt * 0.80, tt * 0.57); else if (t.sp === 2 && q2 > 0.9) col.setRGB(tt * 1.1, tt * 1.1, tt * 0.7); else col.setRGB(tt, tt * (0.95 + q2 * 0.1), tt * 0.9);
+    const tint = 0.89 + r * 0.22, hue = (r * 13.7) % 1;
+    if (t.sp === 1 && hue < 0.14) col.setRGB(tint * 1.30, tint * 0.83, tint * 0.62);
+    else col.setRGB(tint * (0.91 + 0.19 * hue), tint, tint * (1.08 - 0.27 * hue));
     mesh.setColorAt(n, col); mesh.geometry.attributes.treeFade.setX(n, fade); (mesh.userData.ids as Int32Array)[n] = id;
   };
   const last = new THREE.Vector3(1e9, 0, 1e9); let lastAspect = 0, instances = 0, rebuilds = 0, visibleTiles = 0;
   const dir = new THREE.Vector3(), lastDir = new THREE.Vector3(), frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
   const bounds = new THREE.Sphere(new THREE.Vector3());
   function update(camera: THREE.PerspectiveCamera) {
+    treeTime.value = performance.now() * 0.001;
     camera.getWorldDirection(dir);
     if (camera.position.distanceToSquared(last) < 9 && dir.dot(lastDir) > 0.993 && camera.aspect === lastAspect) return;
     last.copy(camera.position); lastDir.copy(dir); lastAspect = camera.aspect; rebuilds++;

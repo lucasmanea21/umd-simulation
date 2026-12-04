@@ -38,10 +38,12 @@ export function carGeometry(profile: typeof profiles[number]) {
   const zFront = L - hood, zRear = zFront - rear - front * 0.58;
   const bottom = [[-W * 0.84, belt, zRear], [W * 0.84, belt, zRear], [W * 0.85, belt, zFront], [-W * 0.85, belt, zFront]];
   const roof = [[-W * 0.69, height, zRear + 0.28], [W * 0.69, height, zRear + 0.28], [W * 0.66, height, zFront - 0.43], [-W * 0.66, height, zFront - 0.43]];
+  s.surfaceKind = 1;
   for (let k = 0; k < 4; k++) {
     const j = (k + 1) % 4;
     s.quad(bottom[k], roof[k], roof[j], bottom[j], glass);
   }
+  s.surfaceKind = 0;
   s.quad(roof[3], roof[2], roof[1], roof[0], paint, 1);
   if (truck) s.box(0, belt, -L * 0.67, W * 1.6, 0.035, L * 0.47, trim);
   for (const side of [-1, 1]) {
@@ -58,11 +60,24 @@ export function carGeometry(profile: typeof profiles[number]) {
   return s.build();
 }
 
-export function buildParkedCars(cars: ParkedCar[], hf: Heightfield, quality: Quality) {
+export function buildParkedCars(cars: ParkedCar[], hf: Heightfield, quality: Quality, sky: { value: THREE.Color }) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  material.customProgramCacheKey = () => 'parked-car-finish';
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'attribute float fid;\n' + shader.vertexShader.replace(
-      '#include <color_vertex>', '#include <color_vertex>\n if (fid < 0.5) vColor.rgb = color.rgb;',
+    shader.uniforms.uCarSky = sky;
+    shader.vertexShader = 'attribute float fid, detailSurface; flat varying float vPolish;\n' + shader.vertexShader.replace(
+      '#include <color_vertex>', `#include <color_vertex>
+      if (fid < 0.5) vColor.rgb = color.rgb;
+      vPolish = detailSurface > 0.5 ? 0.36 : 0.11 * fid;`,
+    );
+    shader.fragmentShader = 'uniform vec3 uCarSky; flat varying float vPolish;\n' + shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (vPolish > 0.0) {
+        vec3 ray = reflect(-normalize(vViewPosition), normal);
+        float facing = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+        float horizon = 1.0 - smoothstep(0.02, 0.55, abs(inverseTransformDirection(ray, viewMatrix).y));
+        totalEmissiveRadiance += uCarSky * vPolish * (0.23 + 0.48 * horizon + 0.50 * facing * facing);
+      }`,
     );
   };
   const max = quality.name === 'high' ? 140 : quality.name === 'med' ? 96 : 60;

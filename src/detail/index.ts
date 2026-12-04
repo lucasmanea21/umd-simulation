@@ -11,10 +11,11 @@ import { makeTiles } from '../perf/tiles';
 import { CAR_COLORS, buildParkedCars, type ParkedCar } from './cars';
 import { signFaces, type Sign } from './signs';
 import type { Spot } from '../nav/spots';
-import { LAMP_LENS, MODELS, MODEL_TRIS } from './models';
+import { FOUNTAIN_WATER, LAMP_LENS, MODELS, MODEL_TRIS } from './models';
 import type { Daylight } from '../materials/daylight';
 import { Soup, rgb, type RGB } from './soup';
 import { COMMON_GLSL } from '../materials/glsl';
+import { bindFountainWater, FOUNTAIN_WATER_GLSL } from '../materials/water';
 import { NO_STALLS, NearestLine, mulberry32, obb, sportMarkings, stallStripes, trackLines } from './layout';
 
 export interface DetailItem {
@@ -50,12 +51,13 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   night.add(flatMat);
   flatMat.onBeforeCompile = shader => {
     shader.uniforms.uNight = night.uniform;
+    bindFountainWater(shader, night);
     shader.vertexShader = 'attribute float detailSurface; flat varying float vDetailSurface; varying vec3 vDetailPoint;\n'
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vDetailSurface = detailSurface;
         vDetailPoint = (modelMatrix * vec4(position, 1.0)).xyz;`);
     shader.fragmentShader = 'flat varying float vDetailSurface; varying vec3 vDetailPoint; uniform vec3 uSkyH, uSkyZ, uGround; uniform float uNight;\n'
-      + COMMON_GLSL + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      + COMMON_GLSL + FOUNTAIN_WATER_GLSL + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         if (vDetailSurface == 3.0) {
           float leaf = fNoise(vDetailPoint.xz * 16.0 + vDetailPoint.y * 8.0);
           diffuseColor.rgb *= mix(0.65, 1.36, leaf);
@@ -74,6 +76,9 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
           float variation = mix(0.79, 1.21, fH21(floor(uv)));
           diffuseColor.rgb *= mix(variation * mix(0.86, 1.09, grain), brick ? 1.28 : 0.62, mortar * 0.78);
         }`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (vDetailSurface == ${FOUNTAIN_WATER}.0) {
+          totalEmissiveRadiance += fountainReflection(vDetailPoint, vec3(0.0, 1.0, 0.0), normalize(cameraPosition - vDetailPoint));
+        }
         #ifdef CAMPUS_NIGHT
           if (vDetailSurface == ${LAMP_LENS}.0) totalEmissiveRadiance += vec3(2.2, 1.45, 0.68) * uNight;
         #endif`);
@@ -412,7 +417,7 @@ export function buildDetail(world: World, hf: Heightfield, grid: CollisionGrid, 
   }
   bump('parkingStallLines', stalls);
   bump('parkedCar', cars.length);
-  const parked = buildParkedCars(cars, hf, quality);
+  const parked = buildParkedCars(cars, hf, quality, night.daylight.daylightSky);
 
   let mergedTris = 0;
   for (const [key, mg] of merges) {

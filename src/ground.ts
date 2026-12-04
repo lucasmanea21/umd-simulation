@@ -19,8 +19,8 @@ const AREA_STYLE: Record<string, { col: number; lift: number }> = {
 const ROAD_STYLE: Record<string, { col: number; lift: number }> = {
   motorway: { col: 0x4b4d51, lift: 0.14 }, trunk: { col: 0x4b4d51, lift: 0.14 }, primary: { col: 0x4b4d51, lift: 0.14 }, secondary: { col: 0x494c50, lift: 0.14 },
   tertiary: { col: 0x4b4d51, lift: 0.14 }, unclassified: { col: 0x4d4f53, lift: 0.14 }, residential: { col: 0x4f5155, lift: 0.14 }, living_street: { col: 0x4d4f53, lift: 0.14 },
-  service: { col: 0x505258, lift: 0.14 }, road: { col: 0x4f5155, lift: 0.14 }, pedestrian: { col: 0xbbb09c, lift: 0.17 }, footway: { col: 0xc4bdaf, lift: 0.18 },
-  path: { col: 0xa89a7c, lift: 0.18 }, steps: { col: 0xd0cbc0, lift: 0.2 }, cycleway: { col: 0x8f6a5c, lift: 0.18 }, track: { col: 0x9a8a68, lift: 0.17 }, bridleway: { col: 0x9a8a68, lift: 0.17 },
+  service: { col: 0x505258, lift: 0.14 }, road: { col: 0x4f5155, lift: 0.14 }, pedestrian: { col: 0xb3b3b1, lift: 0.17 }, footway: { col: 0xbebfbd, lift: 0.18 },
+  path: { col: 0xa1a2a0, lift: 0.18 }, steps: { col: 0xcdcecc, lift: 0.2 }, cycleway: { col: 0x85878a, lift: 0.18 }, track: { col: 0x959593, lift: 0.17 }, bridleway: { col: 0x959593, lift: 0.17 },
 };
 export const PATH_CLASSES = new Set(['pedestrian', 'footway', 'path', 'steps', 'cycleway', 'track', 'bridleway']);
 
@@ -189,7 +189,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
         if (water) {
           const points = [p, q, s].map(([x, z]) => {
             const y = hf.heightAt(x, z);
-            return { bed: [x, y + waterDrop, z, shoreDistance(x, z, a.poly), 0, 0, -1], cut: [x, y + cutLift, z, 0, 0, 0, cutLift] };
+            return { bed: [x, y + waterDrop, z, shoreDistance(x, z, a.poly), 0.64, 0, -1], cut: [x, y + cutLift, z, 0, 0, 0, cutLift] };
           });
           emit(points[0].bed, points[1].bed, points[2].bed, r, g, b, K.water);
           emit(points[0].cut, points[1].cut, points[2].cut, 0, 0, 0, K.waterCut);
@@ -233,7 +233,7 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
         const inset = Math.min(0.68, width * 0.23);
         const point = (side: number) => {
           const x = P[i][0] + dz * (h - inset) * side, z = P[i][1] - dx * (h - inset) * side;
-          return bankPoint(x, z, Y[i] + waterDrop, inset);
+          return bankPoint(x, z, Y[i] + waterDrop, 0);
         };
         curbL.push(point(1)); curbR.push(point(-1));
       }
@@ -257,8 +257,13 @@ export function buildGround(world: World, hf: Heightfield, material: { terrain: 
       if (stream) {
         emit(L[i], R[i], L[i + 1], 0, 0, 0, K.waterCut);
         emit(R[i], R[i + 1], L[i + 1], 0, 0, 0, K.waterCut);
-        emit(curbL[i], curbR[i], curbL[i + 1], r, g, b, K.water);
-        emit(curbR[i], curbR[i + 1], curbL[i + 1], r, g, b, K.water);
+        const depth = width * 0.5 - Math.min(0.68, width * 0.23);
+        const center = bankPoint(P[i][0], P[i][1], Y[i] + waterDrop, depth);
+        const next = bankPoint(P[i + 1][0], P[i + 1][1], Y[i + 1] + waterDrop, depth);
+        emit(curbL[i], center, curbL[i + 1], r, g, b, K.water);
+        emit(center, next, curbL[i + 1], r, g, b, K.water);
+        emit(center, curbR[i], next, r, g, b, K.water);
+        emit(curbR[i], curbR[i + 1], next, r, g, b, K.water);
         for (const [edge, bed] of [[L, curbL], [R, curbR]]) {
           const top = ([x, y, z]: number[]) => bankPoint(x, z, y, 1);
           bankStrip(top(edge[i]), top(edge[i + 1]), bankPoint(bed[i][0], bed[i][2], bed[i][1] - 0.023, 0),

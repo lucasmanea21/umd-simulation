@@ -7,10 +7,14 @@ export type Detail = 'near' | 'far';
 type Point = [number, number, number];
 
 const palette = new Map<number, THREE.MeshStandardMaterial>();
+// Water entries in the existing ODK and Riggs model palettes.
+const fountainColors = new Set([0x568b9b, 0x8dbbc2, 0x3e5866]);
 function material(color: number) {
   let surface = palette.get(color);
   if (!surface) {
-    surface = surfaceMaterial({ color, roughness: .84 });
+    const water = fountainColors.has(color);
+    surface = surfaceMaterial({ color, roughness: water ? .24 : .84 });
+    if (water) surface.name = 'kit-fountain-water';
     palette.set(color, surface);
   }
   return surface;

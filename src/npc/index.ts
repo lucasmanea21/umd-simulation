@@ -64,7 +64,7 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
   // meshes (6 draw calls max)
   const walkMat = npcMaterial(true), rigidMat = npcMaterial(false), carMat = npcMaterial(false, true);
   const near = new InstancedNpcs('npc students near', personGeometry(true), walkMat, caps.students);
-  const far = new InstancedNpcs('npc students far', personGeometry(false), rigidMat, caps.students);
+  const far = new InstancedNpcs('npc students far', personGeometry(false), npcMaterial(false, false, true), caps.students);
   const bikes = new InstancedNpcs('npc bikes', bikeGeometry(), carMat, caps.bikes + 8);
   const carsA = new InstancedNpcs('npc cars sedan', carGeom(0), carMat, caps.cars + 8);
   const carsB = new InstancedNpcs('npc cars crossover', carGeom(2), carMat, caps.cars + 8);

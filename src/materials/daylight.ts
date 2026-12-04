@@ -1,9 +1,19 @@
 import type * as THREE from 'three';
 
+interface DaylightUniforms {
+  daylightSun: { value: THREE.Color };
+  daylightDirection: { value: THREE.Vector3 };
+  daylightSky: { value: THREE.Color };
+  daylightBounce: { value: THREE.Color };
+}
+
 /** Compile glow effects only during twilight/night. The uniform still fades their intensity. */
 class NightLighting {
   readonly uniform = { value: 0 };
+  readonly surfaceTime = { value: 0 };
   private readonly materials = new Set<THREE.Material>();
+
+  constructor(readonly daylight: DaylightUniforms) {}
 
   add(material: THREE.Material) {
     this.materials.add(material);
@@ -42,7 +52,7 @@ export function createDaylightUniforms(direction: THREE.Vector3, sun: THREE.Dire
   };
   return {
     uniforms,
-    night: new NightLighting(),
+    night: new NightLighting(uniforms),
     sync() {
       uniforms.daylightSun.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
       uniforms.daylightSky.value.copy(hemisphere.color).multiplyScalar(hemisphere.intensity / Math.PI);

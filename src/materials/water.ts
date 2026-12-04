@@ -1,0 +1,45 @@
+import type { Daylight } from './daylight';
+
+// Shared by open water and the fountain basins.
+export const WATER_RIPPLES_GLSL = /* glsl */ `
+vec3 waterNormal(vec2 p, float time, float fine) {
+  float swell = cos(dot(p, vec2(0.68, 1.05)) + time * 1.06);
+  float crossWave = cos(dot(p, vec2(2.85, -1.51)) - time * 1.62 + 0.62 * swell);
+  float chop = cos(dot(p, vec2(-4.10, 5.31)) + time * 2.24 + 0.72 * crossWave);
+  vec2 slope = vec2(0.016, 0.033) * swell
+    + fine * (vec2(0.038, -0.023) * crossWave + vec2(-0.019, 0.025) * chop);
+  return normalize(vec3(slope.x, 1.0, slope.y));
+}
+
+vec3 waterGlint(vec3 normal, vec3 eye, vec3 key, vec3 keyColor) {
+  vec3 halfway = normalize(eye + key);
+  float alignment = max(0.0, dot(normal, halfway));
+  float sheen = pow(alignment, 32.0);
+  float sparkle = pow(sheen, 7.0);
+  return keyColor * (0.15 * sheen + 1.05 * sparkle);
+}
+`;
+
+export const FOUNTAIN_WATER_GLSL = /* glsl */ `
+uniform float uWaterTime;
+uniform vec3 daylightDirection, daylightSun, daylightSky, daylightBounce;
+${WATER_RIPPLES_GLSL}
+vec3 fountainReflection(vec3 point, vec3 baseNormal, vec3 eye) {
+  vec3 n;
+  if (baseNormal.y > 0.5) {
+    n = waterNormal(point.xz * 2.0, uWaterTime, 1.0);
+  } else {
+    // Run the ripple crests downhill on the spillway faces.
+    vec3 ripple = waterNormal(vec2(point.x + point.z, point.y * 2.5 + uWaterTime * 1.25), uWaterTime, 1.0);
+    n = normalize(baseNormal + vec3(ripple.x, ripple.z, -ripple.x));
+  }
+  float rim = 1.0 - clamp(dot(n, eye), 0.0, 1.0), r2 = rim * rim;
+  float towardSky = reflect(-eye, n).y;
+  vec3 sky = mix(daylightBounce, daylightSky, smoothstep(-0.15, 0.25, towardSky));
+  return sky * (0.10 + 0.57 * r2 * r2) + waterGlint(n, eye, daylightDirection, daylightSun) * 0.7;
+}
+`;
+
+export function bindFountainWater(shader: { uniforms: object }, night: Daylight['night']) {
+  Object.assign(shader.uniforms, night.daylight, { uWaterTime: night.surfaceTime });
+}

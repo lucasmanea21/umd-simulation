@@ -3,6 +3,7 @@
 // Per-instance attributes: iA = (x, y, z, yaw), iB = (phase | pitch, fade, scale, brake), iC = primary colour, iD = (secondary rgb, skin tone).
 import * as THREE from 'three';
 import { carGeometry, profiles } from '../detail/cars';
+import { SOFT_LIGHT_GLSL, SOFT_LIGHT_PARS } from '../materials/glsl';
 
 type V3 = [number, number, number];
 class Builder {
@@ -33,7 +34,7 @@ class Builder {
   }
 }
 const W: V3 = [1, 1, 1], SHOE: V3 = [0.12, 0.11, 0.1];
-// parts: 0 rigid, 1/2 left/right leg, 3/4 left/right arm.  slots: 0 vertex colour, 1 shirt, 2 pants, 3 backpack, 4 skin, 5 hair, 6 paint
+// parts: 0 rigid, 1/2 left/right leg, 3/4 left/right arm. Slots: 0 vertex colour, 1 shirt, 2 pants, 3 backpack, 4 skin, 5 hair, 6 paint, 7 glass.
 export function personGeometry(detail: boolean) {
   const b = new Builder();
   if (detail) {
@@ -41,19 +42,19 @@ export function personGeometry(detail: boolean) {
       b.box(side * 0.1, 0, 0.03, 0.11, 0.08, 0.27, SHOE, part, 0);
       b.box(side * 0.1, 0.07, 0, 0.13, 0.82, 0.15, W, part, 2);
     }
-    b.box(0, 0.86, 0, 0.38, 0.6, 0.22, W, 0, 1, 0, false, 0.92);
+    b.box(0, 0.86, 0, 0.33, 0.59, 0.22, W, 0, 1, 0, false, 1.17);
     for (const [side, part] of [[1, 3], [-1, 4]] as const) {
-      b.box(side * 0.235, 0.93, 0, 0.09, 0.5, 0.11, W, part, 1);
-      b.box(side * 0.235, 0.8, 0, 0.075, 0.13, 0.085, W, part, 4);
+      b.box(side * 0.23, 0.93, 0, 0.078, 0.49, 0.105, W, part, 1, 0, false, 1.26);
+      b.box(side * 0.23, 0.82, 0, 0.069, 0.11, 0.08, W, part, 4);
     }
     b.box(0, 1.46, 0.01, 0.1, 0.05, 0.1, W, 0, 4);
-    b.box(0, 1.5, 0.01, 0.19, 0.22, 0.21, W, 0, 4);
-    b.box(0, 1.66, -0.01, 0.205, 0.08, 0.235, W, 0, 5);
+    b.box(0, 1.50, 0.014, 0.163, 0.19, 0.192, W, 0, 4, 0, false, 1.12);
+    b.box(0, 1.657, 0.004, 0.187, 0.073, 0.223, W, 0, 5, 0, false, 0.81);
     b.box(0, 1.0, -0.17, 0.3, 0.38, 0.13, W, 0, 3);
   } else {
     b.box(0, 0, 0, 0.3, 0.86, 0.18, W, 0, 2);
-    b.box(0, 0.86, -0.02, 0.4, 0.6, 0.27, W, 0, 1, 0, false, 0.92);
-    b.box(0, 1.46, 0.01, 0.19, 0.26, 0.21, W, 0, 4);
+    b.box(0, 0.86, -0.02, 0.37, 0.6, 0.27, W, 0, 1, 0, false, 1.08);
+    b.box(0, 1.46, 0.01, 0.17, 0.27, 0.20, W, 0, 4, 0, false, 0.94);
   }
   return b.build();
 }
@@ -92,7 +93,7 @@ export function busGeometry() {
   const b = new Builder();
   const body: V3 = [0.92, 0.92, 0.9], glass: V3 = [0.16, 0.2, 0.24], dark: V3 = [0.1, 0.1, 0.11], L = 12, Wd = 2.55;
   b.box(0, 0.35, 0, Wd, 0.75, L, W, 0, 6);
-  b.box(0, 1.1, 0, Wd, 1.15, L - 0.1, glass, 0, 0);
+  b.box(0, 1.1, 0, Wd, 1.15, L - 0.1, glass, 0, 7);
   b.box(0, 2.25, 0, Wd, 0.75, L, body, 0, 0);
   b.box(0, 3.0, 0, Wd - 0.5, 0.22, L * 0.45, [0.7, 0.71, 0.72], 0, 0);
   for (const side of [-1, 1]) {
@@ -109,11 +110,11 @@ export function carGeom(profile: number) {
   const src = carGeometry(profiles[profile]);
   const g = new THREE.InstancedBufferGeometry();
   for (const k of ['position', 'normal', 'color']) g.setAttribute(k, src.getAttribute(k));
-  const fid = src.getAttribute('fid'), col = src.getAttribute('color'), n = fid.count;
+  const fid = src.getAttribute('fid'), surface = src.getAttribute('detailSurface'), col = src.getAttribute('color'), n = fid.count;
   const slot = new Float32Array(n), light = new Float32Array(n);
   const head = new THREE.Color(0xf3e7d2), tail = new THREE.Color(0xb52c1a);
   for (let i = 0; i < n; i++) {
-    slot[i] = fid.getX(i) > 0.5 ? 6 : 0;
+    slot[i] = surface.getX(i) > 0.5 ? 7 : fid.getX(i) > 0.5 ? 6 : 0;
     const r = col.getX(i), gg = col.getY(i), bb = col.getZ(i);
     if (Math.abs(r - head.r) + Math.abs(gg - head.g) + Math.abs(bb - head.b) < 0.02) light[i] = 1;
     else if (Math.abs(r - tail.r) + Math.abs(gg - tail.g) + Math.abs(bb - tail.b) < 0.02) light[i] = 2;
@@ -127,32 +128,43 @@ export function carGeom(profile: number) {
 
 export const npcUniforms = { uNight: { value: 0 } };
 
-export function npcMaterial(walk: boolean, doubleSide = false) {
+export function npcMaterial(walk: boolean, doubleSide = false, student = walk) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: doubleSide ? THREE.DoubleSide : THREE.FrontSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = npcUniforms.uNight;
     sh.vertexShader = `attribute vec4 iA; attribute vec4 iB; attribute vec3 iC; attribute vec4 iD; attribute float part; attribute float slot; attribute float light;
-uniform float uNight; varying float vFade; varying vec3 vEmit;
-vec3 npcLocal(vec3 p) {
+uniform float uNight; varying float vFade; varying vec3 vEmit; flat varying float vPolish;
+float npcPitch() {
+#ifdef NPC_WALK
+  if (part < 0.5) return 0.0;
+  float side = mod(part, 2.0) > 0.5 ? 1.0 : -1.0;
+  return (part < 2.5 ? 0.42 : -0.36) * side * sin(iB.x) * iB.w;
+#else
+  return -iB.x;
+#endif
+}
+vec3 npcRotate(vec3 p, vec2 turn) {
+  return vec3(p.x, p.y * turn.x - p.z * turn.y, p.y * turn.y + p.z * turn.x);
+}
+vec3 npcLocal(vec3 p, vec2 turn) {
   p *= iB.z;
 #ifdef NPC_WALK
-  if (part > 0.5) {
-    bool leg = part < 2.5; float side = mod(part, 2.0) > 0.5 ? 1.0 : -1.0;
-    float a = (leg ? 0.42 : -0.36) * side * sin(iB.x) * step(0.001, iB.w) * iB.w;
-    float py = (leg ? 0.88 : 1.4) * iB.z, c = cos(a), s = sin(a);
-    p = vec3(p.x, py + (p.y - py) * c - p.z * s, (p.y - py) * s + p.z * c);
-  }
+  float hip = part < 2.5 ? 0.88 : 1.4;
+  vec3 pivot = vec3(0.0, hip * iB.z, 0.0);
+  p = npcRotate(p - pivot, turn) + pivot;
   p.y += abs(cos(iB.x)) * 0.035 * iB.w;
 #else
-  float cp = cos(iB.x), sp = sin(iB.x);
-  p = vec3(p.x, p.y * cp + p.z * sp, -p.y * sp + p.z * cp);
+  p = npcRotate(p, turn);
 #endif
   return p;
 }
 vec3 npcYaw(vec3 p) { float c = cos(iA.w), s = sin(iA.w); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
 ` + sh.vertexShader
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = npcYaw(normal);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3( tangent.xyz );\n#endif')
-      .replace('#include <begin_vertex>', 'vec3 transformed = npcYaw(npcLocal(position)) + iA.xyz;')
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+  float pitch = npcPitch();
+  vec2 turn = vec2(cos(pitch), sin(pitch));
+  objectNormal = npcYaw(npcRotate(objectNormal, turn));`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = npcYaw(npcLocal(position, turn)) + iA.xyz;')
       .replace('#include <color_vertex>', `#include <color_vertex>
   vec3 skin = mix(vec3(0.93, 0.76, 0.62), vec3(0.36, 0.23, 0.15), iD.w);
   if (slot > 0.5 && slot < 1.5) vColor.rgb = iC;
@@ -160,18 +172,32 @@ vec3 npcYaw(vec3 p) { float c = cos(iA.w), s = sin(iA.w); return vec3(c * p.x + 
   else if (slot > 2.5 && slot < 3.5) vColor.rgb = vec3(iC.z, iD.x, iC.y) * 0.55 + 0.04;
   else if (slot > 3.5 && slot < 4.5) vColor.rgb = skin;
   else if (slot > 4.5 && slot < 5.5) vColor.rgb = mix(vec3(0.05, 0.04, 0.03), vec3(0.42, 0.28, 0.14), fract(iD.w * 7.31));
-  else if (slot > 5.5) vColor.rgb = iC;
+  else if (slot > 5.5 && slot < 6.5) vColor.rgb = iC;
+  vPolish = slot > 6.5 ? 0.34 : 0.10 * step(5.5, slot);
   vFade = iB.y;
   vEmit = light > 2.5 ? vec3(0.9, 0.55, 0.1) * (0.2 + uNight)
         : light > 1.5 ? vec3(0.85, 0.08, 0.04) * (0.15 + uNight * 0.7 + iB.w * 0.9)
         : light > 0.5 ? vec3(1.0, 0.93, 0.78) * uNight * 1.4 : vec3(0.0);`);
-    sh.fragmentShader = 'varying float vFade; varying vec3 vEmit;\n' + sh.fragmentShader
+    sh.fragmentShader = 'varying float vFade; varying vec3 vEmit; flat varying float vPolish;\n' + sh.fragmentShader
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   if (vFade < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > vFade) discard;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vEmit;');
+    if (student) sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', SOFT_LIGHT_PARS + '\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${SOFT_LIGHT_GLSL}
+        totalEmissiveRadiance += diffuseColor.rgb * softLight;`);
+    else sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
+      #if NUM_HEMI_LIGHTS > 0
+        if (vPolish > 0.0) {
+          float rim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+          outgoingLight += hemisphereLights[0].skyColor * vPolish * (0.34 + 0.65 * rim * rim);
+        }
+      #endif
+      #include <opaque_fragment>`);
   };
   if (walk) m.defines = { NPC_WALK: '' };
-  m.customProgramCacheKey = () => (walk ? 'npc-walk' : 'npc-rigid') + (doubleSide ? '2' : '1');
+  m.customProgramCacheKey = () => (walk ? 'npc-walk' : 'npc-rigid') + (doubleSide ? '2' : '1') + (student ? '-student' : '');
   return m;
 }
 
