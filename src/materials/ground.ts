@@ -43,8 +43,8 @@ const FRAG_AREA = `
     if (kind < 2.5) {
       // Elongated patches follow no regular spacing or direction across the lawn.
       vec2 p = vec2(dot(vWP.xz, vec2(0.024, 0.009)), dot(vWP.xz, vec2(-0.022, 0.059)));
-      float patch = fNoise(p);
-      col *= vTint * mix(vec3(0.94, 0.97, 1.02), vec3(1.10, 1.045, 0.95), patch);
+      float turfTone = fNoise(p);
+      col *= vTint * mix(vec3(0.94, 0.97, 1.02), vec3(1.10, 1.045, 0.95), turfTone);
       if (vNear > 0.0) {
         float grain = texture2D(tGrass, vWP.xz / 5.6).r;
         col *= 1.0 + (grain - 0.5) * 0.25 * vNear;
@@ -157,7 +157,7 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const shadow = { value: null as THREE.DataTexture | null };
   const lampPool = { value: null as THREE.DataTexture | null };
   const waterTime = night.surfaceTime;
-  const pavementBump = !lowDetail || light?.terrainOnly === true;
+  const pavementBump = near[0] >= 18;
   const shadowTint = { value: new THREE.Vector3() };
   const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon' | 'water', params: THREE.MeshLambertMaterialParameters) => {

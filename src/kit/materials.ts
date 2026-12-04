@@ -102,7 +102,8 @@ function surface(key: string, settings: ConstructorParameters<typeof MeshStandar
   let result = materials.get(key);
   if (!result) {
     result = surfaceMaterial(settings ?? {}, accent);
-    result.name = key;
+    // Three inserts the material name into a GLSL preprocessor definition.
+    result.name = key.replace(/[^a-zA-Z0-9:_-]/g, '_');
     materials.set(key, result);
   }
   return result;
@@ -134,7 +135,7 @@ export function kitMaterials(options: SurfaceOptions = {}): KitMaterials {
     stone: surface('limestone', { color: '#cfc3af', roughness: .92, emissive: new Color('#cfc3af').multiplyScalar(.12) }),
     slate: surface('slate', { map: slate, roughness: .84 }),
     glass: surface('glass', { color: '#354852', roughness: .22, metalness: .12 }, true),
-    sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .63 }, true),
+    sash: surface(sashKey, { map: sharedTexture(sashKey, () => sash(options)), roughness: .63 }),
     copper: surface('copper', { color: '#588176', roughness: .51, metalness: .39 }, true),
     wood: surface('wood', { color: '#3f5546', roughness: .6 }),
   };

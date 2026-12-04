@@ -62,12 +62,13 @@ vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
   vec3 interior = mix(vec3(0.027, 0.041, 0.056), vec3(0.11, 0.105, 0.096), step(0.82, varied));
   vec3 ray = reflect(-view, outward);
   float fresnel = fresnelSchlick(cosine, 0.10);
+  vec3 sky = fSky(ray);
   // A soft horizon band catches the low sun even when it sits just outside the mirrored view.
   float towardSun = max(0.0, dot(ray, daylightDirection));
   float horizon = 1.0 - smoothstep(0.0, 0.26, abs(ray.y));
-  fReflection = fSky(ray) * (0.075 + 0.37 * fresnel);
+  fReflection = sky * (0.075 + 0.37 * fresnel);
   fReflection += daylightSun * (0.18 * horizon * towardSun * towardSun);
-  return mix(interior, fSky(ray) * 0.9, 0.18 + 0.73 * fresnel);
+  return mix(interior, sky * 0.9, 0.18 + 0.73 * fresnel);
 }
 
 vec4 fWindow(vec2 wc, vec2 hs, vec3 outward, float edge, float depth, vec2 panes, float rail,
@@ -477,7 +478,8 @@ export function createFacadeMaterial(
   daylight?: Daylight,
 ) {
   const pbr = tier === 'high';
-  const light = tier === 'med' ? daylight?.uniforms : undefined;
+  const relief = tier === 'med';
+  const light = relief ? daylight?.uniforms : undefined;
   const mat = pbr
     ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
     : new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -485,7 +487,7 @@ export function createFacadeMaterial(
   daylight?.night.add(mat);
   mat.onBeforeCompile = (shader) => {
     if (light) vertexLambert(shader, light);
-    Object.assign(shader.uniforms, daylight?.uniforms ?? {
+    Object.assign(shader.uniforms, daylight?.night.daylight ?? {
       daylightSun: { value: new THREE.Color(0, 0, 0) },
       daylightDirection: { value: new THREE.Vector3(0, 1, 0) },
     });
@@ -503,7 +505,8 @@ export function createFacadeMaterial(
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vFacA = aFacA; vFacB = aFacB; vFUv = uv; vGround = aGround; vWPos = (modelMatrix * vec4(position, 1.0)).xyz;');
     // Kit batches carry only slate, brick and plain trim. Omit generic window
     // and wall modules from their shader while keeping the same surface shading.
-    shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : light ? '#define FACADE_RELIEF\n' : '') + (kit ? '#define FACADE_KIT\n' : '') + shader.fragmentShader
+    shader.fragmentShader = (pbr ? '#define FACADE_PBR\n' : relief ? '#define FACADE_RELIEF\n' : '')
+      + (light ? '#define FACADE_VERTEX_LIGHT\n' : '') + (kit ? '#define FACADE_KIT\n' : '') + shader.fragmentShader
       .replace('void main() {', FRAG_PARS + '\nvoid main() {')
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -513,14 +516,17 @@ export function createFacadeMaterial(
           masonryBounce = masonryBounce * (1.0 - 0.88 * uNight) + vec3(1.0, 0.63, 0.29) * (fGlow * uNight * 0.88);
         #endif
         totalEmissiveRadiance += masonryBounce + fReflection * fGlass;
-        #ifdef FACADE_RELIEF
+        #ifdef FACADE_VERTEX_LIGHT
           totalEmissiveRadiance += fRelight * diffuseColor.rgb;
         #endif`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = fRough;')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = fMetal;');
-    if (pbr || light) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    if (pbr || relief) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 baseNormal = normal;
         vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
+        #ifdef FACADE_VERTEX_LIGHT
+          vec3 fRelight = vec3(0.0);
+        #endif
         #ifdef FACADE_PBR
           normal = perturbBump(-vViewPosition, normal, fBump, faceDirection, 1.0);
         #endif
@@ -533,11 +539,11 @@ export function createFacadeMaterial(
           if (span > 1e-12) {
             vec3 slope = tangent * brickSlope.x + bitangent * brickSlope.y;
             normal = normalize(slope * inversesqrt(span) + normal * sqrt(max(0.0, 1.0 - dot(brickSlope, brickSlope))));
+            #ifdef FACADE_VERTEX_LIGHT
+              fRelight = surfaceRelight(baseNormal, normal);
+            #endif
           }
-        }
-        #ifdef FACADE_RELIEF
-          vec3 fRelight = surfaceRelight(baseNormal, normal);
-        #endif`);
+        }`);
   };
   mat.customProgramCacheKey = () => 'facade-surfaces-' + tier + (kit ? '-kit' : '') + (light ? '-vertex-light' : '');
   return mat;
