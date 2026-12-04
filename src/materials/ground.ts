@@ -39,23 +39,36 @@ ${COMMON_GLSL}
 const FRAG_AREA = `
   float vNear = 1.0 - smoothstep(uNear.x, uNear.y, length(vViewPosition));
   {
-    float kind = vGA.x;
-    vec3 col = vColor;
-    if (kind < 2.5) {
-#ifndef NO_GRASS_DETAIL
-      // Elongated patches follow no regular spacing or direction across the lawn.
-      vec2 p = vec2(dot(vWP.xz, vec2(0.024, 0.009)), dot(vWP.xz, vec2(-0.022, 0.059)));
-      float turfTone = fNoise(p);
-      col *= vTint * mix(vec3(0.94, 0.97, 1.02), vec3(1.10, 1.045, 0.95), turfTone);
-      if (vNear > 0.0) {
-        float grain = texture2D(tGrass, vWP.xz / 5.6).r;
-        col *= 1.0 + (grain - 0.5) * 0.25 * vNear;
-      }
+    vec3 base = vColor; float kind = vGA.x; vec3 col = base * vTint; float tone = 0.5;
+    // Broad meadow patches at two unrelated scales (never visibly repeats), cool/lush vs warm/sun-dried, plus fine blade grain close up.
+    // Low and medium use one noise octave and one turf sample; high adds a second close-up grain pass.
+    float gpatch;
+#ifndef LOW_DETAIL
+    { vec2 q = vWP.xz; gpatch = 0.5 * (fNoise(q / 57.0) + fNoise(mat2(0.8, 0.6, -0.6, 0.8) * q / 31.0 + 0.21)); }
 #else
-      col *= vTint;
+    gpatch = fNoise(vWP.xz / 57.0);
 #endif
-    } else if (kind > 7.5 && kind < 8.5) {
-      col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.14 * (0.4 + 0.6 * vNear);
+    float lush = smoothstep(0.30, 0.70, gpatch);
+    float vege = step(kind, 2.5) + step(7.5, kind) * step(kind, 8.5);     // plain, grass, forest, pitch (not parking, track, bare ground)
+    col *= mix(vec3(1.0), mix(vec3(0.87, 1.0, 1.02), vec3(1.10, 1.03, 0.85), lush), vege) * (0.91 + 0.18 * gpatch);
+#ifndef NO_GRASS_DETAIL
+    if (vNear > 0.0) {
+      vec4 g = texture2D(tGrass, vWP.xz / 3.1);
+      float t = (g.r - 0.5) * 0.95;
+#ifndef LOW_DETAIL
+      if (vNear > 0.95) t += (texture2D(tGrass, vWP.zx / 2.3 + 0.37).r - 0.5) * 0.55;
+#endif
+      tone = 0.5 + t * vNear;
+      col = mix(col, col * vec3(1.28, 1.2, 0.78), g.b * 0.55 * vNear * step(0.5, kind) * step(kind, 1.5));   // clover / dry-blade flecks on lawns
+    }
+#endif
+    col *= 0.62 + tone * 0.78;
+    if (kind > 0.5 && kind < 1.5) {
+      // Alternating mower passes, muted in the distance and broken by the broad terrain tint.
+      float stripe = smoothstep(-0.25, 0.25, sin((vWP.z + 0.035 * vWP.x) * 0.71));
+      col *= mix(0.95, 1.05, stripe);
+    } else if (kind > 7.5 && kind < 8.5) {                      // pitch: mowing stripes
+      col *= 1.0 + (step(0.5, fract(vWP.x / 5.0)) - 0.5) * 0.16 * (0.4 + 0.6 * vNear);
     }
     diffuseColor.rgb = col;
   }
@@ -160,8 +173,12 @@ const FRAG_RIBBON = `
 export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE.Color; ground: THREE.Color }, lowDetail = false, near: [number, number] = [60, 115], night: Daylight['night'], light?: GroundLight) {
   const vertexLight = light?.uniforms;
   const tex = { tGrass: grassTexture(), tPaver: paverTexture(), tConc: concreteTexture(), tAsph: asphaltAggregate() };
-  // ground is viewed at grazing angles: anisotropic trilinear sampling is the single most expensive thing on a fill-rate bound renderer
-  for (const t of Object.values(tex)) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }
+  // Roads and pavers are viewed at grazing angles, where full anisotropy is costly on a fill-rate bound renderer.
+  for (const t of [tex.tPaver, tex.tConc, tex.tAsph]) { t.anisotropy = 1; t.minFilter = THREE.LinearMipmapNearestFilter; }
+  // The lawn is a huge close surface: nearest-mip filtering made the turf look pixelated. Trilinear mips
+  // plus modest anisotropy keep distant grass stable without the 8x aniso bill.
+  tex.tGrass.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.tGrass.anisotropy = lowDetail ? 2 : 4;
   const shadow = { value: null as THREE.DataTexture | null };
   const lampPool = { value: null as THREE.DataTexture | null };
   const waterTime = night.surfaceTime;
@@ -169,8 +186,8 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const pavementBump = !lowDetail && !fx.has('nobump');
   // Debug switches (perf/fx.ts).
   // Pavement sun sheen is a high-tier extra.
-  // Lawn patch noise / grain is a high-tier extra.
-  const grassDetail = !lowDetail && !fx.has('nograss'), sheen = !lowDetail && !fx.has('nosheen');
+  // Lawn grain stays on every tier (cheap: one texture sample, faded with distance). `?fx=nograss` drops it.
+  const grassDetail = !fx.has('nograss'), sheen = !lowDetail && !fx.has('nosheen');
   const shadowTint = { value: new THREE.Vector3() };
   const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon' | 'water', params: THREE.MeshLambertMaterialParameters) => {
