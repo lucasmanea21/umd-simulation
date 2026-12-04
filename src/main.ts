@@ -9,12 +9,13 @@ import { playerCollisionGrid } from './camera/orbit';
 import { buildTrees, treeMaterial } from './trees';
 import { roadMask } from './masks';
 import { buildDetail } from './detail';
-import { makeDaylight, SUN_DISTANCE } from './sky';
+import { makeDaylight } from './sky';
 import { createFacadeMaterial, installKitWindowGlow } from './materials/facade';
 import { buildingTexturesReady } from './materials/buildingTextures';
 import { setSurfaceLite } from './materials/lite';
 import { createAdaptiveScale } from './perf/adaptive';
 import { createFxaa } from './post/fxaa';
+import { createFinish, type Grade } from './post/finish';
 import { createGroundMaterials } from './materials/ground';
 import { bakeGroundShadows } from './perf/ground-shadows';
 import { stabilizeTerrain } from './perf/terrain';
@@ -27,7 +28,8 @@ import { createLandmarks } from './landmarks';
 import { Nav } from './nav';
 import { installTouch } from './input/touch';
 import { coarsePointer, mobileLayout } from './input/touch-device';
-import { configureShadows, readQuality } from './perf/quality';
+import { readQuality } from './perf/quality';
+import { createSunShadows, SHADOW_PRESETS } from './perf/shadows';
 import { buildNpc } from './npc'; // --- NPCs ---
 import { installChat } from './chat';
 import { installFun } from './fun';
@@ -49,7 +51,8 @@ declare global {
 
 const params = new URLSearchParams(location.search);
 const quality = readQuality(params.get('q'));
-setSurfaceLite(true, quality.name === 'high');
+// PBR accents (glass, copper) reflect the sky environment on medium and high.
+setSurfaceLite(true, quality.name === 'high' || quality.name === 'med');
 const debugFly = params.get('fly') === '1';
 const ui = new UI(params.get('fps') === '1', debugFly);
 let frames = 0;
@@ -67,11 +70,12 @@ async function main() {
   const container = document.getElementById('app')!;
   const aa = params.get('aa');
   const canvas = document.createElement('canvas');
-  // Medium resolves its multisampled scene in the post-process target. The output quad needs one sample.
-  const mediumTarget = quality.name === 'med' && aa !== 'off' && aa !== 'fxaa';
+  // Medium and high render the scene into a (multisampled) display-space target and finish in a post pass
+  // (AA filter, grade, and on high AO + bloom). The output quad needs one sample and no depth.
+  const postTarget = quality.name === 'med' || quality.name === 'high';
   const context = canvas.getContext('webgl2', {
-    alpha: false, depth: !mediumTarget, stencil: !mediumTarget,
-    antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' && !mediumTarget,
+    alpha: false, depth: !postTarget, stencil: !postTarget,
+    antialias: quality.antialias && aa !== 'off' && aa !== 'fxaa' && !postTarget,
   });
   try { if (!context) throw new Error('no webgl context'); renderer = new THREE.WebGLRenderer({ canvas, context }); } catch (e) { // no WebGL: say so clearly instead of a blank page
     ui.noWebGL(); window.__umd!.error = 'WebGL is not available'; (window.__umd as any).webgl = false; console.warn('WebGL unavailable:', e); return;
@@ -85,11 +89,16 @@ async function main() {
     Object.assign(renderer.domElement.style, { width: `${innerWidth}px`, height: `${innerHeight}px` });
   };
   const adapt = createAdaptiveScale(baseRatio, quality.scales, params.get('drs') !== '0', resize);
-  const msaa = context.getContextAttributes()?.antialias === true || (mediumTarget && renderer.capabilities.maxSamples > 0);
+  const msaa = postTarget ? aa !== 'off' && aa !== 'fxaa' && renderer.capabilities.maxSamples > 0 : context.getContextAttributes()?.antialias === true;
   const useFxaa = () => aa === 'fxaa' || (aa !== 'off' && (!msaa || adapt.ratio < 1.5));
   // Medium's multisampled scene has already resolved its geometry edges.
   const fastFxaa = quality.name === 'low' || quality.name === 'mobile' || (quality.name === 'med' && msaa);
-  const fxaa = aa === 'off' ? undefined : createFxaa(renderer, msaa, fastFxaa);
+  // `?fx=` debug toggles: noao, nobloom, nograde, noshadow, nodegrade.
+  const fx = new Set((params.get('fx') ?? '').split(','));
+  const finish = postTarget ? createFinish(renderer, {
+    msaa, fast: fastFxaa, ao: quality.name === 'high' && !fx.has('noao'), bloom: quality.name === 'high' && !fx.has('nobloom'),
+  }) : undefined;
+  const fxaa = postTarget || aa === 'off' ? undefined : createFxaa(renderer, msaa, fastFxaa);
   resize(baseRatio);
   container.appendChild(renderer.domElement);
 
@@ -100,19 +109,38 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
-  const { sky, sun, sunDir, keyDirection, daylight, colors, setTime } = makeDaylight(
-    renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'med' ? 1 : 0,
+  const { sky, sun, sunDir, keyDirection, daylight, colors, setTime, animate: animateSky } = makeDaylight(
+    renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'low' ? 0 : 1, quality.name === 'high' || quality.name === 'med',
   );
   let clock = simTime();
   let lighting = setTime(clock.date);
-  const updateShadows = quality.shadows ? configureShadows(renderer, sun, keyDirection) : undefined;
-  if (updateShadows) scene.add(sun.target);
+  // Colour grade follows the light: a gentle s-curve and saturation lift by day, almost none at night
+  // (the art-directed night palette must not get darker), warm in golden hour.
+  const grade: Grade = { contrast: 0, saturation: 1, vignette: 0, warmth: 0, bloom: 0, ao: 0 };
+  const updateGrade = () => {
+    const d = lighting.daylight, g = lighting.goldenHour;
+    Object.assign(grade, {
+      contrast: fx.has('nograde') ? 0 : 0.22 * d,
+      saturation: fx.has('nograde') ? 1 : 1 + 0.1 * d,
+      vignette: fx.has('nograde') ? 0 : 0.10 + 0.08 * d,
+      warmth: fx.has('nograde') ? 0 : 0.035 * g - 0.01 * (1 - d),
+      bloom: 0.16 + 0.34 * (1 - d),
+      ao: 0.55 + 0.15 * d,
+    });
+  };
+  updateGrade();
+  const shadows = quality.shadows && !fx.has('noshadow') ? createSunShadows(renderer, sun, keyDirection, SHADOW_PRESETS[quality.name === 'high' ? 'high' : 'med']) : undefined;
+  if (shadows) scene.add(sun.target);
 
+  // Real-time shadows need per-pixel lighting on the receivers, so the ground's vertex-lit shortcut is off when they are on.
+  // Medium keeps vertex-lit facades (fill-rate): walls cast shadows onto the ground and props but do not receive them.
   const vertexLight = quality.shadows ? undefined : { ...daylight, terrainOnly: quality.name === 'med' };
+  const wallsReceive = !!shadows?.dynamic;
+  const facadeLight = wallsReceive ? { ...daylight, uniforms: undefined } as unknown as typeof daylight : daylight;
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
   const groundMaterials = createGroundMaterials(colors, quality.name !== 'high', near, daylight.night, vertexLight);
-  const wallMat = createFacadeMaterial(colors, quality.name, false, daylight);
-  const kitMat = createFacadeMaterial(colors, quality.name, true, daylight);
+  const wallMat = createFacadeMaterial(colors, quality.name, false, facadeLight);
+  const kitMat = createFacadeMaterial(colors, quality.name, true, facadeLight);
   const treeMat = treeMaterial();
 
   const ground = buildGround(world, hf, groundMaterials, quality);
@@ -120,7 +148,7 @@ async function main() {
   ground.meshes.forEach((m) => scene.add(m));
   const lm = createLandmarks(world, hf, quality, kitMat); // matching + height overrides before meshing
   const bld = buildBuildings(world, hf, wallMat, quality, lm.skip, roadMask(world), lm.facadeOverrides);
-  bld.meshes.forEach((m) => { m.castShadow = quality.shadows; scene.add(m); });
+  bld.meshes.forEach((m) => { m.castShadow = quality.shadows; m.receiveShadow = wallsReceive; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
   const litKitMaterials = installKitWindowGlow(lm.root, daylight.night);
   for (const collider of bld.colliders) {
@@ -137,6 +165,20 @@ async function main() {
   const trees = buildTrees(world, hf, grid, treeMat, quality, nav.spots);
   trees.meshes.forEach((m) => scene.add(m));
   const detail = buildDetail(world, hf, grid, quality, bld.markers, nav.spots, daylight.night); scene.add(detail.root);
+  if (shadows) {
+    // Static scenery casts and receives; flat decals and see-through parts stay out of the shadow pass.
+    const opaque = (m: THREE.Material | THREE.Material[]) => (Array.isArray(m) ? m : [m]).every((x) => !x.transparent && !x.polygonOffset && x.colorWrite);
+    const enlist = (root: THREE.Object3D, receive: boolean) => root.traverse((o) => {
+      if (!(o as THREE.Mesh).isMesh) return;
+      const mesh = o as THREE.Mesh;
+      if (!opaque(mesh.material)) return;
+      mesh.castShadow = true; mesh.receiveShadow = receive;
+    });
+    enlist(lm.root, wallsReceive);
+    enlist(detail.root, true);
+    trees.meshes.forEach((m) => { m.receiveShadow = true; });
+    if (shadows.dynamic) enlist(player.avatarRoot, true);
+  }
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows, detail.lampPools);
   groundMaterials.setShadows(groundShadows);
   const bakedSun = sunDir.clone();
@@ -144,7 +186,7 @@ async function main() {
     const above = THREE.MathUtils.smoothstep(lighting.sunAltitude, -1, 10);
     const aligned = THREE.MathUtils.smoothstep(bakedSun.dot(sunDir), Math.cos(9 * Math.PI / 180), Math.cos(4 * Math.PI / 180));
     groundMaterials.setShadowStrength(above * (groundShadows.directional ? aligned : 1));
-    if (updateShadows) sun.castShadow = lighting.sunAltitude > 2;
+    if (shadows) { sun.castShadow = shadows.enabled && lighting.sunAltitude > 2; shadows.invalidate(); }
   };
   updateShadowStrength();
   const spawnedBy = nav.applyParams(params);
@@ -205,13 +247,12 @@ async function main() {
     trees.update(camera);
     detail.update(camera);
     bld.update(camera);
-    if (updateShadows && sun.castShadow) {
-      updateShadows(camera.position);
-      sun.position.copy(sun.target.position).addScaledVector(keyDirection, SUN_DISTANCE);
-    }
+    animateSky(performance.now() * 0.001);
+    shadows?.update(camera);
     renderer.info.reset();
     const filterEdges = useFxaa();
-    if (fxaa && (mediumTarget || filterEdges)) fxaa(scene, camera, filterEdges);
+    if (finish) finish.render(scene, camera, filterEdges, grade);
+    else if (fxaa && filterEdges) fxaa(scene, camera, filterEdges);
     else renderer.render(scene, camera);
   };
   const findLocation = locationIndex(world);
@@ -238,6 +279,7 @@ async function main() {
         lighting = setTime(clock.date);
         extra.lighting = lighting;
         updateShadowStrength();
+        updateGrade();
       }
     }
     updateLocation(now);
