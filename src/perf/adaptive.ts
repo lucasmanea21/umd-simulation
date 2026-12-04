@@ -5,6 +5,7 @@ export function createAdaptiveScale(base: number, presets: readonly number[], en
   let index = 0, elapsed = 0, frames = 0, fastWindows = 0;
   return {
     get ratio() { return steps[index]; },
+    get atFloor() { return !enabled || index === steps.length - 1; },
     tick(dt: number) {
       if (!enabled) return;
       elapsed += dt;
@@ -19,6 +20,37 @@ export function createAdaptiveScale(base: number, presets: readonly number[], en
       index = next;
       fastWindows = 0;
       apply(steps[index]);
+    },
+  };
+}
+
+/**
+ * After dynamic resolution has hit its floor, drop costly effects one at a time (cheapest-to-lose first) while
+ * frames stay slow. One-way within a session: a feature that was too expensive once is not retried, so the
+ * picture never flickers between looks. `steps` run in order; each returns a short label for diagnostics.
+ */
+export function createFeatureLadder(steps: readonly { name: string; apply: () => void }[], enabled: boolean) {
+  let elapsed = 0, frames = 0, slowWindows = 0, next = 0, settle = 0;
+  const dropped: string[] = [];
+  return {
+    dropped,
+    tick(dt: number, atFloor: boolean) {
+      if (!enabled || next >= steps.length) return;
+      // Ignore the first seconds (shader compiles, streaming) and the window after each change.
+      settle += dt;
+      if (settle < 4) return;
+      elapsed += dt;
+      frames++;
+      if (elapsed < 1 || frames < 3) return;
+      const avg = elapsed / frames;
+      elapsed = frames = 0;
+      slowWindows = atFloor && avg > 1 / 22 ? slowWindows + 1 : 0;
+      if (slowWindows < 4) return;
+      slowWindows = 0;
+      settle = 2;
+      const step = steps[next++];
+      step.apply();
+      dropped.push(step.name);
     },
   };
 }

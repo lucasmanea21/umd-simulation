@@ -13,7 +13,7 @@ import { makeDaylight } from './sky';
 import { createFacadeMaterial, installKitWindowGlow } from './materials/facade';
 import { buildingTexturesReady } from './materials/buildingTextures';
 import { setSurfaceLite } from './materials/lite';
-import { createAdaptiveScale } from './perf/adaptive';
+import { createAdaptiveScale, createFeatureLadder } from './perf/adaptive';
 import { createFxaa } from './post/fxaa';
 import { createFinish, type Grade } from './post/finish';
 import { createGroundMaterials } from './materials/ground';
@@ -51,8 +51,7 @@ declare global {
 
 const params = new URLSearchParams(location.search);
 const quality = readQuality(params.get('q'));
-// PBR accents (glass, copper) reflect the sky environment on medium and high.
-setSurfaceLite(true, quality.name === 'high' || quality.name === 'med');
+setSurfaceLite(true, quality.name === 'high');
 const debugFly = params.get('fly') === '1';
 const ui = new UI(params.get('fps') === '1', debugFly);
 let frames = 0;
@@ -110,7 +109,7 @@ async function main() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.3, quality.far);
   const { sky, sun, sunDir, keyDirection, daylight, colors, setTime, animate: animateSky } = makeDaylight(
-    renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'low' ? 0 : 1, quality.name === 'high' || quality.name === 'med',
+    renderer, scene, quality.fog, quality.name === 'high' ? 2 : quality.name === 'low' ? 0 : 1, quality.name === 'high',
   );
   let clock = simTime();
   let lighting = setTime(clock.date);
@@ -129,12 +128,13 @@ async function main() {
     });
   };
   updateGrade();
-  const shadows = quality.shadows && !fx.has('noshadow') ? createSunShadows(renderer, sun, keyDirection, SHADOW_PRESETS[quality.name === 'high' ? 'high' : 'med']) : undefined;
+  const shadows = quality.shadows && !fx.has('noshadow')
+    ? createSunShadows(renderer, scene, sun, keyDirection, SHADOW_PRESETS[quality.name === 'high' ? 'high' : 'med'], (x, z) => hf.heightAt(x, z)) : undefined;
   if (shadows) scene.add(sun.target);
 
-  // Real-time shadows need per-pixel lighting on the receivers, so the ground's vertex-lit shortcut is off when they are on.
-  // Medium keeps vertex-lit facades (fill-rate): walls cast shadows onto the ground and props but do not receive them.
-  const vertexLight = quality.shadows ? undefined : { ...daylight, terrainOnly: quality.name === 'med' };
+  // High receives shadows per pixel everywhere. Medium keeps its cheap vertex-lit programs: its sun shadows arrive
+  // through the ground's shadow-mask lookup (see perf/shadows.ts), so walls and props cast but do not receive.
+  const vertexLight = quality.name === 'high' ? undefined : { ...daylight, terrainOnly: quality.name === 'med' };
   const wallsReceive = !!shadows?.dynamic;
   const facadeLight = wallsReceive ? { ...daylight, uniforms: undefined } as unknown as typeof daylight : daylight;
   const near: [number, number] = quality.name === 'high' ? [40, 100] : quality.name === 'med' ? [18, 45] : [12, 30];
@@ -175,20 +175,36 @@ async function main() {
       mesh.castShadow = true; mesh.receiveShadow = receive;
     });
     enlist(lm.root, wallsReceive);
-    enlist(detail.root, true);
-    trees.meshes.forEach((m) => { m.receiveShadow = true; });
+    enlist(detail.root, wallsReceive);
+    trees.meshes.forEach((m) => { m.receiveShadow = wallsReceive; });
     if (shadows.dynamic) enlist(player.avatarRoot, true);
   }
   const groundShadows = bakeGroundShadows(world, hf, bld.geom, trees.records, detail.contactShadows, sunDir, quality.shadows, detail.lampPools);
   groundMaterials.setShadows(groundShadows);
+  shadows?.setBaked(groundShadows);
+  // Medium: by day the ground reads the camera-following sun mask; at night the baked campus mask (lamp pools).
+  let groundMask = false;
+  const applyGroundMask = () => {
+    const use = !!shadows?.mask && shadows.active;
+    if (!use && !groundMask) return;
+    groundMask = use;
+    groundMaterials.setShadows(use ? { ...groundShadows, ...shadows!.mask! } as unknown as typeof groundShadows : groundShadows);
+  };
   const bakedSun = sunDir.clone();
   const updateShadowStrength = () => {
     const above = THREE.MathUtils.smoothstep(lighting.sunAltitude, -1, 10);
     const aligned = THREE.MathUtils.smoothstep(bakedSun.dot(sunDir), Math.cos(9 * Math.PI / 180), Math.cos(4 * Math.PI / 180));
     groundMaterials.setShadowStrength(above * (groundShadows.directional ? aligned : 1));
-    if (shadows) { sun.castShadow = shadows.enabled && lighting.sunAltitude > 2; shadows.invalidate(); }
+    if (shadows) { shadows.setSunUp(lighting.sunAltitude > 2); shadows.invalidate(); applyGroundMask(); }
   };
   updateShadowStrength();
+  // Auto-downgrade: once dynamic resolution is at its floor and frames stay slow, drop effects one by one.
+  // Automated browsers (navigator.webdriver) keep the tier's full look so tests and screenshots are deterministic.
+  const ladder = createFeatureLadder([
+    ...(finish?.features.bloom ? [{ name: 'bloom', apply: () => finish.setFeature('bloom', false) }] : []),
+    ...(finish?.features.ao ? [{ name: 'ao', apply: () => finish.setFeature('ao', false) }] : []),
+    ...(shadows ? [{ name: 'shadows', apply: () => { shadows.setEnabled(false); applyGroundMask(); } }] : []),
+  ], fx.has('degrade') || (!navigator.webdriver && !fx.has('nodegrade')));
   const spawnedBy = nav.applyParams(params);
   // --- NPCs --- students, bikes, cars, buses (src/npc); `?npc=off` disables
   const npc = buildNpc(world, hf, grid, quality, params); scene.add(npc.root);
@@ -248,7 +264,7 @@ async function main() {
     detail.update(camera);
     bld.update(camera);
     animateSky(performance.now() * 0.001);
-    shadows?.update(camera);
+    if (shadows?.update(camera)) applyGroundMask();
     renderer.info.reset();
     const filterEdges = useFxaa();
     if (finish) finish.render(scene, camera, filterEdges, grade);
@@ -269,7 +285,7 @@ async function main() {
   let last = performance.now();
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
-    frames++; adapt.tick(dt); player.update(dt); fun.update(now, dt); nav.update(); ui.tick(); chat.update(now);
+    frames++; adapt.tick(dt); ladder.tick(dt, adapt.atFloor); player.update(dt); fun.update(now, dt); nav.update(); ui.tick(); chat.update(now);
     updateNet?.(now); npc.update(dt, camera, player.pos); // --- NPCs ---
     if (now >= nextLight) {
       nextLight = now + 2000;
@@ -298,6 +314,10 @@ async function main() {
     spawnedBy, spawn: { x: player.pos.x, y: Math.round(player.pos.y * 100) / 100, z: player.pos.z },
   };
   Object.defineProperty(extra, 'npc', { get: npc.stats, enumerable: true }); // --- NPCs --- live counts
+  Object.defineProperty(extra, 'gfx', {
+    enumerable: true,
+    get: () => ({ shadows: shadows ? { ...shadows.stats(), active: shadows.active } : null, post: finish ? { ...finish.features } : null, dropped: ladder.dropped, grade }),
+  });
   nextLight = performance.now() + 2000;
   updateLocation(performance.now());
   ui.ready(true);
@@ -318,7 +338,7 @@ async function main() {
       row.push([Math.round(R / n), Math.round(G / n), Math.round(B / n)]); } out.push(row); }
     return out;
   };
-  (window as any).__umdDebug = { trees, adapt, useFxaa, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug, chat: chat.debug, fun: fun.debug };
+  (window as any).__umdDebug = { trees, adapt, useFxaa, renderer, shadows, finish, groundMaterials, nav, ui, sampleGrid, player, world, inspect, scene, camera, grid, hf, lm, detail, bld, sky, pickDetail: () => { camera.updateMatrixWorld(); ray.setFromCamera(new THREE.Vector2(0, 0), camera); return detail.raycast(ray)?.item ?? null; }, npc: npc.debug, chat: chat.debug, fun: fun.debug };
 }
 
 main().catch((e) => { console.error(e); ui.failed(String(e?.message ?? e)); if (window.__umd) window.__umd.error = String(e?.message ?? e); });

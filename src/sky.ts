@@ -209,7 +209,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       skyline: { value: horizonProfile() },
       cloudField: { value: detail > 0 ? cloudField(detail > 1 ? 512 : 256, detail > 1 ? 6 : 5) : null },
       cloudOffset: { value: new THREE.Vector2(0.31, 0.77) },
-      cloudCover: { value: 0.5 },
+      cloudCover: { value: 0.56 },
       cloudLit: { value: new THREE.Color(1, 0.99, 0.96) },
       cloudShade: { value: new THREE.Color(0.62, 0.68, 0.77) },
       physical: { value: 0 },
@@ -410,7 +410,7 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     // Warm, sun-side aerial perspective: strongest in golden hour, a soft glare at midday.
     skyRadiance(probe.set(sunDir.x, Math.max(0.03, sunDir.y), sunDir.z).normalize(), sunDir, k, towardSun);
     towardSun.lerp(golden, Math.max(goldenHour, twilight * 0.6)).lerp(colors.horizon, 1 - smooth(altitude, -7, -1));
-    const hazeAmount = smooth(altitude, -8, -1) * lerp(0.35, 0.9, Math.max(goldenHour, twilight * 0.7));
+    const hazeAmount = smooth(altitude, -8, -1) * lerp(0.25, 0.9, Math.max(goldenHour, twilight * 0.7));
     const u = mat.uniforms;
     u.physical.value = physical;
     u.skyBetaR.value.copy(k.betaR);
