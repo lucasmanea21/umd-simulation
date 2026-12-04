@@ -592,24 +592,56 @@ try {
       d.nav.teleport(s.id); const P = d.player;
       const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), dx = s.cx - P.pos.x, dz = s.cz - P.pos.z, l = Math.hypot(dx, dz) || 1;
       const facing = (fx * dx + fz * dz) / l, dist = l;
-      if (!(Math.abs(P.pos.x - s.x) < 40 && Math.abs(P.pos.z - s.z) < 40) || facing < 0.98 || dist < s.radius * 0.5 || d.grid.hit(P.pos.x, P.pos.z, 0) || P.pos.x < rect[0] || P.pos.x > rect[2] || P.pos.z < rect[1] || P.pos.z > rect[3]) bad.push(`${s.id} facing=${facing.toFixed(2)} dist=${dist.toFixed(0)}`);
+      const onRecord = Math.abs(P.pos.x - s.x) < 40 && Math.abs(P.pos.z - s.z) < 40;
+      const inWorld = P.pos.x >= rect[0] && P.pos.x <= rect[2] && P.pos.z >= rect[1] && P.pos.z <= rect[3];
+      const clear = !d.grid.hit(P.pos.x, P.pos.z, 0.4);
+      if (!onRecord || facing < 0.98 || dist < s.radius * 0.5 || !clear || !inWorld) {
+        bad.push(`${s.id} facing=${facing.toFixed(2)} dist=${dist.toFixed(0)} r=${s.radius.toFixed(0)} dSpawn=${Math.hypot(P.pos.x - s.x, P.pos.z - s.z).toFixed(1)} hit=${!clear}`);
+      }
     }
-    return { count: n.spots.length, bad, approx: n.spots.filter((s) => s.basis !== 'osm-footprint').map((s) => s.id), mck: n.spot('mckeldin-library') };
+    const named = d.world.buildings.filter((b) => b.name && b.polys.length);
+    const covered = new Set(n.spots.flatMap((s) => s.osmIds));
+    const missingBuildings = [...new Map(named.filter((b) => !covered.has(b.id)).map((b) => [b.name, b.id])).entries()];
+    return {
+      count: n.spots.length,
+      bad,
+      approx: n.spots.filter((s) => s.basis !== 'osm-footprint').map((s) => s.id),
+      mck: n.spot('mckeldin-library'),
+      missingNamed: n.missingNamed,
+      missingBuildings,
+      ids: n.spots.map((s) => s.id),
+      names: n.spots.map((s) => ({ id: s.id, name: s.name, aliases: s.aliases, group: s.group, osmIds: s.osmIds })),
+      groups: [...new Set(n.spots.map((s) => s.group))],
+    };
   });
-  console.log('  teleport spots:', nav.count, 'approx-only:', nav.approx.join(',') || 'none');
-  check('teleport list has all 32 landmarks and every stand point is outside, in bounds and faces the landmark', nav.count === 32 && nav.bad.length === 0, nav.bad.join('; '));
+  console.log('  teleport spots:', nav.count, 'groups:', nav.groups.join(', '), 'approx-only:', nav.approx.join(',') || 'none');
+  check('every named building with a footprint is in the Places list', nav.missingNamed.length === 0 && nav.missingBuildings.length === 0,
+    JSON.stringify((nav.missingNamed.length ? nav.missingNamed : nav.missingBuildings).slice(0, 20)));
+  const landmarkIds = JSON.parse(readFileSync(join(ROOT, 'data/landmarks/landmarks.json'), 'utf8')).map((l) => l.id);
+  const missingLandmarks = landmarkIds.filter((id) => !nav.ids.includes(id));
+  check('Places still includes every landmark id for deep links', missingLandmarks.length === 0, missingLandmarks.join(','));
+  const factNames = [...new Set(JSON.parse(readFileSync(join(ROOT, 'data/buildings/facts.json'), 'utf8')).buildings.map((b) => b.name))];
+  const norm = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const missingFacts = factNames.filter((name) => !nav.names.some((s) => norm(s.name) === norm(name) || s.aliases.some((a) => norm(a) === norm(name) || a.toLowerCase() === name.toLowerCase())));
+  check('every facts.json building name is in the Places list (name or alias)', missingFacts.length === 0, missingFacts.slice(0, 15).join('; '));
+  check('every stand point is outside, in bounds, unblocked and faces the place', nav.bad.length === 0, nav.bad.slice(0, 12).join('; '));
   await page.evaluate(() => window.__umdDebug.player.spawn(0, 0, Math.PI / 2));
   await page.keyboard.press('KeyT');
-  const opened = await page.evaluate(() => ({ open: window.__umdDebug.nav.open, input: document.activeElement?.tagName, rows: [...document.querySelectorAll('[data-nav-list] div')].filter((e) => e.style.cursor === 'pointer').length }));
-  check('T opens the landmark list (32 rows, filter focused)', opened.open && opened.input === 'INPUT' && opened.rows === 32, JSON.stringify(opened));
+  const opened = await page.evaluate(() => ({ open: window.__umdDebug.nav.open, input: document.activeElement?.tagName, rows: document.querySelectorAll('[data-nav-row]').length, groups: document.querySelectorAll('.nav-group').length }));
+  check('T opens the Places list (all rows, grouped, filter focused)', opened.open && opened.input === 'INPUT' && opened.rows === nav.count && opened.groups >= 5, JSON.stringify(opened));
   await page.keyboard.type('stamp');
-  const filtered = await page.evaluate(() => [...document.querySelectorAll('[data-nav-list] div')].filter((e) => e.style.cursor === 'pointer').map((e) => e.textContent));
+  const filtered = await page.evaluate(() => [...document.querySelectorAll('[data-nav-row]')].map((e) => e.textContent));
   check('typing filters the list', filtered.length >= 1 && filtered.every((t) => /stamp/i.test(t)), filtered.join('|'));
   await page.keyboard.press('Enter');
   const tp = await page.evaluate(() => { const d = window.__umdDebug, s = d.nav.spot('stamp-student-union'); return { open: d.nav.open, dx: d.player.pos.x - s.x, dz: d.player.pos.z - s.z, url: location.search, blocked: d.player.blocked }; });
   check('Enter teleports to the Stamp stand point, closes the list, updates ?at=', !tp.open && Math.hypot(tp.dx, tp.dz) < 1 && /at=stamp-student-union/.test(tp.url) && !tp.blocked, JSON.stringify(tp));
   await page.keyboard.press('KeyT'); await page.keyboard.press('Escape');
   check('Esc closes the list', await page.evaluate(() => !window.__umdDebug.nav.open));
+  await page.keyboard.press('KeyT');
+  await page.keyboard.type('irb');
+  const irb = await page.evaluate(() => [...document.querySelectorAll('[data-nav-row]')].map((e) => e.textContent));
+  check('IRB alias finds the Iribe Center', irb.length >= 1 && irb.some((t) => /iribe/i.test(t)), irb.join('|'));
+  await page.keyboard.press('Escape');
   // chat: Enter opens a one-line input that swallows game keys; Escape cancels, Enter sends
   await page.evaluate(() => { window.__umdDebug.player.spawn(0, 0, Math.PI / 2); document.activeElement?.blur?.(); });
   await page.keyboard.press('Enter');

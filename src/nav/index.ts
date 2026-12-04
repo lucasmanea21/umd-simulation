@@ -1,9 +1,10 @@
-// Navigation: landmark teleport list (T), minimap (M), fly/noclip (F), deep links (?at=<landmark-id>, ?pos=x,z,yaw).
+// Navigation: Places teleport list (T), minimap (M), fly/noclip (F when ?fly=1), deep links (?at=<id>, ?pos=x,z,yaw).
 import type { Player } from '../player';
 import type { World } from '../world';
 import type { Landmarks } from '../landmarks';
 import type { CollisionGrid } from '../buildings';
-import { buildSpots, type Spot } from './spots';
+import { buildSpots, uncoveredNamedBuildings, type Spot } from './spots';
+import { placeMatches } from './places';
 import { Minimap } from './minimap';
 
 /** ?pos=x,z,yaw: local metres (x east, z south of McKeldin Mall centre); yaw in radians as player.yaw (0 faces north/-z, +π/2 faces west), or degrees with a "d" suffix (e.g. 90d). */
@@ -19,18 +20,22 @@ export function parsePos(v: string | null): { x: number; z: number; yaw: number 
 export class Nav extends EventTarget {
   readonly spots: Spot[];
   readonly minimap: Minimap;
+  /** Named buildings with a footprint that did not get a Places row (should be empty). */
+  readonly missingNamed: { id: number; name: string }[];
   private list: HTMLDivElement; private input: HTMLInputElement; private rows: HTMLDivElement;
   private shown: Spot[] = []; private sel = 0; open = false;
   private tag: HTMLDivElement;
   constructor(world: World, lm: Landmarks, grid: CollisionGrid, private player: Player) {
     super();
     this.spots = buildSpots(world, lm, grid);
+    this.missingNamed = uncoveredNamedBuildings(world, this.spots);
     this.minimap = new Minimap(world, (i) => lm.match.byBuilding.has(i));
     this.list = document.createElement('div');
-    this.list.setAttribute('data-nav-list', ''); this.list.className = 'nav-list'; this.list.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;max-width:92vw;z-index:9;display:none';
-    this.list.innerHTML = '<div class="nav-list-title">Go to landmark <span data-nav-keys style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
-    this.input = document.createElement('input'); this.input.type = 'text'; this.input.placeholder = 'type to filter…'; this.input.autocomplete = 'off'; this.input.spellcheck = false;
-    this.input.className = 'nav-input'; this.input.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px;padding:4px 6px';
+    this.list.setAttribute('data-nav-list', ''); this.list.className = 'nav-list'; this.list.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:360px;max-width:92vw;z-index:9;display:none';
+    this.list.innerHTML = '<div class="nav-list-title">Places <span data-nav-keys style="opacity:.6;font-weight:400">↑↓ Enter · Esc closes</span></div>';
+    this.input = document.createElement('input'); this.input.type = 'text'; this.input.placeholder = 'Search buildings…'; this.input.autocomplete = 'off'; this.input.spellcheck = false;
+    this.input.setAttribute('aria-label', 'Search places');
+    this.input.className = 'nav-input'; this.input.style.cssText = 'width:100%;box-sizing:border-box;margin-bottom:6px;padding:6px 8px';
     this.rows = document.createElement('div'); this.rows.style.cssText = 'max-height:56vh;overflow:auto';
     this.rows.dataset.navRows = '';
     const close = document.createElement('button');
@@ -55,7 +60,7 @@ export class Nav extends EventTarget {
     });
 
   }
-  /** Spot lookup by landmark id. */
+  /** Spot lookup by place id. */
   spot(id: string) { return this.spots.find((s) => s.id === id); }
   teleport(id: string): boolean {
     const s = this.spot(id); if (!s) return false;
@@ -67,7 +72,7 @@ export class Nav extends EventTarget {
   /** Apply ?at= / ?pos= (at wins). Returns what was applied, or null. */
   applyParams(params: URLSearchParams): string | null {
     const at = params.get('at');
-    if (at) { if (this.spot(at.trim().toLowerCase()) && this.teleport(at.trim().toLowerCase())) return 'at'; console.warn(`?at=${at}: unknown landmark id (press T for the list)`); }
+    if (at) { if (this.spot(at.trim().toLowerCase()) && this.teleport(at.trim().toLowerCase())) return 'at'; console.warn(`?at=${at}: unknown place id (press T for the list)`); }
     const p = parsePos(params.get('pos'));
     if (p) { this.player.spawn(p.x, p.z, p.yaw); return 'pos'; }
     if (params.get('pos')) console.warn('?pos= expects x,z[,yaw]');
@@ -85,19 +90,36 @@ export class Nav extends EventTarget {
   }
   private render() {
     const q = this.input.value.trim().toLowerCase();
-    this.shown = this.spots.filter((s) => !q || s.name.toLowerCase().includes(q) || s.id.includes(q));
+    this.shown = this.spots.filter((s) => placeMatches(s.name, s.id, s.aliases, s.group, q));
     this.sel = Math.min(this.sel, Math.max(0, this.shown.length - 1));
     this.rows.innerHTML = '';
+    let last = '';
     this.shown.forEach((s, i) => {
-      const r = document.createElement('div'); r.textContent = s.name; r.title = s.id + (s.basis === 'approx-latlon' ? ' (position from the landmark dataset coordinate, no OSM match)' : '');
-      r.className = 'nav-row' + (i === this.sel ? ' is-selected' : ''); r.style.cursor = 'pointer';
+      if (s.group !== last) {
+        last = s.group;
+        const h = document.createElement('div');
+        h.className = 'nav-group';
+        h.textContent = s.group;
+        this.rows.appendChild(h);
+      }
+      const r = document.createElement('div');
+      r.textContent = s.name;
+      r.title = [s.id, ...s.aliases.filter((a) => a.toLowerCase() !== s.name.toLowerCase())].join(' · ');
+      r.className = 'nav-row' + (i === this.sel ? ' is-selected' : '');
+      r.style.cursor = 'pointer';
+      r.dataset.navRow = '';
+      r.dataset.spotId = s.id;
       r.addEventListener('click', () => this.pick(s));
       r.addEventListener('mousemove', () => { if (this.sel !== i) { this.sel = i; this.highlight(); } });
       this.rows.appendChild(r);
     });
-    if (!this.shown.length) this.rows.innerHTML = '<div style="opacity:.7;padding:3px 6px">No match</div>';
+    if (!this.shown.length) this.rows.innerHTML = '<div class="nav-empty">No match</div>';
   }
-  private highlight() { Array.from(this.rows.children).forEach((c, i) => c.classList.toggle('is-selected', i === this.sel)); (this.rows.children[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' }); }
+  private highlight() {
+    const rows = [...this.rows.querySelectorAll('.nav-row')];
+    rows.forEach((c, i) => c.classList.toggle('is-selected', i === this.sel));
+    (rows[this.sel] as HTMLElement | undefined)?.scrollIntoView({ block: 'nearest' });
+  }
   private pick(s: Spot) { this.teleport(s.id); this.setOpen(false); }
   private onListKey(e: KeyboardEvent) {
     if (e.code === 'Escape') { this.setOpen(false); e.preventDefault(); }

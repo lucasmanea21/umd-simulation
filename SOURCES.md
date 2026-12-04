@@ -273,7 +273,7 @@ Path / walkway colour (updated 2026-12-02): footways, pedestrian ways, paths, st
 
 ## Slice 7: crossing nodes and navigation
 - `highway=crossing` nodes (503 inside the modelled rectangle, 503 returned by Overpass) fetched 2026-12-01 with `[out:json][timeout:60]; (node["highway"="crossing"](38.9795,-76.9575,38.9985,-76.9245);); out;` via `pipeline/patch-crossing-nodes.mjs` (same query family as `detailNodes`; same ODbL licence and attribution). Stored in `world.json.gz` as `detail.crossingNodes` with `crossing` / `markings` tags. Stripe direction and length come from the nearest road centreline and width in the same dataset: inferred, not surveyed.
-- Teleport standing points (`src/nav/spots.ts`) are computed from the matched OSM footprints (or the landmark dataset's `approxLatLon` if unmatched); they are a convenience, not a surveyed position.
+- The Places teleport list (`src/nav/spots.ts`, `src/nav/places.ts`) is derived from every named building footprint in `data/world/world.json.gz`, display names and facts from `data/buildings/facts.json`, and the 32 records in `data/landmarks/landmarks.json` (the Mall, Testudo statues, the fountain and Chapel Field stay in the list even though they are not buildings). Common abbreviations (IRB, ESJ, the Stamp, McKeldin, and others) are curated search aliases, not official names. Standing points prefer a mapped OSM entrance just outside the wall, then the nearest walkable point beside a path or road; they are a computed convenience, not a surveyed position.
 ## Slice 3c campus facade classification
 
 The classifier uses the committed OpenStreetMap building snapshot credited above.

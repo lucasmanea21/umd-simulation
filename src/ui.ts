@@ -52,7 +52,7 @@ export class UI {
       <h2>UMD College Park – true-scale walk</h2>
       <b>Mouse</b> look (click to capture the pointer, <b>Esc</b> releases)<br><b>W A S D</b> / arrows walk (5.5 m/s) · <b>Shift</b> run (14 m/s)<br>
       <b>E</b> or <b>click</b> (while standing still) inspect the building under the crosshair<br>
-      <b>T</b> teleport to one of the 32 landmarks (type to filter, ↑↓ Enter) · <b>M</b> toggle minimap<br>
+      <b>T</b> teleport to a place (type to filter, ↑↓ Enter) · <b>M</b> toggle minimap<br>
       <b>Space</b> jetpack · <b>V</b> switch camera · <b>H</b> toggle this help<br>
       <b>${debugFly ? 'G' : 'F'}</b> throw a snowball · <b>1-4</b> wave / dance / cheer / point · <b>C</b> jacket colour · <b>Enter</b> chat<br>
       ${debugFly ? '<b>F</b> fly/noclip at 30 m/s (Space up, C down, Shift 90 m/s)<br>' : ''}

@@ -226,7 +226,7 @@ canvas[aria-label='minimap'] {
   [data-nav-list] input { font-size: 16px !important; }
   [data-nav-keys] { display: none; }
   [data-nav-rows] { overscroll-behavior: contain; }
-  [data-nav-rows] > div { min-height: 44px; box-sizing: border-box; }
+  [data-nav-rows] > .nav-row { min-height: 44px; box-sizing: border-box; }
   canvas[aria-label='minimap'] {
     left: auto !important;
     bottom: auto !important;

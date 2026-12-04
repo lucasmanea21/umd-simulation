@@ -161,8 +161,23 @@ canvas[aria-label='minimap'] {
   border-radius: 4px;
   font: inherit;
 }
-.nav-row { padding: 3px 6px; border-radius: 4px; cursor: pointer; }
+.nav-row { padding: 5px 8px; border-radius: 4px; cursor: pointer; }
 .nav-row.is-selected { background: #E21833; color: var(--umd-white); }
+.nav-group {
+  font-family: var(--umd-heading);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--umd-gold);
+  padding: 10px 8px 3px;
+  margin-top: 2px;
+  position: sticky;
+  top: 0;
+  background: var(--umd-panel-strong);
+  z-index: 1;
+}
+.nav-empty { opacity: 0.7; padding: 8px; }
 [data-nav-fly-hint] {
   background: var(--umd-panel);
   color: var(--umd-gold);
