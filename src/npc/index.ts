@@ -62,9 +62,12 @@ export function buildNpc(world: World, hf: Heightfield, grid: CollisionGrid, qua
     return -1;
   };
   // meshes (6 draw calls max)
-  const walkMat = npcMaterial(true), rigidMat = npcMaterial(false), carMat = npcMaterial(false, true);
+  // Soft wrap light on students and sky polish on NPC vehicles are high-tier extras.
+  const extras = quality.name === 'high';
+  const walkMat = npcMaterial(true, false, extras), rigidMat = npcMaterial(false, false, false, extras), carMat = npcMaterial(false, true, false, extras);
   const near = new InstancedNpcs('npc students near', personGeometry(true), walkMat, caps.students);
-  const far = new InstancedNpcs('npc students far', personGeometry(false), npcMaterial(false, false, true), caps.students);
+  // Far students share the soft wrap light on high only; below, they keep the plain rigid material.
+  const far = new InstancedNpcs('npc students far', personGeometry(false), quality.name === 'high' ? npcMaterial(false, false, true) : rigidMat, caps.students);
   const bikes = new InstancedNpcs('npc bikes', bikeGeometry(), carMat, caps.bikes + 8);
   const carsA = new InstancedNpcs('npc cars sedan', carGeom(0), carMat, caps.cars + 8);
   const carsB = new InstancedNpcs('npc cars crossover', carGeom(2), carMat, caps.cars + 8);

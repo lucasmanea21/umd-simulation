@@ -77,7 +77,8 @@ const FRAG_WATER = `
     // Leave soft bankside tones below the horizon, with a cool sky mirror beyond.
     float horizon = 1.0 - smoothstep(-0.075, 0.055, ray.y);
     #ifndef WATER_FLAT
-      reflectedSky = mix(reflectedSky, fSky(vec3(0.0, -0.3, 0.0)) * vec3(0.59, 0.74, 0.61), 0.5 * horizon);
+      // fSky(vec3(0.0, -0.3, 0.0)) folded to its constant blend.
+      reflectedSky = mix(reflectedSky, mix(uSkyH, uGround, 0.944) * vec3(0.59, 0.74, 0.61), 0.5 * horizon);
     #endif
     vec3 sparkle = waterGlint(n, viewDir, daylightDirection, daylightSun);
     waterReflection = reflectedSky * (0.02 + 0.66 * waterFresnel) + sparkle;
@@ -164,9 +165,12 @@ export function createGroundMaterials(sky: { horizon: THREE.Color; zenith: THREE
   const shadow = { value: null as THREE.DataTexture | null };
   const lampPool = { value: null as THREE.DataTexture | null };
   const waterTime = night.surfaceTime;
-  const pavementBump = near[0] >= 18;
+  // Derivative paver/curb relief is a high-tier extra (as before the overhaul): on medium it shades every road pixel.
+  const pavementBump = !lowDetail && !fx.has('nobump');
   // Debug switches (perf/fx.ts).
-  const grassDetail = !fx.has('nograss'), sheen = !fx.has('nosheen');
+  // Pavement sun sheen is a high-tier extra.
+  // Lawn patch noise / grain is a high-tier extra.
+  const grassDetail = !lowDetail && !fx.has('nograss'), sheen = !lowDetail && !fx.has('nosheen');
   const shadowTint = { value: new THREE.Vector3() };
   const shadowRect = { value: new THREE.Vector4() };
   const make = (variant: 'terrain' | 'area' | 'ribbon' | 'water', params: THREE.MeshLambertMaterialParameters) => {

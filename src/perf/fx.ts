@@ -9,12 +9,16 @@
  *   noclouds    no cloud layer in the sky dome
  *   noenv       high: no PMREM environment from the sky dome
  *   envslow     high: re-capture the environment only after the sun moves 8° (default 2°)
- *   norelief    medium: no brick normal relief on facades
+ *   relief      medium: force the (high-tier) brick normal relief on, for comparison
  *   noglass     no sky reflection term on facade windows and kit glass
  *   nowater     flat water: no ripples, glints or second sky lookup (ponds and fountains)
  *   nowind      no tree wind in the vertex shader
  *   nograss     no lawn patch noise / grain on the grass areas
- *   nosheen     no sun sheen on pavement ribbons
+ *   nobump      high: no derivative relief on pavement ribbons
+ *   nosheen     high: no sun sheen on pavement ribbons (medium/low never have it)
+ *   nocarfx     no sky polish on parked cars and NPC vehicles
+ *   nonpcfx     no soft wrap light on NPC students
+ *   noleaf      no light-through-leaves term on tree canopies
  *   nodegrade / degrade   force the auto-downgrade ladder off / on
  */
 const raw = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('fx') ?? '';

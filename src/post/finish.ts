@@ -119,7 +119,8 @@ const AO = `
   uniform sampler2D depthMap;
   uniform mat4 projectionInverse;
   uniform vec2 aoTexel;
-  uniform float radius, projScale;
+  uniform float radius;
+  uniform vec2 projScale; // pixels-per-metre-at-1m in UV units, per axis (x differs from y on non-square views)
   varying vec2 vUv;
   vec3 viewPosition(vec2 uv) {
     float depth = texture2D(depthMap, uv).r;
@@ -138,7 +139,7 @@ const AO = `
     vec3 dx = abs(px.z - p.z) < abs(nx.z - p.z) ? px - p : p - nx;
     vec3 dy = abs(py.z - p.z) < abs(ny.z - p.z) ? py - p : p - ny;
     vec3 n = normalize(cross(dx, dy));
-    float screenRadius = radius * projScale / distance;
+    vec2 screenRadius = radius * projScale / distance;
     float angle = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
     float occlusion = 0.0;
     const int SAMPLES = 6;
@@ -244,7 +245,7 @@ export function createFinish(renderer: THREE.WebGLRenderer, options: FinishOptio
   const aoTarget = options.ao ? colourTarget(0.5) : undefined;
   const aoPass = options.ao ? pass(AO, {
     depthMap: { value: target.depthTexture }, projectionInverse: { value: new THREE.Matrix4() },
-    aoTexel: { value: new THREE.Vector2() }, radius: { value: 1.1 }, projScale: { value: 1 },
+    aoTexel: { value: new THREE.Vector2() }, radius: { value: 1.1 }, projScale: { value: new THREE.Vector2(1, 1) },
   }) : undefined;
   if (aoTarget) finalPass.material.uniforms.aoMap.value = aoTarget.texture;
 
@@ -291,7 +292,9 @@ export function createFinish(renderer: THREE.WebGLRenderer, options: FinishOptio
       renderer.autoClear = false;
       if (features.ao && aoPass && aoTarget && grade.ao > 0) {
         aoPass.material.uniforms.projectionInverse.value.copy(camera.projectionMatrixInverse);
-        aoPass.material.uniforms.projScale.value = 0.5 * camera.projectionMatrix.elements[5];
+        // UV-space disk: horizontal and vertical projection scales differ by the aspect ratio.
+        const e = camera.projectionMatrix.elements;
+        aoPass.material.uniforms.projScale.value.set(0.5 * e[0], 0.5 * e[5]);
         draw(aoPass.scene, aoTarget);
       }
       if (features.bloom && extract && blur && bloomA && bloomB && grade.bloom > 0) {

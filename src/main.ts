@@ -142,7 +142,8 @@ async function main() {
   const groundMaterials = createGroundMaterials(colors, quality.name !== 'high', near, daylight.night, vertexLight);
   const wallMat = createFacadeMaterial(colors, quality.name, false, facadeLight);
   const kitMat = createFacadeMaterial(colors, quality.name, true, facadeLight);
-  const treeMat = treeMaterial();
+  // Light through the leaves is a high-tier extra.
+  const treeMat = treeMaterial(quality.name === 'high' ? daylight.night.daylight : undefined);
 
   const ground = buildGround(world, hf, groundMaterials, quality);
   const updateGround = stabilizeTerrain(ground, quality);
@@ -151,7 +152,7 @@ async function main() {
   const bld = buildBuildings(world, hf, wallMat, quality, lm.skip, roadMask(world), lm.facadeOverrides);
   bld.meshes.forEach((m) => { m.castShadow = quality.shadows; m.receiveShadow = wallsReceive; scene.add(m); });
   lm.finish(bld.geom, bld.meshes, kitMat, bld.crowns); scene.add(lm.root);
-  const litKitMaterials = installKitWindowGlow(lm.root, daylight.night);
+  const litKitMaterials = installKitWindowGlow(lm.root, daylight.night, quality.name === 'high');
   for (const collider of bld.colliders) {
     if (lm.skip.has(collider.b.idx)) collider.topY = bld.geom.get(collider.b.idx)?.topY ?? collider.topY;
   }
@@ -195,7 +196,9 @@ async function main() {
     const above = THREE.MathUtils.smoothstep(lighting.sunAltitude, -1, 10);
     const aligned = THREE.MathUtils.smoothstep(bakedSun.dot(sunDir), Math.cos(9 * Math.PI / 180), Math.cos(4 * Math.PI / 180));
     groundMaterials.setShadowStrength(above * (groundShadows.directional ? aligned : 1));
-    if (shadows) { shadows.setSunUp(lighting.sunAltitude > 2); shadows.invalidate(); applyGroundMask(); }
+    // No forced refresh on routine clock ticks: the mask re-renders by itself once the sun has turned 0.2°
+    // (perf/shadows.ts), instead of drawing the scene twice every two seconds on the live clock.
+    if (shadows) { shadows.setSunUp(lighting.sunAltitude > 2); applyGroundMask(); }
   };
   updateShadowStrength();
   // Auto-downgrade: once dynamic resolution is at its floor and frames stay slow, drop effects one by one.
@@ -203,7 +206,8 @@ async function main() {
   const ladder = createFeatureLadder([
     ...(finish?.features.bloom ? [{ name: 'bloom', apply: () => finish.setFeature('bloom', false) }] : []),
     ...(finish?.features.ao ? [{ name: 'ao', apply: () => finish.setFeature('ao', false) }] : []),
-    ...(shadows ? [{ name: 'shadows', apply: () => { shadows.setEnabled(false); applyGroundMask(); } }] : []),
+    // The sun shadow pass does no work at night, so slow night frames must not spend this step.
+    ...(shadows ? [{ name: 'shadows', apply: () => { shadows.setEnabled(false); applyGroundMask(); }, costly: () => shadows.active }] : []),
   ], fx.has('degrade') || (!navigator.webdriver && !fx.has('nodegrade')));
   const spawnedBy = nav.applyParams(params);
   // --- NPCs --- students, bikes, cars, buses (src/npc); `?npc=off` disables

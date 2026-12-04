@@ -3,6 +3,7 @@ import type { Heightfield } from '../heightfield';
 import type { Quality } from '../perf/quality';
 import { Soup, rgb } from './soup';
 import type { DetailItem } from './index';
+import { fx } from '../perf/fx';
 
 export interface ParkedCar {
   x: number;
@@ -62,17 +63,29 @@ export function carGeometry(profile: typeof profiles[number]) {
 
 export function buildParkedCars(cars: ParkedCar[], hf: Heightfield, quality: Quality, sky: { value: THREE.Color }) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  material.customProgramCacheKey = () => 'parked-car-finish';
+  // Sky polish on paint and glass: per pixel on high, per vertex below (boxy low-poly bodies, nearly identical).
+  // Car polish is a high-tier extra.
+  const perPixel = quality.name === 'high', polish = perPixel && !fx.has('nocarfx');
+  material.customProgramCacheKey = () => 'parked-car-finish' + (perPixel ? '' : '-vertex') + (polish ? '' : '-flat');
   material.onBeforeCompile = shader => {
     shader.uniforms.uCarSky = sky;
-    shader.vertexShader = 'attribute float fid, detailSurface; flat varying float vPolish;\n' + shader.vertexShader.replace(
+    shader.vertexShader = 'attribute float fid, detailSurface; flat varying float vPolish; uniform vec3 uCarSky; varying vec3 vCarSheen;\n' + shader.vertexShader.replace(
       '#include <color_vertex>', `#include <color_vertex>
       if (fid < 0.5) vColor.rgb = color.rgb;
       vPolish = detailSurface > 0.5 ? 0.36 : 0.11 * fid;`,
-    );
-    shader.fragmentShader = 'uniform vec3 uCarSky; flat varying float vPolish;\n' + shader.fragmentShader.replace(
+    ).replace('#include <fog_vertex>', `#include <fog_vertex>
+      vCarSheen = vec3(0.0);
+      ${!perPixel && polish ? `if (vPolish > 0.0) {
+        vec3 eye = normalize(-mvPosition.xyz), n = normalize(transformedNormal);
+        vec3 ray = reflect(-eye, n);
+        float facing = 1.0 - clamp(abs(dot(eye, n)), 0.0, 1.0);
+        float horizon = 1.0 - smoothstep(0.02, 0.55, abs((vec4(ray, 0.0) * viewMatrix).y));
+        vCarSheen = uCarSky * vPolish * (0.23 + 0.48 * horizon + 0.50 * facing * facing);
+      }` : ''}`);
+    shader.fragmentShader = 'uniform vec3 uCarSky; flat varying float vPolish; varying vec3 vCarSheen;\n' + shader.fragmentShader.replace(
       '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (vPolish > 0.0) {
+      totalEmissiveRadiance += vCarSheen;
+      if (${perPixel && polish ? 'vPolish > 0.0' : 'false'}) {
         vec3 ray = reflect(-normalize(vViewPosition), normal);
         float facing = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
         float horizon = 1.0 - smoothstep(0.02, 0.55, abs(inverseTransformDirection(ray, viewMatrix).y));

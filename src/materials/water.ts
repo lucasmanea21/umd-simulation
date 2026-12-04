@@ -25,8 +25,11 @@ vec3 waterGlint(vec3 normal, vec3 eye, vec3 key, vec3 keyColor) {
   #endif
   vec3 halfway = normalize(eye + key);
   float alignment = max(0.0, dot(normal, halfway));
-  float sheen = pow(alignment, 32.0);
-  float sparkle = pow(sheen, 7.0);
+  // pow(alignment, 32) and pow(sheen, 7) by repeated squaring.
+  float a2 = alignment * alignment, a4 = a2 * a2, a8 = a4 * a4, a16 = a8 * a8;
+  float sheen = a16 * a16;
+  float s2 = sheen * sheen, s4 = s2 * s2;
+  float sparkle = s4 * s2 * sheen;
   return keyColor * (0.15 * sheen + 1.05 * sparkle);
 }
 `;

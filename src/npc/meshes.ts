@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { carGeometry, profiles } from '../detail/cars';
 import { SOFT_LIGHT_GLSL, SOFT_LIGHT_PARS } from '../materials/glsl';
+import { fx } from '../perf/fx';
 
 type V3 = [number, number, number];
 class Builder {
@@ -128,7 +129,7 @@ export function carGeom(profile: number) {
 
 export const npcUniforms = { uNight: { value: 0 } };
 
-export function npcMaterial(walk: boolean, doubleSide = false, student = walk) {
+export function npcMaterial(walk: boolean, doubleSide = false, student = walk, polish = true) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: doubleSide ? THREE.DoubleSide : THREE.FrontSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = npcUniforms.uNight;
@@ -182,14 +183,14 @@ vec3 npcYaw(vec3 p) { float c = cos(iA.w), s = sin(iA.w); return vec3(c * p.x + 
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
   if (vFade < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) > vFade) discard;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vEmit;');
-    if (student) sh.fragmentShader = sh.fragmentShader
+    if (student && !fx.has('nonpcfx')) sh.fragmentShader = sh.fragmentShader
       .replace('void main() {', SOFT_LIGHT_PARS + '\nvoid main() {')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${SOFT_LIGHT_GLSL}
         totalEmissiveRadiance += diffuseColor.rgb * softLight;`);
     else sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `
       #if NUM_HEMI_LIGHTS > 0
-        if (vPolish > 0.0) {
+        if (${polish && !fx.has('nocarfx') ? 'vPolish > 0.0' : 'false'}) {
           float rim = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
           outgoingLight += hemisphereLights[0].skyColor * vPolish * (0.34 + 0.65 * rim * rim);
         }
@@ -197,7 +198,7 @@ vec3 npcYaw(vec3 p) { float c = cos(iA.w), s = sin(iA.w); return vec3(c * p.x + 
       #include <opaque_fragment>`);
   };
   if (walk) m.defines = { NPC_WALK: '' };
-  m.customProgramCacheKey = () => (walk ? 'npc-walk' : 'npc-rigid') + (doubleSide ? '2' : '1') + (student ? '-student' : '');
+  m.customProgramCacheKey = () => (walk ? 'npc-walk' : 'npc-rigid') + (doubleSide ? '2' : '1') + (student ? '-student' : '') + (polish ? '' : '-nopolish');
   return m;
 }
 

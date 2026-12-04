@@ -64,12 +64,16 @@ vec3 windowGlass(vec3 view, vec3 outward, float cosine, float varied) {
   vec3 ray = reflect(-view, outward);
   float fresnel = fresnelSchlick(cosine, 0.10);
   vec3 sky = fSky(ray);
-  // A soft horizon band catches the low sun even when it sits just outside the mirrored view.
-  float towardSun = max(0.0, dot(ray, daylightDirection));
-  float horizon = 1.0 - smoothstep(0.0, 0.26, abs(ray.y));
+  #ifdef FACADE_PBR
+    // A soft horizon band catches the low sun even when it sits just outside the mirrored view.
+    float towardSun = max(0.0, dot(ray, daylightDirection));
+    float horizon = 1.0 - smoothstep(0.0, 0.26, abs(ray.y));
+  #endif
   #ifndef NO_GLASS_REFLECTION
     fReflection = sky * (0.075 + 0.37 * fresnel);
-    fReflection += daylightSun * (0.18 * horizon * towardSun * towardSun);
+    #ifdef FACADE_PBR
+      fReflection += daylightSun * (0.18 * horizon * towardSun * towardSun);
+    #endif
   #endif
   return mix(interior, sky * 0.9, 0.18 + 0.73 * fresnel);
 }
@@ -481,8 +485,9 @@ export function createFacadeMaterial(
   daylight?: Daylight,
 ) {
   const pbr = tier === 'high';
-  // `?fx=norelief` / `?fx=noglass`: debug switches (perf/fx.ts).
-  const relief = tier === 'med' && !fx.has('norelief');
+  // Brick normal relief is a high-tier extra (PBR walls); medium keeps flat photo brick for frame time.
+  // `?fx=relief` forces the medium relief back on for comparison; `?fx=noglass` drops the sky reflection (perf/fx.ts).
+  const relief = tier === 'med' && fx.has('relief');
   const glass = !fx.has('noglass');
   const light = tier === 'med' ? daylight?.uniforms : undefined;
   const mat = pbr
@@ -555,7 +560,7 @@ export function createFacadeMaterial(
 }
 
 /** Attach the shared sky and animation uniforms to materials carried by the landmark batches. */
-export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['night']) {
+export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['night'], glint = true) {
   const glazing = new Set<THREE.Material>();
   const water = new Set<THREE.Material>();
   root.traverse(object => {
@@ -584,7 +589,7 @@ export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['nigh
       night.add(material);
       sashes++;
     }
-    material.customProgramCacheKey = () => sash ? 'kit-sash-sky' : 'kit-glass-sky';
+    material.customProgramCacheKey = () => (sash ? 'kit-sash-sky' : 'kit-glass-sky') + (glint ? '-glint' : '');
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, night.daylight, { uNight: night.uniform });
       if (sash) shader.vertexShader = `#if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
@@ -608,9 +613,10 @@ export function installKitWindowGlow(root: THREE.Object3D, night: Daylight['nigh
           vec3 ray = inverseTransformDirection(reflect(-view, normal), viewMatrix);
           float rim = 1.0 - clamp(dot(normal, view), 0.0, 1.0), rim2 = rim * rim;
           vec3 sky = mix(daylightBounce, daylightSky, smoothstep(-0.17, 0.42, ray.y));
-          float horizon = 1.0 - smoothstep(0.0, 0.24, abs(ray.y));
+          totalEmissiveRadiance += pane * sky * (0.17 + 0.7 * rim2 * rim2);
+          ${glint ? `float horizon = 1.0 - smoothstep(0.0, 0.24, abs(ray.y));
           float key = max(0.0, dot(daylightDirection, ray));
-          totalEmissiveRadiance += pane * (sky * (0.17 + 0.7 * rim2 * rim2) + daylightSun * (0.13 * horizon * key * key));
+          totalEmissiveRadiance += pane * daylightSun * (0.13 * horizon * key * key);` : ''}
         }
         #if defined(CAMPUS_NIGHT) && defined(USE_INSTANCING)
           if (vWindowSeed > 0.56) {

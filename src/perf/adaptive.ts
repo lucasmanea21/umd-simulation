@@ -28,8 +28,9 @@ export function createAdaptiveScale(base: number, presets: readonly number[], en
  * After dynamic resolution has hit its floor, drop costly effects one at a time (cheapest-to-lose first) while
  * frames stay slow. One-way within a session: a feature that was too expensive once is not retried, so the
  * picture never flickers between looks. `steps` run in order; each returns a short label for diagnostics.
+ * `costly` (optional) reports whether the step's effect is doing work right now; slow windows only count then.
  */
-export function createFeatureLadder(steps: readonly { name: string; apply: () => void }[], enabled: boolean) {
+export function createFeatureLadder(steps: readonly { name: string; apply: () => void; costly?: () => boolean }[], enabled: boolean) {
   let elapsed = 0, frames = 0, slowWindows = 0, next = 0, settle = 0;
   const dropped: string[] = [];
   return {
@@ -44,7 +45,9 @@ export function createFeatureLadder(steps: readonly { name: string; apply: () =>
       if (elapsed < 1 || frames < 3) return;
       const avg = elapsed / frames;
       elapsed = frames = 0;
-      slowWindows = atFloor && avg > 1 / 22 ? slowWindows + 1 : 0;
+      // A step whose effect currently costs nothing (e.g. sun shadows at night) is not spent on slow frames.
+      const costly = steps[next].costly?.() ?? true;
+      slowWindows = costly && atFloor && avg > 1 / 22 ? slowWindows + 1 : 0;
       if (slowWindows < 4) return;
       slowWindows = 0;
       settle = 2;

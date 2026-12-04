@@ -193,8 +193,9 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
   scene.background = colors.horizon;
   const fog = scene.fog = new THREE.Fog(colors.horizon, ...fogRange);
   // `?fx=noskyfx` keeps the pre-overhaul gradient sky on medium/mobile; `?fx=noclouds` drops the cloud layer (debug).
-  const physicalSky = detail > 0 && !fx.has('noskyfx');
-  const clouds = detail > 0 && !fx.has('noclouds');
+  // Physical day sky and the cloud layer are high-tier extras; medium/mobile use the art-directed gradient sky.
+  const physicalSky = detail > 1 && !fx.has('noskyfx');
+  const clouds = detail > 1 && !fx.has('noclouds');
   if (fx.has('noenv')) environment = false;
   const envStep = fx.has('envslow') ? 8 : 2;
   const mat = new THREE.ShaderMaterial({

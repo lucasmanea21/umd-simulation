@@ -151,17 +151,26 @@ const windVertex = fx.has('nowind') ? '' : /* glsl */ `
   #endif
 `;
 
-export function treeMaterial() {
+/** `key`: the shared daylight key uniforms (world direction, colour / π), for the light-through-leaves term. */
+export function treeMaterial(key?: { daylightDirection: { value: THREE.Vector3 }; daylightSun: { value: THREE.Color } }) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
-  material.customProgramCacheKey = () => 'tree-canopy';
+  const leafLight = !!key && !fx.has('noleaf');
+  material.customProgramCacheKey = () => 'tree-canopy' + (leafLight ? '-leaf' : '');
   material.onBeforeCompile = shader => {
     shader.uniforms.uTreeTime = treeTime;
-    shader.vertexShader = 'attribute float treeFade; attribute float treeLeaf; uniform float uTreeTime; flat varying float vTreeFade, vTreeLeaf;\n'
+    if (key) Object.assign(shader.uniforms, key);
+    // Light through the leaves near the key-light terminator, per vertex (canopies are low-poly lobes).
+    shader.vertexShader = 'attribute float treeFade; attribute float treeLeaf; uniform float uTreeTime; flat varying float vTreeFade; varying vec3 vLeafLight;\n'
+      + (leafLight ? 'uniform vec3 daylightDirection, daylightSun;\n' : '')
       + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         ${windVertex}
-        vTreeFade = treeFade;
-        vTreeLeaf = treeLeaf;`);
-    shader.fragmentShader = 'flat varying float vTreeFade, vTreeLeaf;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+        vTreeFade = treeFade;`).replace('#include <fog_vertex>', `#include <fog_vertex>
+        vLeafLight = vec3(0.0);
+        ${leafLight ? `if (treeLeaf > 0.5) {
+          float key = dot(normalize(transformedNormal), normalize(mat3(viewMatrix) * daylightDirection));
+          vLeafLight = daylightSun * (3.14159265 * 0.15 * (1.0 - smoothstep(0.05, 0.92, abs(key)))) * vec3(0.72, 1.0, 0.48);
+        }` : ''}`);
+    shader.fragmentShader = 'flat varying float vTreeFade; varying vec3 vLeafLight;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
       #include <clipping_planes_fragment>
       if (abs(vTreeFade) < 0.999) {
         ivec2 pixel = ivec2(gl_FragCoord.xy) & 3;
@@ -171,13 +180,7 @@ export function treeMaterial() {
         if (vTreeFade > 0.0 ? threshold >= vTreeFade : threshold < 1.0 + vTreeFade) discard;
       }
     `).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      #if NUM_DIR_LIGHTS > 0
-        if (vTreeLeaf > 0.5) {
-          float key = dot(normal, directionalLights[0].direction);
-          float throughLeaves = (1.0 - smoothstep(0.05, 0.92, abs(key))) * 0.15;
-          totalEmissiveRadiance += diffuseColor.rgb * directionalLights[0].color * vec3(0.72, 1.0, 0.48) * throughLeaves;
-        }
-      #endif
+      totalEmissiveRadiance += diffuseColor.rgb * vLeafLight;
     `);
   };
   return material;
