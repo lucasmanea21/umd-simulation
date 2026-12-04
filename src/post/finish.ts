@@ -103,8 +103,10 @@ const FINAL = `
       color = 1.0 - (1.0 - color) * (1.0 - glow);
     #endif
     // grade.x: s-curve amount, grade.y: saturation, grade.z: vignette.
-    vec3 curve = color * color * (3.0 - 2.0 * color);
-    color = mix(color, curve, grade.x);
+    // Pivot near the scene's mid-grey (0.4) so the curve adds punch without dimming the image overall.
+    vec3 t = clamp(color / 0.8, 0.0, 1.0);
+    vec3 curve = mix(color, 0.8 * t * t * (3.0 - 2.0 * t) + max(color - 0.8, 0.0), 1.0);
+    color = mix(color, curve, grade.x) * (1.0 + 0.06 * grade.x);
     float l = luma(color);
     color = max(vec3(0.0), mix(vec3(l), color, grade.y));
     color *= vec3(1.0 + warmth, 1.0 + warmth * 0.25, 1.0 - warmth);

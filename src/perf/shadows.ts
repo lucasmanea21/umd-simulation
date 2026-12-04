@@ -29,7 +29,7 @@ export interface SunShadowOptions {
 }
 
 export const SHADOW_PRESETS = {
-  med: { mode: 'mask', mapSize: 2048, halfWidth: 62, lead: 30, refreshDistance: 7, maskSize: 1024 },
+  med: { mode: 'mask', mapSize: 1536, halfWidth: 62, lead: 30, refreshDistance: 7, maskSize: 768 },
   high: { mode: 'dynamic', mapSize: 2048, halfWidth: 66, lead: 26, refreshDistance: 0, maskSize: 0 },
 } as const satisfies Record<string, SunShadowOptions>;
 

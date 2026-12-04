@@ -119,9 +119,9 @@ async function main() {
   const updateGrade = () => {
     const d = lighting.daylight, g = lighting.goldenHour;
     Object.assign(grade, {
-      contrast: fx.has('nograde') ? 0 : 0.22 * d,
+      contrast: fx.has('nograde') ? 0 : 0.16 * d,
       saturation: fx.has('nograde') ? 1 : 1 + 0.1 * d,
-      vignette: fx.has('nograde') ? 0 : 0.10 + 0.08 * d,
+      vignette: fx.has('nograde') ? 0 : 0.12,
       warmth: fx.has('nograde') ? 0 : 0.035 * g - 0.01 * (1 - d),
       bloom: 0.16 + 0.34 * (1 - d),
       ao: 0.55 + 0.15 * d,

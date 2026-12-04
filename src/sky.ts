@@ -429,13 +429,13 @@ export function makeDaylight(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     const moonlight = 0.28 + 0.22 * moonAbove * lunar.illuminated;
     keyDirection.copy(nightFillDir).lerp(moonDir, moonAbove).lerp(sunDir, smooth(altitude, -5, 0)).normalize();
     // Long golden-hour shadows, but never so grazing that walls flicker.
-    const minimumKey = lerp(0.2, 0.1, smooth(altitude, -2, 4));
+    const minimumKey = lerp(0.2, 0.16, smooth(altitude, -2, 4));
     if (keyDirection.y < minimumKey) { keyDirection.y = minimumKey; keyDirection.normalize(); }
     sun.intensity = lerp(moonlight, 2.15, sunlight) + goldenHour * 0.35;
     sun.position.copy(sun.target.position).addScaledVector(keyDirection, SUN_DISTANCE);
-    hemisphere.intensity = lerp(0.62, 1.12, smooth(altitude, -12, 14));
+    hemisphere.intensity = lerp(0.62, 1.22, smooth(altitude, -12, 14)) + goldenHour * 0.15;
     scene.environmentIntensity = lerp(0.14, 0.42, sunlight);
-    renderer.toneMappingExposure = lerp(1.16, 1.05, sunlight) + goldenHour * 0.04;
+    renderer.toneMappingExposure = lerp(1.16, 1.05, sunlight) + goldenHour * 0.1;
 
     daylight.night.update(1 - smooth(altitude, -9, -1));
     daylight.sync();
