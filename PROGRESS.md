@@ -1,32 +1,14 @@
 # UMD Campus – progress log
 
-A living document, so any fresh session (including the half-hourly supervisor routine) can resume. Newest status first.
+A living document, so any fresh session can resume. Newest status first.
 Times are America/New_York (ET).
-
-## How the overnight run works
-- **Repo:** `/home/box/agent-work/umd-campus` (main worktree, branch `main`). The origin is `lucasmanea21/umd-simulation`.
-  Pushing uses the credential helper `/home/box/agent-work/git-cred-umd.sh`, which reads env `GITHUB_UMD_TOKEN`.
-  Never print the token, never use the box's timetravel token, never `gh auth login`.
-- **Git identity:** `Lucas Manea <77828455+lucasmanea21@users.noreply.github.com>` as author and committer, with no
-  Co-Authored-By or other trailers. Every worktree has an uncommitted `.claude/settings.local.json` =
-  `{"includeCoAuthoredBy": false}`, listed in `.git/info/exclude`.
-- **One worktree and one branch per agent**, under `/home/box/agent-work/umd-wt/`. Logs are in `/home/box/agent-work/logs/`.
-- **Claude Code (lead):** `cd <worktree> && CLAUDE_CODE_OAUTH_TOKEN=$(cat ~/.secrets/claude_code_oauth_token) nohup claude -p "$(cat <prompt>)" --dangerously-skip-permissions > <log> 2>&1 &`
-- **Codex:** `cd <worktree> && nohup codex exec --dangerously-bypass-approvals-and-sandbox "$(cat <prompt>)" > <log> 2>&1 &`
-- Task prompts are kept in `/home/box/agent-work/umd-prompts/` (outside the repo).
-- **The supervisor, every 30 min:** checks whether each PID is alive (`ps -p <pid>`), tails each log, and runs `git log` on
-  each branch. When an agent finishes and its branch is rebased on main, the supervisor runs `npm run build && npm run eval`
-  in that worktree. If both pass, it merges into main with `--no-ff` or a fast-forward, pushes, and updates this file. Then
-  it dispatches the next slice from the queue below in a new worktree and branch. Agents that die get relaunched with a
-  "continue from PROGRESS.md and git log" prompt.
-- Rules: no Vercel projects, no spending, no screenshots, and report only real test numbers.
 
 ## Running now
 None. Every slice in the queue is done and merged, so the campus plan is complete for the overnight run.
 
 Merged ~04:30 ET: slice 7 (polish and navigation, Claude) and 3c (campus-wide Georgian facades on 70 buildings, styles labelled assumed, Codex). Post-merge main eval: PASS, 0 console errors, spawn draw calls/tris low 41/73.3k, med 69/86.7k, high 136/178.6k (SwiftShader). Smoke: 36 PASS, 0 FAIL.
 
-Prompts are in /home/box/agent-work/umd-prompts/ (claude-slice4.md, codex-slice5.md). Agents commit only on their own branch, rebase on local main before finishing, and do not push.
+Prompts are in local/umd-prompts/ (claude-slice4.md, codex-slice5.md). Agents commit only on their own branch, rebase on local main before finishing, and do not push.
 File ownership: Codex owns src/ground.ts, src/trees.ts, src/heightfield.ts, src/sky.ts, new src/perf/**, scripts/eval.mjs and scripts/smoke.mjs perf additions. Claude owns src/buildings.ts, src/ui.ts, src/world.ts, src/kit/**, data/landmarks/**, new src/landmarks/**, pipeline/**. src/main.ts: both may make small wiring edits. Both append to PROGRESS.md and SOURCES.md; resolve conflicts by keeping both entries.
 
 Merged to main 2026-11-30 ~23:50 ET: slices 1+2 (Claude) and 3 (Codex). Post-merge eval on main: PASS, load 1731 ms, 188 draw calls, 413,963 triangles, 6.3 fps (SwiftShader, relative only), 0 console errors. Landmark validator and kit preset checks PASS.
@@ -123,7 +105,7 @@ The cropped grid keeps the interior terrain and detail tile boundaries fixed. Th
   - **SECU Stadium**: red/maroon seat stripes restored (they were lost when the venue went through the shader), and ribbed cladding on the west end wall. Massing is unchanged and still schematic.
   - **Mall ring**: generic-academic kit facades face the Mall axis (the nearest point on z = 0 between McKeldin and Main Admin), not the Mall centre. This puts Marie Mount's portico and fanlight door on its Mall front. Default kit roof pitch is 0.34 rise per span, capped at 6.5 m. Landmarks use one window rhythm (front length / photo bays, 2.6-3.8 m), so McKeldin's wings no longer pack two-and-a-half times the window density of the centre. Non-landmark outlines touching a kit landmark (annexes) get its brick, window module and a flat roof (`harmonised()` in `src/landmarks/index.ts`, a geometric match).
   - **Perf** (`npm run eval`, SwiftShader, relative numbers; this branch includes the WIP generic-building work from `f9b366f`). Medium spawn draw calls / triangles: 82 / 144.0k, against main `6a8c4fb` 79 / 119.3k, so +3 calls and +24.7k triangles (budget +15 / +80k). Medium spawn fps 9.3 against 15 on main, within the run-to-run swing of the shared box but worth re-measuring. Other draw calls / triangles: low spawn 57 / 120.6k, high spawn 137 / 288.3k; med stamp 73 / 109.9k, iribe 72 / 146.6k.
-  - **Shots**: `node scripts/shots.mjs --out /home/box/agent-work/umd-shots/after-A-landmarks` (outside the repo). New views: `fly-low-mall-south-ring`, `close-chapel-front`, `close-stamp-portico`, `close-xfinity-entrance` (blocked by a low building, so keep `xfinity-center`), `fly-secu-stadium`, `close-testudo-statue`.
+  - **Shots**: `node scripts/shots.mjs --out local/umd-shots/after-A-landmarks` (outside the repo). New views: `fly-low-mall-south-ring`, `close-chapel-front`, `close-stamp-portico`, `close-xfinity-entrance` (blocked by a low building, so keep `xfinity-center`), `fly-secu-stadium`, `close-testudo-statue`.
   - **Still weak** (honest):
     - McKeldin's Mall front faces east, away from the 230-degree afternoon sun, so its brick reads dark maroon in shade. This is lighting (Workstream B).
     - SECU's bowl, press box and end wall are still crude blocks.
@@ -356,7 +338,7 @@ The cropped grid keeps the interior terrain and detail tile boundaries fixed. Th
 - A 1.25 m/texel baked sun mask handles buildings and crowns on low, mobile, and medium. The high tier uses live sun shadows. Ground contact shadows include trees and furniture. The 3,866,220-byte mask baked in 100 ms low, 87 ms medium, and 9 ms high in the final eval.
 - ACES exposure is 1.05 with a warmer key, warm-grey ground bounce, cooler grass and blue height-dependent fog. Medium fog spans 250–800 m. The distant treeline and roof silhouettes are procedural. Crowns use smooth normals and dithered LOD, the Mall has mature oak rows, and spawn and landmark standing points have 6 m trunk clearance.
 - The prop kit includes acorn lamps, slatted benches, waste and recycling bins, racks with bicycles, bollards, 32 wayfinding signs, textured masonry and rounded hedges. Six car variants are instanced at 4,765 seeded positions in surface lots and mapped street-side parking. The recessed water pass uses a 0.4 m cut, muddy or stony banks, depth tint and animated ripples. The two 512² CC0 ground WebPs total 279,812 bytes. URLs and licences are in [SOURCES.md](SOURCES.md).
-- Compared all 38 matching before and after poses. The after set is at `/home/box/agent-work/umd-shots/after-B`, with zero render errors. All four emulated phone views reached the 390 × 844 CSS-resolution floor with FXAA under SwiftShader. Fixed-resolution captures at 780 × 1688 with MSAA are in `/home/box/agent-work/umd-shots/after-B-fixed`. A separate SwiftShader mobile spawn sample measured 25.3 fps at the dynamic floor and 14.3 fps at fixed 2×. Physical handsets remain untested.
+- Compared all 38 matching before and after poses. The after set is at `local/umd-shots/after-B`, with zero render errors. All four emulated phone views reached the 390 × 844 CSS-resolution floor with FXAA under SwiftShader. Fixed-resolution captures at 780 × 1688 with MSAA are in `local/umd-shots/after-B-fixed`. A separate SwiftShader mobile spawn sample measured 25.3 fps at the dynamic floor and 14.3 fps at fixed 2×. Physical handsets remain untested.
 
 | Spawn tier, headless Chrome SwiftShader | Baseline FPS | Final FPS | Draw calls | Triangles | Baseline → final load |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -372,7 +354,7 @@ The cropped grid keeps the interior terrain and detail tile boundaries fixed. Th
 
 - Finished the `f9b366f` generic-building WIP on `codex/quality-buildings`. The generic shells now use textured brick, precast, siding or glazed modules. Masonry stays textured at distance, and facade detail begins fading beyond 220 m on low and medium or 270 m on high. The brick maps supply the surface colour, normal and roughness. Nearby academic and residence facades use cut openings with inset sashes and projecting sills on medium and high. Upper floors and low quality use shader recesses.
 - Added grade-fitted brick plinths, water tables, belt courses, stepped cornices, quoins, 17 centre pavilions, and 792 door landings with steps. The Woods Hall approach now meets a recessed entrance. Garage bays have physical jambs and recessed deck faces on medium and high. Traditional roofs use projected wings or a convex hip, with slate, ridge caps and 461 dormers. High-rise dorms use the punched-window residence module and a flat coping line. Roofs, entrances and architectural details are generated estimates.
-- Reviewed 29 close, Mall, street, fly and phone PNGs in `/home/box/agent-work/umd-shots/after-A2` against the available `before` and `after-A` shots. A browser geometry check found 0 plain-colour generic shells and 0 below-grade sills among 4,373 cut-in windows. The 3,037 Georgian openings measured 1.19–1.30 m wide by 2.04–2.36 m tall. Woods and Symons both have pitched roofs in the current model.
+- Reviewed 29 close, Mall, street, fly and phone PNGs in `local/umd-shots/after-A2` against the available `before` and `after-A` shots. A browser geometry check found 0 plain-colour generic shells and 0 below-grade sills among 4,373 cut-in windows. The 3,037 Georgian openings measured 1.19–1.30 m wide by 2.04–2.36 m tall. Woods and Symons both have pitched roofs in the current model.
 - `npm run build` passed. `npm run eval` passed with 0 console or page errors. `npm run smoke` passed 56 checks, including all 799 door placements. `npm run mobile:test` passed 20 checks. A separate 390 × 844 CSS pixel iPhone emulation run at DPR 3 sampled 46.3 FPS at spawn and 36.0 FPS facing Woods Hall on low, both at a 287 × 622 drawing buffer with 0 errors.
 
 Desktop SwiftShader measurements at 1280 × 720 with adaptive resolution. Cells report **FPS / draw calls / triangles**.
@@ -420,7 +402,7 @@ the quiet reference. Another run of the final code recorded 34.7,
   0 placement failures. The terrain audit passed with 0 road, path or curb vertex violations and 0 open LOD seams.
 - The Woods Hall browser probe verified cut sashes near the facade, shader walls farther away, culling when
   facing away, and detail restored on return. Twelve fresh captures with 0 render errors are in
-  `/home/box/agent-work/umd-shots/after-lod/`. [Visual audit](QUALITY_AUDIT.md)
+  `local/umd-shots/after-lod/`. [Visual audit](QUALITY_AUDIT.md)
 
 ## 2026-12-01 22:14 ET · Photo recreation batch 1
 
@@ -429,7 +411,7 @@ the quiet reference. Another run of the final code recorded 34.7,
 - **Athletics.** Jones-Hill House, XFINITY Center, Eppley Recreation Center and SECU Stadium. SECU now has stepped asymmetric decks, aluminum and red seating sections, cross-aisles, exposed upper-deck supports, glazed suites and a lower Westgate entry. Removing the broad OSM track overlay clears the field markings and turf.
 - **Residences.** Prince Frederick, Centreville, Oakland, La Plata, Pyon-Chen, Ellicott, Cumberland, Elkton, Denton, Easton, Hagerstown, Johnson-Whittle, Queen Anne’s, Cambridge and South Campus Commons 1–7. Individual specs set sash spacing, grade-level materials, brick tones, blank returns, end bays, parapets, roof pitches and dormers. Larger glazing at Oakland, Prince Frederick, Pyon-Chen and Johnson-Whittle distinguishes them from the older brick halls.
 - **Testudo and Stamp.** The original McKeldin statue has a bronze finish, patterned shell, lifted head, splayed feet and an inscribed, bevelled stone pedestal. The duplicate OSM artwork proxy and nearby synthetic lamp were cleared from the approach. Stamp’s teleport point faces the portico across Campus Drive. Tree placement reserves the 42 m approach and retains the surveyed trees. The tree audit covers the sightline.
-- **Visual review.** 55 primary views and three supplementary views rendered without errors. PNGs are in `/home/box/agent-work/umd-shots/photo-batch1/` and the twelve paired sheets are in `compare/` within that directory. The refs manifest includes the camera poses and thumbnail names. Next review candidates include Edward St. John’s courtyard levels and roof junction, Clarice’s theatre volume heights, Van Munching’s clock tower, Thurgood Marshall’s upper terrace, the Chemistry addition, and the plaza grades and stairs around XFINITY and Memorial Chapel. Stadium section boundaries and detailed stand dimensions remain estimates.
+- **Visual review.** 55 primary views and three supplementary views rendered without errors. PNGs are in `local/umd-shots/photo-batch1/` and the twelve paired sheets are in `compare/` within that directory. The refs manifest includes the camera poses and thumbnail names. Next review candidates include Edward St. John’s courtyard levels and roof junction, Clarice’s theatre volume heights, Van Munching’s clock tower, Thurgood Marshall’s upper terrace, the Chemistry addition, and the plaza grades and stairs around XFINITY and Memorial Chapel. Stadium section boundaries and detailed stand dimensions remain estimates.
 
 Mall spawn under headless Chrome SwiftShader at 1280 × 720, DPR 1. Cells give **FPS / draw calls / triangles**. The baseline is the local `f684c2f` rerun.
 
@@ -456,7 +438,7 @@ Medium reached the owner’s 7.3 FPS reference at 0.85×, with two fewer draws a
   [Evidence and estimates](SOURCES.md#batch-1-final-comparison-pass-2026-12-02)
 - Build, eval, smoke (58), multiplayer (9), mobile (22), doors (509), trees (7,929), and terrain passed. Eval reported zero
   console errors. The optional public Nostr pairing probe timed out after 15 seconds. The captures, paired sheets,
-  `scores.json`, `eval-review.json` and test logs are under `/home/box/agent-work/umd-shots/photo-batch1/`.
+  `scores.json`, `eval-review.json` and test logs are under `local/umd-shots/photo-batch1/`.
 
 Mall spawn measurements from headless Chrome SwiftShader at 1280 × 720, DPR 1.
 
@@ -489,7 +471,7 @@ The medium measurement clears the `f684c2f` reference of 7.3 FPS, 77 draw calls 
   `1499355432`, `1495484499`, `612764319`, `699660033`, `612764329`, `612767945`,
   `1184228663`, and `612767794`.
 - Ground-level renders and individual comparison PNGs are under
-  `/home/box/agent-work/umd-shots/photo-batch2/` and its `compare/` subdirectory. Grouped wings
+  `local/umd-shots/photo-batch2/` and its `compare/` subdirectory. Grouped wings
   and stadium parts share the credited group reference. [Saved view targets](data/buildings/refs/photo-batch2-views.json)
 - Reviewed all 166 pairs. On the five-point resemblance scale, 64 scored 4, 89 scored 3, and
   13 scored 2, for a mean of 3.31. The lowest scores were concentrated on individual courts,
@@ -557,8 +539,8 @@ existing west entrance (node 6550152629, bearing ~178°, facing the plaza).
   - SECU's gate building and ramp drum.
   - Art-Sociology (ground-floor colonnade missing), Architecture (angular monopitch volumes), Turner Hall (gable parapet
     and pergola), Patuxent, the IDEA Factory, the Regents Drive Garage helix and the Manufacturing Building roof.
-- Captures and paired sheets are under `/home/box/agent-work/umd-shots/photo-batch2-redo/final/` and `compare/`.
-  Before/after sheets are `before-after-*.png` in `/home/box/agent-work/umd-shots/photo-batch2-redo/`.
+- Captures and paired sheets are under `local/umd-shots/photo-batch2-redo/final/` and `compare/`.
+  Before/after sheets are `before-after-*.png` in `local/umd-shots/photo-batch2-redo/`.
 
 Mall spawn in headless Chrome SwiftShader at 1280 × 720. The parent is `ad789cd`.
 
@@ -612,7 +594,7 @@ coarser field-paint grid and fewer frame members, so the high tier stays at its 
     and Taylor's booth and shed. [Sources](SOURCES.md#photo-batch-3-bespoke-rebuilds-of-the-remaining-score-2-records-2026-12-03-et)
 - **Capture.** `scripts/shots.mjs` now renders photo batches in first person at a fixed 13:30 clock with the HUD hidden.
   Main had switched to a third-person camera, the live clock and the HUD. An optional `eye` height supports views from
-  inside stands. Renders and reference | before | after sheets are in `/home/box/agent-work/umd-shots/photo-batch3/final/`
+  inside stands. Renders and reference | before | after sheets are in `local/umd-shots/photo-batch3/final/`
   and `compare/`. Before renders and `before.json` are alongside them.
 - **Performance.** Mall spawn in headless Chrome SwiftShader at 1280 × 720. Parent is `eafa0dc`; seven alternating
   medium pairs used a 10 s sample each.

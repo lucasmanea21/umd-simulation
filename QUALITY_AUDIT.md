@@ -12,7 +12,7 @@ the top of the ranking and all of Workstream A.
 
 ## How the shots were made
 `node scripts/shots.mjs` (committed) builds, starts `vite preview`, opens headless Chrome with the eval/smoke SwiftShader
-flags and renders 38 named viewpoints to `/home/box/agent-work/umd-shots/before/*.png`, plus `manifest.json` (pose, render
+flags and renders 38 named viewpoints to `local/umd-shots/before/*.png`, plus `manifest.json` (pose, render
 scale, buffer size and draw calls per shot). The viewpoints are:
 - 23 ground views at 1.7 m eye height: Mall ×3, landmarks, dorms, arena, stadium, roads, Route 1, a parking lot, woods,
   the pond edge and a long vista.
@@ -427,7 +427,7 @@ and South Campus), then the rest.
    LOD cross-fade (#15).
 
 **Acceptance (A):**
-- `node scripts/shots.mjs --out /home/box/agent-work/umd-shots/after-A` and a side-by-side review of every `close-*`,
+- `node scripts/shots.mjs --out local/umd-shots/after-A` and a side-by-side review of every `close-*`,
   Mall, landmark and fly shot.
 - No flat-colour or untextured building wall within 200 m in any shot.
 - Every Mall-ring building and every photo-matched Georgian building has a pitched slate roof where the photo shows one.
@@ -477,7 +477,7 @@ workstream may *add* views, not change existing ones.
 8. **#16:** water.
 
 **Acceptance (B):**
-- `node scripts/shots.mjs --out /home/box/agent-work/umd-shots/after-B`.
+- `node scripts/shots.mjs --out local/umd-shots/after-B`.
 - The phone shots show a drawing buffer ≥ 2× CSS px width at steady state on the mobile profile (`manifest.json`
   `buffer`), or ≥ 1× with FXAA if DRS is pinned by SwiftShader. Report both.
 - No visible stair-stepping on building edges in the phone shots.
@@ -534,7 +534,7 @@ from the air, especially where the scene needs sculpture, distinctive entrances 
   schematic roof joins still make the flyovers look sparse. Faceted trees and abrupt paving ends make the
   surrounding grounds look similarly unfinished.
 
-Compared matching views in `/home/box/agent-work/umd-shots/before/`, `after-merged/` and `after-review/`.
+Compared matching views in `local/umd-shots/before/`, `after-merged/` and `after-review/`.
 The close front of the Chapel, the Stamp portico, the tight Testudo view and the SECU flyover were added after the
 original baseline capture.
 
@@ -553,7 +553,7 @@ openings and identifying details. A 5 clearly reads as the same subject. A 4 cap
 with visible simplifications. A 3 is rough but recognizable. Scores of 1 or 2 indicate a wrong resemblance.
 
 The counts in 5/4/3/2/1 order are **9 / 44 / 2 / 0 / 0**. The shots, `manifest.json`, and `scores.json` are under
-`/home/box/agent-work/umd-shots/photo-batch1/`. The twelve numbered sheets are in `compare/`. [Photo credits](SOURCES.md#batch-1-final-comparison-pass-2026-12-02)
+`local/umd-shots/photo-batch1/`. The twelve numbered sheets are in `compare/`. [Photo credits](SOURCES.md#batch-1-final-comparison-pass-2026-12-02)
 
 | Building or landmark | OSM ID | Sheet | Score | Comparison |
 | --- | ---: | --- | ---: | --- |

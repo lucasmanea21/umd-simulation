@@ -1,5 +1,5 @@
 // Visual audit shots: renders named viewpoints across campus to PNG for eyeballing (art review, before/after).
-// Images go OUTSIDE the repo (default /home/box/agent-work/umd-shots/before) and must never be committed.
+// Images go OUTSIDE the repo (default /tmp/umd-shots/before) and must never be committed.
 //
 //   node scripts/shots.mjs                       build, preview, render every view
 //   node scripts/shots.mjs --out /tmp/after      output directory
@@ -26,7 +26,7 @@ const opt = (name, def) => { const i = argv.indexOf('--' + name); return i >= 0 
 const flag = (name) => argv.includes('--' + name);
 const photoBatch = opt('photo-batch');
 if (photoBatch !== undefined && !['1', '2'].includes(photoBatch)) throw new Error('--photo-batch must be 1 or 2');
-const OUT = resolve(opt('out', photoBatch ? `/home/box/agent-work/umd-shots/photo-batch${photoBatch}` : '/home/box/agent-work/umd-shots/before'));
+const OUT = resolve(opt('out', photoBatch ? `/tmp/umd-shots/photo-batch${photoBatch}` : '/tmp/umd-shots/before'));
 const TIER = opt('tier', 'med');
 const FILTER = opt('views', '')?.split(',').filter(Boolean) ?? [];
 const DRS = opt('drs', '1');

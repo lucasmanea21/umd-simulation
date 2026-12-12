@@ -249,8 +249,8 @@
           "UMD Facilities Management building photo #146 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23543523.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23543523.png",
+        "render": "local/umd-shots/photo-batch3/final/23543523.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23543523.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 4,
@@ -449,8 +449,8 @@
           "UMD Facilities Management building photo 145 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23587113.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23587113.png",
+        "render": "local/umd-shots/photo-batch3/final/23587113.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23587113.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -544,8 +544,8 @@
           "UMD Facilities Management building photo 079 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23989098.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23989098.png",
+        "render": "local/umd-shots/photo-batch3/final/23989098.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23989098.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 4,
@@ -637,8 +637,8 @@
           "UMD Facilities Management building photo 010 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23958004.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23958004.png",
+        "render": "local/umd-shots/photo-batch3/final/23958004.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23958004.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -732,8 +732,8 @@
         "references": [
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/980371040.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/980371040.png",
+        "render": "local/umd-shots/photo-batch3/final/980371040.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/980371040.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -769,8 +769,8 @@
           "File:Byrd Stadium Pano.jpg, NT1952, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Byrd_Stadium_Pano.jpg",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1183444263.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1183444263.png",
+        "render": "local/umd-shots/photo-batch3/final/1183444263.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/1183444263.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -853,8 +853,8 @@
           "UMD Facilities Management building photo #148 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/24303373.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/24303373.png",
+        "render": "local/umd-shots/photo-batch3/final/24303373.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/24303373.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 4,
@@ -1185,8 +1185,8 @@
           "File:IDEA Factory UMD College Park MD.jpg, Blacktupelo, CC BY-SA 4.0 (existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/964454799.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/964454799.png",
+        "render": "local/umd-shots/photo-batch3/final/964454799.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/964454799.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -1438,8 +1438,8 @@
           "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23546111.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23546111.png",
+        "render": "local/umd-shots/photo-batch3/final/23546111.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23546111.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -1475,8 +1475,8 @@
           "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935030.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935030.png",
+        "render": "local/umd-shots/photo-batch3/final/613935030.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/613935030.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1512,8 +1512,8 @@
           "File:Ludwig Field Panorama.jpg, Gregory Koch, CC BY-SA 4.0 (existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/613935202.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/613935202.png",
+        "render": "local/umd-shots/photo-batch3/final/613935202.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/613935202.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1615,8 +1615,8 @@
           "File:Robert E. Taylor Stadium at Terrapin Softball Complex.jpg, NT1952, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Robert_E._Taylor_Stadium_at_Terrapin_Softball_Complex.jpg",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768044.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768044.png",
+        "render": "local/umd-shots/photo-batch3/final/612768044.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/612768044.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1651,8 +1651,8 @@
         "references": [
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768934.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768934.png",
+        "render": "local/umd-shots/photo-batch3/final/612768934.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/612768934.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1687,8 +1687,8 @@
         "references": [
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/612768875.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/612768875.png",
+        "render": "local/umd-shots/photo-batch3/final/612768875.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/612768875.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1889,8 +1889,8 @@
           "File:University of Maryland Baseball - panoramio.jpg, Baseball Panoramic, CC BY 3.0, https://commons.wikimedia.org/wiki/File:University_of_Maryland_Baseball_-_panoramio.jpg",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/1499355469.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/1499355469.png",
+        "render": "local/umd-shots/photo-batch3/final/1499355469.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/1499355469.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 2,
@@ -1965,8 +1965,8 @@
           "UMD Facilities Management building photo bldg 202 (visual reference only; existing Batch 2 reference)",
           "Maryland iMAP six-inch orthoimagery, https://mdgeodata.md.gov/imagery/rest/services/SixInch/SixInchImagery/ImageServer (State of Maryland; viewed for verification only, not copied)"
         ],
-        "render": "/home/box/agent-work/umd-shots/photo-batch3/final/23544624.png",
-        "comparison": "/home/box/agent-work/umd-shots/photo-batch3/compare/23544624.png",
+        "render": "local/umd-shots/photo-batch3/final/23544624.png",
+        "comparison": "local/umd-shots/photo-batch3/compare/23544624.png",
         "independentAfter": {
           "reviewer": "codex-independent",
           "score": 3,
@@ -2494,7 +2494,7 @@
   "independentReview": {
     "reviewer": "opus-independent",
     "reviewedAt": "2026-12-02T14:40:00-05:00",
-    "renderDirectory": "/home/box/agent-work/umd-shots/photo-batch2-redo/final",
+    "renderDirectory": "local/umd-shots/photo-batch2-redo/final",
     "scope": "The 13 records self-scored 2 and the 42 most visible records self-scored 3, plus four stand records rebuilt in the redo. All are scored on the same 1-5 rubric against the credited thumbnail.",
     "reviewed": 59,
     "redone": 21,
@@ -2522,8 +2522,8 @@
   "batch3": {
     "builder": "opus",
     "date": "2026-12-03",
-    "renderDirectory": "/home/box/agent-work/umd-shots/photo-batch3/final",
-    "compareDirectory": "/home/box/agent-work/umd-shots/photo-batch3/compare",
+    "renderDirectory": "local/umd-shots/photo-batch3/final",
+    "compareDirectory": "local/umd-shots/photo-batch3/compare",
     "scope": "The 16 records still at independent score 2 after the Batch 2 redo. selfScore is the builder self-assessment; batch3.independentAfter is filled by a separate reviewer."
   }
 }
