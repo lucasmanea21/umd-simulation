@@ -80,3 +80,7 @@ On a phone, drag the left half to walk and the right half to look.
 - Landmark facts and reference photos (Wikimedia Commons, per-file licenses) are listed in [SOURCES.md](SOURCES.md).
 
 **Unofficial.** This is a fan project. It is not affiliated with, endorsed by or sponsored by the University of Maryland. Names are used only to describe real places.
+
+## License
+
+Code is licensed under the [MIT License](LICENSE). Map data derived from OpenStreetMap (`data/world/`) remains under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).

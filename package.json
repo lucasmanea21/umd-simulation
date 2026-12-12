@@ -1,7 +1,7 @@
 {
   "name": "umd-campus",
   "version": "0.1.0",
-  "private": true,
+  "license": "MIT",
   "description": "Walkable, true-scale 3D model of the University of Maryland, College Park campus in the browser, built from open data (OSM, USGS 3DEP).",
   "type": "module",
   "scripts": {
